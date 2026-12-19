@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SavesView: View {
     @EnvironmentObject private var store: AppStore
+    @State private var exportedURL: URL?
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -11,7 +12,7 @@ struct SavesView: View {
                     .foregroundStyle(.white)
 
                 if store.games.isEmpty {
-                    Text("Import a game to manage its save slots here. Saves are also accessible via the Files app under ZRpg Play → Saves.")
+                    Text("Import a game to manage and back up its save slots here. Saves are also accessible via the Files app under ZRpg Play → Saves.")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.65))
                         .padding(20)
@@ -23,13 +24,27 @@ struct SavesView: View {
                         let files = store.saveFiles(for: game)
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
-                                Text(game.title)
-                                    .font(.headline.weight(.semibold))
-                                    .foregroundStyle(.white)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(game.title)
+                                        .font(.headline.weight(.semibold))
+                                        .foregroundStyle(.white)
+                                    Text("\(files.count) save file\(files.count == 1 ? "" : "s")")
+                                        .font(.caption)
+                                        .foregroundStyle(.white.opacity(0.6))
+                                }
+
                                 Spacer()
-                                Text("\(files.count) file\(files.count == 1 ? "" : "s")")
-                                    .font(.caption)
-                                    .foregroundStyle(.white.opacity(0.6))
+
+                                if !files.isEmpty, let zipURL = store.exportSavesArchive(for: game) {
+                                    ShareLink(item: zipURL) {
+                                        Label("Backup", systemImage: "square.and.arrow.up")
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(.white)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 6)
+                                            .background(Color.white.opacity(0.14), in: Capsule())
+                                    }
+                                }
                             }
 
                             if files.isEmpty {
@@ -66,7 +81,7 @@ struct SavesView: View {
             }
             .padding(.horizontal, 18)
             .padding(.top, 12)
-            .padding(.bottom, 100)
+            .padding(.bottom, 110)
         }
     }
 }

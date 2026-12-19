@@ -72,10 +72,29 @@ struct ControlConfig: Codable, Equatable {
     var scale: Double = 1.0
     var hapticsEnabled: Bool = true
     var showExtraKeys: Bool = true
+    var autoFadeControls: Bool = false
+    var hideOnController: Bool = true
 
     // Saved independently so rotating keeps each layout clean
     var portraitOffsets: ControlOffsets = ControlOffsets()
     var landscapeOffsets: ControlOffsets = ControlOffsets()
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        style = try c.decodeIfPresent(ControlStyle.self, forKey: .style) ?? .glassFloat
+        directionalStyle = try c.decodeIfPresent(DirectionalStyle.self, forKey: .directionalStyle) ?? .dpad
+        orientationMode = try c.decodeIfPresent(OrientationMode.self, forKey: .orientationMode) ?? .auto
+        opacity = try c.decodeIfPresent(Double.self, forKey: .opacity) ?? 0.78
+        scale = try c.decodeIfPresent(Double.self, forKey: .scale) ?? 1.0
+        hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
+        showExtraKeys = try c.decodeIfPresent(Bool.self, forKey: .showExtraKeys) ?? true
+        autoFadeControls = try c.decodeIfPresent(Bool.self, forKey: .autoFadeControls) ?? false
+        hideOnController = try c.decodeIfPresent(Bool.self, forKey: .hideOnController) ?? true
+        portraitOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .portraitOffsets) ?? ControlOffsets()
+        landscapeOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .landscapeOffsets) ?? ControlOffsets()
+    }
 
     mutating func resetOffsets() {
         portraitOffsets = ControlOffsets()

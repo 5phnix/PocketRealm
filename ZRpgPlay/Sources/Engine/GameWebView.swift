@@ -17,6 +17,18 @@ final class GameWebController: ObservableObject {
             self?.webView?.reload()
         }
     }
+
+    func setMuted(_ muted: Bool) {
+        DispatchQueue.main.async { [weak self] in
+            self?.webView?.evaluateJavaScript("if (window.__zrpgSetMuted) { window.__zrpgSetMuted(\(muted ? "true" : "false")); }", completionHandler: nil)
+        }
+    }
+
+    func setSpeed(_ speed: Double) {
+        DispatchQueue.main.async { [weak self] in
+            self?.webView?.evaluateJavaScript("if (window.__zrpgSetSpeed) { window.__zrpgSetSpeed(\(speed)); }", completionHandler: nil)
+        }
+    }
 }
 
 struct GameWebView: UIViewRepresentable {

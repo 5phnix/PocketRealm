@@ -20,20 +20,30 @@ struct RootTabView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            // Deep obsidian base with subtle ambient glow
+            // Deep obsidian base with blurred real cover art ambient glow
             Color(red: 0.04, green: 0.045, blue: 0.07)
                 .ignoresSafeArea()
 
-            RadialGradient(
-                colors: [
-                    (store.featuredGame?.gradientColors.first ?? Color(red: 0.28, green: 0.25, blue: 0.65)).opacity(0.28),
-                    Color.clear
-                ],
-                center: .top,
-                startRadius: 20,
-                endRadius: 420
-            )
-            .ignoresSafeArea()
+            if let featured = store.featuredGame, let cover = store.coverImage(for: featured) {
+                Image(uiImage: cover)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .blur(radius: 65)
+                    .opacity(0.32)
+                    .ignoresSafeArea()
+            } else {
+                RadialGradient(
+                    colors: [
+                        (store.featuredGame?.gradientColors.first ?? Color(red: 0.28, green: 0.25, blue: 0.65)).opacity(0.3),
+                        Color.clear
+                    ],
+                    center: .top,
+                    startRadius: 20,
+                    endRadius: 420
+                )
+                .ignoresSafeArea()
+            }
 
             // Active tab content
             Group {

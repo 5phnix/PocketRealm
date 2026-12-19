@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 
 @MainActor
 final class AppStore: ObservableObject {
@@ -10,7 +11,9 @@ final class AppStore: ObservableObject {
     @Published var activeGame: GameEntry?
     @Published var isImporting: Bool = false
     @Published var importError: String?
+    @Published var scanMessage: String?
 
+    private var sessionStartDate: Date?
     private let gamesKey = "zrpg.games.v1"
     private let configKey = "zrpg.controlConfig.v1"
 
@@ -29,6 +32,7 @@ final class AppStore: ObservableObject {
     init() {
         ensureDirectories()
         loadState()
+        refreshMissingCovers()
     }
 
     private func ensureDirectories() {
@@ -45,6 +49,37 @@ final class AppStore: ObservableObject {
         savesDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
     }
 
+    func coverImage(for game: GameEntry) -> UIImage? {
+        guard let rel = game.coverRelativePath else { return nil }
+        let url = gamesDirectory.appendingPathComponent(rel)
+        return UIImage(contentsOfFile: url.path)
+    }
+
+    func effectiveConfig(for game: GameEntry) -> ControlConfig {
+        if game.useCustomConfig, let custom = game.customConfig {
+            return custom
+        }
+        return controlConfig
+    }
+
+    func updateEffectiveConfig(_ config: ControlConfig, for game: GameEntry) {
+        if let idx = games.firstIndex(where: { $0.id == game.id }), games[idx].useCustomConfig {
+            games[idx].customConfig = config
+            saveGames()
+        } else {
+            controlConfig = config
+        }
+    }
+
+    func setUseCustomConfig(_ enabled: Bool, for game: GameEntry) {
+        guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        games[idx].useCustomConfig = enabled
+        if enabled && games[idx].customConfig == nil {
+            games[idx].customConfig = controlConfig
+        }
+        saveGames()
+    }
+
     var featuredGame: GameEntry? {
         games.sorted {
             ($0.lastPlayedAt ?? $0.addedAt) > ($1.lastPlayedAt ?? $1.addedAt)
@@ -58,19 +93,41 @@ final class AppStore: ObservableObject {
     }
 
     func launch(_ game: GameEntry) {
+        sessionStartDate = Date()
         if let idx = games.firstIndex(where: { $0.id == game.id }) {
             games[idx].lastPlayedAt = Date()
             saveGames()
             activeGame = games[idx]
+            AppDelegate.applyOrientation(effectiveConfig(for: games[idx]).orientationMode)
         } else {
             activeGame = game
+            AppDelegate.applyOrientation(controlConfig.orientationMode)
         }
-        AppDelegate.applyOrientation(controlConfig.orientationMode)
     }
 
     func closeActiveGame() {
+        if let active = activeGame, let start = sessionStartDate {
+            let elapsed = max(0, Date().timeIntervalSince(start))
+            if let idx = games.firstIndex(where: { $0.id == active.id }) {
+                games[idx].totalPlaytimeSeconds += elapsed
+                saveGames()
+            }
+        }
+        sessionStartDate = nil
         activeGame = nil
         AppDelegate.applyOrientation(.auto)
+    }
+
+    func scanGamesFolder() {
+        let existing = Set(games.map { $0.relativeFolderPath })
+        let found = GameImporter.scanFolderForGames(gamesDirectory: gamesDirectory, existingRelativePaths: existing)
+        if !found.isEmpty {
+            games.insert(contentsOf: found, at: 0)
+            saveGames()
+            scanMessage = "Added \(found.count) new game\(found.count == 1 ? "" : "s") from Files."
+        } else {
+            scanMessage = "No new unzipped games found in Games folder."
+        }
     }
 
     func importGameArchive(from url: URL) {
@@ -97,7 +154,6 @@ final class AppStore: ObservableObject {
 
     func deleteGame(_ game: GameEntry) {
         let root = gameRootURL(for: game)
-        // If imported inside a wrapper folder under Games/, remove top-level wrapper folder
         let topComponent = game.relativeFolderPath.split(separator: "/").first.map(String.init)
         if let topComponent {
             let topURL = gamesDirectory.appendingPathComponent(topComponent, isDirectory: true)
@@ -116,9 +172,28 @@ final class AppStore: ObservableObject {
         return files.filter { !$0.hasDirectoryPath }.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
+    func exportSavesArchive(for game: GameEntry) -> URL? {
+        let dir = saveRootURL(for: game)
+        return try? GameImporter.exportSavesZip(for: game, saveDir: dir)
+    }
+
     func deleteSaveFile(_ url: URL) {
         try? FileManager.default.removeItem(at: url)
         objectWillChange.send()
+    }
+
+    private func refreshMissingCovers() {
+        var updated = false
+        for idx in games.indices {
+            if games[idx].coverRelativePath == nil {
+                let root = gameRootURL(for: games[idx])
+                if let cover = GameImporter.detectCoverImage(at: root) {
+                    games[idx].coverRelativePath = GameImporter.relativePath(from: gamesDirectory, to: cover)
+                    updated = true
+                }
+            }
+        }
+        if updated { saveGames() }
     }
 
     private func loadState() {

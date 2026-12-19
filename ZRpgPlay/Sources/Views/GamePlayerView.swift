@@ -5,12 +5,41 @@ struct GamePlayerView: View {
     let game: GameEntry
 
     @StateObject private var webController = GameWebController()
+    @StateObject private var hardwareController = GameControllerBridge()
+
     @State private var server: LocalGameServer?
     @State private var gameURL: URL?
     @State private var serverError: String?
 
     @State private var showPauseMenu = false
     @State private var isEditingLayout = false
+    @State private var isMuted = false
+    @State private var speedMultiplier: Double = 1.0
+    @State private var controlsFaded = false
+    @State private var fadeWorkItem: DispatchWorkItem?
+    @State private var useCustomForThisGame: Bool = false
+
+    private var configBinding: Binding<ControlConfig> {
+        Binding(
+            get: {
+                if let live = store.games.first(where: { $0.id == game.id }) {
+                    return store.effectiveConfig(for: live)
+                }
+                return store.controlConfig
+            },
+            set: { newVal in
+                store.updateEffectiveConfig(newVal, for: game)
+            }
+        )
+    }
+
+    private var activeConfig: ControlConfig {
+        configBinding.wrappedValue
+    }
+
+    private var shouldHideVirtualPad: Bool {
+        hardwareController.isControllerConnected && activeConfig.hideOnController && !isEditingLayout
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -20,32 +49,37 @@ struct GamePlayerView: View {
                 Color.black.ignoresSafeArea()
 
                 if let gameURL {
-                    if store.controlConfig.style == .dockedDeck && !isLandscape {
-                        // Portrait Docked Deck: crisp unobstructed game above tactile deck
+                    if activeConfig.style == .dockedDeck && !isLandscape && !shouldHideVirtualPad {
                         VStack(spacing: 0) {
                             GameWebView(url: gameURL, controller: webController)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                             VirtualGamepadView(
-                                config: $store.controlConfig,
+                                config: configBinding,
                                 isLandscape: false,
                                 isEditingLayout: isEditingLayout,
-                                onKey: webController.sendKey
+                                onKey: handleKey
                             )
                         }
                     } else {
-                        // Fullscreen Rotatable (Portrait or Landscape) with Floating Glass Controls
                         ZStack {
                             GameWebView(url: gameURL, controller: webController)
                                 .ignoresSafeArea()
 
-                            VirtualGamepadView(
-                                config: $store.controlConfig,
-                                isLandscape: isLandscape,
-                                isEditingLayout: isEditingLayout,
-                                onKey: webController.sendKey
-                            )
+                            if !shouldHideVirtualPad {
+                                VirtualGamepadView(
+                                    config: configBinding,
+                                    isLandscape: isLandscape,
+                                    isEditingLayout: isEditingLayout,
+                                    onKey: handleKey
+                                )
+                                .opacity(controlsFaded && activeConfig.autoFadeControls && !isEditingLayout ? 0.12 : 1.0)
+                                .animation(.easeInOut(duration: 0.35), value: controlsFaded)
+                            }
                         }
+                        .simultaneousGesture(
+                            TapGesture().onEnded { wakeControls() }
+                        )
                     }
                 } else if let serverError {
                     VStack(spacing: 12) {
@@ -77,9 +111,9 @@ struct GamePlayerView: View {
                     }
                 }
 
-                // Concept 2 Minimal Top-Right Pause Pill + Done Editing button
+                // Minimal Top Bar (Controller badge + Done Editing + Pause Pill)
                 VStack {
-                    HStack {
+                    HStack(spacing: 8) {
                         if isEditingLayout {
                             Button {
                                 isEditingLayout = false
@@ -91,6 +125,14 @@ struct GamePlayerView: View {
                                     .padding(.vertical, 8)
                                     .background(Color.cyan, in: Capsule())
                             }
+                        } else if hardwareController.isControllerConnected {
+                            Label(hardwareController.controllerName, systemImage: "gamecontroller.fill")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.9))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.7))
                         }
 
                         Spacer()
@@ -98,6 +140,7 @@ struct GamePlayerView: View {
                         Button {
                             withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
                                 showPauseMenu.toggle()
+                                wakeControls()
                             }
                         } label: {
                             Image(systemName: showPauseMenu ? "xmark" : "pause.fill")
@@ -114,15 +157,46 @@ struct GamePlayerView: View {
                     Spacer()
                 }
 
-                // Live Pause & Control Customization Overlay
                 if showPauseMenu {
                     pauseMenuOverlay
                 }
             }
         }
         .statusBarHidden(true)
-        .onAppear(perform: startServer)
-        .onDisappear(perform: stopServer)
+        .onAppear {
+            useCustomForThisGame = store.games.first(where: { $0.id == game.id })?.useCustomConfig ?? false
+            hardwareController.onKey = handleKey
+            hardwareController.start()
+            startServer()
+            scheduleFade()
+        }
+        .onDisappear {
+            fadeWorkItem?.cancel()
+            hardwareController.stop()
+            stopServer()
+        }
+    }
+
+    private func handleKey(_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) {
+        wakeControls()
+        webController.sendKey(down: down, keyCode: keyCode, key: key, code: code)
+    }
+
+    private func wakeControls() {
+        if controlsFaded { controlsFaded = false }
+        scheduleFade()
+    }
+
+    private func scheduleFade() {
+        fadeWorkItem?.cancel()
+        guard activeConfig.autoFadeControls else { return }
+        let work = DispatchWorkItem {
+            if !showPauseMenu && !isEditingLayout {
+                controlsFaded = true
+            }
+        }
+        fadeWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0, execute: work)
     }
 
     private var pauseMenuOverlay: some View {
@@ -132,7 +206,7 @@ struct GamePlayerView: View {
                 .onTapGesture { showPauseMenu = false }
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 15) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(game.title)
@@ -143,37 +217,67 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white.opacity(0.65))
                         }
                         Spacer()
-                        Button {
-                            showPauseMenu = false
-                        } label: {
+                        Button { showPauseMenu = false } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.title3)
                                 .foregroundStyle(.white.opacity(0.75))
                         }
                     }
 
-                    // Rotation Selector (Live!)
+                    // Quick Speed & Mute Row
+                    HStack(spacing: 10) {
+                        Button {
+                            speedMultiplier = speedMultiplier == 1.0 ? 2.0 : 1.0
+                            webController.setSpeed(speedMultiplier)
+                        } label: {
+                            Label(speedMultiplier == 1.0 ? "1x Speed" : "2x Fast", systemImage: "forward.fill")
+                                .font(.caption.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .background(speedMultiplier > 1.0 ? Color.indigo.opacity(0.65) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                .foregroundStyle(.white)
+                        }
+
+                        Button {
+                            isMuted.toggle()
+                            webController.setMuted(isMuted)
+                        } label: {
+                            Label(isMuted ? "Muted" : "Audio On", systemImage: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                                .font(.caption.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .background(isMuted ? Color.orange.opacity(0.55) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                .foregroundStyle(.white)
+                        }
+                    }
+
+                    Toggle("Custom Settings for This Game", isOn: $useCustomForThisGame)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .onChange(of: useCustomForThisGame) { enabled in
+                            store.setUseCustomConfig(enabled, for: game)
+                        }
+
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Rotation")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.7))
-                        Picker("Rotation", selection: $store.controlConfig.orientationMode) {
+                        Picker("Rotation", selection: configBinding.orientationMode) {
                             ForEach(OrientationMode.allCases) { mode in
                                 Text(mode.shortTitle).tag(mode)
                             }
                         }
                         .pickerStyle(.segmented)
-                        .onChange(of: store.controlConfig.orientationMode) { newMode in
+                        .onChange(of: configBinding.wrappedValue.orientationMode) { newMode in
                             AppDelegate.applyOrientation(newMode)
                         }
                     }
 
-                    // Control Style Selector
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Control Style")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.7))
-                        Picker("Style", selection: $store.controlConfig.style) {
+                        Picker("Style", selection: configBinding.style) {
                             ForEach(ControlStyle.allCases) { style in
                                 Text(style.shortTitle).tag(style)
                             }
@@ -181,12 +285,11 @@ struct GamePlayerView: View {
                         .pickerStyle(.segmented)
                     }
 
-                    // D-Pad vs Analog Stick
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Direction Input")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.7))
-                        Picker("Directional", selection: $store.controlConfig.directionalStyle) {
+                        Picker("Directional", selection: configBinding.directionalStyle) {
                             ForEach(DirectionalStyle.allCases) { dir in
                                 Text(dir.shortTitle).tag(dir)
                             }
@@ -194,35 +297,33 @@ struct GamePlayerView: View {
                         .pickerStyle(.segmented)
                     }
 
-                    // Opacity & Scale
                     VStack(spacing: 8) {
                         HStack {
                             Text("Opacity").font(.caption)
                             Spacer()
-                            Text("\(Int(store.controlConfig.opacity * 100))%").font(.caption.monospacedDigit())
+                            Text("\(Int(activeConfig.opacity * 100))%").font(.caption.monospacedDigit())
                         }
                         .foregroundStyle(.white.opacity(0.85))
-                        Slider(value: $store.controlConfig.opacity, in: 0.2...1.0)
+                        Slider(value: configBinding.opacity, in: 0.2...1.0)
 
                         HStack {
                             Text("Size").font(.caption)
                             Spacer()
-                            Text(String(format: "%.1fx", store.controlConfig.scale)).font(.caption.monospacedDigit())
+                            Text(String(format: "%.1fx", activeConfig.scale)).font(.caption.monospacedDigit())
                         }
                         .foregroundStyle(.white.opacity(0.85))
-                        Slider(value: $store.controlConfig.scale, in: 0.7...1.4)
+                        Slider(value: configBinding.scale, in: 0.7...1.4)
                     }
 
-                    Toggle("Haptics", isOn: $store.controlConfig.hapticsEnabled)
-                        .font(.subheadline)
-                        .foregroundStyle(.white)
-                    Toggle("Extra Keys (Menu / Shift / F5)", isOn: $store.controlConfig.showExtraKeys)
-                        .font(.subheadline)
-                        .foregroundStyle(.white)
+                    Toggle("Haptics", isOn: configBinding.hapticsEnabled)
+                        .font(.subheadline).foregroundStyle(.white)
+                    Toggle("Auto-Fade Idle Controls", isOn: configBinding.autoFadeControls)
+                        .font(.subheadline).foregroundStyle(.white)
+                    Toggle("Extra Keys (Menu / Shift / F5)", isOn: configBinding.showExtraKeys)
+                        .font(.subheadline).foregroundStyle(.white)
 
-                    // Drag / Reset Actions
                     HStack(spacing: 10) {
-                        if store.controlConfig.style == .glassFloat {
+                        if activeConfig.style == .glassFloat {
                             Button {
                                 isEditingLayout = true
                                 showPauseMenu = false
@@ -238,7 +339,9 @@ struct GamePlayerView: View {
                         }
 
                         Button {
-                            store.controlConfig.resetOffsets()
+                            var updated = activeConfig
+                            updated.resetOffsets()
+                            configBinding.wrappedValue = updated
                         } label: {
                             Label("Reset Pos", systemImage: "arrow.counterclockwise")
                                 .font(.caption.weight(.semibold))
@@ -277,7 +380,7 @@ struct GamePlayerView: View {
                 }
                 .padding(20)
             }
-            .frame(maxWidth: 390, maxHeight: 540)
+            .frame(maxWidth: 390, maxHeight: 560)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Color.white.opacity(0.22), lineWidth: 0.9))
             .padding(20)

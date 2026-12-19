@@ -69,6 +69,8 @@ struct SettingsView: View {
 
                     Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
                     Toggle("Show Extra Keys (Menu / Shift / F5)", isOn: $store.controlConfig.showExtraKeys)
+                    Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
+                    Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
 
                     Button {
                         store.controlConfig.resetOffsets()

@@ -42,36 +42,71 @@ struct GameImporter {
             throw GameImportError.indexNotFound
         }
 
+        return makeEntry(id: id, fallbackTitle: baseName, gameRoot: gameRoot, gamesDirectory: gamesDirectory)
+    }
+
+    static func scanFolderForGames(gamesDirectory: URL, existingRelativePaths: Set<String>) -> [GameEntry] {
+        let fm = FileManager.default
+        guard let children = try? fm.contentsOfDirectory(
+            at: gamesDirectory,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            return []
+        }
+
+        var discovered: [GameEntry] = []
+        for child in children {
+            let isDir = (try? child.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+            guard isDir else { continue }
+            guard let gameRoot = locateGameRoot(inside: child) else { continue }
+            let rel = relativePath(from: gamesDirectory, to: gameRoot)
+            if existingRelativePaths.contains(rel) { continue }
+            let entry = makeEntry(
+                id: UUID(),
+                fallbackTitle: child.lastPathComponent,
+                gameRoot: gameRoot,
+                gamesDirectory: gamesDirectory
+            )
+            discovered.append(entry)
+        }
+        return discovered
+    }
+
+    static func makeEntry(id: UUID, fallbackTitle: String, gameRoot: URL, gamesDirectory: URL) -> GameEntry {
         let engine = detectEngine(at: gameRoot)
-        let title = detectTitle(at: gameRoot) ?? baseName
+        let title = detectTitle(at: gameRoot) ?? fallbackTitle
         let relRoot = relativePath(from: gamesDirectory, to: gameRoot)
+        let coverURL = detectCoverImage(at: gameRoot)
+        let coverRel = coverURL.map { relativePath(from: gamesDirectory, to: $0) }
 
         return GameEntry(
             id: id,
             title: title,
             engine: engine,
             relativeFolderPath: relRoot,
+            coverRelativePath: coverRel,
             coverGradientHex: GameEntry.randomPaletteHex(),
             addedAt: Date(),
-            lastPlayedAt: nil
+            lastPlayedAt: nil,
+            totalPlaytimeSeconds: 0,
+            useCustomConfig: false,
+            customConfig: nil
         )
     }
 
     static func locateGameRoot(inside folder: URL) -> URL? {
         let fm = FileManager.default
-        // Direct match
         let directIndex = folder.appendingPathComponent("index.html")
         if fm.fileExists(atPath: directIndex.path) {
             return folder
         }
 
-        // Common RPG Maker MV structure: <Game>/www/index.html
         let wwwIndex = folder.appendingPathComponent("www/index.html")
         if fm.fileExists(atPath: wwwIndex.path) {
             return folder.appendingPathComponent("www")
         }
 
-        // Search up to 3 directory levels deep
         if let enumerator = fm.enumerator(at: folder, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) {
             for case let fileURL as URL in enumerator {
                 if enumerator.level > 3 {
@@ -88,12 +123,10 @@ struct GameImporter {
 
     static func detectEngine(at root: URL) -> GameEngine {
         let fm = FileManager.default
-        let mzCore = root.appendingPathComponent("js/rmmz_core.js")
-        if fm.fileExists(atPath: mzCore.path) {
+        if fm.fileExists(atPath: root.appendingPathComponent("js/rmmz_core.js").path) {
             return .rpgMakerMZ
         }
-        let mvCore = root.appendingPathComponent("js/rpg_core.js")
-        if fm.fileExists(atPath: mvCore.path) {
+        if fm.fileExists(atPath: root.appendingPathComponent("js/rpg_core.js").path) {
             return .rpgMakerMV
         }
         return .html5
@@ -110,7 +143,50 @@ struct GameImporter {
         return title
     }
 
-    private static func relativePath(from base: URL, to target: URL) -> String {
+    static func detectCoverImage(at root: URL) -> URL? {
+        let fm = FileManager.default
+        let exts = ["png", "webp", "jpg", "jpeg"]
+
+        // 1. Check System.json title1Name (RPG Maker MZ/MV standard title background)
+        let systemJSON = root.appendingPathComponent("data/System.json")
+        if let data = try? Data(contentsOf: systemJSON),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let titleName = json["title1Name"] as? String,
+           !titleName.isEmpty {
+            for ext in exts {
+                let candidate = root.appendingPathComponent("img/titles1/\(titleName).\(ext)")
+                if fm.fileExists(atPath: candidate.path) {
+                    return candidate
+                }
+            }
+        }
+
+        // 2. Fallback: first image inside img/titles1/
+        let titlesDir = root.appendingPathComponent("img/titles1")
+        if let files = try? fm.contentsOfDirectory(at: titlesDir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
+            if let img = files.first(where: { exts.contains($0.pathExtension.lowercased()) }) {
+                return img
+            }
+        }
+
+        // 3. Fallback: icon/icon.png
+        let iconURL = root.appendingPathComponent("icon/icon.png")
+        if fm.fileExists(atPath: iconURL.path) {
+            return iconURL
+        }
+
+        return nil
+    }
+
+    static func exportSavesZip(for game: GameEntry, saveDir: URL) throws -> URL {
+        let fm = FileManager.default
+        let tempZip = fm.temporaryDirectory.appendingPathComponent("\(safeSlug(game.title))-saves.zip")
+        try? fm.removeItem(at: tempZip)
+        try fm.zipItem(at: saveDir, to: tempZip, shouldKeepParent: false)
+        return tempZip
+    }
+
+    static func relativePath(from base: URL, to target: URL) -> String {
         let basePath = base.standardizedFileURL.path
         let targetPath = target.standardizedFileURL.path
         if targetPath.hasPrefix(basePath) {
@@ -121,6 +197,7 @@ struct GameImporter {
 
     private static func safeSlug(_ value: String) -> String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
-        return value.unicodeScalars.map { allowed.contains($0) ? Character($0) : "-" }.reduce("") { $0 + String($1) }
+        let slug = value.unicodeScalars.map { allowed.contains($0) ? Character($0) : "-" }.reduce("") { $0 + String($1) }
+        return slug.isEmpty ? "game" : slug
     }
 }

@@ -30,12 +30,31 @@ struct GameEntry: Identifiable, Codable, Equatable {
     var title: String
     var engine: GameEngine
     var relativeFolderPath: String
+    var coverRelativePath: String?
     var coverGradientHex: [String]
     var addedAt: Date
     var lastPlayedAt: Date?
+    var totalPlaytimeSeconds: TimeInterval = 0
+    var useCustomConfig: Bool = false
+    var customConfig: ControlConfig?
 
     var gradientColors: [Color] {
         coverGradientHex.compactMap { Color(hex: $0) }
+    }
+
+    var formattedPlaytime: String {
+        let mins = Int(totalPlaytimeSeconds / 60)
+        if mins < 1 { return "New" }
+        if mins < 60 { return "\(mins)m" }
+        let hours = totalPlaytimeSeconds / 3600.0
+        return String(format: "%.1fh", hours)
+    }
+
+    var lastPlayedLabel: String {
+        guard let last = lastPlayedAt else { return "Never played" }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        return formatter.localizedString(for: last, relativeTo: Date())
     }
 
     static func randomPaletteHex() -> [String] {

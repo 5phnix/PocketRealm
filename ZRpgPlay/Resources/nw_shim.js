@@ -190,4 +190,54 @@
   }
   window.addEventListener("touchstart", unlockAudio, { passive: true });
   window.addEventListener("pointerdown", unlockAudio, { passive: true });
+
+  // Live Mute toggle hook (WebAudio master gain + HTMLMediaElement fallback)
+  let zrpgMuted = false;
+  window.__zrpgSetMuted = function (muted) {
+    zrpgMuted = !!muted;
+    try {
+      if (window.WebAudio && window.WebAudio._masterGainNode) {
+        window.WebAudio._masterGainNode.gain.value = zrpgMuted ? 0 : (window.WebAudio._masterVolume || 1);
+      }
+      if (window.AudioManager && typeof window.AudioManager.bgmVolume !== "undefined") {
+        window.AudioManager._zrpgSavedVol = window.AudioManager._zrpgSavedVol || {
+          bgm: window.AudioManager.bgmVolume,
+          bgs: window.AudioManager.bgsVolume,
+          me: window.AudioManager.meVolume,
+          se: window.AudioManager.seVolume
+        };
+        if (zrpgMuted) {
+          window.AudioManager.bgmVolume = 0;
+          window.AudioManager.bgsVolume = 0;
+          window.AudioManager.meVolume = 0;
+          window.AudioManager.seVolume = 0;
+        } else {
+          const s = window.AudioManager._zrpgSavedVol;
+          window.AudioManager.bgmVolume = s.bgm;
+          window.AudioManager.bgsVolume = s.bgs;
+          window.AudioManager.meVolume = s.me;
+          window.AudioManager.seVolume = s.se;
+        }
+      }
+      document.querySelectorAll("audio, video").forEach(function (el) {
+        el.muted = zrpgMuted;
+      });
+    } catch (_) {}
+  };
+
+  // Safe Speed Multiplier (1x / 2x) by scaling SceneManager / requestAnimationFrame delta
+  window.__zrpgSpeed = 1;
+  const origPerfNow = performance.now.bind(performance);
+  let virtualNow = origPerfNow();
+  let lastRealNow = origPerfNow();
+  performance.now = function () {
+    const real = origPerfNow();
+    const dt = real - lastRealNow;
+    lastRealNow = real;
+    virtualNow += dt * (window.__zrpgSpeed || 1);
+    return virtualNow;
+  };
+  window.__zrpgSetSpeed = function (speed) {
+    window.__zrpgSpeed = Math.max(0.5, Math.min(4, Number(speed) || 1));
+  };
 })();
