@@ -159,7 +159,7 @@ struct GamePlayerView: View {
                             .foregroundStyle(.white.opacity(0.7))
                         Picker("Rotation", selection: $store.controlConfig.orientationMode) {
                             ForEach(OrientationMode.allCases) { mode in
-                                Text(mode.rawValue).tag(mode)
+                                Text(mode.shortTitle).tag(mode)
                             }
                         }
                         .pickerStyle(.segmented)
@@ -175,7 +175,7 @@ struct GamePlayerView: View {
                             .foregroundStyle(.white.opacity(0.7))
                         Picker("Style", selection: $store.controlConfig.style) {
                             ForEach(ControlStyle.allCases) { style in
-                                Text(style.rawValue).tag(style)
+                                Text(style.shortTitle).tag(style)
                             }
                         }
                         .pickerStyle(.segmented)
@@ -188,7 +188,7 @@ struct GamePlayerView: View {
                             .foregroundStyle(.white.opacity(0.7))
                         Picker("Directional", selection: $store.controlConfig.directionalStyle) {
                             ForEach(DirectionalStyle.allCases) { dir in
-                                Text(dir.rawValue).tag(dir)
+                                Text(dir.shortTitle).tag(dir)
                             }
                         }
                         .pickerStyle(.segmented)

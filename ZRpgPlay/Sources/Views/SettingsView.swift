@@ -13,7 +13,7 @@ struct SettingsView: View {
                 glassCard(title: "Rotation & Display") {
                     Picker("Screen Orientation", selection: $store.controlConfig.orientationMode) {
                         ForEach(OrientationMode.allCases) { mode in
-                            Text(mode.rawValue).tag(mode)
+                            Text(mode.shortTitle).tag(mode)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -31,14 +31,14 @@ struct SettingsView: View {
                 glassCard(title: "Controller Layout") {
                     Picker("Control Style", selection: $store.controlConfig.style) {
                         ForEach(ControlStyle.allCases) { style in
-                            Text(style.rawValue).tag(style)
+                            Text(style.shortTitle).tag(style)
                         }
                     }
                     .pickerStyle(.segmented)
 
                     Picker("Directional Input", selection: $store.controlConfig.directionalStyle) {
                         ForEach(DirectionalStyle.allCases) { style in
-                            Text(style.rawValue).tag(style)
+                            Text(style.shortTitle).tag(style)
                         }
                     }
                     .pickerStyle(.segmented)

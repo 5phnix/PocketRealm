@@ -7,6 +7,14 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     case touchOnly = "Touch Only"
 
     var id: String { rawValue }
+
+    var shortTitle: String {
+        switch self {
+        case .glassFloat: return "Float"
+        case .dockedDeck: return "Deck"
+        case .touchOnly: return "Touch"
+        }
+    }
 }
 
 enum DirectionalStyle: String, Codable, CaseIterable, Identifiable {
@@ -14,6 +22,13 @@ enum DirectionalStyle: String, Codable, CaseIterable, Identifiable {
     case joystick = "Analog Stick"
 
     var id: String { rawValue }
+
+    var shortTitle: String {
+        switch self {
+        case .dpad: return "D-Pad"
+        case .joystick: return "Stick"
+        }
+    }
 }
 
 enum OrientationMode: String, Codable, CaseIterable, Identifiable {
@@ -22,6 +37,14 @@ enum OrientationMode: String, Codable, CaseIterable, Identifiable {
     case landscape = "Landscape"
 
     var id: String { rawValue }
+
+    var shortTitle: String {
+        switch self {
+        case .auto: return "Auto"
+        case .portrait: return "Portrait"
+        case .landscape: return "Landscape"
+        }
+    }
 }
 
 struct ControlOffsets: Codable, Equatable {

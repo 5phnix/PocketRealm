@@ -48,9 +48,23 @@ struct RootTabView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
+            // Subtle bottom fade so scrolled cards soften cleanly behind the floating pill
+            LinearGradient(
+                colors: [
+                    Color.clear,
+                    Color(red: 0.04, green: 0.045, blue: 0.07).opacity(0.85),
+                    Color(red: 0.04, green: 0.045, blue: 0.07)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 110)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+
             // Concept 2 floating Liquid Glass pill tab bar
             floatingTabBar
-                .padding(.bottom, 12)
+                .padding(.bottom, 8)
         }
         .fullScreenCover(item: $store.activeGame) { game in
             GamePlayerView(game: game)
