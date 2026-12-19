@@ -1,0 +1,193 @@
+(function () {
+  "use strict";
+
+  function bridgeSync(endpoint, payload) {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/__fs/" + endpoint, false);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.send(JSON.stringify(payload));
+    if (xhr.status >= 400) {
+      throw new Error("FS bridge error (" + endpoint + "): " + xhr.status);
+    }
+    return JSON.parse(xhr.responseText || "{}");
+  }
+
+  function bytesToBase64(bytes) {
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  const fsShim = {
+    existsSync(p) {
+      try {
+        return !!bridgeSync("existsSync", { path: String(p) }).exists;
+      } catch (_) {
+        return false;
+      }
+    },
+    readFileSync(p, encoding) {
+      const res = bridgeSync("readFileSync", { path: String(p) });
+      const bytes = base64ToBytes(res.data || "");
+      const enc = typeof encoding === "string" ? encoding.toLowerCase() : (encoding && encoding.encoding ? String(encoding.encoding).toLowerCase() : null);
+      if (enc === "utf8" || enc === "utf-8") {
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+      return bytes;
+    },
+    writeFileSync(p, data) {
+      let bytes;
+      if (typeof data === "string") {
+        bytes = new TextEncoder().encode(data);
+      } else if (data instanceof ArrayBuffer) {
+        bytes = new Uint8Array(data);
+      } else if (ArrayBuffer.isView(data)) {
+        bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+      } else {
+        bytes = new TextEncoder().encode(String(data));
+      }
+      bridgeSync("writeFileSync", { path: String(p), data: bytesToBase64(bytes) });
+    },
+    mkdirSync(p) {
+      try {
+        bridgeSync("mkdirSync", { path: String(p) });
+      } catch (_) {}
+    },
+    unlinkSync(p) {
+      try {
+        bridgeSync("unlinkSync", { path: String(p) });
+      } catch (_) {}
+    },
+    readdirSync(p) {
+      try {
+        return bridgeSync("readdirSync", { path: String(p) }).entries || [];
+      } catch (_) {
+        return [];
+      }
+    },
+    statSync(p) {
+      return {
+        isDirectory: () => false,
+        isFile: () => fsShim.existsSync(p)
+      };
+    }
+  };
+
+  const pathShim = {
+    sep: "/",
+    join(...args) {
+      return args.filter(Boolean).join("/").replace(/\/+/g, "/");
+    },
+    resolve(...args) {
+      return pathShim.join(...args);
+    },
+    dirname(p) {
+      const parts = String(p).split("/");
+      parts.pop();
+      return parts.join("/") || ".";
+    },
+    basename(p, ext) {
+      let base = String(p).split("/").pop() || "";
+      if (ext && base.endsWith(ext)) {
+        base = base.slice(0, -ext.length);
+      }
+      return base;
+    },
+    extname(p) {
+      const base = pathShim.basename(p);
+      const idx = base.lastIndexOf(".");
+      return idx > 0 ? base.slice(idx) : "";
+    }
+  };
+
+  if (typeof window.process === "undefined") {
+    window.process = {
+      mainModule: { filename: "/index.html" },
+      platform: "darwin",
+      arch: "arm64",
+      versions: { node: "16.0.0", nw: "0.50.0" },
+      cwd: () => "/",
+      env: {}
+    };
+  }
+
+  if (typeof window.nw === "undefined") {
+    window.nw = {
+      App: { manifest: {}, argv: [] },
+      Window: {
+        get: () => ({
+          showDevTools() {},
+          focus() {},
+          close() {},
+          on() {},
+          maximize() {},
+          enterFullscreen() {},
+          leaveFullscreen() {},
+          isFullscreen: true
+        })
+      }
+    };
+  }
+
+  const origRequire = window.require;
+  window.require = function (name) {
+    if (name === "fs") return fsShim;
+    if (name === "path") return pathShim;
+    if (name === "nw.gui") return window.nw;
+    if (name === "os") {
+      return {
+        platform: () => "darwin",
+        homedir: () => "/",
+        tmpdir: () => "/tmp"
+      };
+    }
+    if (typeof origRequire === "function") return origRequire(name);
+    throw new Error("ZRpg Play: Unsupported Node module '" + name + "'");
+  };
+
+  // Native virtual gamepad dispatcher (fixes WebKit zeroing keyCode/which)
+  window.__zrpgDispatchKey = function (type, keyCode, key, code) {
+    const ev = new KeyboardEvent(type, {
+      key: key || "",
+      code: code || "",
+      bubbles: true,
+      cancelable: true
+    });
+    Object.defineProperty(ev, "keyCode", { get: () => keyCode });
+    Object.defineProperty(ev, "which", { get: () => keyCode });
+    document.dispatchEvent(ev);
+    window.dispatchEvent(ev);
+  };
+
+  // Keep canvas crisp and prevent accidental text selection / callouts
+  window.addEventListener("DOMContentLoaded", function () {
+    const style = document.createElement("style");
+    style.textContent = [
+      "html, body { margin: 0; padding: 0; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }",
+      "canvas { -webkit-tap-highlight-color: transparent; }"
+    ].join("\n");
+    document.head.appendChild(style);
+  });
+
+  // Unlock WebAudio cleanly on first user gesture on iOS
+  function unlockAudio() {
+    try {
+      const ctx = window.WebAudio && window.WebAudio._context;
+      if (ctx && ctx.state === "suspended") ctx.resume();
+    } catch (_) {}
+  }
+  window.addEventListener("touchstart", unlockAudio, { passive: true });
+  window.addEventListener("pointerdown", unlockAudio, { passive: true });
+})();

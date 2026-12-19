@@ -1,0 +1,308 @@
+import SwiftUI
+
+struct GamePlayerView: View {
+    @EnvironmentObject private var store: AppStore
+    let game: GameEntry
+
+    @StateObject private var webController = GameWebController()
+    @State private var server: LocalGameServer?
+    @State private var gameURL: URL?
+    @State private var serverError: String?
+
+    @State private var showPauseMenu = false
+    @State private var isEditingLayout = false
+
+    var body: some View {
+        GeometryReader { geo in
+            let isLandscape = geo.size.width > geo.size.height
+
+            ZStack {
+                Color.black.ignoresSafeArea()
+
+                if let gameURL {
+                    if store.controlConfig.style == .dockedDeck && !isLandscape {
+                        // Portrait Docked Deck: crisp unobstructed game above tactile deck
+                        VStack(spacing: 0) {
+                            GameWebView(url: gameURL, controller: webController)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                            VirtualGamepadView(
+                                config: $store.controlConfig,
+                                isLandscape: false,
+                                isEditingLayout: isEditingLayout,
+                                onKey: webController.sendKey
+                            )
+                        }
+                    } else {
+                        // Fullscreen Rotatable (Portrait or Landscape) with Floating Glass Controls
+                        ZStack {
+                            GameWebView(url: gameURL, controller: webController)
+                                .ignoresSafeArea()
+
+                            VirtualGamepadView(
+                                config: $store.controlConfig,
+                                isLandscape: isLandscape,
+                                isEditingLayout: isEditingLayout,
+                                onKey: webController.sendKey
+                            )
+                        }
+                    }
+                } else if let serverError {
+                    VStack(spacing: 12) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.largeTitle)
+                            .foregroundStyle(.orange)
+                        Text("Failed to launch game")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                        Text(serverError)
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.7))
+                            .multilineTextAlignment(.center)
+                        Button("Return to Library") {
+                            store.closeActiveGame()
+                        }
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                        .background(Color.white, in: Capsule())
+                        .foregroundStyle(.black)
+                    }
+                    .padding()
+                } else {
+                    VStack(spacing: 12) {
+                        ProgressView().tint(.white)
+                        Text("Starting \(game.title)...")
+                            .font(.subheadline)
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
+                }
+
+                // Concept 2 Minimal Top-Right Pause Pill + Done Editing button
+                VStack {
+                    HStack {
+                        if isEditingLayout {
+                            Button {
+                                isEditingLayout = false
+                            } label: {
+                                Label("Done Editing", systemImage: "checkmark.circle.fill")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.black)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 8)
+                                    .background(Color.cyan, in: Capsule())
+                            }
+                        }
+
+                        Spacer()
+
+                        Button {
+                            withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                                showPauseMenu.toggle()
+                            }
+                        } label: {
+                            Image(systemName: showPauseMenu ? "xmark" : "pause.fill")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 44, height: 32)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 0.8))
+                        }
+                    }
+                    .padding(.horizontal, isLandscape ? 20 : 16)
+                    .padding(.top, isLandscape ? 12 : 8)
+
+                    Spacer()
+                }
+
+                // Live Pause & Control Customization Overlay
+                if showPauseMenu {
+                    pauseMenuOverlay
+                }
+            }
+        }
+        .statusBarHidden(true)
+        .onAppear(perform: startServer)
+        .onDisappear(perform: stopServer)
+    }
+
+    private var pauseMenuOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.55)
+                .ignoresSafeArea()
+                .onTapGesture { showPauseMenu = false }
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(game.title)
+                                .font(.headline.weight(.bold))
+                                .foregroundStyle(.white)
+                            Text(game.engine.displayName)
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.65))
+                        }
+                        Spacer()
+                        Button {
+                            showPauseMenu = false
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.title3)
+                                .foregroundStyle(.white.opacity(0.75))
+                        }
+                    }
+
+                    // Rotation Selector (Live!)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Rotation")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.7))
+                        Picker("Rotation", selection: $store.controlConfig.orientationMode) {
+                            ForEach(OrientationMode.allCases) { mode in
+                                Text(mode.rawValue).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .onChange(of: store.controlConfig.orientationMode) { newMode in
+                            AppDelegate.applyOrientation(newMode)
+                        }
+                    }
+
+                    // Control Style Selector
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Control Style")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.7))
+                        Picker("Style", selection: $store.controlConfig.style) {
+                            ForEach(ControlStyle.allCases) { style in
+                                Text(style.rawValue).tag(style)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+
+                    // D-Pad vs Analog Stick
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Direction Input")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.7))
+                        Picker("Directional", selection: $store.controlConfig.directionalStyle) {
+                            ForEach(DirectionalStyle.allCases) { dir in
+                                Text(dir.rawValue).tag(dir)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+
+                    // Opacity & Scale
+                    VStack(spacing: 8) {
+                        HStack {
+                            Text("Opacity").font(.caption)
+                            Spacer()
+                            Text("\(Int(store.controlConfig.opacity * 100))%").font(.caption.monospacedDigit())
+                        }
+                        .foregroundStyle(.white.opacity(0.85))
+                        Slider(value: $store.controlConfig.opacity, in: 0.2...1.0)
+
+                        HStack {
+                            Text("Size").font(.caption)
+                            Spacer()
+                            Text(String(format: "%.1fx", store.controlConfig.scale)).font(.caption.monospacedDigit())
+                        }
+                        .foregroundStyle(.white.opacity(0.85))
+                        Slider(value: $store.controlConfig.scale, in: 0.7...1.4)
+                    }
+
+                    Toggle("Haptics", isOn: $store.controlConfig.hapticsEnabled)
+                        .font(.subheadline)
+                        .foregroundStyle(.white)
+                    Toggle("Extra Keys (Menu / Shift / F5)", isOn: $store.controlConfig.showExtraKeys)
+                        .font(.subheadline)
+                        .foregroundStyle(.white)
+
+                    // Drag / Reset Actions
+                    HStack(spacing: 10) {
+                        if store.controlConfig.style == .glassFloat {
+                            Button {
+                                isEditingLayout = true
+                                showPauseMenu = false
+                            } label: {
+                                Label("Move Controls", systemImage: "hand.draw")
+                                    .font(.caption.weight(.semibold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 10)
+                                    .background(Color.cyan.opacity(0.25), in: RoundedRectangle(cornerRadius: 12))
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.6), lineWidth: 0.8))
+                                    .foregroundStyle(.white)
+                            }
+                        }
+
+                        Button {
+                            store.controlConfig.resetOffsets()
+                        } label: {
+                            Label("Reset Pos", systemImage: "arrow.counterclockwise")
+                                .font(.caption.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                .foregroundStyle(.white)
+                        }
+                    }
+
+                    HStack(spacing: 10) {
+                        Button {
+                            webController.reload()
+                            showPauseMenu = false
+                        } label: {
+                            Label("Reload", systemImage: "arrow.clockwise")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 11)
+                                .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+                                .foregroundStyle(.white)
+                        }
+
+                        Button {
+                            stopServer()
+                            store.closeActiveGame()
+                        } label: {
+                            Label("Exit Game", systemImage: "rectangle.portrait.and.arrow.right")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 11)
+                                .background(Color.red.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
+                                .foregroundStyle(.white)
+                        }
+                    }
+                }
+                .padding(20)
+            }
+            .frame(maxWidth: 390, maxHeight: 540)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Color.white.opacity(0.22), lineWidth: 0.9))
+            .padding(20)
+            .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
+        }
+    }
+
+    private func startServer() {
+        let root = store.gameRootURL(for: game)
+        let saves = store.saveRootURL(for: game)
+        let srv = LocalGameServer(gameRoot: root, saveRoot: saves)
+        self.server = srv
+        srv.start { result in
+            switch result {
+            case .success(let port):
+                self.gameURL = URL(string: "http://127.0.0.1:\(port)/index.html")
+            case .failure(let error):
+                self.serverError = error.localizedDescription
+            }
+        }
+    }
+
+    private func stopServer() {
+        server?.stop()
+        server = nil
+        gameURL = nil
+    }
+}

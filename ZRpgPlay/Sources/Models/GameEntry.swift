@@ -1,0 +1,63 @@
+import Foundation
+import SwiftUI
+
+enum GameEngine: String, Codable, CaseIterable, Identifiable {
+    case rpgMakerMZ = "MZ"
+    case rpgMakerMV = "MV"
+    case html5 = "HTML5"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .rpgMakerMZ: return "RPG Maker MZ"
+        case .rpgMakerMV: return "RPG Maker MV"
+        case .html5: return "HTML5 Web"
+        }
+    }
+
+    var badgeColor: Color {
+        switch self {
+        case .rpgMakerMZ: return Color(red: 0.48, green: 0.45, blue: 0.98)
+        case .rpgMakerMV: return Color(red: 0.19, green: 0.78, blue: 0.62)
+        case .html5: return Color(red: 0.95, green: 0.62, blue: 0.25)
+        }
+    }
+}
+
+struct GameEntry: Identifiable, Codable, Equatable {
+    let id: UUID
+    var title: String
+    var engine: GameEngine
+    var relativeFolderPath: String
+    var coverGradientHex: [String]
+    var addedAt: Date
+    var lastPlayedAt: Date?
+
+    var gradientColors: [Color] {
+        coverGradientHex.compactMap { Color(hex: $0) }
+    }
+
+    static func randomPaletteHex() -> [String] {
+        let palettes: [[String]] = [
+            ["#4338CA", "#7E22CE", "#0F172A"],
+            ["#0F766E", "#14B8A6", "#0B192C"],
+            ["#BE123C", "#9333EA", "#18181B"],
+            ["#B45309", "#EA580C", "#1C1917"],
+            ["#1D4ED8", "#0284C7", "#0C1222"]
+        ]
+        return palettes.randomElement() ?? palettes[0]
+    }
+}
+
+extension Color {
+    init?(hex: String) {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        guard Scanner(string: cleaned).scanHexInt64(&int), cleaned.count == 6 else { return nil }
+        let r = Double((int >> 16) & 0xFF) / 255.0
+        let g = Double((int >> 8) & 0xFF) / 255.0
+        let b = Double(int & 0xFF) / 255.0
+        self.init(red: r, green: g, blue: b)
+    }
+}

@@ -1,0 +1,442 @@
+import SwiftUI
+import UIKit
+
+struct VirtualGamepadView: View {
+    @Binding var config: ControlConfig
+    let isLandscape: Bool
+    let isEditingLayout: Bool
+    let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
+
+    @State private var dpadDragStart: CGSize = .zero
+    @State private var actionsDragStart: CGSize = .zero
+
+    private var currentOffsets: ControlOffsets {
+        isLandscape ? config.landscapeOffsets : config.portraitOffsets
+    }
+
+    private func updateDpadOffset(_ value: CGSize) {
+        if isLandscape {
+            config.landscapeOffsets.dpadOffset = value
+        } else {
+            config.portraitOffsets.dpadOffset = value
+        }
+    }
+
+    private func updateActionsOffset(_ value: CGSize) {
+        if isLandscape {
+            config.landscapeOffsets.actionsOffset = value
+        } else {
+            config.portraitOffsets.actionsOffset = value
+        }
+    }
+
+    var body: some View {
+        switch config.style {
+        case .touchOnly:
+            EmptyView()
+        case .glassFloat:
+            floatingOverlay
+        case .dockedDeck:
+            dockedDeck
+        }
+    }
+
+    private var floatingOverlay: some View {
+        ZStack {
+            // Left: D-Pad or Analog Stick
+            VStack {
+                Spacer()
+                HStack {
+                    directionalControl
+                        .scaleEffect(config.scale)
+                        .opacity(isEditingLayout ? 1.0 : config.opacity)
+                        .overlay(editBorder("Drag D-Pad", active: isEditingLayout))
+                        .offset(currentOffsets.dpadOffset)
+                        .gesture(isEditingLayout ? dpadDragGesture : nil)
+                        .padding(.leading, isLandscape ? 28 : 22)
+                        .padding(.bottom, isLandscape ? 24 : 38)
+                    Spacer()
+                }
+            }
+
+            // Right: A / B (+ optional Menu / Shift / F5)
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    actionCluster
+                        .scaleEffect(config.scale)
+                        .opacity(isEditingLayout ? 1.0 : config.opacity)
+                        .overlay(editBorder("Drag Buttons", active: isEditingLayout))
+                        .offset(currentOffsets.actionsOffset)
+                        .gesture(isEditingLayout ? actionsDragGesture : nil)
+                        .padding(.trailing, isLandscape ? 28 : 22)
+                        .padding(.bottom, isLandscape ? 24 : 38)
+                }
+            }
+        }
+        .allowsHitTesting(true)
+    }
+
+    private var dockedDeck: some View {
+        Group {
+            if isLandscape {
+                HStack {
+                    directionalControl
+                        .scaleEffect(min(config.scale, 1.05))
+                        .padding(.horizontal, 12)
+                    Spacer()
+                    actionCluster
+                        .scaleEffect(min(config.scale, 1.05))
+                        .padding(.horizontal, 12)
+                }
+                .padding(.vertical, 12)
+            } else {
+                VStack(spacing: 14) {
+                    HStack(alignment: .center) {
+                        directionalControl
+                            .scaleEffect(config.scale)
+                        Spacer()
+                        actionCluster
+                            .scaleEffect(config.scale)
+                    }
+                    .padding(.horizontal, 26)
+
+                    if config.showExtraKeys {
+                        extraKeysRow
+                    }
+                }
+                .padding(.vertical, 22)
+                .frame(maxWidth: .infinity)
+                .background(Color(red: 0.08, green: 0.085, blue: 0.11))
+                .overlay(alignment: .top) {
+                    Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1)
+                }
+            }
+        }
+        .opacity(isEditingLayout ? 1.0 : max(0.35, config.opacity))
+    }
+
+    @ViewBuilder
+    private var directionalControl: some View {
+        if config.directionalStyle == .joystick {
+            AnalogStickControl(haptics: config.hapticsEnabled, onKey: onKey)
+        } else {
+            GlassDPadControl(haptics: config.hapticsEnabled, onKey: onKey)
+        }
+    }
+
+    private var actionCluster: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 16) {
+                GlassActionButton(label: "B", keyCode: 27, key: "Escape", code: "Escape", size: 54, haptics: config.hapticsEnabled, onKey: onKey)
+                    .offset(y: 14)
+                GlassActionButton(label: "A", keyCode: 13, key: "Enter", code: "Enter", size: 60, haptics: config.hapticsEnabled, onKey: onKey)
+                    .offset(y: -6)
+            }
+
+            if config.showExtraKeys && config.style == .glassFloat {
+                extraKeysRow
+                    .padding(.top, 4)
+            }
+        }
+    }
+
+    private var extraKeysRow: some View {
+        HStack(spacing: 10) {
+            GlassMiniPill(label: "MENU", keyCode: 88, key: "x", code: "KeyX", haptics: config.hapticsEnabled, onKey: onKey)
+            GlassMiniPill(label: "SHIFT", keyCode: 16, key: "Shift", code: "ShiftLeft", haptics: config.hapticsEnabled, onKey: onKey)
+            GlassMiniPill(label: "F5", keyCode: 116, key: "F5", code: "F5", haptics: config.hapticsEnabled, onKey: onKey)
+        }
+    }
+
+    private var dpadDragGesture: some Gesture {
+        DragGesture()
+            .onChanged { value in
+                updateDpadOffset(CGSize(
+                    width: dpadDragStart.width + value.translation.width,
+                    height: dpadDragStart.height + value.translation.height
+                ))
+            }
+            .onEnded { _ in
+                dpadDragStart = currentOffsets.dpadOffset
+            }
+    }
+
+    private var actionsDragGesture: some Gesture {
+        DragGesture()
+            .onChanged { value in
+                updateActionsOffset(CGSize(
+                    width: actionsDragStart.width + value.translation.width,
+                    height: actionsDragStart.height + value.translation.height
+                ))
+            }
+            .onEnded { _ in
+                actionsDragStart = currentOffsets.actionsOffset
+            }
+    }
+
+    @ViewBuilder
+    private func editBorder(_ title: String, active: Bool) -> some View {
+        if active {
+            RoundedRectangle(cornerRadius: 18)
+                .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                .foregroundStyle(Color.cyan)
+                .overlay(alignment: .top) {
+                    Text(title)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.cyan, in: Capsule())
+                        .offset(y: -14)
+                }
+        }
+    }
+}
+
+private struct GlassDPadControl: View {
+    let haptics: Bool
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var activeDirections: Set<String> = []
+    private let generator = UIImpactFeedbackGenerator(style: .light)
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(.ultraThinMaterial)
+                .frame(width: 132, height: 132)
+                .overlay(Circle().stroke(Color.white.opacity(0.22), lineWidth: 1))
+                .shadow(color: .black.opacity(0.4), radius: 14, y: 6)
+
+            // Cross arm visuals
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.white.opacity(0.14))
+                .frame(width: 38, height: 108)
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.white.opacity(0.14))
+                .frame(width: 108, height: 38)
+
+            // Arrow glyphs
+            VStack {
+                Image(systemName: "arrowtriangle.up.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(activeDirections.contains("up") ? Color.white : Color.white.opacity(0.65))
+                Spacer()
+                Image(systemName: "arrowtriangle.down.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(activeDirections.contains("down") ? Color.white : Color.white.opacity(0.65))
+            }
+            .frame(height: 92)
+
+            HStack {
+                Image(systemName: "arrowtriangle.left.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(activeDirections.contains("left") ? Color.white : Color.white.opacity(0.65))
+                Spacer()
+                Image(systemName: "arrowtriangle.right.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(activeDirections.contains("right") ? Color.white : Color.white.opacity(0.65))
+            }
+            .frame(width: 92)
+        }
+        .contentShape(Circle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    let dx = value.location.x - 66
+                    let dy = value.location.y - 66
+                    let threshold: CGFloat = 18
+                    var next = Set<String>()
+                    if dx < -threshold { next.insert("left") }
+                    if dx > threshold { next.insert("right") }
+                    if dy < -threshold { next.insert("up") }
+                    if dy > threshold { next.insert("down") }
+                    applyDirections(next)
+                }
+                .onEnded { _ in
+                    applyDirections([])
+                }
+        )
+    }
+
+    private func applyDirections(_ next: Set<String>) {
+        if next == activeDirections { return }
+        let added = next.subtracting(activeDirections)
+        let removed = activeDirections.subtracting(next)
+
+        if haptics && !added.isEmpty {
+            generator.impactOccurred()
+        }
+
+        for dir in removed { send(dir, down: false) }
+        for dir in added { send(dir, down: true) }
+        activeDirections = next
+    }
+
+    private func send(_ dir: String, down: Bool) {
+        switch dir {
+        case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
+        case "down": onKey(down, 40, "ArrowDown", "ArrowDown")
+        case "left": onKey(down, 37, "ArrowLeft", "ArrowLeft")
+        case "right": onKey(down, 39, "ArrowRight", "ArrowRight")
+        default: break
+        }
+    }
+}
+
+private struct AnalogStickControl: View {
+    let haptics: Bool
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var knobOffset: CGSize = .zero
+    @State private var activeDirections: Set<String> = []
+    private let generator = UIImpactFeedbackGenerator(style: .light)
+    private let maxRadius: CGFloat = 40
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(.ultraThinMaterial)
+                .frame(width: 132, height: 132)
+                .overlay(Circle().stroke(Color.white.opacity(0.22), lineWidth: 1))
+
+            Circle()
+                .fill(Color.white.opacity(0.26))
+                .frame(width: 54, height: 54)
+                .overlay(Circle().stroke(Color.white.opacity(0.45), lineWidth: 1))
+                .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
+                .offset(knobOffset)
+        }
+        .contentShape(Circle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    let dx = value.location.x - 66
+                    let dy = value.location.y - 66
+                    let dist = sqrt(dx * dx + dy * dy)
+                    let clamped = min(dist, maxRadius)
+                    let angle = atan2(dy, dx)
+                    knobOffset = CGSize(width: cos(angle) * clamped, height: sin(angle) * clamped)
+
+                    var next = Set<String>()
+                    if dx < -18 { next.insert("left") }
+                    if dx > 18 { next.insert("right") }
+                    if dy < -18 { next.insert("up") }
+                    if dy > 18 { next.insert("down") }
+                    applyDirections(next)
+                }
+                .onEnded { _ in
+                    withAnimation(.spring(response: 0.2, dampingFraction: 0.7)) {
+                        knobOffset = .zero
+                    }
+                    applyDirections([])
+                }
+        )
+    }
+
+    private func applyDirections(_ next: Set<String>) {
+        if next == activeDirections { return }
+        let added = next.subtracting(activeDirections)
+        let removed = activeDirections.subtracting(next)
+        if haptics && !added.isEmpty { generator.impactOccurred() }
+
+        for dir in removed { send(dir, down: false) }
+        for dir in added { send(dir, down: true) }
+        activeDirections = next
+    }
+
+    private func send(_ dir: String, down: Bool) {
+        switch dir {
+        case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
+        case "down": onKey(down, 40, "ArrowDown", "ArrowDown")
+        case "left": onKey(down, 37, "ArrowLeft", "ArrowLeft")
+        case "right": onKey(down, 39, "ArrowRight", "ArrowRight")
+        default: break
+        }
+    }
+}
+
+private struct GlassActionButton: View {
+    let label: String
+    let keyCode: Int
+    let key: String
+    let code: String
+    let size: CGFloat
+    let haptics: Bool
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var isPressed = false
+    private let generator = UIImpactFeedbackGenerator(style: .medium)
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(.ultraThinMaterial)
+                .frame(width: size, height: size)
+                .overlay(
+                    Circle()
+                        .fill(isPressed ? Color.white.opacity(0.28) : Color.white.opacity(0.06))
+                )
+                .overlay(Circle().stroke(Color.white.opacity(isPressed ? 0.65 : 0.28), lineWidth: 1))
+                .shadow(color: .black.opacity(0.4), radius: 12, y: 5)
+
+            Text(label)
+                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+        }
+        .scaleEffect(isPressed ? 0.92 : 1.0)
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    if !isPressed {
+                        isPressed = true
+                        if haptics { generator.impactOccurred() }
+                        onKey(true, keyCode, key, code)
+                    }
+                }
+                .onEnded { _ in
+                    isPressed = false
+                    onKey(false, keyCode, key, code)
+                }
+        )
+    }
+}
+
+private struct GlassMiniPill: View {
+    let label: String
+    let keyCode: Int
+    let key: String
+    let code: String
+    let haptics: Bool
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var isPressed = false
+    private let generator = UIImpactFeedbackGenerator(style: .light)
+
+    var body: some View {
+        Text(label)
+            .font(.system(size: 10, weight: .bold, design: .rounded))
+            .foregroundStyle(.white.opacity(0.92))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(Capsule().stroke(Color.white.opacity(isPressed ? 0.65 : 0.22), lineWidth: 0.8))
+            .scaleEffect(isPressed ? 0.92 : 1.0)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        if !isPressed {
+                            isPressed = true
+                            if haptics { generator.impactOccurred() }
+                            onKey(true, keyCode, key, code)
+                        }
+                    }
+                    .onEnded { _ in
+                        isPressed = false
+                        onKey(false, keyCode, key, code)
+                    }
+            )
+    }
+}
