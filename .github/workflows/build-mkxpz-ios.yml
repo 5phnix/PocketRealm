@@ -211,9 +211,35 @@ jobs:
 
       - name: Clone & probe mkxp-z Meson cross-compile for iOS arm64
         run: |
+          # Ensure pkg-config finds our cross-compiled iOS static MRI Ruby 3.3
+          RUBY_ARCH_DIR="$(basename "$(ls -d "$IOS_PREFIX/include/ruby-3.3.0/"arm64-darwin* | head -n 1)")"
+          mkdir -p "$IOS_PREFIX/lib/pkgconfig"
+          cat > "$IOS_PREFIX/lib/pkgconfig/ruby-3.3.pc" << EOF
+          prefix=$IOS_PREFIX
+          exec_prefix=\${prefix}
+          libdir=\${exec_prefix}/lib
+          includedir=\${prefix}/include/ruby-3.3.0
+          rubyarchdir=\${includedir}/$RUBY_ARCH_DIR
+
+          Name: Ruby
+          Description: MRI Ruby 3.3 static library for iOS arm64
+          Version: 3.3.6
+          Libs: -L\${libdir} -lruby.3.3-static -lz
+          Cflags: -I\${includedir} -I\${rubyarchdir}
+          EOF
+
           git clone --depth 1 https://github.com/mkxp-z/mkxp-z.git /tmp/mkxp-z
-          echo "=== mkxp-z meson options ==="
-          cat /tmp/mkxp-z/meson_options.txt || true
+          echo "=== mkxp-z meson.build appleframeworks section ==="
+          grep -n -C 8 "appleframeworks" /tmp/mkxp-z/meson.build || true
+          # Replace macOS-only frameworks with iOS equivalents in meson.build
+          python3 -c "
+          p = '/tmp/mkxp-z/meson.build'
+          s = open(p).read()
+          for old, new in [(\"'AppKit'\", \"'UIKit'\"), (\"'Cocoa'\", \"'UIKit'\"), (\"'Carbon'\", \"'Foundation'\")]:
+              s = s.replace(old, new)
+          open(p, 'w').write(s)
+          "
+
           sed -e "s|/opt/ios-deps|$IOS_PREFIX|g" "$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" > /tmp/meson-ios-mkxpz.ini
           export PKG_CONFIG_PATH="$IOS_PREFIX/lib/pkgconfig:$IOS_PREFIX/share/pkgconfig"
           meson setup /tmp/mkxp-z/build /tmp/mkxp-z \
