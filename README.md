@@ -1,6 +1,6 @@
 # PocketRealm (iOS)
 
-Formerly **ZRpg Play**.
+Formerly **ZRpg Play**. Join our Discord community: https://discord.gg/BgtqebFu7q
 
 A JoiPlay-inspired **RPG Maker MV / MZ & HTML5** game runner for iOS with a **Liquid Glass** UI, **full Portrait & Landscape rotation**, and **live customizable controls**.
 

@@ -137,6 +137,15 @@ struct SettingsView: View {
 
                 // About Section
                 settingsGroup(title: "About") {
+                    if let discordURL = URL(string: "https://discord.gg/BgtqebFu7q") {
+                        Link(destination: discordURL) {
+                            settingsRow(icon: "bubble.left.and.bubble.right.fill", iconColor: Color(red: 0.345, green: 0.396, blue: 0.949), title: "Join Discord", subtitle: "Updates, help & game testing")
+                        }
+                        .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                        Divider().background(Color.white.opacity(0.08))
+                    }
+
                     Button {
                         showAboutSheet = true
                     } label: {

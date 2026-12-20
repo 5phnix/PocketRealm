@@ -7,6 +7,7 @@ All notable changes to **ZRpg Play** are documented in this file.
   - Renamed app display name (`CFBundleDisplayName` / `DISPLAY_NAME`) and bundle ID (`com.pocketrealm.app`).
   - Replaced **AppIcon.png** with a new 1024×1024 Liquid Glass **PocketRealm** portal-crystal emblem.
   - Updated **AnimatedSplashView**, **LibraryView**, **ImportView**, **SavesView**, **SettingsView**, **AboutView**, **OpenSourceLicensesView**, **WiFiUploadServer**, and **README.md** to **PocketRealm**.
+  - Renamed GitHub repository to **`5phnix/PocketRealm`** and added the **Discord Community** link (`https://discord.gg/BgtqebFu7q`) inside **About** and **Settings**.
   - Preserved internal storage keys (`zrpg.*`) so existing imported games, playtime, and saved cheats carry over seamlessly.
 
 ## v2.0.0-alpha8 (2026-12-20)

@@ -51,7 +51,7 @@ struct AboutView: View {
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
 
-                        if let repoURL = URL(string: "https://github.com/5phnix/ZRpg-Play") {
+                        if let repoURL = URL(string: "https://github.com/5phnix/PocketRealm") {
                             Link(destination: repoURL) {
                                 HStack {
                                     Image(systemName: "chevron.left.forwardslash.chevron.right")
@@ -67,6 +67,23 @@ struct AboutView: View {
                             }
                             .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
                             .padding(.top, 4)
+                        }
+
+                        if let discordURL = URL(string: "https://discord.gg/BgtqebFu7q") {
+                            Link(destination: discordURL) {
+                                HStack {
+                                    Image(systemName: "bubble.left.and.bubble.right.fill")
+                                    Text("Join Discord Community")
+                                    Spacer()
+                                    Image(systemName: "arrow.up.right")
+                                }
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(Color(red: 0.345, green: 0.396, blue: 0.949), in: RoundedRectangle(cornerRadius: 12))
+                            }
+                            .buttonStyle(GlowPressStyle(tint: Color(red: 0.345, green: 0.396, blue: 0.949)))
                         }
                     }
                     .padding(16)
