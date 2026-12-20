@@ -122,8 +122,8 @@ jobs:
           tar -xf /tmp/ruby.tar.xz -C /tmp
           cd /tmp/ruby-3.3.6
 
-          export CC="xcrun --sdk iphoneos clang"
-          export CXX="xcrun --sdk iphoneos clang++"
+          export CC="xcrun --sdk iphoneos clang -target arm64-apple-ios16.0"
+          export CXX="xcrun --sdk iphoneos clang++ -target arm64-apple-ios16.0"
           export AR="xcrun --sdk iphoneos ar"
           export RANLIB="xcrun --sdk iphoneos ranlib"
           export CFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -O2 -Wno-error=implicit-function-declaration"
@@ -146,6 +146,8 @@ jobs:
             --without-openssl \
             --without-psych \
             --without-fiddle \
+            ac_cv_header_sys_vnode_h=no \
+            ac_cv_func_getattrlistbulk=no \
             ac_cv_func_fork=no \
             ac_cv_func_vfork=no \
             ac_cv_func_daemon=no \
@@ -156,6 +158,9 @@ jobs:
             ac_cv_func_memcmp_working=yes \
             rb_cv_binary_elf=no \
             rb_cv_negative_time_t=yes
+
+          # Guard macOS-only sys/vnode.h include inside dir.c for iOS SDK
+          sed -i '' 's|# *include <sys/vnode.h>|/* sys/vnode.h not in iOS SDK */|' dir.c
 
           make -j"$(sysctl -n hw.ncpu)"
           mkdir -p "$IOS_PREFIX/lib" "$IOS_PREFIX/include/ruby-3.3.0"
