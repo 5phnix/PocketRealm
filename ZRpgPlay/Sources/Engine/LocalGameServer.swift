@@ -4,7 +4,8 @@ import UniformTypeIdentifiers
 
 final class LocalGameServer {
     private var listener: NWListener?
-    private let queue = DispatchQueue(label: "com.zrpgplay.server", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.zrpgplay.server", qos: .userInitiated, attributes: .concurrent)
+    var onLog: ((String) -> Void)?
 
     let gameRoot: URL
     let saveRoot: URL
@@ -164,9 +165,13 @@ final class LocalGameServer {
               var data = try? Data(contentsOf: target, options: .mappedIfSafe) else {
             // Optional missing layer/parallax PNGs should not crash indie RPG Maker MV games
             if trimmed.lowercased().hasPrefix("img/") && target.pathExtension.lowercased() == "png" {
+                let msg = "404 fallback PNG: \(trimmed)"
+                DispatchQueue.main.async { self.onLog?(msg) }
                 send(status: "200 OK", mime: "image/png", data: Self.transparentPixelPNG, connection: connection)
                 return
             }
+            let msg = "404 Not Found: \(trimmed)"
+            DispatchQueue.main.async { self.onLog?(msg) }
             send(status: "404 Not Found", mime: "text/plain", data: Data("Not Found".utf8), connection: connection)
             return
         }

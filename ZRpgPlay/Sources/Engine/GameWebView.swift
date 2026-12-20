@@ -3,6 +3,7 @@ import WebKit
 
 final class GameWebController: ObservableObject {
     weak var webView: WKWebView?
+    var onLog: ((String) -> Void)?
 
     func sendKey(down: Bool, keyCode: Int, key: String, code: String = "") {
         let eventType = down ? "keydown" : "keyup"
@@ -44,11 +45,29 @@ struct GameWebView: UIViewRepresentable {
     let url: URL
     let controller: GameWebController
 
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onLog: { [weak controller] msg in
+            controller?.onLog?(msg)
+        })
+    }
+
+    final class Coordinator: NSObject, WKScriptMessageHandler {
+        let onLog: (String) -> Void
+        init(onLog: @escaping (String) -> Void) { self.onLog = onLog }
+
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "zrpgLog", let text = message.body as? String {
+                onLog(text)
+            }
+        }
+    }
+
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        config.userContentController.add(context.coordinator, name: "zrpgLog")
 
         if let shimURL = Bundle.main.url(forResource: "nw_shim", withExtension: "js"),
            let shimSource = try? String(contentsOf: shimURL, encoding: .utf8) {

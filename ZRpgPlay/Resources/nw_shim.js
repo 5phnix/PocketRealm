@@ -1,6 +1,30 @@
 (function () {
   "use strict";
 
+  // Forward JS errors/warnings to native iOS Debug Console
+  function sendLog(level, msg) {
+    try {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.zrpgLog) {
+        window.webkit.messageHandlers.zrpgLog.postMessage("[" + level + "] " + String(msg));
+      }
+    } catch (_) {}
+  }
+
+  window.addEventListener("error", function (e) {
+    sendLog("ERR", (e.message || "Error") + " @ " + (e.filename || "") + ":" + (e.lineno || 0));
+  });
+
+  window.addEventListener("unhandledrejection", function (e) {
+    const r = e.reason;
+    sendLog("REJ", r && r.stack ? r.stack : String(r));
+  });
+
+  const origConsoleError = console.error.bind(console);
+  console.error = function (...args) {
+    sendLog("CON.ERR", args.map(String).join(" "));
+    origConsoleError(...args);
+  };
+
   function bridgeSync(endpoint, payload) {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/__fs/" + endpoint, false);

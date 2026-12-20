@@ -13,6 +13,8 @@ struct GamePlayerView: View {
 
     @State private var showPauseMenu = false
     @State private var showQuickKeyboard = false
+    @State private var showDebugLog = false
+    @State private var debugLogs: [String] = []
     @State private var isEditingLayout = false
     @State private var isMuted = false
     @State private var isSkipping = false
@@ -160,6 +162,46 @@ struct GamePlayerView: View {
                     Spacer()
                 }
 
+                if showDebugLog {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Debug Log (\(debugLogs.count))")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.yellow)
+                            Spacer()
+                            Button("Clear") { debugLogs.removeAll() }
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.75))
+                            Button { showDebugLog = false } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.75))
+                            }
+                        }
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 3) {
+                                if debugLogs.isEmpty {
+                                    Text("No errors or 404s captured yet.")
+                                        .font(.caption2.monospaced())
+                                        .foregroundStyle(.white.opacity(0.55))
+                                } else {
+                                    ForEach(Array(debugLogs.enumerated()), id: \.offset) { _, line in
+                                        Text(line)
+                                            .font(.system(size: 10, design: .monospaced))
+                                            .foregroundStyle(line.contains("ERR") || line.contains("404") ? Color.red : Color.yellow)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                    }
+                                }
+                            }
+                        }
+                        .frame(maxHeight: 160)
+                    }
+                    .padding(12)
+                    .background(Color.black.opacity(0.88), in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.yellow.opacity(0.35), lineWidth: 0.8))
+                    .padding(14)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .padding(.top, 44)
+                }
+
                 if showQuickKeyboard && !showPauseMenu {
                     VStack {
                         Spacer()
@@ -193,6 +235,7 @@ struct GamePlayerView: View {
         .statusBarHidden(true)
         .onAppear {
             useCustomForThisGame = store.games.first(where: { $0.id == game.id })?.useCustomConfig ?? false
+            webController.onLog = { msg in appendLog(msg) }
             hardwareController.onKey = handleKey
             hardwareController.start()
             startServer()
@@ -202,6 +245,13 @@ struct GamePlayerView: View {
             fadeWorkItem?.cancel()
             hardwareController.stop()
             stopServer()
+        }
+    }
+
+    private func appendLog(_ msg: String) {
+        DispatchQueue.main.async {
+            if debugLogs.count > 80 { debugLogs.removeFirst() }
+            debugLogs.append(msg)
         }
     }
 
@@ -298,6 +348,17 @@ struct GamePlayerView: View {
                                 .font(.caption.weight(.semibold))
                                 .frame(width: 40, height: 34)
                                 .background(showQuickKeyboard ? Color.cyan.opacity(0.45) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                .foregroundStyle(.white)
+                        }
+
+                        Button {
+                            showDebugLog.toggle()
+                            showPauseMenu = false
+                        } label: {
+                            Image(systemName: "ladybug.fill")
+                                .font(.caption.weight(.semibold))
+                                .frame(width: 40, height: 34)
+                                .background(showDebugLog ? Color.yellow.opacity(0.4) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
 
@@ -461,6 +522,7 @@ struct GamePlayerView: View {
         let root = store.gameRootURL(for: game)
         let saves = store.saveRootURL(for: game)
         let srv = LocalGameServer(gameRoot: root, saveRoot: saves)
+        srv.onLog = { msg in appendLog(msg) }
         self.server = srv
         srv.start { result in
             switch result {
