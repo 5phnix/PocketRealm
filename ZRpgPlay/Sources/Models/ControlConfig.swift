@@ -34,6 +34,15 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         default: return true
         }
     }
+
+    static func recommended(for engine: GameEngine) -> ControlStyle {
+        switch engine {
+        case .renpy: return .zenGlass
+        case .rpgMakerMZ, .rpgMakerMV, .rpgMakerXP: return .crystalEdge
+        case .flash: return .glassFloat
+        case .html5: return .glassFloat
+        }
+    }
 }
 
 enum DirectionalStyle: String, Codable, CaseIterable, Identifiable {
@@ -93,6 +102,7 @@ struct ControlConfig: Codable, Equatable {
     var showExtraKeys: Bool = true
     var autoFadeControls: Bool = false
     var hideOnController: Bool = true
+    var autoLayoutByEngine: Bool = true
     var buttonMappings: [GamepadMapping] = GamepadMapping.defaultMappings
 
     // Saved independently so rotating keeps each layout clean
@@ -112,6 +122,7 @@ struct ControlConfig: Codable, Equatable {
         showExtraKeys = try c.decodeIfPresent(Bool.self, forKey: .showExtraKeys) ?? true
         autoFadeControls = try c.decodeIfPresent(Bool.self, forKey: .autoFadeControls) ?? false
         hideOnController = try c.decodeIfPresent(Bool.self, forKey: .hideOnController) ?? true
+        autoLayoutByEngine = try c.decodeIfPresent(Bool.self, forKey: .autoLayoutByEngine) ?? true
         buttonMappings = try c.decodeIfPresent([GamepadMapping].self, forKey: .buttonMappings) ?? GamepadMapping.defaultMappings
         portraitOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .portraitOffsets) ?? ControlOffsets()
         landscapeOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .landscapeOffsets) ?? ControlOffsets()

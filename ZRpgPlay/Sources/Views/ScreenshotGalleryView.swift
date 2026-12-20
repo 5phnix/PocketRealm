@@ -1,0 +1,120 @@
+import SwiftUI
+import UIKit
+
+enum ScreenshotStore {
+    static func directory(for gameID: UUID) -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        return docs
+            .appendingPathComponent("PocketRealm", isDirectory: true)
+            .appendingPathComponent("Screenshots", isDirectory: true)
+            .appendingPathComponent(gameID.uuidString, isDirectory: true)
+    }
+
+    @discardableResult
+    static func save(_ image: UIImage, for gameID: UUID) -> URL? {
+        let dir = directory(for: gameID)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let stamp = Int(Date().timeIntervalSince1970)
+        let fileURL = dir.appendingPathComponent("shot_\(stamp).png")
+        guard let data = image.pngData() else { return nil }
+        do {
+            try data.write(to: fileURL, options: .atomic)
+            return fileURL
+        } catch {
+            return nil
+        }
+    }
+
+    static func list(for gameID: UUID) -> [URL] {
+        let dir = directory(for: gameID)
+        guard let items = try? FileManager.default.contentsOfDirectory(
+            at: dir,
+            includingPropertiesForKeys: [.creationDateKey],
+            options: .skipsHiddenFiles
+        ) else { return [] }
+        return items
+            .filter { $0.pathExtension.lowercased() == "png" }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }
+    }
+}
+
+struct ScreenshotGalleryView: View {
+    let game: GameEntry
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var shots: [URL] = []
+
+    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if shots.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "photo.on.rectangle.angled")
+                            .font(.system(size: 42))
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        Text("No Screenshots Yet")
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                        Text("Tap Screenshot in the pause menu while playing to save moments here.")
+                            .font(.caption)
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 36)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ScrollView {
+                        LazyVGrid(columns: columns, spacing: 12) {
+                            ForEach(shots, id: \.self) { url in
+                                if let uiImage = UIImage(contentsOfFile: url.path) {
+                                    VStack(spacing: 6) {
+                                        Image(uiImage: uiImage)
+                                            .resizable()
+                                            .scaledToFill()
+                                            .frame(height: 118)
+                                            .clipped()
+                                            .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                                        HStack {
+                                            ShareLink(item: url) {
+                                                Label("Share", systemImage: "square.and.arrow.up")
+                                                    .font(.caption2.weight(.semibold))
+                                            }
+                                            Spacer()
+                                            Button(role: .destructive) {
+                                                try? FileManager.default.removeItem(at: url)
+                                                shots.removeAll { $0 == url }
+                                            } label: {
+                                                Image(systemName: "trash")
+                                                    .font(.caption2)
+                                                    .foregroundStyle(.red)
+                                            }
+                                        }
+                                        .padding(.horizontal, 4)
+                                    }
+                                    .padding(8)
+                                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
+                                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppColors.border(colorScheme), lineWidth: 0.7))
+                                }
+                            }
+                        }
+                        .padding(16)
+                    }
+                }
+            }
+            .background(AppColors.canvas(colorScheme).ignoresSafeArea())
+            .navigationTitle("Screenshots")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .onAppear {
+                shots = ScreenshotStore.list(for: game.id)
+            }
+        }
+    }
+}

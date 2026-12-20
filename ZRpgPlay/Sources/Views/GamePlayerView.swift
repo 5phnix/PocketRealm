@@ -16,6 +16,7 @@ struct GamePlayerView: View {
     @State private var showDebugLog = false
     @State private var showMappingSheet = false
     @State private var showCheatsSheet = false
+    @State private var showGallerySheet = false
     @State private var showJoiToolbar = true
     @State private var nativeEngineStatus: String?
     @State private var isLaunchingNative = false
@@ -453,6 +454,9 @@ struct GamePlayerView: View {
         .sheet(isPresented: $showCheatsSheet) {
             CheatToolView(webController: webController)
         }
+        .sheet(isPresented: $showGallerySheet) {
+            ScreenshotGalleryView(game: game)
+        }
         .onDisappear {
             fadeWorkItem?.cancel()
             hardwareController.stop()
@@ -593,6 +597,7 @@ struct GamePlayerView: View {
                             showPauseMenu = false
                             webController.takeSnapshot { img in
                                 guard let img else { return }
+                                ScreenshotStore.save(img, for: game.id)
                                 UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
                                 withAnimation { snapshotToast = true }
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
@@ -702,6 +707,20 @@ struct GamePlayerView: View {
                         .font(.subheadline).foregroundStyle(.white)
                     Toggle("Auto-Fade Idle Controls", isOn: configBinding.autoFadeControls)
                         .font(.subheadline).foregroundStyle(.white)
+                    Toggle("Auto Layout Per Engine", isOn: configBinding.autoLayoutByEngine)
+                        .font(.subheadline).foregroundStyle(.white)
+                    Button {
+                        showGallerySheet = true
+                        showPauseMenu = false
+                    } label: {
+                        Label("Screenshot Gallery", systemImage: "photo.on.rectangle.angled")
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                            .foregroundStyle(.white)
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.95))
                     Toggle("Extra Keys (Menu / Shift / F5)", isOn: configBinding.showExtraKeys)
                         .font(.subheadline).foregroundStyle(.white)
 

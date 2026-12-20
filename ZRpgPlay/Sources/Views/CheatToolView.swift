@@ -42,6 +42,7 @@ struct CheatToolView: View {
     @State private var customJSInput: String = ""
     @State private var customNameInput: String = ""
     @State private var savedCheats: [SavedCheat] = []
+    @State private var savedSearch: String = ""
 
     // Visual Item / Weapon / Armor Giver state
     @State private var selectedCategory: ItemCategory = .items
@@ -50,6 +51,14 @@ struct CheatToolView: View {
     @State private var itemQty: Int = 1
 
     private let savedCheatsKey = "zrpg.savedCheats.v1"
+
+    private var filteredSavedCheats: [SavedCheat] {
+        let q = savedSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return savedCheats }
+        return savedCheats.filter {
+            $0.name.localizedCaseInsensitiveContains(q) || $0.script.localizedCaseInsensitiveContains(q)
+        }
+    }
 
     private var filteredItems: [CheatCatalogItem] {
         let q = itemSearch.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -72,7 +81,14 @@ struct CheatToolView: View {
                     // Saved Favorite Cheats
                     if !savedCheats.isEmpty {
                         card(title: "Saved Favorite Cheats") {
-                            ForEach(savedCheats) { cheat in
+                            if savedCheats.count > 2 {
+                                TextField("Search favorite cheats…", text: $savedSearch)
+                                    .font(.caption)
+                                    .padding(8)
+                                    .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+                                    .foregroundStyle(.white)
+                            }
+                            ForEach(filteredSavedCheats) { cheat in
                                 HStack(spacing: 8) {
                                     Button {
                                         run(cheat.script)
@@ -94,7 +110,7 @@ struct CheatToolView: View {
                                         .padding(10)
                                         .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(TactilePressStyle(scale: 0.95))
 
                                     Button {
                                         savedCheats.removeAll { $0.id == cheat.id }
@@ -118,6 +134,12 @@ struct CheatToolView: View {
                             }
                             cheatButton("Level 99", icon: "arrow.up.circle.fill", color: .orange) {
                                 run("$gameParty && $gameParty.members().forEach(a => { a.changeLevel(99, false); a.recoverAll(); }); return 'Party set to Lv 99';")
+                            }
+                            cheatButton("TP Max", icon: "bolt.circle.fill", color: .cyan) {
+                                run("$gameParty && $gameParty.members().forEach(a => a.setTp(100)); return 'All party members TP set to 100';")
+                            }
+                            cheatButton("All Switches ON", icon: "switch.2", color: .purple) {
+                                run("if ($dataSystem && $gameSwitches) { for (let i = 1; i < $dataSystem.switches.length; i++) $gameSwitches.setValue(i, true); return 'Enabled ' + ($dataSystem.switches.length - 1) + ' switches'; } return 'ERR: Not loaded';")
                             }
                             cheatButton("Save Menu", icon: "square.and.arrow.down.fill", color: .cyan) {
                                 run("if (window.SceneManager && window.Scene_Save) { SceneManager.push(Scene_Save); return 'Opened Save menu'; } return 'ERR: Load a save first';")

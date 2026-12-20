@@ -113,7 +113,11 @@ final class AppStore: ObservableObject {
         if game.useCustomConfig, let custom = game.customConfig {
             return custom
         }
-        return controlConfig
+        var cfg = controlConfig
+        if cfg.autoLayoutByEngine {
+            cfg.style = ControlStyle.recommended(for: game.engine)
+        }
+        return cfg
     }
 
     func updateEffectiveConfig(_ config: ControlConfig, for game: GameEntry) {

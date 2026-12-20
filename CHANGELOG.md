@@ -2,6 +2,12 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.2.0 (2026-12-20)
+- **Auto Layout Per Engine**: Automatically selects the best layout (`Zen Glass` for Ren'Py, `Crystal Edge` for RPG Maker MV/MZ/XP, `Glass Float` for Flash/HTML5) when a game doesn't have custom settings (toggleable in Pause Menu).
+- **Auto-Generated `mkxp.json` for RPG Maker XP / VX / VX Ace**: `NativeEngineBridge.ensureMKXPConfig` writes an iPhone-tuned `mkxp.json` (`rgssVersion`, `fixedAspectRatio`, `smoothScaling`, `vsync`, `fixedFramerate: 60`) before launching `mkxp-z`.
+- **Screenshot Gallery** (`ScreenshotGalleryView.swift`): Snapshots are saved to `Documents/PocketRealm/Screenshots/<game>/` as well as Photos — browse, share, and delete them right from the Pause Menu.
+- **Cheat Tool Polish**: Added search bar for Saved Favorite Cheats, tactile press animations, **`TP Max`**, and **`All Switches ON`** one-tap cheats.
+
 ## v2.1.0 (2026-12-20)
 - **Full Rebrand to `PocketRealm`**:
   - Renamed app display name (`CFBundleDisplayName` / `DISPLAY_NAME`) and bundle ID (`com.pocketrealm.app`).

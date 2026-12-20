@@ -37,7 +37,43 @@ enum NativeEngineBridge {
         }
     }
 
+    /// Writes a crisp, iPhone-tuned `mkxp.json` inside RPG Maker XP/VX/VX Ace game folders if missing.
+    static func ensureMKXPConfig(in gameURL: URL) {
+        let configURL = gameURL.appendingPathComponent("mkxp.json")
+        guard !FileManager.default.fileExists(atPath: configURL.path) else { return }
+
+        let fm = FileManager.default
+        let dataURL = gameURL.appendingPathComponent("Data", isDirectory: true)
+        var rgssVersion = 3 // default VX Ace
+        if fm.fileExists(atPath: dataURL.appendingPathComponent("System.rxdata").path) {
+            rgssVersion = 1 // XP
+        } else if fm.fileExists(atPath: dataURL.appendingPathComponent("System.rvdata").path) {
+            rgssVersion = 2 // VX
+        } else if fm.fileExists(atPath: dataURL.appendingPathComponent("System.rvdata2").path) {
+            rgssVersion = 3 // VX Ace
+        }
+
+        let json: [String: Any] = [
+            "rgssVersion": rgssVersion,
+            "fixedAspectRatio": true,
+            "smoothScaling": 1,
+            "frameSkip": false,
+            "vsync": true,
+            "enableReset": true,
+            "fullscreen": false,
+            "syncToRefreshrate": true,
+            "fixedFramerate": 60,
+            "defScreenW": rgssVersion == 1 ? 640 : 544,
+            "defScreenH": rgssVersion == 1 ? 480 : 416
+        ]
+
+        if let data = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: configURL, options: .atomic)
+        }
+    }
+
     static func launchMKXPZ(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
+        ensureMKXPConfig(in: gameURL)
         DispatchQueue.global(qos: .userInitiated).async {
             let result = gameURL.path.withCString { gamePtr in
                 saveURL.path.withCString { savePtr in
