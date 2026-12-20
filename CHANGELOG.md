@@ -2,6 +2,9 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v1.9.0 (2026-12-20)
+- **Offline Ruffle Flash Player (`0.8.0`)**: Bundled `ruffle.js` and its WebAssembly binaries directly inside the app and served them from `/__ruffle/` in `LocalGameServer` so Flash (`.swf`) games run **100% offline** with zero internet required.
+
 ## v1.8.0 (2026-12-20)
 - **Control Mapping Presets**: Added one-tap **`RPG Maker`**, **`Action`**, and **`Visual Novel`** presets at the top of **Gamepad Mapping** (`GamepadMappingView`).
 - **Light Mode Card & Text Contrast Polish**: Added adaptive `AppColors` palette across **RootTabView**, **Games (`LibraryView`)**, and **Settings (`SettingsView`)** so Light Mode displays clean white cards, soft borders, and sharp readable typography.

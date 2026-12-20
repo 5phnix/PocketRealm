@@ -120,6 +120,22 @@ final class LocalGameServer {
             return
         }
 
+        // Serve bundled offline Ruffle Flash player assets (/__ruffle/*)
+        if path.hasPrefix("/__ruffle/") {
+            let fileName = String(path.dropFirst(10)).components(separatedBy: "?").first ?? ""
+            let safeName = (fileName as NSString).lastPathComponent
+            let urlA = Bundle.main.resourceURL?.appendingPathComponent("ruffle/\(safeName)")
+            let urlB = Bundle.main.resourceURL?.appendingPathComponent(safeName)
+            let resolved = [urlA, urlB].compactMap { $0 }.first { FileManager.default.fileExists(atPath: $0.path) }
+
+            if let resolved, let ruffleData = try? Data(contentsOf: resolved, options: .mappedIfSafe) {
+                send(status: "200 OK", mime: mimeType(for: resolved), data: ruffleData, connection: connection)
+                return
+            }
+            send(status: "404 Not Found", mime: "text/plain", data: Data("Ruffle asset missing".utf8), connection: connection)
+            return
+        }
+
         let trimmed = path == "/" ? "index.html" : String(path.drop(while: { $0 == "/" }))
         var target = gameRoot.appendingPathComponent(trimmed).standardizedFileURL
 

@@ -149,11 +149,12 @@ struct GameImporter {
             html,body{margin:0;padding:0;background:#000;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
             ruffle-player{width:100vw;height:100vh;display:block}
           </style>
-          <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+          <script src="/__ruffle/ruffle.js"></script>
         </head>
         <body>
           <script>
             window.RufflePlayer = window.RufflePlayer || {};
+            window.RufflePlayer.config = { publicPath: "/__ruffle/" };
             window.addEventListener("load", () => {
               const ruffle = window.RufflePlayer.newest();
               const player = ruffle.createPlayer();

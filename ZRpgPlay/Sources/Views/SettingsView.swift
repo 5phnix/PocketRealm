@@ -138,7 +138,7 @@ struct SettingsView: View {
                     HStack {
                         Text("Version")
                         Spacer()
-                        Text("1.8.0").foregroundStyle(AppColors.secondaryText(colorScheme))
+                        Text("1.9.0").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))
