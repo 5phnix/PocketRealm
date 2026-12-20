@@ -130,7 +130,8 @@ jobs:
             --enable-framework="$IOS_PREFIX/Frameworks" \
             --with-build-python="$HOST_PY" \
             --disable-ipv6 \
-            --without-ensurepip || (echo "=== config.log tail ===" && tail -n 40 config.log && exit 1)
+            --without-ensurepip \
+            py_cv_module__ctypes=n/a || (echo "=== config.log tail ===" && tail -n 40 config.log && exit 1)
 
           make -j"$(sysctl -n hw.ncpu)"
           make install
