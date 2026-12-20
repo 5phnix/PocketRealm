@@ -127,9 +127,9 @@ final class LocalGameServer {
             return
         }
 
-        // Case-insensitive lookup fallback for assets with mismatched casing
+        // Walk every path segment case-insensitively (fixes img/Layers/ vs img/layers/ etc.)
         if !FileManager.default.fileExists(atPath: target.path),
-           let ciMatch = resolveCaseInsensitive(url: target) {
+           let ciMatch = resolveCaseInsensitiveDeep(relativePath: trimmed) {
             target = ciMatch
         }
 
@@ -138,11 +138,35 @@ final class LocalGameServer {
             let m4a = target.deletingPathExtension().appendingPathExtension("m4a")
             if FileManager.default.fileExists(atPath: m4a.path) {
                 target = m4a
+            } else if let ciM4a = resolveCaseInsensitiveDeep(relativePath: trimmed.replacingOccurrences(of: ".ogg", with: ".m4a", options: .caseInsensitive)) {
+                target = ciM4a
+            }
+        }
+
+        // RPG Maker MV encrypted asset fallback (.rpgmvp / .png_)
+        if !FileManager.default.fileExists(atPath: target.path) {
+            let ext = target.pathExtension.lowercased()
+            if ext == "png" {
+                let enc1 = target.deletingPathExtension().appendingPathExtension("rpgmvp")
+                let enc2 = target.deletingPathExtension().appendingPathExtension("png_")
+                if FileManager.default.fileExists(atPath: enc1.path), let dec = Self.decryptRPGMakerAsset(at: enc1, gameRoot: gameRoot) {
+                    send(status: "200 OK", mime: "image/png", data: dec, connection: connection)
+                    return
+                }
+                if FileManager.default.fileExists(atPath: enc2.path), let dec = Self.decryptRPGMakerAsset(at: enc2, gameRoot: gameRoot) {
+                    send(status: "200 OK", mime: "image/png", data: dec, connection: connection)
+                    return
+                }
             }
         }
 
         guard FileManager.default.fileExists(atPath: target.path),
               var data = try? Data(contentsOf: target, options: .mappedIfSafe) else {
+            // Optional missing layer/parallax PNGs should not crash indie RPG Maker MV games
+            if trimmed.lowercased().hasPrefix("img/") && target.pathExtension.lowercased() == "png" {
+                send(status: "200 OK", mime: "image/png", data: Self.transparentPixelPNG, connection: connection)
+                return
+            }
             send(status: "404 Not Found", mime: "text/plain", data: Data("Not Found".utf8), connection: connection)
             return
         }
@@ -256,13 +280,54 @@ final class LocalGameServer {
         return Data(bytes: wavPtr, count: outLen)
     }
 
-    private func resolveCaseInsensitive(url: URL) -> URL? {
-        let parent = url.deletingLastPathComponent()
-        let wanted = url.lastPathComponent.lowercased()
-        guard let entries = try? FileManager.default.contentsOfDirectory(at: parent, includingPropertiesForKeys: nil) else {
+    // 1x1 transparent PNG fallback so missing optional img/layers/*.png files never block gameplay
+    private static let transparentPixelPNG = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=")!
+
+    private static func decryptRPGMakerAsset(at fileURL: URL, gameRoot: URL) -> Data? {
+        guard let raw = try? Data(contentsOf: fileURL), raw.count > 32 else { return nil }
+        let sysURL = gameRoot.appendingPathComponent("data/System.json")
+        guard let sysData = try? Data(contentsOf: sysURL),
+              let json = try? JSONSerialization.jsonObject(with: sysData) as? [String: Any],
+              let keyHex = json["encryptionKey"] as? String, keyHex.count >= 32 else {
             return nil
         }
-        return entries.first { $0.lastPathComponent.lowercased() == wanted }
+
+        var keyBytes: [UInt8] = []
+        var idx = keyHex.startIndex
+        for _ in 0..<16 {
+            let next = keyHex.index(idx, offsetBy: 2)
+            if let byte = UInt8(keyHex[idx..<next], radix: 16) {
+                keyBytes.append(byte)
+            }
+            idx = next
+        }
+        guard keyBytes.count == 16 else { return nil }
+
+        // Strip 16-byte fake RPGMV header, XOR next 16 bytes with encryptionKey
+        var out = Data(raw.dropFirst(16))
+        for i in 0..<min(16, out.count) {
+            out[i] ^= keyBytes[i]
+        }
+        return out
+    }
+
+    private func resolveCaseInsensitiveDeep(relativePath: String) -> URL? {
+        let components = relativePath.split(separator: "/").map(String.init)
+        var current = gameRoot
+        let fm = FileManager.default
+        for part in components {
+            let exact = current.appendingPathComponent(part)
+            if fm.fileExists(atPath: exact.path) {
+                current = exact
+                continue
+            }
+            guard let entries = try? fm.contentsOfDirectory(at: current, includingPropertiesForKeys: nil),
+                  let match = entries.first(where: { $0.lastPathComponent.lowercased() == part.lowercased() }) else {
+                return nil
+            }
+            current = match
+        }
+        return current
     }
 
     private func resolveBridgePath(_ raw: String) -> URL {

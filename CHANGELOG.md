@@ -2,6 +2,12 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v1.6.3 (2026-12-20)
+- **Fixed `Loading Error: Failed to load: img/layers/*.png`** (fixes *Married in Red* map loading):
+  - Added deep case-insensitive path resolution across **every** folder segment (`img/Layers/...` → `img/layers/...`).
+  - Added on-the-fly **RPG Maker MV/MZ encrypted PNG decryption** (`.rpgmvp` / `.png_` using `System.json`'s `encryptionKey`).
+  - Added a `1×1` transparent PNG fallback for missing optional `img/*.png` layer assets so a single missing file never blocks gameplay.
+
 ## v1.6.2 (2026-12-20)
 - **Fixed RPG Maker MV `Community_Basic.js` / `YEP_CoreEngine.js` Crash** (fixes *Married in Red* and similar MV games): Upgraded `nw_shim.js` with full Proxy-backed `nw.Window`, `nw.App`, `nw.Screen`, `nw.Shell`, `nw.Menu`, `Buffer`, safe `window.resizeTo/resizeBy/moveTo/moveBy` stubs, and safe fallback stubs for optional desktop modules (e.g. `greenworks`).
 - **Improved Error Readability**: Added safe padding and touch scrolling to `#ErrorPrinter` so any future game error message is fully visible.
