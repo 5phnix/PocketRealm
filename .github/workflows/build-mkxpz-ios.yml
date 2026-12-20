@@ -112,6 +112,58 @@ jobs:
             -Da64-neon=disabled
           ninja -C /tmp/pixman/build install
 
+      - name: Cross-compile MRI Ruby 3.3 static lib for iOS arm64
+        run: |
+          brew install ruby@3.3
+          BASE_RUBY="$(brew --prefix ruby@3.3)/bin/ruby"
+          "$BASE_RUBY" --version
+
+          curl -fsSL https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.6.tar.xz -o /tmp/ruby.tar.xz
+          tar -xf /tmp/ruby.tar.xz -C /tmp
+          cd /tmp/ruby-3.3.6
+
+          export CC="xcrun --sdk iphoneos clang"
+          export CXX="xcrun --sdk iphoneos clang++"
+          export AR="xcrun --sdk iphoneos ar"
+          export RANLIB="xcrun --sdk iphoneos ranlib"
+          export CFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -O2 -Wno-error=implicit-function-declaration"
+          export CPPFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -I$IOS_PREFIX/include"
+          export LDFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -L$IOS_PREFIX/lib"
+
+          ./configure \
+            --host=aarch64-apple-darwin \
+            --build="$(./tool/config.guess)" \
+            --prefix="$IOS_PREFIX" \
+            --with-baseruby="$BASE_RUBY" \
+            --disable-shared \
+            --enable-static \
+            --with-static-linked-ext \
+            --disable-install-doc \
+            --disable-dtrace \
+            --disable-yjit \
+            --without-gmp \
+            --without-valgrind \
+            --without-openssl \
+            --without-psych \
+            --without-fiddle \
+            ac_cv_func_fork=no \
+            ac_cv_func_vfork=no \
+            ac_cv_func_daemon=no \
+            ac_cv_func_system=no \
+            ac_cv_func_popen=no \
+            ac_cv_func_getpgrp_void=yes \
+            ac_cv_func_setpgrp_void=yes \
+            ac_cv_func_memcmp_working=yes \
+            rb_cv_binary_elf=no \
+            rb_cv_negative_time_t=yes
+
+          make -j"$(sysctl -n hw.ncpu)" libruby-static.a
+          mkdir -p "$IOS_PREFIX/lib" "$IOS_PREFIX/include/ruby-3.3.0"
+          cp libruby-static.a "$IOS_PREFIX/lib/"
+          cp -r include/ruby "$IOS_PREFIX/include/ruby-3.3.0/" || true
+          cp -r .ext/include/arm64-darwin* "$IOS_PREFIX/include/ruby-3.3.0/" || true
+          ls -lh "$IOS_PREFIX/lib/libruby-static.a"
+
       - name: Package compiled iOS static libs
         run: |
           tar -czf mkxpz-ios-deps-arm64.tar.gz -C "$IOS_PREFIX" .
