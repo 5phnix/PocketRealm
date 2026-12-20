@@ -1,0 +1,17 @@
+name: Build mkxp-z iOS Scaffold (Phase 2)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  scaffold-info:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify cross-compile scaffold files
+        run: |
+          ls -la engines/mkxp-z-ios/
+          cat engines/mkxp-z-ios/meson-ios-arm64.ini
+          echo "Install Meson/Ninja + cross-compile SDL2, PhysFS, OpenAL, and MRI Ruby 3.x into /opt/ios-deps to produce libmkxp-z.a."

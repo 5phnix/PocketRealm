@@ -78,7 +78,7 @@ struct ImportView: View {
                             Text("Files")
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
-                            Text("Import RPG Maker MZ, MV, or HTML5 .zip archives from Files or iCloud.")
+                            Text("Import RPG Maker MZ/MV, HTML5 .zip, or Flash .swf games from Files or iCloud.")
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.62))
                                 .multilineTextAlignment(.leading)
@@ -242,7 +242,7 @@ struct ImportView: View {
         }
         .fileImporter(
             isPresented: $showFileImporter,
-            allowedContentTypes: [.zip],
+            allowedContentTypes: [.zip, UTType(filenameExtension: "swf") ?? .data],
             allowsMultipleSelection: false
         ) { result in
             if case .success(let urls) = result, let url = urls.first {

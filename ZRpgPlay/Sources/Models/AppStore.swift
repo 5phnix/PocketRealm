@@ -204,10 +204,16 @@ final class AppStore: ObservableObject {
         isImporting = true
         importError = nil
         let targetDir = gamesDirectory
+        let isSWF = url.pathExtension.lowercased() == "swf"
 
         Task.detached(priority: .userInitiated) {
             do {
-                let entry = try GameImporter.importZip(from: url, gamesDirectory: targetDir)
+                let entry: GameEntry
+                if isSWF {
+                    entry = try GameImporter.importFlashSWF(from: url, gamesDirectory: targetDir)
+                } else {
+                    entry = try GameImporter.importZip(from: url, gamesDirectory: targetDir)
+                }
                 await MainActor.run {
                     self.games.insert(entry, at: 0)
                     self.saveGames()

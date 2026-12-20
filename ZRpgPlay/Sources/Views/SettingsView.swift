@@ -137,14 +137,14 @@ struct SettingsView: View {
                     HStack {
                         Text("Version")
                         Spacer()
-                        Text("1.5.0").foregroundStyle(.white.opacity(0.55))
+                        Text("1.6.0").foregroundStyle(.white.opacity(0.55))
                     }
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))
                     HStack {
                         Text("Engines")
                         Spacer()
-                        Text("RPG Maker MZ / MV / HTML5").foregroundStyle(.white.opacity(0.55))
+                        Text("RPG Maker MZ / MV / HTML5 / SWF").foregroundStyle(.white.opacity(0.55))
                     }
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))

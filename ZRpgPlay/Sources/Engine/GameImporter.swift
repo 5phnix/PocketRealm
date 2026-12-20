@@ -121,6 +121,68 @@ struct GameImporter {
         return nil
     }
 
+    static func importFlashSWF(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
+        let accessed = sourceURL.startAccessingSecurityScopedResource()
+        defer {
+            if accessed { sourceURL.stopAccessingSecurityScopedResource() }
+        }
+
+        let fm = FileManager.default
+        try fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
+
+        let id = UUID()
+        let baseName = sourceURL.deletingPathExtension().lastPathComponent
+        let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
+        try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
+
+        let swfDest = destFolder.appendingPathComponent("game.swf")
+        try fm.copyItem(at: sourceURL, to: swfDest)
+
+        let html = """
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+          <title>\(baseName)</title>
+          <style>
+            html,body{margin:0;padding:0;background:#000;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+            ruffle-player{width:100vw;height:100vh;display:block}
+          </style>
+          <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+        </head>
+        <body>
+          <script>
+            window.RufflePlayer = window.RufflePlayer || {};
+            window.addEventListener("load", () => {
+              const ruffle = window.RufflePlayer.newest();
+              const player = ruffle.createPlayer();
+              player.style.width = "100vw";
+              player.style.height = "100vh";
+              document.body.appendChild(player);
+              player.load({ url: "/game.swf", autoplay: "on", backgroundColor: "#000000" });
+            });
+          </script>
+        </body>
+        </html>
+        """
+        try html.write(to: destFolder.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
+
+        return GameEntry(
+            id: id,
+            title: baseName,
+            engine: .flash,
+            relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
+            coverRelativePath: nil,
+            coverGradientHex: ["#BE123C", "#7C2D12", "#18181B"],
+            addedAt: Date(),
+            lastPlayedAt: nil,
+            totalPlaytimeSeconds: 0,
+            useCustomConfig: false,
+            customConfig: nil
+        )
+    }
+
     static func detectEngine(at root: URL) -> GameEngine {
         let fm = FileManager.default
         if fm.fileExists(atPath: root.appendingPathComponent("js/rmmz_core.js").path) {
@@ -128,6 +190,9 @@ struct GameImporter {
         }
         if fm.fileExists(atPath: root.appendingPathComponent("js/rpg_core.js").path) {
             return .rpgMakerMV
+        }
+        if fm.fileExists(atPath: root.appendingPathComponent("game.swf").path) {
+            return .flash
         }
         return .html5
     }

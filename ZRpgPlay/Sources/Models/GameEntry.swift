@@ -5,6 +5,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
     case rpgMakerMZ = "MZ"
     case rpgMakerMV = "MV"
     case html5 = "HTML5"
+    case flash = "SWF"
 
     var id: String { rawValue }
 
@@ -13,6 +14,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         case .rpgMakerMZ: return "RPG Maker MZ"
         case .rpgMakerMV: return "RPG Maker MV"
         case .html5: return "HTML5 Web"
+        case .flash: return "Flash (Ruffle)"
         }
     }
 
@@ -21,6 +23,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         case .rpgMakerMZ: return Color(red: 0.48, green: 0.45, blue: 0.98)
         case .rpgMakerMV: return Color(red: 0.19, green: 0.78, blue: 0.62)
         case .html5: return Color(red: 0.95, green: 0.62, blue: 0.25)
+        case .flash: return Color(red: 0.92, green: 0.28, blue: 0.36)
         }
     }
 }

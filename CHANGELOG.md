@@ -2,6 +2,12 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v1.6.0 (2026-12-20)
+- **Flash (`.swf`) Support via Ruffle WASM**: Added `GameEngine.flash` (`SWF`), direct `.swf` import in the **Import** tab, MIME support in `LocalGameServer`, and auto-generated fullscreen Ruffle player wrapper.
+- **Adaptive Appearance Base**: Updated `RootTabView` base canvas and bottom scrim to adapt cleanly to Light and Dark appearance modes.
+- **Auto-Release GitHub Workflow**: Pushing any `v*` tag now automatically builds and publishes a GitHub Release with `ZRpgPlay-unsigned.ipa` and `ZRpgPlay-Simulator.zip` attached.
+- **`mkxp-z` CI Scaffold**: Added manual `.github/workflows/build-mkxpz-ios.yml` workflow verifying Phase 2 cross-compile files.
+
 ## v1.5.0 (2026-12-20)
 - **`.ogg → .wav` Disk Cache**: Caches decoded Vorbis `.wav` files in `Caches/ZRpgOggCache/` so looping BGM and repeated SFX play instantly with lower CPU/battery usage.
 - **Custom Cover Art Picker**: Long-press any game card → **Change Cover** to pick any image from your iPhone Photos library (`PhotosPicker`).

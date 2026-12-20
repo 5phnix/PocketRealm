@@ -321,6 +321,7 @@ final class LocalGameServer {
         case "woff2": return "font/woff2"
         case "ttf": return "font/ttf"
         case "otf": return "font/otf"
+        case "swf": return "application/x-shockwave-flash"
         case "wasm": return "application/wasm"
         default:
             return UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"

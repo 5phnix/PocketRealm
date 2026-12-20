@@ -16,14 +16,21 @@ enum MainTab: String, CaseIterable {
 
 struct RootTabView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.colorScheme) private var colorScheme
     @State private var selectedTab: MainTab = .games
     @State private var showThemeSheet = false
     @State private var showControllerSheet = false
 
+    private var baseCanvas: Color {
+        colorScheme == .light
+            ? Color(red: 0.95, green: 0.95, blue: 0.97)
+            : Color(red: 0.055, green: 0.055, blue: 0.075)
+    }
+
     var body: some View {
         ZStack(alignment: .bottom) {
-            // True edge-to-edge OLED dark obsidian canvas
-            Color(red: 0.055, green: 0.055, blue: 0.075)
+            // True edge-to-edge adaptive canvas
+            baseCanvas
                 .ignoresSafeArea()
 
             // Active tab content
@@ -50,8 +57,8 @@ struct RootTabView: View {
             LinearGradient(
                 colors: [
                     Color.clear,
-                    Color(red: 0.055, green: 0.055, blue: 0.075).opacity(0.88),
-                    Color(red: 0.055, green: 0.055, blue: 0.075)
+                    baseCanvas.opacity(0.88),
+                    baseCanvas
                 ],
                 startPoint: .top,
                 endPoint: .bottom
