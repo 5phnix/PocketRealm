@@ -111,7 +111,7 @@ struct ImportView: View {
                     .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.09), lineWidth: 0.8))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TactilePressStyle(scale: 0.96))
 
                 // WiFi Transfer Card (Manic EMU style!)
                 VStack(alignment: .leading, spacing: 10) {

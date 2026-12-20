@@ -1,0 +1,148 @@
+import SwiftUI
+
+struct AboutView: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var showLicenses = false
+    @State private var appeared = false
+
+    private let engines = ["RPG Maker MZ", "RPG Maker MV", "XP / VX / VXA", "HTML5", "Flash (.swf)", "Ren'Py (WIP)"]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 18) {
+                    // Glowing app hero card
+                    VStack(spacing: 12) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                                .fill(store.themeConfig.accent.gradient)
+                                .frame(width: 82, height: 82)
+                                .shadow(color: store.themeConfig.accent.startColor.opacity(0.5), radius: 18, y: 6)
+                            Image(systemName: "gamecontroller.fill")
+                                .font(.system(size: 36, weight: .bold))
+                                .foregroundStyle(.white)
+                        }
+                        .scaleEffect(appeared ? 1.0 : 0.85)
+                        .opacity(appeared ? 1.0 : 0.0)
+
+                        Text("ZRpg Play")
+                            .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+
+                        Text("Version 2.0.0-alpha8 (Build 24)")
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(AppColors.surface(colorScheme), in: Capsule())
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                    }
+                    .padding(.vertical, 10)
+
+                    // About Me / Creator Card
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("About the Creator", systemImage: "person.crop.circle.fill")
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+
+                        Text("Built by **5phnix** as a smooth, customizable multi-engine runner for iOS — bringing RPG Maker MV/MZ, XP/VX/VX Ace (`mkxp-z`), HTML5, Flash, and visual novels together in one clean Liquid Glass app.")
+                            .font(.subheadline)
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        if let repoURL = URL(string: "https://github.com/5phnix/ZRpg-Play") {
+                            Link(destination: repoURL) {
+                                HStack {
+                                    Image(systemName: "chevron.left.forwardslash.chevron.right")
+                                    Text("View on GitHub")
+                                    Spacer()
+                                    Image(systemName: "arrow.up.right")
+                                }
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 12))
+                            }
+                            .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
+                            .padding(.top, 4)
+                        }
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
+                    // Supported Engines
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("Supported Engines", systemImage: "cpu.fill")
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 8)], spacing: 8) {
+                            ForEach(engines, id: \.self) { eng in
+                                Text(eng)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(AppColors.primaryText(colorScheme))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
+                            }
+                        }
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
+                    // Open Source Licenses button
+                    Button {
+                        showLicenses = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "doc.text.fill")
+                                .foregroundStyle(.cyan)
+                                .frame(width: 30, height: 30)
+                                .background(Color.cyan.opacity(0.16), in: RoundedRectangle(cornerRadius: 8))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Open Source Licenses")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(AppColors.primaryText(colorScheme))
+                                Text("mkxp-z, SDL2, Ruby, Ruffle, OpenAL Soft & more")
+                                    .font(.caption)
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        }
+                        .padding(16)
+                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.96))
+                }
+                .padding(16)
+                .padding(.bottom, 24)
+            }
+            .background(AppColors.canvas(colorScheme).ignoresSafeArea())
+            .navigationTitle("About")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showLicenses) {
+                OpenSourceLicensesView()
+            }
+            .onAppear {
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
+                    appeared = true
+                }
+            }
+        }
+    }
+}

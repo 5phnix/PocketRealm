@@ -2,6 +2,11 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.0.0-alpha8 (2026-12-20)
+- **Added `About Me & App` Screen** (`AboutView.swift`): Animated glowing app badge, creator profile (`5phnix`), GitHub link, supported engines grid, and quick link to licenses.
+- **Added `Open Source Licenses` Screen** (`OpenSourceLicensesView.swift`): Searchable list of all 18 bundled open-source libraries (`mkxp-z`, `Ruby 3.3`, `SDL2`, `OpenAL Soft`, `FluidSynth`, `Ruffle`, `stb_vorbis`, `ZIPFoundation`, and more) with license badges & links.
+- **Settings & Import Card Animations**: Applied `TactilePressStyle` across **Settings** rows and the **Import Files** card.
+
 ## v2.0.0-alpha7 (2026-12-20)
 - **Smooth App Launch & Button Animations**:
   - Added **`AnimatedSplashView`**: Liquid Glass launch reveal with glowing theme aura, spring-in controller badge, expanding pulse ring, wordmark fade-up, and smooth crossfade into the library.

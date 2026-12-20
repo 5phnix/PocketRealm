@@ -8,6 +8,8 @@ struct SettingsView: View {
 
     @State private var editingNickname = false
     @State private var draftNickname = ""
+    @State private var showAboutSheet = false
+    @State private var showLicensesSheet = false
 
     private var joinedFormatted: String {
         let df = DateFormatter()
@@ -97,14 +99,14 @@ struct SettingsView: View {
                     Button(action: openTheme) {
                         settingsRow(icon: "paintpalette.fill", iconColor: .purple, title: "Theme", subtitle: "\(store.themeConfig.accent.rawValue) • \(store.themeConfig.gamesPerRow) per row")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
 
                     Divider().background(Color.white.opacity(0.08))
 
                     Button(action: openControllers) {
                         settingsRow(icon: "gamecontroller.fill", iconColor: .cyan, title: "Controllers", subtitle: "\(store.controlConfig.style.shortTitle) • \(store.controlConfig.directionalStyle.shortTitle)")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
 
                     Divider().background(Color.white.opacity(0.08))
 
@@ -135,17 +137,28 @@ struct SettingsView: View {
 
                 // About Section
                 settingsGroup(title: "About") {
-                    HStack {
-                        Text("Version")
-                        Spacer()
-                        Text("2.0.0-alpha3").foregroundStyle(AppColors.secondaryText(colorScheme))
+                    Button {
+                        showAboutSheet = true
+                    } label: {
+                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v2.0.0-alpha8")
                     }
-                    .font(.subheadline)
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
                     Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        showLicensesSheet = true
+                    } label: {
+                        settingsRow(icon: "doc.text.fill", iconColor: .teal, title: "Open Source Licenses", subtitle: "18 bundled libraries & notices")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
                     HStack {
                         Text("Engines")
                         Spacer()
-                        Text("MZ / MV / HTML5 / SWF + XP & Ren'Py (alpha)").foregroundStyle(AppColors.secondaryText(colorScheme))
+                        Text("MZ / MV / XP / HTML5 / SWF").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))
@@ -160,6 +173,13 @@ struct SettingsView: View {
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 110)
+        }
+        .sheet(isPresented: $showAboutSheet) {
+            AboutView()
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showLicensesSheet) {
+            OpenSourceLicensesView()
         }
         .alert("Edit Nickname", isPresented: $editingNickname) {
             TextField("Nickname", text: $draftNickname)
