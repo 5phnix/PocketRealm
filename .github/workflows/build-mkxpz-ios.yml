@@ -219,7 +219,15 @@ jobs:
           meson setup /tmp/mkxp-z/build /tmp/mkxp-z \
             --cross-file=/tmp/meson-ios-mkxpz.ini \
             -Dworkdir_current=true \
-            -Dmri_version=3.3 || echo "Meson configure reported remaining deps (see log above)."
+            -Dmri_version=3.3 \
+            -Ddefault_system=auto \
+            -Duse_miniffi=false \
+            -Dopenssl=disabled \
+            -Dalsa=disabled \
+            -Djack=disabled \
+            -Doss=disabled \
+            -Dpipewire=disabled \
+            -Dpulseaudio=disabled || echo "Meson configure reported remaining deps (see log above)."
           ls -la "$IOS_PREFIX/lib"
 
       - name: Package compiled iOS static libs
