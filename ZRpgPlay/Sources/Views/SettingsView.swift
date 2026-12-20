@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.colorScheme) private var colorScheme
     var openTheme: () -> Void
     var openControllers: () -> Void
 
@@ -19,7 +20,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Settings")
                     .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppColors.primaryText(colorScheme))
                     .frame(maxWidth: .infinity, alignment: .center)
 
                 // Adventurer Card (Manic EMU style!)
@@ -28,30 +29,30 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Adventurer Card")
                                 .font(.headline.weight(.bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
 
                             HStack(spacing: 4) {
                                 Text("Nickname:")
-                                    .foregroundStyle(.white.opacity(0.6))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 Text(store.themeConfig.nickname)
                                     .fontWeight(.semibold)
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(AppColors.primaryText(colorScheme))
                             }
                             .font(.subheadline)
 
                             HStack(spacing: 4) {
                                 Text("Play Time:")
-                                    .foregroundStyle(.white.opacity(0.6))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 Text(store.totalPlaytimeFormatted)
-                                    .foregroundStyle(.white.opacity(0.9))
+                                    .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.9))
                             }
                             .font(.subheadline)
 
                             HStack(spacing: 4) {
                                 Text("Joined:")
-                                    .foregroundStyle(.white.opacity(0.6))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 Text(joinedFormatted)
-                                    .foregroundStyle(.white.opacity(0.9))
+                                    .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.9))
                             }
                             .font(.subheadline)
                         }
@@ -69,8 +70,8 @@ struct SettingsView: View {
                     }
                 }
                 .padding(18)
-                .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.09), lineWidth: 0.8))
+                .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                 .onTapGesture {
                     draftNickname = store.themeConfig.nickname
                     editingNickname = true
@@ -81,7 +82,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Appearance")
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
                         Picker("Appearance", selection: $store.themeConfig.appearance) {
                             ForEach(AppearanceMode.allCases) { mode in
                                 Text(mode.rawValue).tag(mode)
@@ -110,7 +111,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Default Rotation")
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
                         Picker("Rotation", selection: $store.controlConfig.orientationMode) {
                             ForEach(OrientationMode.allCases) { mode in
                                 Text(mode.shortTitle).tag(mode)
@@ -137,21 +138,21 @@ struct SettingsView: View {
                     HStack {
                         Text("Version")
                         Spacer()
-                        Text("1.7.0").foregroundStyle(.white.opacity(0.55))
+                        Text("1.8.0").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))
                     HStack {
                         Text("Engines")
                         Spacer()
-                        Text("RPG Maker MZ / MV / HTML5 / SWF").foregroundStyle(.white.opacity(0.55))
+                        Text("RPG Maker MZ / MV / HTML5 / SWF").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))
                     HStack {
                         Text("Games Installed")
                         Spacer()
-                        Text("\(store.games.count)").foregroundStyle(.white.opacity(0.55))
+                        Text("\(store.games.count)").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
                 }
@@ -176,7 +177,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
                 .padding(.leading, 6)
 
             VStack(alignment: .leading, spacing: 12) {
@@ -184,8 +185,8 @@ struct SettingsView: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
+            .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
         }
     }
 
@@ -200,10 +201,10 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppColors.primaryText(colorScheme))
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
             }
 
             Spacer()

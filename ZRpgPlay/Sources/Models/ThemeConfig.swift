@@ -1,6 +1,40 @@
 import Foundation
 import SwiftUI
 
+enum AppColors {
+    static func canvas(_ scheme: ColorScheme) -> Color {
+        scheme == .light
+            ? Color(red: 0.95, green: 0.95, blue: 0.97)
+            : Color(red: 0.055, green: 0.055, blue: 0.075)
+    }
+
+    static func card(_ scheme: ColorScheme) -> Color {
+        scheme == .light
+            ? Color.white
+            : Color(red: 0.11, green: 0.11, blue: 0.14)
+    }
+
+    static func surface(_ scheme: ColorScheme) -> Color {
+        scheme == .light
+            ? Color(red: 0.90, green: 0.90, blue: 0.94)
+            : Color(red: 0.13, green: 0.13, blue: 0.16)
+    }
+
+    static func border(_ scheme: ColorScheme) -> Color {
+        scheme == .light
+            ? Color.black.opacity(0.08)
+            : Color.white.opacity(0.09)
+    }
+
+    static func primaryText(_ scheme: ColorScheme) -> Color {
+        scheme == .light ? Color(red: 0.09, green: 0.09, blue: 0.12) : Color.white
+    }
+
+    static func secondaryText(_ scheme: ColorScheme) -> Color {
+        scheme == .light ? Color(red: 0.09, green: 0.09, blue: 0.12).opacity(0.6) : Color.white.opacity(0.6)
+    }
+}
+
 enum AccentTheme: String, Codable, CaseIterable, Identifiable {
     case nebula = "Nebula"       // Indigo -> Rose (Manic EMU style)
     case ocean = "Ocean"         // Cyan -> Indigo

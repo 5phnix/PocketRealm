@@ -2,6 +2,10 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v1.8.0 (2026-12-20)
+- **Control Mapping Presets**: Added one-tap **`RPG Maker`**, **`Action`**, and **`Visual Novel`** presets at the top of **Gamepad Mapping** (`GamepadMappingView`).
+- **Light Mode Card & Text Contrast Polish**: Added adaptive `AppColors` palette across **RootTabView**, **Games (`LibraryView`)**, and **Settings (`SettingsView`)** so Light Mode displays clean white cards, soft borders, and sharp readable typography.
+
 ## v1.7.0 (2026-12-20)
 - **Added JoiPlay-Style 6-Button + Shoulder Layout (`JoiPlay Pad`)**:
   - New `JoiPlay` control style featuring `L1` (`ENTER`) / `R1` (`ESCAPE`) shoulder buttons, D-Pad/Stick on the left, 6 remappable circular buttons (`BUTTON_X / Y / A / B / START / SELECT`) on the right, and a collapsible **top-center quick toolbar** (`Exit`, `Rotate`, `Keyboard`, `Map Keys`, `Speed`).

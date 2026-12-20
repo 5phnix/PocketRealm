@@ -22,9 +22,7 @@ struct RootTabView: View {
     @State private var showControllerSheet = false
 
     private var baseCanvas: Color {
-        colorScheme == .light
-            ? Color(red: 0.95, green: 0.95, blue: 0.97)
-            : Color(red: 0.055, green: 0.055, blue: 0.075)
+        AppColors.canvas(colorScheme)
     }
 
     var body: some View {
@@ -103,7 +101,7 @@ struct RootTabView: View {
                                 .lineLimit(1)
                         }
                     }
-                    .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.6))
+                    .foregroundStyle(isSelected ? Color.white : AppColors.secondaryText(colorScheme))
                     .padding(.horizontal, isSelected ? 20 : 18)
                     .frame(height: 46)
                     .background {
@@ -119,10 +117,10 @@ struct RootTabView: View {
         }
         .padding(.horizontal, 7)
         .padding(.vertical, 6)
-        .background(Color(red: 0.12, green: 0.12, blue: 0.15).opacity(0.92), in: Capsule())
+        .background(AppColors.card(colorScheme).opacity(0.95), in: Capsule())
         .overlay(
             Capsule()
-                .stroke(Color.white.opacity(0.12), lineWidth: 0.9)
+                .stroke(AppColors.border(colorScheme), lineWidth: 0.9)
         )
         .shadow(color: .black.opacity(0.55), radius: 22, y: 10)
     }

@@ -53,7 +53,9 @@ struct GamepadMapping: Codable, Equatable, Identifiable {
     let slot: GamepadSlot
     var binding: KeyBinding
 
-    static let defaultMappings: [GamepadMapping] = [
+    static let defaultMappings: [GamepadMapping] = rpgMakerPreset
+
+    static let rpgMakerPreset: [GamepadMapping] = [
         GamepadMapping(slot: .l1, binding: .enter),
         GamepadMapping(slot: .r1, binding: .escape),
         GamepadMapping(slot: .x, binding: .d),
@@ -63,4 +65,42 @@ struct GamepadMapping: Codable, Equatable, Identifiable {
         GamepadMapping(slot: .start, binding: .space),
         GamepadMapping(slot: .select, binding: .r)
     ]
+
+    static let actionPreset: [GamepadMapping] = [
+        GamepadMapping(slot: .l1, binding: .q),
+        GamepadMapping(slot: .r1, binding: .e),
+        GamepadMapping(slot: .x, binding: .w),
+        GamepadMapping(slot: .y, binding: .a),
+        GamepadMapping(slot: .a, binding: .space),
+        GamepadMapping(slot: .b, binding: .shiftLeft),
+        GamepadMapping(slot: .start, binding: .enter),
+        GamepadMapping(slot: .select, binding: .escape)
+    ]
+
+    static let visualNovelPreset: [GamepadMapping] = [
+        GamepadMapping(slot: .l1, binding: .pageUp),
+        GamepadMapping(slot: .r1, binding: .pageDown),
+        GamepadMapping(slot: .x, binding: .ctrlLeft),
+        GamepadMapping(slot: .y, binding: .f5),
+        GamepadMapping(slot: .a, binding: .enter),
+        GamepadMapping(slot: .b, binding: .escape),
+        GamepadMapping(slot: .start, binding: .space),
+        GamepadMapping(slot: .select, binding: .tab)
+    ]
+}
+
+enum MappingPreset: String, CaseIterable, Identifiable {
+    case rpgMaker = "RPG Maker"
+    case action = "Action"
+    case visualNovel = "Visual Novel"
+
+    var id: String { rawValue }
+
+    var mappings: [GamepadMapping] {
+        switch self {
+        case .rpgMaker: return GamepadMapping.rpgMakerPreset
+        case .action: return GamepadMapping.actionPreset
+        case .visualNovel: return GamepadMapping.visualNovelPreset
+        }
+    }
 }

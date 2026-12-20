@@ -12,13 +12,35 @@ struct GamepadMappingView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Text("Tap a mapped key to change it, or add/remove gamepad buttons below.")
+                Text("Tap a mapped key to change it, pick a preset, or add/remove buttons below.")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.72))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
                     .padding(.top, 14)
                     .padding(.bottom, 10)
+
+                // Quick Layout Presets (RPG Maker / Action / Visual Novel)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(MappingPreset.allCases) { preset in
+                            Button {
+                                mappings = preset.mappings
+                            } label: {
+                                Text(preset.rawValue)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(Color.white.opacity(0.14), in: Capsule())
+                                    .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.7))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .padding(.bottom, 8)
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 10) {

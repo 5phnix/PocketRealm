@@ -3,6 +3,7 @@ import PhotosUI
 
 struct LibraryView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.colorScheme) private var colorScheme
     var openTheme: () -> Void
     var openControllers: () -> Void
     var openImport: () -> Void
@@ -134,10 +135,10 @@ struct LibraryView: View {
             Button(action: openControllers) {
                 Image(systemName: "gamecontroller")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppColors.primaryText(colorScheme))
                     .frame(width: 38, height: 38)
-                    .background(Color(red: 0.13, green: 0.13, blue: 0.16), in: Circle())
-                    .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.8))
+                    .background(AppColors.surface(colorScheme), in: Circle())
+                    .overlay(Circle().stroke(AppColors.border(colorScheme), lineWidth: 0.8))
             }
 
             Spacer()
@@ -145,17 +146,17 @@ struct LibraryView: View {
             Text("ZRPG PLAY")
                 .font(.system(size: 17, weight: .black, design: .rounded))
                 .tracking(1.6)
-                .foregroundStyle(.white)
+                .foregroundStyle(AppColors.primaryText(colorScheme))
 
             Spacer()
 
             Button(action: openTheme) {
                 Image(systemName: "paintpalette")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppColors.primaryText(colorScheme))
                     .frame(width: 38, height: 38)
-                    .background(Color(red: 0.13, green: 0.13, blue: 0.16), in: Circle())
-                    .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.8))
+                    .background(AppColors.surface(colorScheme), in: Circle())
+                    .overlay(Circle().stroke(AppColors.border(colorScheme), lineWidth: 0.8))
             }
         }
     }
@@ -168,22 +169,22 @@ struct LibraryView: View {
 
             TextField("Search Games", text: $searchText)
                 .font(.system(size: 15))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppColors.primaryText(colorScheme))
                 .autocorrectionDisabled()
 
             if !searchText.isEmpty {
                 Button { searchText = "" } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.white.opacity(0.1), lineWidth: 0.8)
+                .stroke(AppColors.border(colorScheme), lineWidth: 0.8)
         )
     }
 
@@ -200,14 +201,14 @@ struct LibraryView: View {
                 HStack(alignment: .center, spacing: 8) {
                     Text(engine.rawValue)
                         .font(.system(size: 20, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
 
                     Text(engine.displayName)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.65))
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Color.white.opacity(0.08), in: Capsule())
+                        .background(AppColors.surface(colorScheme), in: Capsule())
 
                     Spacer()
 
@@ -281,14 +282,14 @@ struct LibraryView: View {
                 if !store.themeConfig.hideGameTitle {
                     Text(game.title)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.92))
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
                         .lineLimit(1)
                 }
 
                 if store.themeConfig.showPlaytimeOnCards {
                     Text("\(game.formattedPlaytime) • \(game.lastPlayedLabel)")
                         .font(.system(size: 10))
-                        .foregroundStyle(.white.opacity(0.52))
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .lineLimit(1)
                 }
             }
@@ -339,11 +340,11 @@ struct LibraryView: View {
                         .foregroundStyle(store.themeConfig.accent.startColor)
                     Text(game.title)
                         .font(.headline.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
                         .lineLimit(1)
                     Text("\(game.engine.rawValue) • \(game.formattedPlaytime) • \(game.lastPlayedLabel)")
                         .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
 
                 Spacer()
@@ -355,8 +356,8 @@ struct LibraryView: View {
                     .background(store.themeConfig.accent.gradient, in: Circle())
             }
             .padding(12)
-            .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.1), lineWidth: 0.8))
+            .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
         }
         .buttonStyle(.plain)
     }
@@ -380,14 +381,14 @@ struct LibraryView: View {
         Button(action: action) {
             Text(title)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.75))
+                .foregroundStyle(isSelected ? Color.white : AppColors.primaryText(colorScheme).opacity(0.75))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
                 .background(
-                    isSelected ? AnyShapeStyle(store.themeConfig.accent.gradient) : AnyShapeStyle(Color(red: 0.12, green: 0.12, blue: 0.15)),
+                    isSelected ? AnyShapeStyle(store.themeConfig.accent.gradient) : AnyShapeStyle(AppColors.card(colorScheme)),
                     in: Capsule()
                 )
-                .overlay(Capsule().stroke(Color.white.opacity(isSelected ? 0.2 : 0.08), lineWidth: 0.7))
+                .overlay(Capsule().stroke(AppColors.border(colorScheme), lineWidth: 0.7))
         }
         .buttonStyle(.plain)
     }
@@ -426,8 +427,8 @@ struct LibraryView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 48)
         .padding(.horizontal, 20)
-        .background(Color(red: 0.10, green: 0.10, blue: 0.13), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
+        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
         .padding(.top, 16)
     }
 }
