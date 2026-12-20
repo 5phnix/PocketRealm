@@ -168,6 +168,70 @@ struct GamePlayerView: View {
                     }
                 }
 
+                // Crystal Edge: sleek split frosted corner pills (keeps center 4:3 game screen 100% open)
+                if activeConfig.style == .crystalEdge && !showPauseMenu && !isEditingLayout {
+                    VStack {
+                        HStack {
+                            HStack(spacing: 4) {
+                                crystalToolIcon("xmark") {
+                                    stopServer()
+                                    if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
+                                    store.closeActiveGame()
+                                }
+                                crystalToolIcon("rotate.right") {
+                                    let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
+                                    var updated = activeConfig
+                                    updated.orientationMode = next
+                                    configBinding.wrappedValue = updated
+                                    AppDelegate.applyOrientation(next)
+                                }
+                                crystalToolIcon("keyboard") {
+                                    showQuickKeyboard.toggle()
+                                }
+                            }
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 5)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8))
+
+                            Spacer()
+
+                            HStack(spacing: 4) {
+                                crystalToolIcon("wand.and.stars") {
+                                    showCheatsSheet = true
+                                }
+                                crystalToolIcon("slider.horizontal.3") {
+                                    showMappingSheet = true
+                                }
+                                Button {
+                                    let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
+                                    speedMultiplier = next
+                                    webController.setSpeed(speedMultiplier)
+                                } label: {
+                                    Text("\(Int(speedMultiplier))×")
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundStyle(speedMultiplier > 1.0 ? Color.cyan : .white.opacity(0.9))
+                                        .frame(width: 28, height: 26)
+                                }
+                                crystalToolIcon("pause.fill") {
+                                    withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                                        showPauseMenu = true
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 5)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8))
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.top, 10)
+                        Spacer()
+                    }
+                    .opacity(controlsFaded && activeConfig.autoFadeControls ? 0.2 : 1.0)
+                    .animation(.easeInOut(duration: 0.35), value: controlsFaded)
+                }
+
                 // JoiPlay-style compact top-center toolbar when using JoiPlay Pad
                 if activeConfig.style == .joiPlayPad && !showPauseMenu && !isEditingLayout {
                     VStack(spacing: 4) {
@@ -247,18 +311,20 @@ struct GamePlayerView: View {
 
                         Spacer()
 
-                        Button {
-                            withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
-                                showPauseMenu.toggle()
-                                wakeControls()
+                        if activeConfig.style != .crystalEdge || showPauseMenu || isEditingLayout {
+                            Button {
+                                withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                                    showPauseMenu.toggle()
+                                    wakeControls()
+                                }
+                            } label: {
+                                Image(systemName: showPauseMenu ? "xmark" : "pause.fill")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 44, height: 32)
+                                    .background(.ultraThinMaterial, in: Capsule())
+                                    .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 0.8))
                             }
-                        } label: {
-                            Image(systemName: showPauseMenu ? "xmark" : "pause.fill")
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 32)
-                                .background(.ultraThinMaterial, in: Capsule())
-                                .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 0.8))
                         }
                     }
                     .padding(.horizontal, isLandscape ? 20 : 16)
@@ -668,6 +734,15 @@ struct GamePlayerView: View {
             .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Color.white.opacity(0.22), lineWidth: 0.9))
             .padding(20)
             .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
+        }
+    }
+
+    private func crystalToolIcon(_ systemName: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.92))
+                .frame(width: 28, height: 26)
         }
     }
 

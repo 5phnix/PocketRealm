@@ -2,6 +2,7 @@ import Foundation
 import CoreGraphics
 
 enum ControlStyle: String, Codable, CaseIterable, Identifiable {
+    case crystalEdge = "Crystal Edge"
     case glassFloat = "Glass Float"
     case joiPlayPad = "JoiPlay Pad"
     case dockedDeck = "Docked Deck"
@@ -11,6 +12,7 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
 
     var shortTitle: String {
         switch self {
+        case .crystalEdge: return "Crystal"
         case .glassFloat: return "Float"
         case .joiPlayPad: return "JoiPlay"
         case .dockedDeck: return "Deck"

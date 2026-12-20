@@ -34,6 +34,8 @@ struct VirtualGamepadView: View {
         switch config.style {
         case .touchOnly:
             EmptyView()
+        case .crystalEdge:
+            crystalEdgeOverlay
         case .glassFloat:
             floatingOverlay
         case .joiPlayPad:
@@ -41,6 +43,150 @@ struct VirtualGamepadView: View {
         case .dockedDeck:
             dockedDeck
         }
+    }
+
+    // Crystal Edge (Arc Halo): frosted Liquid Glass, ergonomic thumb arc, semantic rings, zero artwork overlap.
+    private var crystalEdgeOverlay: some View {
+        let l1 = config.binding(for: .l1)
+        let r1 = config.binding(for: .r1)
+        let bx = config.binding(for: .x)
+        let by = config.binding(for: .y)
+        let ba = config.binding(for: .a)
+        let bb = config.binding(for: .b)
+        let bStart = config.binding(for: .start)
+        let bSelect = config.binding(for: .select)
+
+        return ZStack {
+            // Left: L1 glass pill + Directional Control (D-Pad or Analog Stick)
+            VStack {
+                Spacer()
+                HStack {
+                    VStack(alignment: .leading, spacing: 14) {
+                        if let l1 {
+                            CrystalPillShoulder(
+                                label: "L1 · OK",
+                                tint: Color(red: 0.22, green: 0.74, blue: 0.97),
+                                binding: l1,
+                                haptics: config.hapticsEnabled,
+                                onKey: onKey
+                            )
+                        }
+                        directionalControl
+                    }
+                    .scaleEffect(config.scale)
+                    .opacity(isEditingLayout ? 1.0 : config.opacity)
+                    .overlay(editBorder("Drag D-Pad", active: isEditingLayout))
+                    .offset(currentOffsets.dpadOffset)
+                    .gesture(isEditingLayout ? dpadDragGesture : nil)
+                    .padding(.leading, isLandscape ? 24 : 16)
+                    .padding(.bottom, isLandscape ? 20 : 30)
+                    Spacer()
+                }
+            }
+
+            // Right: R1 glass pill + micro-pills (CTRL/SHIFT/R) + Arc Halo thumb buttons
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 10) {
+                        if let r1 {
+                            CrystalPillShoulder(
+                                label: "R1 · BACK",
+                                tint: Color(red: 0.98, green: 0.44, blue: 0.52),
+                                binding: r1,
+                                haptics: config.hapticsEnabled,
+                                onKey: onKey
+                            )
+                        }
+
+                        if config.showExtraKeys {
+                            HStack(spacing: 6) {
+                                CrystalMicroPill(label: "CTRL", keyCode: 17, key: "Control", code: "ControlLeft", haptics: config.hapticsEnabled, onKey: onKey)
+                                CrystalMicroPill(label: "SHIFT", keyCode: 16, key: "Shift", code: "ShiftLeft", haptics: config.hapticsEnabled, onKey: onKey)
+                                CrystalMicroPill(label: "R", keyCode: 82, key: "r", code: "KeyR", haptics: config.hapticsEnabled, onKey: onKey)
+                            }
+                        }
+
+                        // Ergonomic right-thumb arc with color-coded frosted glass rings
+                        ZStack(alignment: .bottomTrailing) {
+                            if let bStart {
+                                CrystalArcButton(
+                                    label: bStart.shortLabel,
+                                    size: 40,
+                                    tint: Color(red: 0.65, green: 0.55, blue: 0.98),
+                                    binding: bStart,
+                                    haptics: config.hapticsEnabled,
+                                    onKey: onKey
+                                )
+                                .offset(x: -14, y: -86)
+                            }
+                            if let by {
+                                CrystalArcButton(
+                                    label: by.shortLabel,
+                                    size: 42,
+                                    tint: Color(red: 0.96, green: 0.62, blue: 0.04),
+                                    binding: by,
+                                    haptics: config.hapticsEnabled,
+                                    onKey: onKey
+                                )
+                                .offset(x: -68, y: -74)
+                            }
+                            if let bx {
+                                CrystalArcButton(
+                                    label: bx.shortLabel,
+                                    size: 46,
+                                    tint: Color(red: 0.98, green: 0.44, blue: 0.52),
+                                    binding: bx,
+                                    haptics: config.hapticsEnabled,
+                                    onKey: onKey
+                                )
+                                .offset(x: -64, y: -20)
+                            }
+                            if let ba {
+                                CrystalArcButton(
+                                    label: ba.shortLabel,
+                                    size: 56,
+                                    tint: Color(red: 0.22, green: 0.74, blue: 0.97),
+                                    binding: ba,
+                                    haptics: config.hapticsEnabled,
+                                    onKey: onKey
+                                )
+                            } else if let bb {
+                                CrystalArcButton(
+                                    label: bb.shortLabel,
+                                    size: 56,
+                                    tint: Color(red: 0.22, green: 0.74, blue: 0.97),
+                                    binding: bb,
+                                    haptics: config.hapticsEnabled,
+                                    onKey: onKey
+                                )
+                            }
+                            if let bSelect {
+                                CrystalMicroPill(
+                                    label: bSelect.shortLabel,
+                                    keyCode: bSelect.keyCode,
+                                    key: bSelect.key,
+                                    code: bSelect.code,
+                                    haptics: config.hapticsEnabled,
+                                    onKey: onKey
+                                )
+                                .offset(x: -116, y: -4)
+                            }
+                        }
+                        .frame(width: 148, height: 132, alignment: .bottomTrailing)
+                    }
+                    .scaleEffect(config.scale)
+                    .opacity(isEditingLayout ? 1.0 : config.opacity)
+                    .overlay(editBorder("Drag Buttons", active: isEditingLayout))
+                    .offset(currentOffsets.actionsOffset)
+                    .gesture(isEditingLayout ? actionsDragGesture : nil)
+                    .padding(.trailing, isLandscape ? 22 : 16)
+                    .padding(.bottom, isLandscape ? 18 : 28)
+                }
+            }
+        }
+        .allowsHitTesting(true)
     }
 
     private var joiPlayOverlay: some View {
@@ -472,6 +618,137 @@ private struct GlassActionButton: View {
                     onKey(false, keyCode, key, code)
                 }
         )
+    }
+}
+
+private struct CrystalPillShoulder: View {
+    let label: String
+    let tint: Color
+    let binding: KeyBinding
+    let haptics: Bool
+    let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
+
+    @State private var pressed = false
+
+    var body: some View {
+        Text(label)
+            .font(.system(size: 10, weight: .bold))
+            .tracking(0.8)
+            .foregroundStyle(pressed ? .white : tint.opacity(0.95))
+            .padding(.horizontal, 14)
+            .frame(height: 28)
+            .background(
+                Capsule()
+                    .fill(pressed ? tint.opacity(0.32) : Color.white.opacity(0.08))
+                    .background(.ultraThinMaterial, in: Capsule())
+            )
+            .overlay(
+                Capsule()
+                    .strokeBorder(pressed ? tint : tint.opacity(0.45), lineWidth: 1.2)
+            )
+            .shadow(color: pressed ? tint.opacity(0.55) : .clear, radius: 10)
+            .scaleEffect(pressed ? 0.93 : 1.0)
+            .animation(.easeOut(duration: 0.08), value: pressed)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard !pressed else { return }
+                        pressed = true
+                        if haptics { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                        onKey(true, binding.keyCode, binding.key, binding.code)
+                    }
+                    .onEnded { _ in
+                        pressed = false
+                        onKey(false, binding.keyCode, binding.key, binding.code)
+                    }
+            )
+    }
+}
+
+private struct CrystalMicroPill: View {
+    let label: String
+    let keyCode: Int
+    let key: String
+    let code: String
+    let haptics: Bool
+    let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
+
+    @State private var pressed = false
+
+    var body: some View {
+        Text(label)
+            .font(.system(size: 9.5, weight: .bold))
+            .tracking(0.5)
+            .foregroundStyle(.white.opacity(pressed ? 1.0 : 0.88))
+            .padding(.horizontal, 10)
+            .frame(height: 24)
+            .background(
+                Capsule()
+                    .fill(pressed ? Color.cyan.opacity(0.32) : Color.white.opacity(0.08))
+                    .background(.ultraThinMaterial, in: Capsule())
+            )
+            .overlay(
+                Capsule()
+                    .strokeBorder(pressed ? Color.cyan : Color.white.opacity(0.18), lineWidth: 1)
+            )
+            .scaleEffect(pressed ? 0.92 : 1.0)
+            .animation(.easeOut(duration: 0.08), value: pressed)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard !pressed else { return }
+                        pressed = true
+                        if haptics { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                        onKey(true, keyCode, key, code)
+                    }
+                    .onEnded { _ in
+                        pressed = false
+                        onKey(false, keyCode, key, code)
+                    }
+            )
+    }
+}
+
+private struct CrystalArcButton: View {
+    let label: String
+    let size: CGFloat
+    let tint: Color
+    let binding: KeyBinding
+    let haptics: Bool
+    let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
+
+    @State private var pressed = false
+
+    var body: some View {
+        Text(label)
+            .font(.system(size: size >= 52 ? 12 : 10, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(
+                Circle()
+                    .fill(pressed ? tint.opacity(0.38) : tint.opacity(0.12))
+                    .background(.ultraThinMaterial, in: Circle())
+            )
+            .overlay(
+                Circle()
+                    .strokeBorder(pressed ? tint : tint.opacity(0.65), lineWidth: 1.5)
+            )
+            .shadow(color: pressed ? tint.opacity(0.65) : tint.opacity(0.18), radius: pressed ? 14 : 6)
+            .scaleEffect(pressed ? 0.91 : 1.0)
+            .animation(.easeOut(duration: 0.08), value: pressed)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard !pressed else { return }
+                        pressed = true
+                        if haptics { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+                        onKey(true, binding.keyCode, binding.key, binding.code)
+                    }
+                    .onEnded { _ in
+                        pressed = false
+                        onKey(false, binding.keyCode, binding.key, binding.code)
+                    }
+            )
     }
 }
 

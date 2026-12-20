@@ -2,6 +2,14 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.0.0-alpha5 (2026-12-20)
+- **New `Crystal Edge` (`Arc Halo`) Controller Layout**:
+  - Split frosted Liquid Glass corner pill toolbars (`Exit / Rotate / Keyboard` left, `Cheats / Map / Speed / Pause` right) keeping the center 4:3 game screen 100% open.
+  - Ergonomic curved right-thumb arc with color-coded frosted glass rings (`OK` cyan, `X` coral, `SP` amber, `D` violet) plus `L1 · OK` / `R1 · BACK` pill shoulders and `CTRL / SHIFT / R` micro-pills.
+- **`VirtualGamepadView` → SDL2 Event Forwarding**:
+  - Added `zrpg_mkxpz_send_key` (`SDL_PushEvent`) in `MKXPZBridge.mm` so D-Pad, Stick, Crystal Edge, JoiPlay Pad, and Bluetooth `GCController` inputs control RPG Maker XP / VX / VX Ace games natively.
+- **Ren'Py 8 iOS ARM64 Workflow**: Upgraded `build-renpy-ios.yml` with `zlib`, `libpng`, `freetype`, `SDL2`, `SDL2_image`, `SDL2_ttf`, and official PEP 730 CPython `3.13.1` (`arm64-apple-ios`).
+
 ## v2.0.0-alpha4 (2026-12-20)
 - **Full `mkxp-z` Native Engine Linked (RPG Maker XP / VX / VX Ace)**:
   - Cross-compiled **`libmkxp-z.a` (40 MB)** and all **19 static `arm64-apple-ios` dependencies** (`MRI Ruby 3.3`, `OpenAL Soft 1.23.1`, `SDL2`, `SDL2_image`, `SDL2_ttf`, `SDL2_sound`, `FluidSynth`, `libtheora`, `theoraplay`, `uchardet`, `pixman`, `freetype`, `PhysFS`, `libvorbis`, `libogg`, `zlib`) in `build-mkxpz-ios.yml`.

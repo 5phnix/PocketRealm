@@ -26,7 +26,7 @@ targets:
       properties:
         CFBundleDisplayName: ZRpg Play
         CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "20"
+        CFBundleVersion: "21"
         LSRequiresIPhoneOS: true
         LSSupportsOpeningDocumentsInPlace: true
         UIFileSharingEnabled: true
@@ -55,7 +55,7 @@ targets:
         PRODUCT_NAME: ZRpgPlay
         DISPLAY_NAME: ZRpg Play
         MARKETING_VERSION: "2.0.0"
-        CURRENT_PROJECT_VERSION: "20"
+        CURRENT_PROJECT_VERSION: "21"
         SWIFT_VERSION: "5.9"
         SWIFT_OBJC_BRIDGING_HEADER: ZRpgPlay/Sources/ZRpgPlay-Bridging-Header.h
         TARGETED_DEVICE_FAMILY: "1,2"
