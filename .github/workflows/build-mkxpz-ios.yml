@@ -212,13 +212,13 @@ jobs:
       - name: Clone & probe mkxp-z Meson cross-compile for iOS arm64
         run: |
           git clone --depth 1 https://github.com/mkxp-z/mkxp-z.git /tmp/mkxp-z
+          echo "=== mkxp-z meson options ==="
+          cat /tmp/mkxp-z/meson_options.txt || true
           sed -e "s|/opt/ios-deps|$IOS_PREFIX|g" "$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" > /tmp/meson-ios-mkxpz.ini
           export PKG_CONFIG_PATH="$IOS_PREFIX/lib/pkgconfig:$IOS_PREFIX/share/pkgconfig"
           meson setup /tmp/mkxp-z/build /tmp/mkxp-z \
             --cross-file=/tmp/meson-ios-mkxpz.ini \
             -Dworkdir_current=true \
-            -Dstatic_executable=false \
-            -Duse_miniffi=false \
             -Dmri_version=3.3 || echo "Meson configure reported remaining deps (see log above)."
           ls -la "$IOS_PREFIX/lib"
 
