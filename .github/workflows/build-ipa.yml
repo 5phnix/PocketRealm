@@ -36,6 +36,7 @@ jobs:
 
       - name: Build unsigned Release .app (with linked mkxp-z ARM64 engine)
         run: |
+          MKXPZ_INC="$RUNNER_TEMP/mkxpz-ios-deps/include"
           MKXPZ_LIB="$RUNNER_TEMP/mkxpz-ios-deps/lib"
           MKXPZ_LDFLAGS="-L${MKXPZ_LIB} -lmkxp-z -lSDL2_sound_static -llibuchardet -ltheoradec -ltheoraplay -llibfluidsynth -lphysfs -lSDL2 -lSDL2_image -lSDL2_ttf -lopenal -lvorbisfile -lvorbis -logg -lfreetype -lpixman-1 -lruby.3.3-static -lz -liconv -lc++ -framework UIKit -framework Foundation -framework CoreGraphics -framework CoreVideo -framework CoreAudio -framework AudioToolbox -framework AVFoundation -framework CoreBluetooth -framework CoreMotion -framework QuartzCore -framework OpenGLES -framework Metal -framework ImageIO -framework MobileCoreServices -weak_framework GameController -weak_framework CoreHaptics"
           xcodebuild \
@@ -46,6 +47,7 @@ jobs:
             -derivedDataPath build \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) ZRPG_HAS_MKXPZ' \
             GCC_PREPROCESSOR_DEFINITIONS='$(inherited) ZRPG_HAS_MKXPZ=1' \
+            HEADER_SEARCH_PATHS="\$(inherited) ${MKXPZ_INC} ${MKXPZ_INC}/SDL2" \
             OTHER_LDFLAGS="\$(inherited) ${MKXPZ_LDFLAGS}" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \

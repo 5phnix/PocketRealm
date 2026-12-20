@@ -53,4 +53,10 @@ enum NativeEngineBridge {
     static func stopMKXPZ() {
         zrpg_mkxpz_stop()
     }
+
+    static func sendKey(down: Bool, code: String) {
+        code.withCString { ptr in
+            zrpg_mkxpz_send_key(down ? 1 : 0, ptr)
+        }
+    }
 }

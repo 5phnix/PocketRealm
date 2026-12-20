@@ -383,6 +383,10 @@ struct GamePlayerView: View {
 
     private func handleKey(_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) {
         wakeControls()
+        if game.engine == .rpgMakerXP && NativeEngineBridge.isMKXPZLinked {
+            NativeEngineBridge.sendKey(down: down, code: code)
+            return
+        }
         webController.sendKey(down: down, keyCode: keyCode, key: key, code: code)
     }
 

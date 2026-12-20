@@ -1,8 +1,41 @@
 #import "MKXPZBridge.h"
 #import <Foundation/Foundation.h>
+#import <string.h>
 
 #if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
+#include <SDL.h>
 extern "C" int mkxpz_main(int argc, char *argv[]);
+
+static SDL_Scancode zrpg_scancode_for_code(const char *code) {
+    if (!code) return SDL_SCANCODE_UNKNOWN;
+    if (strcmp(code, "ArrowUp") == 0)    return SDL_SCANCODE_UP;
+    if (strcmp(code, "ArrowDown") == 0)  return SDL_SCANCODE_DOWN;
+    if (strcmp(code, "ArrowLeft") == 0)  return SDL_SCANCODE_LEFT;
+    if (strcmp(code, "ArrowRight") == 0) return SDL_SCANCODE_RIGHT;
+    if (strcmp(code, "Enter") == 0)      return SDL_SCANCODE_RETURN;
+    if (strcmp(code, "Escape") == 0)     return SDL_SCANCODE_ESCAPE;
+    if (strcmp(code, "Space") == 0)      return SDL_SCANCODE_SPACE;
+    if (strcmp(code, "Tab") == 0)        return SDL_SCANCODE_TAB;
+    if (strcmp(code, "Backspace") == 0)  return SDL_SCANCODE_BACKSPACE;
+    if (strcmp(code, "ShiftLeft") == 0)  return SDL_SCANCODE_LSHIFT;
+    if (strcmp(code, "ShiftRight") == 0) return SDL_SCANCODE_RSHIFT;
+    if (strcmp(code, "ControlLeft") == 0)  return SDL_SCANCODE_LCTRL;
+    if (strcmp(code, "ControlRight") == 0) return SDL_SCANCODE_RCTRL;
+    if (strcmp(code, "AltLeft") == 0)    return SDL_SCANCODE_LALT;
+    if (strcmp(code, "AltRight") == 0)   return SDL_SCANCODE_RALT;
+    if (strcmp(code, "PageUp") == 0)     return SDL_SCANCODE_PAGEUP;
+    if (strcmp(code, "PageDown") == 0)   return SDL_SCANCODE_PAGEDOWN;
+    if (strcmp(code, "F5") == 0)  return SDL_SCANCODE_F5;
+    if (strcmp(code, "F9") == 0)  return SDL_SCANCODE_F9;
+    if (strcmp(code, "F12") == 0) return SDL_SCANCODE_F12;
+    if (strncmp(code, "Key", 3) == 0 && code[3] >= 'A' && code[3] <= 'Z' && code[4] == '\0') {
+        return (SDL_Scancode)(SDL_SCANCODE_A + (code[3] - 'A'));
+    }
+    if (strncmp(code, "Digit", 5) == 0 && code[5] >= '0' && code[5] <= '9' && code[6] == '\0') {
+        return code[5] == '0' ? SDL_SCANCODE_0 : (SDL_Scancode)(SDL_SCANCODE_1 + (code[5] - '1'));
+    }
+    return SDL_SCANCODE_UNKNOWN;
+}
 #endif
 
 static volatile BOOL gMKXPZStopRequested = NO;
@@ -19,7 +52,6 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
           saveFolderPath ? saveFolderPath : "(default)");
 
 #if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
-    // Ensure mkxp-z boots inside the selected game folder (workdir_current=true)
     NSFileManager *fm = [NSFileManager defaultManager];
     NSString *gamePath = [NSString stringWithUTF8String:gameFolderPath];
     if (![fm changeCurrentDirectoryPath:gamePath]) {
@@ -39,5 +71,31 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
 
 void zrpg_mkxpz_stop(void) {
     gMKXPZStopRequested = YES;
+#if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
+    SDL_Event quitEv;
+    memset(&quitEv, 0, sizeof(quitEv));
+    quitEv.type = SDL_QUIT;
+    SDL_PushEvent(&quitEv);
+#endif
     NSLog(@"[ZRpg Play / mkxp-z] Stop requested");
+}
+
+void zrpg_mkxpz_send_key(int down, const char *code) {
+#if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
+    SDL_Scancode sc = zrpg_scancode_for_code(code);
+    if (sc == SDL_SCANCODE_UNKNOWN) return;
+
+    SDL_Event ev;
+    memset(&ev, 0, sizeof(ev));
+    ev.type = down ? SDL_KEYDOWN : SDL_KEYUP;
+    ev.key.state = down ? SDL_PRESSED : SDL_RELEASED;
+    ev.key.repeat = 0;
+    ev.key.keysym.scancode = sc;
+    ev.key.keysym.sym = SDL_GetKeyFromScancode(sc);
+    ev.key.keysym.mod = KMOD_NONE;
+    SDL_PushEvent(&ev);
+#else
+    (void)down;
+    (void)code;
+#endif
 }
