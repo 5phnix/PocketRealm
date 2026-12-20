@@ -31,6 +31,10 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             clean build
 
+      - name: Verify Info.plist inside built .app
+        run: |
+          plutil -p build/Build/Products/Release-iphoneos/ZRpgPlay.app/Info.plist
+
       - name: Package into unsigned IPA
         run: |
           mkdir -p Payload

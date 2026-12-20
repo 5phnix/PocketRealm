@@ -8,6 +8,9 @@ final class AppStore: ObservableObject {
     @Published var controlConfig: ControlConfig = ControlConfig() {
         didSet { saveControlConfig() }
     }
+    @Published var themeConfig: ThemeConfig = ThemeConfig() {
+        didSet { saveThemeConfig() }
+    }
     @Published var activeGame: GameEntry?
     @Published var isImporting: Bool = false
     @Published var importError: String?
@@ -16,6 +19,7 @@ final class AppStore: ObservableObject {
     private var sessionStartDate: Date?
     private let gamesKey = "zrpg.games.v1"
     private let configKey = "zrpg.controlConfig.v1"
+    private let themeKey = "zrpg.themeConfig.v1"
 
     var documentsDirectory: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -86,10 +90,26 @@ final class AppStore: ObservableObject {
         }.first
     }
 
-    var recentlyPlayed: [GameEntry] {
-        games.sorted {
-            ($0.lastPlayedAt ?? $0.addedAt) > ($1.lastPlayedAt ?? $1.addedAt)
+    var totalPlaytimeFormatted: String {
+        let total = games.reduce(0) { $0 + $1.totalPlaytimeSeconds }
+        let mins = Int(total / 60)
+        if mins < 60 { return "\(mins) min" }
+        return String(format: "%.1f hrs", total / 3600.0)
+    }
+
+    var sortedGames: [GameEntry] {
+        switch themeConfig.sortBy {
+        case .recent:
+            return games.sorted { ($0.lastPlayedAt ?? $0.addedAt) > ($1.lastPlayedAt ?? $1.addedAt) }
+        case .title:
+            return games.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        case .playtime:
+            return games.sorted { $0.totalPlaytimeSeconds > $1.totalPlaytimeSeconds }
         }
+    }
+
+    var recentlyPlayed: [GameEntry] {
+        sortedGames
     }
 
     func launch(_ game: GameEntry) {
@@ -205,6 +225,10 @@ final class AppStore: ObservableObject {
            let decoded = try? JSONDecoder().decode(ControlConfig.self, from: data) {
             controlConfig = decoded
         }
+        if let data = UserDefaults.standard.data(forKey: themeKey),
+           let decoded = try? JSONDecoder().decode(ThemeConfig.self, from: data) {
+            themeConfig = decoded
+        }
     }
 
     private func saveGames() {
@@ -216,6 +240,12 @@ final class AppStore: ObservableObject {
     private func saveControlConfig() {
         if let data = try? JSONEncoder().encode(controlConfig) {
             UserDefaults.standard.set(data, forKey: configKey)
+        }
+    }
+
+    private func saveThemeConfig() {
+        if let data = try? JSONEncoder().encode(themeConfig) {
+            UserDefaults.standard.set(data, forKey: themeKey)
         }
     }
 }

@@ -1,0 +1,107 @@
+import SwiftUI
+import GameController
+
+struct ControllerSheetView: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 18) {
+                    // Connected Hardware Controllers
+                    VStack(spacing: 10) {
+                        ZStack {
+                            Circle()
+                                .fill(store.themeConfig.accent.previewGradient.opacity(0.22))
+                                .frame(width: 72, height: 72)
+                            Image(systemName: "gamecontroller.fill")
+                                .font(.system(size: 32))
+                                .foregroundStyle(.white)
+                        }
+
+                        if let controller = GCController.controllers().first {
+                            Text(controller.vendorName ?? "Controller Connected")
+                                .font(.headline.weight(.bold))
+                                .foregroundStyle(.white)
+                            Text("Ready for gameplay")
+                                .font(.caption)
+                                .foregroundStyle(.green)
+                        } else {
+                            Text("Touch Controls Active")
+                                .font(.headline.weight(.bold))
+                                .foregroundStyle(.white)
+                            Text("Pair any Xbox, PlayStation, Backbone, or MFi Bluetooth controller to play physically.")
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.6))
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(20)
+                    .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+
+                    // Quick Control Options
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Touch Controls")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white.opacity(0.55))
+                            .textCase(.uppercase)
+
+                        Picker("Style", selection: $store.controlConfig.style) {
+                            ForEach(ControlStyle.allCases) { style in
+                                Text(style.shortTitle).tag(style)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+
+                        Picker("Direction", selection: $store.controlConfig.directionalStyle) {
+                            ForEach(DirectionalStyle.allCases) { dir in
+                                Text(dir.shortTitle).tag(dir)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+
+                        Picker("Rotation", selection: $store.controlConfig.orientationMode) {
+                            ForEach(OrientationMode.allCases) { mode in
+                                Text(mode.shortTitle).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+
+                        Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
+                        Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
+                        Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
+
+                        Button {
+                            store.controlConfig.resetOffsets()
+                        } label: {
+                            Text("Reset Dragged Positions")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 11)
+                                .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                    .padding(16)
+                    .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                }
+                .padding(16)
+            }
+            .background(Color(red: 0.055, green: 0.055, blue: 0.075).ignoresSafeArea())
+            .navigationTitle("Controllers")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(.white.opacity(0.7))
+                    }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}

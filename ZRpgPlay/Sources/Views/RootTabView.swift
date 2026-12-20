@@ -1,14 +1,14 @@
 import SwiftUI
 
 enum MainTab: String, CaseIterable {
-    case library = "Library"
-    case saves = "Saves"
+    case games = "Games"
+    case `import` = "Import"
     case settings = "Settings"
 
     var icon: String {
         switch self {
-        case .library: return "square.stack.fill"
-        case .saves: return "arrow.down.doc.fill"
+        case .games: return "rocket.fill"
+        case .import: return "tray.and.arrow.down.fill"
         case .settings: return "gearshape.fill"
         }
     }
@@ -16,65 +16,61 @@ enum MainTab: String, CaseIterable {
 
 struct RootTabView: View {
     @EnvironmentObject private var store: AppStore
-    @State private var selectedTab: MainTab = .library
+    @State private var selectedTab: MainTab = .games
+    @State private var showThemeSheet = false
+    @State private var showControllerSheet = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            // Deep obsidian base with blurred real cover art ambient glow
-            Color(red: 0.04, green: 0.045, blue: 0.07)
+            // True edge-to-edge OLED dark obsidian canvas
+            Color(red: 0.055, green: 0.055, blue: 0.075)
                 .ignoresSafeArea()
-
-            if let featured = store.featuredGame, let cover = store.coverImage(for: featured) {
-                Image(uiImage: cover)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .blur(radius: 65)
-                    .opacity(0.32)
-                    .ignoresSafeArea()
-            } else {
-                RadialGradient(
-                    colors: [
-                        (store.featuredGame?.gradientColors.first ?? Color(red: 0.28, green: 0.25, blue: 0.65)).opacity(0.3),
-                        Color.clear
-                    ],
-                    center: .top,
-                    startRadius: 20,
-                    endRadius: 420
-                )
-                .ignoresSafeArea()
-            }
 
             // Active tab content
             Group {
                 switch selectedTab {
-                case .library:
-                    LibraryView(openSettings: { selectedTab = .settings })
-                case .saves:
-                    SavesView()
+                case .games:
+                    LibraryView(
+                        openTheme: { showThemeSheet = true },
+                        openControllers: { showControllerSheet = true },
+                        openImport: { selectedTab = .import }
+                    )
+                case .import:
+                    ImportView()
                 case .settings:
-                    SettingsView()
+                    SettingsView(
+                        openTheme: { showThemeSheet = true },
+                        openControllers: { showControllerSheet = true }
+                    )
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Subtle bottom fade so scrolled cards soften cleanly behind the floating pill
+            // Bottom subtle fade scrim behind the floating capsule
             LinearGradient(
                 colors: [
                     Color.clear,
-                    Color(red: 0.04, green: 0.045, blue: 0.07).opacity(0.85),
-                    Color(red: 0.04, green: 0.045, blue: 0.07)
+                    Color(red: 0.055, green: 0.055, blue: 0.075).opacity(0.88),
+                    Color(red: 0.055, green: 0.055, blue: 0.075)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: 110)
+            .frame(height: 100)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
 
-            // Concept 2 floating Liquid Glass pill tab bar
-            floatingTabBar
-                .padding(.bottom, 8)
+            // Manic-style expanding gradient active pill floating dock
+            floatingDock
+                .padding(.bottom, 10)
+        }
+        .sheet(isPresented: $showThemeSheet) {
+            ThemeSheetView()
+                .environmentObject(store)
+        }
+        .sheet(isPresented: $showControllerSheet) {
+            ControllerSheetView()
+                .environmentObject(store)
         }
         .fullScreenCover(item: $store.activeGame) { game in
             GamePlayerView(game: game)
@@ -82,44 +78,45 @@ struct RootTabView: View {
         }
     }
 
-    private var floatingTabBar: some View {
+    private var floatingDock: some View {
         HStack(spacing: 6) {
             ForEach(MainTab.allCases, id: \.self) { tab in
                 let isSelected = selectedTab == tab
                 Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
                         selectedTab = tab
                     }
                 } label: {
-                    VStack(spacing: 3) {
+                    HStack(spacing: 7) {
                         Image(systemName: tab.icon)
                             .font(.system(size: 16, weight: .semibold))
-                        Text(tab.rawValue)
-                            .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
+                        if isSelected {
+                            Text(tab.rawValue)
+                                .font(.system(size: 14, weight: .semibold))
+                                .lineLimit(1)
+                        }
                     }
-                    .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.55))
-                    .frame(width: 92, height: 50)
+                    .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.6))
+                    .padding(.horizontal, isSelected ? 20 : 18)
+                    .frame(height: 46)
                     .background {
                         if isSelected {
                             Capsule()
-                                .fill(Color.white.opacity(0.18))
-                                .overlay(
-                                    Capsule()
-                                        .stroke(Color.white.opacity(0.25), lineWidth: 0.8)
-                                )
+                                .fill(store.themeConfig.accent.gradient)
+                                .shadow(color: store.themeConfig.accent.startColor.opacity(0.45), radius: 10, y: 4)
                         }
                     }
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 7)
         .padding(.vertical, 6)
-        .background(.ultraThinMaterial, in: Capsule())
+        .background(Color(red: 0.12, green: 0.12, blue: 0.15).opacity(0.92), in: Capsule())
         .overlay(
             Capsule()
-                .stroke(Color.white.opacity(0.18), lineWidth: 0.8)
+                .stroke(Color.white.opacity(0.12), lineWidth: 0.9)
         )
-        .shadow(color: .black.opacity(0.45), radius: 20, y: 10)
+        .shadow(color: .black.opacity(0.55), radius: 22, y: 10)
     }
 }

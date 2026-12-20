@@ -2,124 +2,200 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
+    var openTheme: () -> Void
+    var openControllers: () -> Void
+
+    @State private var editingNickname = false
+    @State private var draftNickname = ""
+
+    private var joinedFormatted: String {
+        let df = DateFormatter()
+        df.dateFormat = "dd MMM yyyy"
+        return df.string(from: store.themeConfig.joinedDate)
+    }
 
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Settings")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, alignment: .center)
 
-                glassCard(title: "Rotation & Display") {
-                    Picker("Screen Orientation", selection: $store.controlConfig.orientationMode) {
-                        ForEach(OrientationMode.allCases) { mode in
-                            Text(mode.shortTitle).tag(mode)
+                // Adventurer Card (Manic EMU style!)
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Adventurer Card")
+                                .font(.headline.weight(.bold))
+                                .foregroundStyle(.white)
+
+                            HStack(spacing: 4) {
+                                Text("Nickname:")
+                                    .foregroundStyle(.white.opacity(0.6))
+                                Text(store.themeConfig.nickname)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(.white)
+                            }
+                            .font(.subheadline)
+
+                            HStack(spacing: 4) {
+                                Text("Play Time:")
+                                    .foregroundStyle(.white.opacity(0.6))
+                                Text(store.totalPlaytimeFormatted)
+                                    .foregroundStyle(.white.opacity(0.9))
+                            }
+                            .font(.subheadline)
+
+                            HStack(spacing: 4) {
+                                Text("Joined:")
+                                    .foregroundStyle(.white.opacity(0.6))
+                                Text(joinedFormatted)
+                                    .foregroundStyle(.white.opacity(0.9))
+                            }
+                            .font(.subheadline)
+                        }
+
+                        Spacer()
+
+                        ZStack {
+                            Circle()
+                                .fill(store.themeConfig.accent.previewGradient)
+                                .frame(width: 68, height: 68)
+                            Image(systemName: "gamecontroller.fill")
+                                .font(.system(size: 28))
+                                .foregroundStyle(.white)
                         }
                     }
-                    .pickerStyle(.segmented)
-                    .onChange(of: store.controlConfig.orientationMode) { newValue in
-                        if store.activeGame != nil {
-                            AppDelegate.applyOrientation(newValue)
-                        }
-                    }
-
-                    Text("Choose Auto Rotate to play in either Portrait or Landscape while holding your phone sideways.")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.6))
+                }
+                .padding(18)
+                .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.09), lineWidth: 0.8))
+                .onTapGesture {
+                    draftNickname = store.themeConfig.nickname
+                    editingNickname = true
                 }
 
-                glassCard(title: "Controller Layout") {
-                    Picker("Control Style", selection: $store.controlConfig.style) {
-                        ForEach(ControlStyle.allCases) { style in
-                            Text(style.shortTitle).tag(style)
-                        }
+                // General Section
+                settingsGroup(title: "General") {
+                    Button(action: openTheme) {
+                        settingsRow(icon: "paintpalette.fill", iconColor: .purple, title: "Theme", subtitle: "\(store.themeConfig.accent.rawValue) • \(store.themeConfig.gamesPerRow) per row")
                     }
-                    .pickerStyle(.segmented)
+                    .buttonStyle(.plain)
 
-                    Picker("Directional Input", selection: $store.controlConfig.directionalStyle) {
-                        ForEach(DirectionalStyle.allCases) { style in
-                            Text(style.shortTitle).tag(style)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    Divider().background(Color.white.opacity(0.08))
 
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text("Button Opacity")
-                                .font(.subheadline)
-                            Spacer()
-                            Text("\(Int(store.controlConfig.opacity * 100))%")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.white.opacity(0.7))
-                        }
-                        Slider(value: $store.controlConfig.opacity, in: 0.2...1.0)
+                    Button(action: openControllers) {
+                        settingsRow(icon: "gamecontroller.fill", iconColor: .cyan, title: "Controllers", subtitle: "\(store.controlConfig.style.shortTitle) • \(store.controlConfig.directionalStyle.shortTitle)")
                     }
+                    .buttonStyle(.plain)
 
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text("Button Scale")
-                                .font(.subheadline)
-                            Spacer()
-                            Text(String(format: "%.1fx", store.controlConfig.scale))
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.white.opacity(0.7))
+                    Divider().background(Color.white.opacity(0.08))
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Default Rotation")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.white)
+                        Picker("Rotation", selection: $store.controlConfig.orientationMode) {
+                            ForEach(OrientationMode.allCases) { mode in
+                                Text(mode.shortTitle).tag(mode)
+                            }
                         }
-                        Slider(value: $store.controlConfig.scale, in: 0.7...1.4)
+                        .pickerStyle(.segmented)
                     }
+                    .padding(.vertical, 4)
+
+                    Divider().background(Color.white.opacity(0.08))
 
                     Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
-                    Toggle("Show Extra Keys (Menu / Shift / F5)", isOn: $store.controlConfig.showExtraKeys)
+                        .tint(store.themeConfig.accent.startColor)
                     Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
+                        .tint(store.themeConfig.accent.startColor)
+                    Toggle("Show Extra Keys (Menu / Shift / F5)", isOn: $store.controlConfig.showExtraKeys)
+                        .tint(store.themeConfig.accent.startColor)
                     Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
-
-                    Button {
-                        store.controlConfig.resetOffsets()
-                    } label: {
-                        Text("Reset Dragged Control Positions")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                    }
+                        .tint(store.themeConfig.accent.startColor)
                 }
 
-                glassCard(title: "About ZRpg Play") {
+                // About Section
+                settingsGroup(title: "About") {
                     HStack {
-                        Text("Engines Supported")
+                        Text("Version")
                         Spacer()
-                        Text("RPG Maker MZ / MV / HTML5")
-                            .foregroundStyle(.white.opacity(0.65))
+                        Text("1.2.0").foregroundStyle(.white.opacity(0.55))
                     }
                     .font(.subheadline)
-
+                    Divider().background(Color.white.opacity(0.08))
                     HStack {
-                        Text("Tip")
+                        Text("Engines")
                         Spacer()
-                        Text("Drag controls live inside any game's Pause menu")
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.65))
-                            .multilineTextAlignment(.trailing)
+                        Text("RPG Maker MZ / MV / HTML5").foregroundStyle(.white.opacity(0.55))
                     }
+                    .font(.subheadline)
+                    Divider().background(Color.white.opacity(0.08))
+                    HStack {
+                        Text("Games Installed")
+                        Spacer()
+                        Text("\(store.games.count)").foregroundStyle(.white.opacity(0.55))
+                    }
+                    .font(.subheadline)
                 }
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
-            .padding(.bottom, 100)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 110)
+        }
+        .alert("Edit Nickname", isPresented: $editingNickname) {
+            TextField("Nickname", text: $draftNickname)
+            Button("Save") {
+                let trimmed = draftNickname.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty {
+                    store.themeConfig.nickname = trimmed
+                }
+            }
+            Button("Cancel", role: .cancel) {}
         }
     }
 
-    private func glassCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+    private func settingsGroup<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.92))
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white.opacity(0.5))
+                .padding(.leading, 6)
 
-            content()
+            VStack(alignment: .leading, spacing: 12) {
+                content()
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.16), lineWidth: 0.8))
+    }
+
+    private func settingsRow(icon: String, iconColor: Color, title: String, subtitle: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(iconColor)
+                .frame(width: 30, height: 30)
+                .background(iconColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 8))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.55))
+            }
+
+            Spacer()
+
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.35))
+        }
     }
 }
