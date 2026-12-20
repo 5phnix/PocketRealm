@@ -198,11 +198,15 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
             -DCMAKE_PREFIX_PATH="$IOS_PREFIX" \
+            -DCMAKE_FIND_ROOT_PATH="$IOS_PREFIX" \
             -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
             -DSDL2_DIR="$IOS_PREFIX/lib/cmake/SDL2" \
+            -DFREETYPE_INCLUDE_DIRS="$IOS_PREFIX/include/freetype2" \
+            -DFREETYPE_LIBRARY="$IOS_PREFIX/lib/libfreetype.a" \
             -DBUILD_SHARED_LIBS=OFF \
             -DSDL2TTF_SAMPLES=OFF \
-            -DSDL2TTF_VENDORED=ON
+            -DSDL2TTF_HARFBUZZ=OFF \
+            -DSDL2TTF_VENDORED=OFF
           cmake --build /tmp/SDL_ttf/build --target install
 
       - name: Clone & probe mkxp-z Meson cross-compile for iOS arm64
