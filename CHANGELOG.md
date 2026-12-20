@@ -2,6 +2,10 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v1.6.2 (2026-12-20)
+- **Fixed RPG Maker MV `Community_Basic.js` / `YEP_CoreEngine.js` Crash** (fixes *Married in Red* and similar MV games): Upgraded `nw_shim.js` with full Proxy-backed `nw.Window`, `nw.App`, `nw.Screen`, `nw.Shell`, `nw.Menu`, `Buffer`, safe `window.resizeTo/resizeBy/moveTo/moveBy` stubs, and safe fallback stubs for optional desktop modules (e.g. `greenworks`).
+- **Improved Error Readability**: Added safe padding and touch scrolling to `#ErrorPrinter` so any future game error message is fully visible.
+
 ## v1.6.1 (2026-12-20)
 - **Fixed Files / `+` Import Button Not Opening**: Replaced duplicate stacked `.fileImporter` and `.alert` modifiers in `ImportView` with a single unified `ImportPickerMode` `.fileImporter` and `ImportAlertMode` `.alert` (SwiftUI only allows one `.fileImporter` per view hierarchy level).
 

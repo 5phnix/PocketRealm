@@ -61,28 +61,25 @@
       bridgeSync("writeFileSync", { path: String(p), data: bytesToBase64(bytes) });
     },
     mkdirSync(p) {
-      try {
-        bridgeSync("mkdirSync", { path: String(p) });
-      } catch (_) {}
+      try { bridgeSync("mkdirSync", { path: String(p) }); } catch (_) {}
     },
     unlinkSync(p) {
-      try {
-        bridgeSync("unlinkSync", { path: String(p) });
-      } catch (_) {}
+      try { bridgeSync("unlinkSync", { path: String(p) }); } catch (_) {}
     },
     readdirSync(p) {
-      try {
-        return bridgeSync("readdirSync", { path: String(p) }).entries || [];
-      } catch (_) {
-        return [];
-      }
+      try { return bridgeSync("readdirSync", { path: String(p) }).entries || []; } catch (_) { return []; }
     },
     statSync(p) {
       return {
         isDirectory: () => false,
-        isFile: () => fsShim.existsSync(p)
+        isFile: () => fsShim.existsSync(p),
+        size: 0
       };
-    }
+    },
+    accessSync(p) {
+      if (!fsShim.existsSync(p)) throw new Error("ENOENT: " + p);
+    },
+    constants: { F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1 }
   };
 
   const pathShim = {
@@ -100,9 +97,7 @@
     },
     basename(p, ext) {
       let base = String(p).split("/").pop() || "";
-      if (ext && base.endsWith(ext)) {
-        base = base.slice(0, -ext.length);
-      }
+      if (ext && base.endsWith(ext)) base = base.slice(0, -ext.length);
       return base;
     },
     extname(p) {
@@ -112,6 +107,83 @@
     }
   };
 
+  // Safe Buffer shim for MV/MZ plugins
+  if (typeof window.Buffer === "undefined") {
+    window.Buffer = {
+      from(input, encoding) {
+        if (typeof input === "string") {
+          if (encoding === "base64") return base64ToBytes(input);
+          return new TextEncoder().encode(input);
+        }
+        return new Uint8Array(input);
+      },
+      isBuffer: (x) => x instanceof Uint8Array
+    };
+  }
+
+  // Proxy-backed NW.js Window object so plugins calling moveBy/resizeBy/setMaximumSize/etc. never throw
+  const noop = function () {};
+  function makeSafeProxy(target) {
+    return new Proxy(target, {
+      get(obj, prop) {
+        if (prop in obj) return obj[prop];
+        if (prop === Symbol.toPrimitive) return () => "";
+        return noop;
+      },
+      set(obj, prop, value) {
+        obj[prop] = value;
+        return true;
+      }
+    });
+  }
+
+  const nwWindowInstance = makeSafeProxy({
+    x: 0,
+    y: 0,
+    width: window.innerWidth || 816,
+    height: window.innerHeight || 624,
+    zoomLevel: 0,
+    title: "",
+    isFullscreen: true,
+    isKioskMode: false,
+    isAlwaysOnTop: false,
+    isDevToolsOpen: () => false,
+    window: window,
+    showDevTools: noop,
+    closeDevTools: noop,
+    focus: noop,
+    blur: noop,
+    show: noop,
+    hide: noop,
+    close: noop,
+    reload: () => window.location.reload(),
+    reloadDev: () => window.location.reload(),
+    maximize: noop,
+    unmaximize: noop,
+    minimize: noop,
+    restore: noop,
+    moveTo: noop,
+    moveBy: noop,
+    resizeTo: noop,
+    resizeBy: noop,
+    setPosition: noop,
+    setMaximumSize: noop,
+    setMinimumSize: noop,
+    setResizable: noop,
+    setAlwaysOnTop: noop,
+    setShowInTaskbar: noop,
+    setTransparent: noop,
+    enterFullscreen: noop,
+    leaveFullscreen: noop,
+    toggleFullscreen: noop,
+    enterKioskMode: noop,
+    leaveKioskMode: noop,
+    on: noop,
+    once: noop,
+    removeListener: noop,
+    removeAllListeners: noop
+  });
+
   if (typeof window.process === "undefined") {
     window.process = {
       mainModule: { filename: "/index.html" },
@@ -119,27 +191,50 @@
       arch: "arm64",
       versions: { node: "16.0.0", nw: "0.50.0" },
       cwd: () => "/",
-      env: {}
+      env: {},
+      nextTick: (fn, ...args) => Promise.resolve().then(() => fn(...args))
     };
   }
 
+  const nwObj = makeSafeProxy({
+    App: makeSafeProxy({
+      manifest: { window: {} },
+      argv: [],
+      fullArgv: [],
+      dataPath: "/",
+      quit: noop,
+      closeAllWindows: noop,
+      on: noop
+    }),
+    Window: makeSafeProxy({
+      get: () => nwWindowInstance
+    }),
+    Screen: makeSafeProxy({
+      Init: noop,
+      screens: [{
+        bounds: { x: 0, y: 0, width: window.screen.width || 816, height: window.screen.height || 624 },
+        work_area: { x: 0, y: 0, width: window.screen.width || 816, height: window.screen.height || 624 }
+      }],
+      on: noop
+    }),
+    Shell: makeSafeProxy({
+      openExternal: noop,
+      openItem: noop,
+      showItemInFolder: noop
+    }),
+    Menu: function () { return makeSafeProxy({ append: noop, popup: noop }); },
+    MenuItem: function () { return makeSafeProxy({}); }
+  });
+
   if (typeof window.nw === "undefined") {
-    window.nw = {
-      App: { manifest: {}, argv: [] },
-      Window: {
-        get: () => ({
-          showDevTools() {},
-          focus() {},
-          close() {},
-          on() {},
-          maximize() {},
-          enterFullscreen() {},
-          leaveFullscreen() {},
-          isFullscreen: true
-        })
-      }
-    };
+    window.nw = nwObj;
   }
+
+  // Safe browser window resize/move stubs (called by Community_Basic / YEP_CoreEngine / initNwjs)
+  window.resizeTo = window.resizeTo || noop;
+  window.resizeBy = window.resizeBy || noop;
+  window.moveTo = window.moveTo || noop;
+  window.moveBy = window.moveBy || noop;
 
   const origRequire = window.require;
   window.require = function (name) {
@@ -153,8 +248,13 @@
         tmpdir: () => "/tmp"
       };
     }
+    if (name === "process") return window.process;
+    if (name === "crypto") return makeSafeProxy({ randomBytes: (n) => new Uint8Array(n) });
+    if (name === "zlib") return makeSafeProxy({});
     if (typeof origRequire === "function") return origRequire(name);
-    throw new Error("ZRpg Play: Unsupported Node module '" + name + "'");
+    // Return safe proxy instead of crashing entire game boot for optional desktop plugins (e.g. greenworks)
+    console.warn("ZRpg Play: stubbed unknown module '" + name + "'");
+    return makeSafeProxy({});
   };
 
   // Native virtual gamepad dispatcher (fixes WebKit zeroing keyCode/which)
@@ -171,12 +271,13 @@
     window.dispatchEvent(ev);
   };
 
-  // Keep canvas crisp and prevent accidental text selection / callouts
+  // Keep canvas crisp, prevent selection, and keep #ErrorPrinter readable on mobile
   window.addEventListener("DOMContentLoaded", function () {
     const style = document.createElement("style");
     style.textContent = [
       "html, body { margin: 0; padding: 0; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }",
-      "canvas { -webkit-tap-highlight-color: transparent; }"
+      "canvas { -webkit-tap-highlight-color: transparent; }",
+      "#ErrorPrinter { padding: 36px 20px 140px !important; box-sizing: border-box !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; text-align: left !important; }"
     ].join("\n");
     document.head.appendChild(style);
   });
@@ -225,7 +326,7 @@
     } catch (_) {}
   };
 
-  // Safe Speed Multiplier (1x / 2x) by scaling SceneManager / requestAnimationFrame delta
+  // Safe Speed Multiplier (1x - 4x)
   window.__zrpgSpeed = 1;
   const origPerfNow = performance.now.bind(performance);
   let virtualNow = origPerfNow();
