@@ -24,8 +24,8 @@ targets:
       path: ZRpgPlay/Info.plist
       properties:
         CFBundleDisplayName: ZRpg Play
-        CFBundleShortVersionString: "1.9.0"
-        CFBundleVersion: "16"
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "17"
         LSRequiresIPhoneOS: true
         LSSupportsOpeningDocumentsInPlace: true
         UIFileSharingEnabled: true
@@ -53,8 +53,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.zrpgplay.app
         PRODUCT_NAME: ZRpgPlay
         DISPLAY_NAME: ZRpg Play
-        MARKETING_VERSION: "1.9.0"
-        CURRENT_PROJECT_VERSION: "16"
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "17"
         SWIFT_VERSION: "5.9"
         SWIFT_OBJC_BRIDGING_HEADER: ZRpgPlay/Sources/ZRpgPlay-Bridging-Header.h
         TARGETED_DEVICE_FAMILY: "1,2"

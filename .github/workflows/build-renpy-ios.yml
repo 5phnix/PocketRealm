@@ -1,0 +1,20 @@
+name: Build Ren'Py 8 iOS Scaffold (v2.0)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check-renpy-ios-env:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect Ren'Py 8 iOS toolchain requirements
+        run: |
+          echo "=== Xcode & iOS SDK ==="
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          echo "=== Python 3 ==="
+          python3 --version
+          echo "Next stage: download Ren'Py 8 iOS support package (renpy-ios) and compile CPython3 + pygame_sdl2 + librenpy.a as RenPyFramework.xcframework."

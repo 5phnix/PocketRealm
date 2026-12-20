@@ -4,6 +4,8 @@ import SwiftUI
 enum GameEngine: String, Codable, CaseIterable, Identifiable {
     case rpgMakerMZ = "MZ"
     case rpgMakerMV = "MV"
+    case rpgMakerXP = "XP"
+    case renpy = "RENPY"
     case html5 = "HTML5"
     case flash = "SWF"
 
@@ -13,6 +15,8 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .rpgMakerMZ: return "RPG Maker MZ"
         case .rpgMakerMV: return "RPG Maker MV"
+        case .rpgMakerXP: return "RPG Maker XP/VX/VXA"
+        case .renpy: return "Ren'Py"
         case .html5: return "HTML5 Web"
         case .flash: return "Flash (Ruffle)"
         }
@@ -22,9 +26,15 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .rpgMakerMZ: return Color(red: 0.48, green: 0.45, blue: 0.98)
         case .rpgMakerMV: return Color(red: 0.19, green: 0.78, blue: 0.62)
+        case .rpgMakerXP: return Color(red: 0.94, green: 0.46, blue: 0.28)
+        case .renpy: return Color(red: 0.92, green: 0.36, blue: 0.72)
         case .html5: return Color(red: 0.95, green: 0.62, blue: 0.25)
         case .flash: return Color(red: 0.92, green: 0.28, blue: 0.36)
         }
+    }
+
+    var isNativeEngine: Bool {
+        self == .rpgMakerXP || self == .renpy
     }
 }
 

@@ -2,6 +2,13 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.0.0-alpha1 (2026-12-20)
+- **Native Engine Detection (RPG Maker XP/VX/VX Ace & Ren'Py)**:
+  - Added `GameEngine.rpgMakerXP` (`XP`) and `GameEngine.renpy` (`RENPY`) with automatic detection of `Game.ini` / `Data/System.rxdata|rvdata|rvdata2` / `Game.rgss*` and `renpy/` + `game/` folders, plus `Game.ini` title parsing.
+  - Added `NativeEngineBridge` launch handler so XP/VX/VXA and Ren'Py games show a clear native-engine status view instead of failing with `index.html not found`.
+- **Real `mkxp-z` iOS ARM64 Cross-Compile CI Workflow**: Upgraded `.github/workflows/build-mkxpz-ios.yml` to cross-compile `zlib`, `libogg`, `PhysFS`, and `SDL2` static libraries for `arm64-apple-ios` on `macos-15` and upload `mkxpz-ios-deps-arm64.tar.gz`.
+- **Added Ren'Py 8 iOS Workflow Scaffold**: Added `.github/workflows/build-renpy-ios.yml` (`workflow_dispatch`).
+
 ## v1.9.0 (2026-12-20)
 - **Offline Ruffle Flash Player (`0.8.0`)**: Bundled `ruffle.js` and its WebAssembly binaries directly inside the app and served them from `/__ruffle/` in `LocalGameServer` so Flash (`.swf`) games run **100% offline** with zero internet required.
 

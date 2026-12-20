@@ -107,18 +107,58 @@ struct GameImporter {
             return folder.appendingPathComponent("www")
         }
 
+        // Native RPG Maker XP/VX/VX Ace check
+        if isRPGMakerXPFolder(folder) { return folder }
+
+        // Native Ren'Py check
+        if isRenPyFolder(folder) { return folder }
+
         if let enumerator = fm.enumerator(at: folder, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) {
             for case let fileURL as URL in enumerator {
                 if enumerator.level > 3 {
                     enumerator.skipDescendants()
                     continue
                 }
-                if fileURL.lastPathComponent.lowercased() == "index.html" {
+                let lower = fileURL.lastPathComponent.lowercased()
+                if lower == "index.html" {
                     return fileURL.deletingLastPathComponent()
+                }
+                if lower == "game.ini" && isRPGMakerXPFolder(fileURL.deletingLastPathComponent()) {
+                    return fileURL.deletingLastPathComponent()
+                }
+                if lower == "renpy" {
+                    let parent = fileURL.deletingLastPathComponent()
+                    if isRenPyFolder(parent) { return parent }
                 }
             }
         }
         return nil
+    }
+
+    static func isRPGMakerXPFolder(_ url: URL) -> Bool {
+        let fm = FileManager.default
+        let dataDir = url.appendingPathComponent("Data")
+        let lowerData = url.appendingPathComponent("data")
+        let targetData = fm.fileExists(atPath: dataDir.path) ? dataDir : lowerData
+        if fm.fileExists(atPath: targetData.appendingPathComponent("System.rxdata").path) ||
+           fm.fileExists(atPath: targetData.appendingPathComponent("System.rvdata").path) ||
+           fm.fileExists(atPath: targetData.appendingPathComponent("System.rvdata2").path) {
+            return true
+        }
+        if fm.fileExists(atPath: url.appendingPathComponent("Game.ini").path),
+           fm.fileExists(atPath: url.appendingPathComponent("Game.rgss3a").path) ||
+           fm.fileExists(atPath: url.appendingPathComponent("Game.rgss2a").path) ||
+           fm.fileExists(atPath: url.appendingPathComponent("Game.rgssad").path) {
+            return true
+        }
+        return false
+    }
+
+    static func isRenPyFolder(_ url: URL) -> Bool {
+        let fm = FileManager.default
+        let hasRenpyDir = fm.fileExists(atPath: url.appendingPathComponent("renpy").path)
+        let hasGameDir = fm.fileExists(atPath: url.appendingPathComponent("game").path)
+        return hasRenpyDir && hasGameDir
     }
 
     static func importFlashSWF(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
@@ -192,6 +232,12 @@ struct GameImporter {
         if fm.fileExists(atPath: root.appendingPathComponent("js/rpg_core.js").path) {
             return .rpgMakerMV
         }
+        if isRPGMakerXPFolder(root) {
+            return .rpgMakerXP
+        }
+        if isRenPyFolder(root) {
+            return .renpy
+        }
         if fm.fileExists(atPath: root.appendingPathComponent("game.swf").path) {
             return .flash
         }
@@ -199,14 +245,27 @@ struct GameImporter {
     }
 
     static func detectTitle(at root: URL) -> String? {
+        // RPG Maker MV/MZ System.json
         let systemJSON = root.appendingPathComponent("data/System.json")
-        guard let data = try? Data(contentsOf: systemJSON),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let title = json["gameTitle"] as? String,
-              !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return nil
+        if let data = try? Data(contentsOf: systemJSON),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let title = json["gameTitle"] as? String,
+           !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return title
         }
-        return title
+
+        // RPG Maker XP/VX/VX Ace Game.ini
+        let gameIni = root.appendingPathComponent("Game.ini")
+        if let iniText = try? String(contentsOf: gameIni, encoding: .utf8) {
+            for line in iniText.components(separatedBy: .newlines) {
+                if line.lowercased().hasPrefix("title=") {
+                    let val = String(line.dropFirst(6)).trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !val.isEmpty { return val }
+                }
+            }
+        }
+
+        return nil
     }
 
     static func detectCoverImage(at root: URL) -> URL? {

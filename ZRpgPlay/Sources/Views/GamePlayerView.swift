@@ -56,7 +56,29 @@ struct GamePlayerView: View {
             ZStack {
                 Color.black.ignoresSafeArea()
 
-                if let gameURL {
+                if game.engine.isNativeEngine {
+                    VStack(spacing: 14) {
+                        Image(systemName: "cpu.fill")
+                            .font(.system(size: 44))
+                            .foregroundStyle(game.engine.badgeColor)
+                        Text(game.engine.displayName)
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(.white)
+                        Text(NativeEngineBridge.statusMessage(for: game.engine))
+                            .font(.subheadline)
+                            .foregroundStyle(.white.opacity(0.75))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 28)
+                        Button("Return to Library") {
+                            store.closeActiveGame()
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                        .background(Color.white, in: Capsule())
+                        .foregroundStyle(.black)
+                        .padding(.top, 6)
+                    }
+                } else if let gameURL {
                     if activeConfig.style == .dockedDeck && !isLandscape && !shouldHideVirtualPad {
                         VStack(spacing: 0) {
                             GameWebView(url: gameURL, controller: webController)
@@ -304,7 +326,9 @@ struct GamePlayerView: View {
             hardwareController.onKey = handleKey
             hardwareController.mappingsProvider = { activeConfig.buttonMappings }
             hardwareController.start()
-            startServer()
+            if !game.engine.isNativeEngine {
+                startServer()
+            }
             scheduleFade()
         }
         .sheet(isPresented: $showMappingSheet) {

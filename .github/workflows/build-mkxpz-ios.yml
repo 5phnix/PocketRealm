@@ -1,17 +1,76 @@
-name: Build mkxp-z iOS Scaffold (Phase 2)
+name: Build mkxp-z iOS Dependencies (v2.0)
 
 on:
   workflow_dispatch:
 
 jobs:
-  scaffold-info:
+  build-mkxpz-deps:
     runs-on: macos-15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify cross-compile scaffold files
+      - name: Install build tools
+        run: brew install cmake ninja meson pkg-config autoconf automake libtool
+
+      - name: Prepare iOS ARM64 SDK environment
         run: |
-          ls -la engines/mkxp-z-ios/
-          cat engines/mkxp-z-ios/meson-ios-arm64.ini
-          echo "Install Meson/Ninja + cross-compile SDL2, PhysFS, OpenAL, and MRI Ruby 3.x into /opt/ios-deps to produce libmkxp-z.a."
+          mkdir -p "$HOME/ios-deps"
+          echo "IOS_PREFIX=$HOME/ios-deps" >> $GITHUB_ENV
+          echo "IOS_SYSROOT=$(xcrun --sdk iphoneos --show-sdk-path)" >> $GITHUB_ENV
+
+      - name: Cross-compile zlib for iOS arm64
+        run: |
+          git clone --depth 1 --branch v1.3.1 https://github.com/madler/zlib.git /tmp/zlib
+          cmake -S /tmp/zlib -B /tmp/zlib/build -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DBUILD_SHARED_LIBS=OFF
+          cmake --build /tmp/zlib/build --target install
+
+      - name: Cross-compile libogg for iOS arm64
+        run: |
+          git clone --depth 1 --branch v1.3.5 https://github.com/xiph/ogg.git /tmp/ogg
+          cmake -S /tmp/ogg -B /tmp/ogg/build -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DBUILD_SHARED_LIBS=OFF
+          cmake --build /tmp/ogg/build --target install
+
+      - name: Cross-compile PhysFS for iOS arm64
+        run: |
+          git clone --depth 1 --branch release-3.2.0 https://github.com/icculus/physfs.git /tmp/physfs
+          cmake -S /tmp/physfs -B /tmp/physfs/build -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DPHYSFS_BUILD_SHARED=OFF \
+            -DPHYSFS_BUILD_TEST=OFF
+          cmake --build /tmp/physfs/build --target install
+
+      - name: Cross-compile SDL2 for iOS arm64
+        run: |
+          git clone --depth 1 --branch release-2.30.10 https://github.com/libsdl-org/SDL.git /tmp/SDL
+          cmake -S /tmp/SDL -B /tmp/SDL/build -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF
+          cmake --build /tmp/SDL/build --target install
+
+      - name: Package compiled iOS static libs
+        run: |
+          tar -czf mkxpz-ios-deps-arm64.tar.gz -C "$IOS_PREFIX" .
+          ls -lh mkxpz-ios-deps-arm64.tar.gz
+
+      - name: Upload mkxp-z iOS deps artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mkxpz-ios-deps-arm64
+          path: mkxpz-ios-deps-arm64.tar.gz
