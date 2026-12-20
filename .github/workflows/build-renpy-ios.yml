@@ -141,6 +141,42 @@ jobs:
           make install
           ls -lh "$IOS_PREFIX/Frameworks/"Python.framework/ || ls -lh "$IOS_PREFIX/lib/"*.a
 
+      - name: Cross-compile Cython extensions & probe Ren'Py 8 / pygame_sdl2 for iOS arm64
+        run: |
+          HOST_PY="$(brew --prefix python@3.13)/bin/python3.13"
+          "$HOST_PY" -m pip install --break-system-packages cython || true
+          PY_INC="$(find "$IOS_PREFIX/Frameworks/Python.framework" -name 'Python.h' -exec dirname {} \; | head -n 1)"
+          echo "Python.h dir: $PY_INC"
+
+          git clone --depth 1 https://github.com/renpy/pygame_sdl2.git /tmp/pygame_sdl2
+          git clone --depth 1 https://github.com/renpy/renpy.git /tmp/renpy
+
+          echo "=== pygame_sdl2 C/Cython sources ==="
+          ls -la /tmp/pygame_sdl2/src/ | head -n 30
+          echo "=== renpy module/ C sources ==="
+          ls -la /tmp/renpy/module/ | head -n 30
+
+          # Build SDL2-based core C files from renpy/module into librenpy-ios-core.a probe
+          mkdir -p /tmp/renpy-obj "$IOS_PREFIX/lib"
+          CC="xcrun --sdk iphoneos clang -target arm64-apple-ios16.0"
+          CFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -O2 -I$PY_INC -I$IOS_PREFIX/include -I$IOS_PREFIX/include/SDL2 -I$IOS_PREFIX/include/freetype2 -I/tmp/renpy/module"
+          COMPILED=0
+          for f in /tmp/renpy/module/*.c; do
+            [ -f "$f" ] || continue
+            base="$(basename "$f" .c)"
+            if $CC $CFLAGS -c "$f" -o "/tmp/renpy-obj/${base}.o" 2>/tmp/renpy-obj/"${base}.err"; then
+              COMPILED=$((COMPILED + 1))
+              echo "OK: ${base}.c"
+            else
+              echo "SKIP: ${base}.c -> $(head -n 2 /tmp/renpy-obj/${base}.err | tr '\n' ' ')"
+            fi
+          done
+          echo "Compiled $COMPILED C files from renpy/module/"
+          if [ "$COMPILED" -gt 0 ]; then
+            xcrun --sdk iphoneos ar rcs "$IOS_PREFIX/lib/librenpy_core.a" /tmp/renpy-obj/*.o
+            ls -lh "$IOS_PREFIX/lib/librenpy_core.a"
+          fi
+
       - name: Package compiled Ren'Py iOS static libs
         run: |
           tar -czf renpy-ios-deps-arm64.tar.gz -C "$IOS_PREFIX" .
