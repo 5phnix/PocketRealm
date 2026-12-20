@@ -168,35 +168,54 @@ struct GamePlayerView: View {
                     }
                 }
 
-                // Crystal Edge: sleek split frosted corner pills (keeps center 4:3 game screen 100% open)
-                if activeConfig.style == .crystalEdge && !showPauseMenu && !isEditingLayout {
+                // Crystal Edge / Dual Pill Pro / Neon Frame: sleek frosted corner pill toolbars
+                if (activeConfig.style == .crystalEdge || activeConfig.style == .dualPillPro || activeConfig.style == .neonFrame) && !showPauseMenu && !isEditingLayout {
                     VStack {
                         HStack {
-                            HStack(spacing: 4) {
-                                crystalToolIcon("xmark") {
-                                    stopServer()
-                                    if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
-                                    store.closeActiveGame()
+                            if activeConfig.style != .neonFrame {
+                                HStack(spacing: 4) {
+                                    crystalToolIcon("xmark") {
+                                        stopServer()
+                                        if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
+                                        store.closeActiveGame()
+                                    }
+                                    crystalToolIcon("rotate.right") {
+                                        let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
+                                        var updated = activeConfig
+                                        updated.orientationMode = next
+                                        configBinding.wrappedValue = updated
+                                        AppDelegate.applyOrientation(next)
+                                    }
+                                    crystalToolIcon("keyboard") {
+                                        showQuickKeyboard.toggle()
+                                    }
                                 }
-                                crystalToolIcon("rotate.right") {
-                                    let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
-                                    var updated = activeConfig
-                                    updated.orientationMode = next
-                                    configBinding.wrappedValue = updated
-                                    AppDelegate.applyOrientation(next)
-                                }
-                                crystalToolIcon("keyboard") {
-                                    showQuickKeyboard.toggle()
-                                }
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 5)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8))
                             }
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 5)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8))
 
                             Spacer()
 
                             HStack(spacing: 4) {
+                                if activeConfig.style == .neonFrame {
+                                    crystalToolIcon("xmark") {
+                                        stopServer()
+                                        if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
+                                        store.closeActiveGame()
+                                    }
+                                    crystalToolIcon("rotate.right") {
+                                        let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
+                                        var updated = activeConfig
+                                        updated.orientationMode = next
+                                        configBinding.wrappedValue = updated
+                                        AppDelegate.applyOrientation(next)
+                                    }
+                                    crystalToolIcon("keyboard") {
+                                        showQuickKeyboard.toggle()
+                                    }
+                                }
                                 crystalToolIcon("wand.and.stars") {
                                     showCheatsSheet = true
                                 }
@@ -311,7 +330,7 @@ struct GamePlayerView: View {
 
                         Spacer()
 
-                        if activeConfig.style != .crystalEdge || showPauseMenu || isEditingLayout {
+                        if !(activeConfig.style == .crystalEdge || activeConfig.style == .dualPillPro || activeConfig.style == .neonFrame) || showPauseMenu || isEditingLayout {
                             Button {
                                 withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
                                     showPauseMenu.toggle()
@@ -614,12 +633,35 @@ struct GamePlayerView: View {
                         Text("Control Style")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.7))
-                        Picker("Style", selection: configBinding.style) {
-                            ForEach(ControlStyle.allCases) { style in
-                                Text(style.shortTitle).tag(style)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(ControlStyle.allCases) { style in
+                                    Button {
+                                        configBinding.style.wrappedValue = style
+                                    } label: {
+                                        Text(style.shortTitle)
+                                            .font(.caption.weight(.semibold))
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 7)
+                                            .background(
+                                                configBinding.style.wrappedValue == style
+                                                    ? Color.cyan.opacity(0.32)
+                                                    : Color.white.opacity(0.08),
+                                                in: Capsule()
+                                            )
+                                            .overlay(
+                                                Capsule().strokeBorder(
+                                                    configBinding.style.wrappedValue == style
+                                                        ? Color.cyan
+                                                        : Color.white.opacity(0.18),
+                                                    lineWidth: 1
+                                                )
+                                            )
+                                            .foregroundStyle(.white)
+                                    }
+                                }
                             }
                         }
-                        .pickerStyle(.segmented)
                     }
 
                     VStack(alignment: .leading, spacing: 6) {
@@ -673,7 +715,7 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white)
                         }
 
-                        if activeConfig.style == .glassFloat || activeConfig.style == .joiPlayPad {
+                        if activeConfig.style.isFloatingCustomizable {
                             Button {
                                 isEditingLayout = true
                                 showPauseMenu = false

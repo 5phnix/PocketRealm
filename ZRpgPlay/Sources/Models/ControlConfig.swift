@@ -3,6 +3,10 @@ import CoreGraphics
 
 enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     case crystalEdge = "Crystal Edge"
+    case dualPillPro = "Dual Pill Pro"
+    case neonFrame = "Neon Frame"
+    case handheldWings = "Handheld Wings"
+    case zenGlass = "Zen Glass"
     case glassFloat = "Glass Float"
     case joiPlayPad = "JoiPlay Pad"
     case dockedDeck = "Docked Deck"
@@ -13,10 +17,21 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     var shortTitle: String {
         switch self {
         case .crystalEdge: return "Crystal"
+        case .dualPillPro: return "Dual Pill"
+        case .neonFrame: return "Neon"
+        case .handheldWings: return "Wings"
+        case .zenGlass: return "Zen"
         case .glassFloat: return "Float"
         case .joiPlayPad: return "JoiPlay"
         case .dockedDeck: return "Deck"
         case .touchOnly: return "Touch"
+        }
+    }
+
+    var isFloatingCustomizable: Bool {
+        switch self {
+        case .dockedDeck, .touchOnly: return false
+        default: return true
         }
     }
 }

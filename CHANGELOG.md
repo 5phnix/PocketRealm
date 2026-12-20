@@ -2,6 +2,17 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.0.0-alpha6 (2026-12-20)
+- **All 9 Controller Layouts Included (Choose Any!)**:
+  - **`Crystal Edge`** (`Arc Halo` curved thumb arc + split corner pills)
+  - **`Dual Pill Pro`** (tilted 2×2 frosted cluster + split corner pills)
+  - **`Neon Frame`** (color-coded diamond rings + single unified top-right pill)
+  - **`Handheld Wings`** (Switch/Backbone curved frosted side grip panels)
+  - **`Zen Glass`** (ultra-minimal ghost controls for visual novels & horror)
+  - Plus **`Glass Float`**, **`JoiPlay Pad`**, **`Docked Deck`**, and **`Touch Only`**.
+- **D-Pad / Analog Stick Works in Every Layout**: Every layout uses `directionalControl`, so players can switch between D-Pad and Analog Stick independently inside any style.
+- **Scrollable Layout Chip Picker**: Replaced crowded segmented pickers with crisp horizontal chips in both **Controllers** and the in-game **Pause Menu**, and enabled **Move Controls** drag-to-reposition on all floating layouts.
+
 ## v2.0.0-alpha5 (2026-12-20)
 - **New `Crystal Edge` (`Arc Halo`) Controller Layout**:
   - Split frosted Liquid Glass corner pill toolbars (`Exit / Rotate / Keyboard` left, `Cheats / Map / Speed / Pause` right) keeping the center 4:3 game screen 100% open.

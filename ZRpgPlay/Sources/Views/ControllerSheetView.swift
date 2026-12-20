@@ -49,12 +49,35 @@ struct ControllerSheetView: View {
                             .foregroundStyle(.white.opacity(0.55))
                             .textCase(.uppercase)
 
-                        Picker("Style", selection: $store.controlConfig.style) {
-                            ForEach(ControlStyle.allCases) { style in
-                                Text(style.shortTitle).tag(style)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(ControlStyle.allCases) { style in
+                                    Button {
+                                        store.controlConfig.style = style
+                                    } label: {
+                                        Text(style.shortTitle)
+                                            .font(.caption.weight(.semibold))
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 7)
+                                            .background(
+                                                store.controlConfig.style == style
+                                                    ? store.themeConfig.accent.startColor.opacity(0.35)
+                                                    : Color.white.opacity(0.08),
+                                                in: Capsule()
+                                            )
+                                            .overlay(
+                                                Capsule().strokeBorder(
+                                                    store.controlConfig.style == style
+                                                        ? store.themeConfig.accent.startColor
+                                                        : Color.white.opacity(0.18),
+                                                    lineWidth: 1
+                                                )
+                                            )
+                                            .foregroundStyle(.white)
+                                    }
+                                }
                             }
                         }
-                        .pickerStyle(.segmented)
 
                         Picker("Direction", selection: $store.controlConfig.directionalStyle) {
                             ForEach(DirectionalStyle.allCases) { dir in
