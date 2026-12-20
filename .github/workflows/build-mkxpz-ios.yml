@@ -261,6 +261,44 @@ jobs:
           # Avoid TTF_Font forward-declaration conflict with SDL2_ttf 2.22 typedef
           sed -i '' 's|^struct TTF_Font;|#include <SDL_ttf.h>|' /tmp/mkxp-z/src/display/font.h || true
 
+          # Patch gl-fun.h so OpenGL ES 2/3 types & APIENTRYP are defined on iOS
+          python3 -c "
+          p = '/tmp/mkxp-z/src/display/gl/gl-fun.h'
+          s = open(p).read()
+          hdr = '''#include <TargetConditionals.h>
+          #if defined(__APPLE__) && TARGET_OS_IPHONE
+          #include <SDL_opengles2.h>
+          #ifndef APIENTRY
+          #define APIENTRY
+          #endif
+          #ifndef APIENTRYP
+          #define APIENTRYP APIENTRY *
+          #endif
+          #ifndef GLdouble
+          typedef double GLdouble;
+          #endif
+          #endif
+          '''
+          open(p, 'w').write(hdr + s)
+          "
+
+          # Stub macOS-only AppKit views (SettingsMenuController / TouchBar) on iOS
+          python3 -c "
+          for path in [
+              '/tmp/mkxp-z/macos/views/SettingsMenuController.mm',
+              '/tmp/mkxp-z/macos/views/TouchBar.mm',
+          ]:
+              try:
+                  s = open(path).read()
+                  open(path, 'w').write('#include <TargetConditionals.h>\n#if !TARGET_OS_IPHONE\n' + s + '\n#endif\n')
+              except FileNotFoundError:
+                  pass
+          "
+          # Replace AppKit import in Apple impl files with UIKit/Foundation for iOS probe
+          sed -i '' 's|#import <AppKit/AppKit.h>|#import <Foundation/Foundation.h>\n#import <UIKit/UIKit.h>|g' \
+            /tmp/mkxp-z/src/filesystem/filesystemImplApple.mm \
+            /tmp/mkxp-z/src/system/systemImplApple.mm || true
+
           sed -e "s|/opt/ios-deps|$IOS_PREFIX|g" "$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" > /tmp/meson-ios-mkxpz.ini
           export PKG_CONFIG_PATH="$IOS_PREFIX/lib/pkgconfig:$IOS_PREFIX/share/pkgconfig"
           meson setup /tmp/mkxp-z/build /tmp/mkxp-z \
