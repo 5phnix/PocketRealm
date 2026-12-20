@@ -17,6 +17,8 @@ struct GamePlayerView: View {
     @State private var showMappingSheet = false
     @State private var showCheatsSheet = false
     @State private var showJoiToolbar = true
+    @State private var nativeEngineStatus: String?
+    @State private var isLaunchingNative = false
     @State private var debugLogs: [String] = []
     @State private var logCopiedToast = false
     @State private var isEditingLayout = false
@@ -65,12 +67,36 @@ struct GamePlayerView: View {
                         Text(game.engine.displayName)
                             .font(.title3.weight(.bold))
                             .foregroundStyle(.white)
-                        Text(NativeEngineBridge.statusMessage(for: game.engine))
+                        Text(nativeEngineStatus ?? NativeEngineBridge.statusMessage(for: game.engine))
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.75))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 28)
+                        if game.engine == .rpgMakerXP && NativeEngineBridge.isMKXPZLinked {
+                            Button(isLaunchingNative ? "Launching mkxp-z…" : "Launch Game (mkxp-z)") {
+                                isLaunchingNative = true
+                                nativeEngineStatus = "Starting mkxp-z native engine…"
+                                let gameRoot = store.gameRootURL(for: game)
+                                let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+                                try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                                NativeEngineBridge.launchMKXPZ(gameURL: gameRoot, saveURL: saveURL) { code in
+                                    isLaunchingNative = false
+                                    nativeEngineStatus = code == 0
+                                        ? "Game exited cleanly."
+                                        : "mkxp-z exited with code \(code)."
+                                }
+                            }
+                            .disabled(isLaunchingNative)
+                            .padding(.horizontal, 22)
+                            .padding(.vertical, 11)
+                            .background(game.engine.badgeColor, in: Capsule())
+                            .foregroundStyle(.white)
+                            .fontWeight(.semibold)
+                        }
                         Button("Return to Library") {
+                            if isLaunchingNative {
+                                NativeEngineBridge.stopMKXPZ()
+                            }
                             store.closeActiveGame()
                         }
                         .padding(.horizontal, 20)

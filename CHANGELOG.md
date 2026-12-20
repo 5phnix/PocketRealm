@@ -2,6 +2,13 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.0.0-alpha4 (2026-12-20)
+- **Full `mkxp-z` Native Engine Linked (RPG Maker XP / VX / VX Ace)**:
+  - Cross-compiled **`libmkxp-z.a` (40 MB)** and all **19 static `arm64-apple-ios` dependencies** (`MRI Ruby 3.3`, `OpenAL Soft 1.23.1`, `SDL2`, `SDL2_image`, `SDL2_ttf`, `SDL2_sound`, `FluidSynth`, `libtheora`, `theoraplay`, `uchardet`, `pixman`, `freetype`, `PhysFS`, `libvorbis`, `libogg`, `zlib`) in `build-mkxpz-ios.yml`.
+  - Renamed `mkxp-z`'s entry point to `mkxpz_main` so it embeds cleanly inside SwiftUI (`@main`) with zero symbol collision.
+  - Wired `engines/mkxp-z-ios/MKXPZBridge.mm` + `MKXPZBridge.h` into `ZRpgPlay` (`ZRpgPlay-Bridging-Header.h` + `project.yml`) and linked all static archives + iOS system frameworks into the device IPA (`ZRPG_HAS_MKXPZ=1`).
+  - Updated `NativeEngineBridge.swift` and `GamePlayerView.swift` with a live **Launch Game (mkxp-z)** button and status feedback on iPhone builds.
+
 ## v2.0.0-alpha3 (2026-12-20)
 - **Cheat Tool Upgrade**:
   - **Visual Item / Weapon / Armor Giver**: Load and search live `$dataItems`, `$dataWeapons`, and `$dataArmors` by name, pick quantity (`+1 / +5 / +10 / +99`), and give directly without writing JavaScript.

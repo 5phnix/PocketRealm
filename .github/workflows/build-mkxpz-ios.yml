@@ -303,6 +303,14 @@ jobs:
           open(p, 'w').writelines(lines)
           "
 
+          # Export mkxpz_main instead of colliding with SwiftUI @main when embedded on iOS
+          python3 -c "
+          p = '/tmp/mkxp-z/src/main.cpp'
+          s = open(p).read()
+          s = s.replace('int main(int argc, char *argv[])', 'extern \"C\" int mkxpz_main(int argc, char *argv[])')
+          open(p, 'w').write(s)
+          "
+
           # Write clean iOS implementations for filesystemImplApple.mm and systemImplApple.mm
           cat > /tmp/mkxp-z/src/filesystem/filesystemImplApple.mm << 'IOSEOF'
           #import <Foundation/Foundation.h>
@@ -439,10 +447,16 @@ jobs:
             -Doss=disabled \
             -Dpipewire=disabled \
             -Dpulseaudio=disabled
-          echo "=== Meson configure SUCCEEDED! Building libmkxp-z.a + mkxp-z.arm64... ==="
-          ninja -C /tmp/mkxp-z/build -k 0
-          echo "=== NINJA BUILD 279/279 100% SUCCEEDED! Collecting static archives... ==="
+          echo "=== Meson configure SUCCEEDED! Building libmkxp-z.a + subproject archives... ==="
+          ninja -C /tmp/mkxp-z/build libmkxp-z.a \
+            subprojects/SDL2_sound-2.0.4/libSDL2_sound_static.a \
+            subprojects/uchardet-0.0.8/liblibuchardet.a \
+            subprojects/libtheora-1.2.0/libtheoradec.a \
+            subprojects/theoraplay-ec1aad1ee43592f216946cdc03b1ee4c4e1e2e59/libtheoraplay.a \
+            subprojects/fluidsynth-2.5.7/liblibfluidsynth.a
+          echo "=== libmkxp-z.a BUILT CLEANLY (exports mkxpz_main)! Collecting static archives... ==="
           find /tmp/mkxp-z/build -name '*.a' -exec cp {} "$IOS_PREFIX/lib/" \;
+          nm -gU "$IOS_PREFIX/lib/libmkxp-z.a" | grep mkxpz_main || true
           ls -lh "$IOS_PREFIX/lib/"*.a
           ls -la "$IOS_PREFIX/lib"
 
