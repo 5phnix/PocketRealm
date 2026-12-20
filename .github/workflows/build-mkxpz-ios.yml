@@ -146,6 +146,7 @@ jobs:
             --without-openssl \
             --without-psych \
             --without-fiddle \
+            --with-out-ext=pty,syslog,etc \
             ac_cv_header_sys_vnode_h=no \
             ac_cv_func_getattrlistbulk=no \
             ac_cv_func_fork=no \
