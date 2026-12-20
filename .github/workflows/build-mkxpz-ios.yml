@@ -157,12 +157,12 @@ jobs:
             rb_cv_binary_elf=no \
             rb_cv_negative_time_t=yes
 
-          make -j"$(sysctl -n hw.ncpu)" libruby-static.a
+          make -j"$(sysctl -n hw.ncpu)"
           mkdir -p "$IOS_PREFIX/lib" "$IOS_PREFIX/include/ruby-3.3.0"
-          cp libruby-static.a "$IOS_PREFIX/lib/"
+          cp libruby*-static.a "$IOS_PREFIX/lib/"
           cp -r include/ruby "$IOS_PREFIX/include/ruby-3.3.0/" || true
           cp -r .ext/include/arm64-darwin* "$IOS_PREFIX/include/ruby-3.3.0/" || true
-          ls -lh "$IOS_PREFIX/lib/libruby-static.a"
+          ls -lh "$IOS_PREFIX/lib/"libruby*-static.a
 
       - name: Package compiled iOS static libs
         run: |
