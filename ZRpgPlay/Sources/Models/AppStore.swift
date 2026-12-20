@@ -33,6 +33,10 @@ final class AppStore: ObservableObject {
         documentsDirectory.appendingPathComponent("Saves", isDirectory: true)
     }
 
+    var coversDirectory: URL {
+        documentsDirectory.appendingPathComponent("Covers", isDirectory: true)
+    }
+
     init() {
         ensureDirectories()
         loadState()
@@ -43,6 +47,7 @@ final class AppStore: ObservableObject {
         let fm = FileManager.default
         try? fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
         try? fm.createDirectory(at: savesDirectory, withIntermediateDirectories: true)
+        try? fm.createDirectory(at: coversDirectory, withIntermediateDirectories: true)
     }
 
     func gameRootURL(for game: GameEntry) -> URL {
@@ -54,9 +59,54 @@ final class AppStore: ObservableObject {
     }
 
     func coverImage(for game: GameEntry) -> UIImage? {
+        let customFile = coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
+        if let custom = UIImage(contentsOfFile: customFile.path) {
+            return custom
+        }
         guard let rel = game.coverRelativePath else { return nil }
         let url = gamesDirectory.appendingPathComponent(rel)
         return UIImage(contentsOfFile: url.path)
+    }
+
+    func setCustomCover(_ data: Data, for game: GameEntry) {
+        guard let img = UIImage(data: data),
+              let jpeg = img.jpegData(compressionQuality: 0.85) else { return }
+        let customFile = coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
+        try? jpeg.write(to: customFile, options: .atomic)
+        objectWillChange.send()
+    }
+
+    func downloadAndImportZip(from urlString: String) {
+        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)),
+              url.scheme == "http" || url.scheme == "https" else {
+            importError = "Please enter a valid http:// or https:// .zip URL."
+            return
+        }
+
+        isImporting = true
+        importError = nil
+        let targetDir = gamesDirectory
+
+        Task.detached(priority: .userInitiated) {
+            do {
+                let (tempURL, _) = try await URLSession.shared.download(from: url)
+                let destTemp = FileManager.default.temporaryDirectory.appendingPathComponent("\(url.lastPathComponent.isEmpty ? "downloaded.zip" : url.lastPathComponent)")
+                try? FileManager.default.removeItem(at: destTemp)
+                try FileManager.default.moveItem(at: tempURL, to: destTemp)
+                let entry = try GameImporter.importZip(from: destTemp, gamesDirectory: targetDir)
+                try? FileManager.default.removeItem(at: destTemp)
+                await MainActor.run {
+                    self.games.insert(entry, at: 0)
+                    self.saveGames()
+                    self.isImporting = false
+                }
+            } catch {
+                await MainActor.run {
+                    self.importError = "Download failed: \(error.localizedDescription)"
+                    self.isImporting = false
+                }
+            }
+        }
     }
 
     func effectiveConfig(for game: GameEntry) -> ControlConfig {

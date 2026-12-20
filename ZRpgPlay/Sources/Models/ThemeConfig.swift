@@ -47,8 +47,25 @@ enum GameSortMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+enum AppearanceMode: String, Codable, CaseIterable, Identifiable {
+    case system = "System"
+    case dark = "Dark"
+    case light = "Light"
+
+    var id: String { rawValue }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .dark: return .dark
+        case .light: return .light
+        }
+    }
+}
+
 struct ThemeConfig: Codable, Equatable {
     var accent: AccentTheme = .nebula
+    var appearance: AppearanceMode = .dark
     var gamesPerRow: Int = 3
     var cardCornerRadius: Double = 16
     var hideGameTitle: Bool = false
@@ -63,6 +80,7 @@ struct ThemeConfig: Codable, Equatable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         accent = try c.decodeIfPresent(AccentTheme.self, forKey: .accent) ?? .nebula
+        appearance = try c.decodeIfPresent(AppearanceMode.self, forKey: .appearance) ?? .dark
         gamesPerRow = try c.decodeIfPresent(Int.self, forKey: .gamesPerRow) ?? 3
         cardCornerRadius = try c.decodeIfPresent(Double.self, forKey: .cardCornerRadius) ?? 16
         hideGameTitle = try c.decodeIfPresent(Bool.self, forKey: .hideGameTitle) ?? false

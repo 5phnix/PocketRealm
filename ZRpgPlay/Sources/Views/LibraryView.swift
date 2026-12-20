@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 struct LibraryView: View {
     @EnvironmentObject private var store: AppStore
@@ -12,6 +13,8 @@ struct LibraryView: View {
     @State private var gamePendingDelete: GameEntry?
     @State private var gamePendingRename: GameEntry?
     @State private var renameDraft: String = ""
+    @State private var gamePendingCover: GameEntry?
+    @State private var pickedPhotoItem: PhotosPickerItem?
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -85,6 +88,28 @@ struct LibraryView: View {
                 gamePendingRename = nil
             }
             Button("Cancel", role: .cancel) { gamePendingRename = nil }
+        }
+        .photosPicker(
+            isPresented: Binding(
+                get: { gamePendingCover != nil },
+                set: { if !$0 { gamePendingCover = nil } }
+            ),
+            selection: $pickedPhotoItem,
+            matching: .images
+        )
+        .onChange(of: pickedPhotoItem) { newItem in
+            guard let newItem, let targetGame = gamePendingCover else { return }
+            Task {
+                if let data = try? await newItem.loadTransferable(type: Data.self) {
+                    await MainActor.run {
+                        store.setCustomCover(data, for: targetGame)
+                    }
+                }
+                await MainActor.run {
+                    pickedPhotoItem = nil
+                    gamePendingCover = nil
+                }
+            }
         }
         .confirmationDialog(
             "Delete Game?",
@@ -278,6 +303,11 @@ struct LibraryView: View {
                 gamePendingRename = game
             } label: {
                 Label("Rename", systemImage: "pencil")
+            }
+            Button {
+                gamePendingCover = game
+            } label: {
+                Label("Change Cover", systemImage: "photo")
             }
             Button(role: .destructive) { gamePendingDelete = game } label: {
                 Label("Delete Game", systemImage: "trash")

@@ -29,6 +29,15 @@ final class GameWebController: ObservableObject {
             self?.webView?.evaluateJavaScript("if (window.__zrpgSetSpeed) { window.__zrpgSetSpeed(\(speed)); }", completionHandler: nil)
         }
     }
+
+    func takeSnapshot(completion: @escaping (UIImage?) -> Void) {
+        DispatchQueue.main.async { [weak self] in
+            guard let webView = self?.webView else { completion(nil); return }
+            webView.takeSnapshot(with: nil) { image, _ in
+                completion(image)
+            }
+        }
+    }
 }
 
 struct GameWebView: UIViewRepresentable {

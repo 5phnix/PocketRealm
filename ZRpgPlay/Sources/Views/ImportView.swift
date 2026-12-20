@@ -6,6 +6,8 @@ struct ImportView: View {
     @State private var showFileImporter = false
     @State private var showSaveRestorePicker = false
     @State private var gameToRestoreSaves: GameEntry?
+    @State private var showURLImportAlert = false
+    @State private var zipURLInput = ""
     @StateObject private var wifiServer = WiFiUploadServer(
         uploadDir: FileManager.default.temporaryDirectory.appendingPathComponent("ZRpgWiFiUploads", isDirectory: true)
     )
@@ -161,12 +163,17 @@ struct ImportView: View {
                     }
                     .buttonStyle(.plain)
 
-                    utilityTile(
-                        icon: "externaldrive.fill.badge.checkmark",
-                        iconColor: Color(red: 0.62, green: 0.44, blue: 0.98),
-                        title: "Save Vault",
-                        subtitle: "\(store.games.count) game\(store.games.count == 1 ? "" : "s") tracked in Files → Saves"
-                    )
+                    Button {
+                        showURLImportAlert = true
+                    } label: {
+                        utilityTile(
+                            icon: "link.badge.plus",
+                            iconColor: Color(red: 0.96, green: 0.62, blue: 0.25),
+                            title: "Import URL",
+                            subtitle: "Download a direct .zip game link"
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 // Per-Game Save Backups
@@ -274,6 +281,18 @@ struct ImportView: View {
             Button("OK", role: .cancel) { store.importError = nil }
         } message: {
             Text(store.importError ?? "")
+        }
+        .alert("Import from URL", isPresented: $showURLImportAlert) {
+            TextField("https://example.com/game.zip", text: $zipURLInput)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+            Button("Download") {
+                store.downloadAndImportZip(from: zipURLInput)
+                zipURLInput = ""
+            }
+            Button("Cancel", role: .cancel) { zipURLInput = "" }
+        } message: {
+            Text("Paste a direct link to an RPG Maker MZ/MV or HTML5 .zip archive.")
         }
         .alert("Library Scan", isPresented: Binding(
             get: { store.scanMessage != nil },

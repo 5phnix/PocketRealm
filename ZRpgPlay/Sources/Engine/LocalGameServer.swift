@@ -149,9 +149,9 @@ final class LocalGameServer {
 
         var mime = mimeType(for: target)
 
-        // Native stb_vorbis transcode for .ogg-only RPG Maker MZ audio
+        // Native stb_vorbis transcode for .ogg-only RPG Maker MZ audio (with disk cache)
         if target.pathExtension.lowercased() == "ogg" {
-            if let wav = Self.decodeOggToWav(data) {
+            if let wav = Self.cachedDecodeOggToWav(sourceURL: target, oggData: data) {
                 data = wav
                 mime = "audio/wav"
             }
@@ -224,6 +224,24 @@ final class LocalGameServer {
         default:
             sendJSON(["error": "unknown endpoint"], status: "404 Not Found", connection: connection)
         }
+    }
+
+    private static func cachedDecodeOggToWav(sourceURL: URL, oggData: Data) -> Data? {
+        let fm = FileManager.default
+        let cacheRoot = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("ZRpgOggCache", isDirectory: true)
+        try? fm.createDirectory(at: cacheRoot, withIntermediateDirectories: true)
+
+        let key = "\(sourceURL.path.hashValue)-\(oggData.count).wav"
+        let cacheFile = cacheRoot.appendingPathComponent(key)
+
+        if let cached = try? Data(contentsOf: cacheFile, options: .mappedIfSafe), !cached.isEmpty {
+            return cached
+        }
+
+        guard let decoded = decodeOggToWav(oggData) else { return nil }
+        try? decoded.write(to: cacheFile, options: .atomic)
+        return decoded
     }
 
     private static func decodeOggToWav(_ oggData: Data) -> Data? {

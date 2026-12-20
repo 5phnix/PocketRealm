@@ -9,7 +9,7 @@ struct ZRpgPlayApp: App {
         WindowGroup {
             RootTabView()
                 .environmentObject(store)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(store.themeConfig.appearance.colorScheme)
         }
     }
 }

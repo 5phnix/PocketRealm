@@ -78,6 +78,21 @@ struct SettingsView: View {
 
                 // General Section
                 settingsGroup(title: "General") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Appearance")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.white)
+                        Picker("Appearance", selection: $store.themeConfig.appearance) {
+                            ForEach(AppearanceMode.allCases) { mode in
+                                Text(mode.rawValue).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    .padding(.vertical, 4)
+
+                    Divider().background(Color.white.opacity(0.08))
+
                     Button(action: openTheme) {
                         settingsRow(icon: "paintpalette.fill", iconColor: .purple, title: "Theme", subtitle: "\(store.themeConfig.accent.rawValue) • \(store.themeConfig.gamesPerRow) per row")
                     }
@@ -122,7 +137,7 @@ struct SettingsView: View {
                     HStack {
                         Text("Version")
                         Spacer()
-                        Text("1.4.0").foregroundStyle(.white.opacity(0.55))
+                        Text("1.5.0").foregroundStyle(.white.opacity(0.55))
                     }
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))

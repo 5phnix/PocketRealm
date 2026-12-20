@@ -24,11 +24,12 @@ targets:
       path: ZRpgPlay/Info.plist
       properties:
         CFBundleDisplayName: ZRpg Play
-        CFBundleShortVersionString: "1.4.0"
-        CFBundleVersion: "5"
+        CFBundleShortVersionString: "1.5.0"
+        CFBundleVersion: "6"
         LSRequiresIPhoneOS: true
         LSSupportsOpeningDocumentsInPlace: true
         UIFileSharingEnabled: true
+        NSPhotoLibraryAddUsageDescription: "Save gameplay screenshots to your Photos library."
         UILaunchStoryboardName: LaunchScreen
         UIUserInterfaceStyle: Dark
         UIRequiresFullScreen: false
@@ -52,8 +53,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.zrpgplay.app
         PRODUCT_NAME: ZRpgPlay
         DISPLAY_NAME: ZRpg Play
-        MARKETING_VERSION: "1.4.0"
-        CURRENT_PROJECT_VERSION: "5"
+        MARKETING_VERSION: "1.5.0"
+        CURRENT_PROJECT_VERSION: "6"
         SWIFT_VERSION: "5.9"
         SWIFT_OBJC_BRIDGING_HEADER: ZRpgPlay/Sources/ZRpgPlay-Bridging-Header.h
         TARGETED_DEVICE_FAMILY: "1,2"

@@ -15,7 +15,9 @@ struct GamePlayerView: View {
     @State private var showQuickKeyboard = false
     @State private var isEditingLayout = false
     @State private var isMuted = false
+    @State private var isSkipping = false
     @State private var speedMultiplier: Double = 1.0
+    @State private var snapshotToast = false
     @State private var controlsFaded = false
     @State private var fadeWorkItem: DispatchWorkItem?
     @State private var useCustomForThisGame: Bool = false
@@ -172,6 +174,20 @@ struct GamePlayerView: View {
                 if showPauseMenu {
                     pauseMenuOverlay
                 }
+
+                if snapshotToast {
+                    VStack {
+                        Text("Screenshot saved to Photos")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .padding(.top, 56)
+                        Spacer()
+                    }
+                    .transition(.opacity)
+                }
             }
         }
         .statusBarHidden(true)
@@ -236,13 +252,14 @@ struct GamePlayerView: View {
                         }
                     }
 
-                    // Quick Speed & Mute Row
-                    HStack(spacing: 10) {
+                    // Quick Speed, Skip, Mute, Keys & Screenshot Row
+                    HStack(spacing: 8) {
                         Button {
-                            speedMultiplier = speedMultiplier == 1.0 ? 2.0 : 1.0
+                            let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
+                            speedMultiplier = next
                             webController.setSpeed(speedMultiplier)
                         } label: {
-                            Label(speedMultiplier == 1.0 ? "1x Speed" : "2x Fast", systemImage: "forward.fill")
+                            Label("\(Int(speedMultiplier))x", systemImage: "forward.fill")
                                 .font(.caption.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 9)
@@ -251,13 +268,24 @@ struct GamePlayerView: View {
                         }
 
                         Button {
-                            isMuted.toggle()
-                            webController.setMuted(isMuted)
+                            isSkipping.toggle()
+                            webController.sendKey(down: isSkipping, keyCode: 17, key: "Control", code: "ControlLeft")
                         } label: {
-                            Label(isMuted ? "Muted" : "Audio On", systemImage: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                            Label("Skip", systemImage: "fastforward.fill")
                                 .font(.caption.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 9)
+                                .background(isSkipping ? Color.purple.opacity(0.7) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                .foregroundStyle(.white)
+                        }
+
+                        Button {
+                            isMuted.toggle()
+                            webController.setMuted(isMuted)
+                        } label: {
+                            Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                                .font(.caption.weight(.semibold))
+                                .frame(width: 40, height: 34)
                                 .background(isMuted ? Color.orange.opacity(0.55) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
@@ -266,11 +294,28 @@ struct GamePlayerView: View {
                             showQuickKeyboard.toggle()
                             showPauseMenu = false
                         } label: {
-                            Label("Keys", systemImage: "keyboard.fill")
+                            Image(systemName: "keyboard.fill")
                                 .font(.caption.weight(.semibold))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 9)
+                                .frame(width: 40, height: 34)
                                 .background(showQuickKeyboard ? Color.cyan.opacity(0.45) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                .foregroundStyle(.white)
+                        }
+
+                        Button {
+                            showPauseMenu = false
+                            webController.takeSnapshot { img in
+                                guard let img else { return }
+                                UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
+                                withAnimation { snapshotToast = true }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                                    withAnimation { snapshotToast = false }
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "camera.fill")
+                                .font(.caption.weight(.semibold))
+                                .frame(width: 40, height: 34)
+                                .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
                     }
