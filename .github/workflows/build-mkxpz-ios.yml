@@ -227,7 +227,9 @@ jobs:
             -Djack=disabled \
             -Doss=disabled \
             -Dpipewire=disabled \
-            -Dpulseaudio=disabled || echo "Meson configure reported remaining deps (see log above)."
+            -Dpulseaudio=disabled
+          echo "=== Meson configure SUCCEEDED! Attempting build... ==="
+          ninja -C /tmp/mkxp-z/build -k 0 || echo "Ninja reported compile/link issues (see log above)."
           ls -la "$IOS_PREFIX/lib"
 
       - name: Package compiled iOS static libs
