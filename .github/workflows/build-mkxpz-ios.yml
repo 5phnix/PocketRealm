@@ -259,15 +259,24 @@ jobs:
           open(p, 'w').write(s)
           "
           # Avoid TTF_Font forward-declaration conflict with SDL2_ttf 2.22 typedef
-          sed -i '' 's|^struct TTF_Font;|#include <SDL_ttf.h>|' /tmp/mkxp-z/src/display/font.h || true
+          python3 -c "
+          import re
+          p = '/tmp/mkxp-z/src/display/font.h'
+          s = open(p).read()
+          s = re.sub(r'typedef\s+struct\s+_TTF_Font\s+TTF_Font\s*;', '', s)
+          s = re.sub(r'struct\s+MKXPZ_TTF_FONT\s*;', '', s)
+          s = re.sub(r'struct\s+_?TTF_Font\s*;', '', s)
+          open(p, 'w').write('#include <SDL_ttf.h>\n' + s)
+          "
 
-          # Patch gl-fun.h so OpenGL ES 2/3 types & APIENTRYP are defined on iOS
+          # Patch gl-fun.h so OpenGL ES 3 types, constants & APIENTRYP are defined on iOS
           python3 -c "
           p = '/tmp/mkxp-z/src/display/gl/gl-fun.h'
           s = open(p).read()
           hdr = '''#include <TargetConditionals.h>
           #if defined(__APPLE__) && TARGET_OS_IPHONE
-          #include <SDL_opengles2.h>
+          #include <OpenGLES/ES3/gl.h>
+          #include <OpenGLES/ES3/glext.h>
           #ifndef APIENTRY
           #define APIENTRY
           #endif
@@ -281,6 +290,23 @@ jobs:
           '''
           open(p, 'w').write(hdr + s)
           "
+
+          # Stub system() call in binding-mri.cpp (unavailable on iOS)
+          python3 -c "
+          p = '/tmp/mkxp-z/binding/binding-mri.cpp'
+          lines = open(p).readlines()
+          if len(lines) >= 699 and 'system(' in lines[698]:
+              lines[698] = lines[698].replace('system(', '([](const char*){return -1;})(')
+          open(p, 'w').writelines(lines)
+          "
+          echo "=== binding-mri.cpp around line 699 ==="
+          sed -n '694,704p' /tmp/mkxp-z/binding/binding-mri.cpp || true
+          echo "=== font.h lines 25-40 ==="
+          sed -n '25,40p' /tmp/mkxp-z/src/display/font.h || true
+          echo "=== filesystemImplApple.mm / systemImplApple.mm ==="
+          cat /tmp/mkxp-z/src/filesystem/filesystemImplApple.mm || true
+          echo "--- systemImplApple.mm ---"
+          cat /tmp/mkxp-z/src/system/systemImplApple.mm || true
 
           # Stub macOS-only AppKit views (SettingsMenuController / TouchBar) on iOS
           python3 -c "
