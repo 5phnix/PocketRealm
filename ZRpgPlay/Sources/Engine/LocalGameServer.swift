@@ -134,17 +134,36 @@ final class LocalGameServer {
             target = ciMatch
         }
 
-        // RPG Maker MV/MZ fallback: prefer .m4a when .ogg is requested on iOS WebKit
-        if target.pathExtension.lowercased() == "ogg" {
-            let m4a = target.deletingPathExtension().appendingPathExtension("m4a")
-            if FileManager.default.fileExists(atPath: m4a.path) {
-                target = m4a
+        // RPG Maker MV/MZ audio cross-format fallback:
+        // - If .m4a requested (default on iOS WebKit!) and missing, look for sibling .ogg and decode via stb_vorbis!
+        // - If .ogg requested and missing, look for sibling .m4a.
+        let reqExt = target.pathExtension.lowercased()
+        if reqExt == "m4a" && !FileManager.default.fileExists(atPath: target.path) {
+            let oggSibling = target.deletingPathExtension().appendingPathExtension("ogg")
+            if FileManager.default.fileExists(atPath: oggSibling.path) {
+                target = oggSibling
+            } else if let ciOgg = resolveCaseInsensitiveDeep(relativePath: trimmed.replacingOccurrences(of: ".m4a", with: ".ogg", options: .caseInsensitive)) {
+                target = ciOgg
+            }
+        } else if reqExt == "ogg" && !FileManager.default.fileExists(atPath: target.path) {
+            let m4aSibling = target.deletingPathExtension().appendingPathExtension("m4a")
+            if FileManager.default.fileExists(atPath: m4aSibling.path) {
+                target = m4aSibling
             } else if let ciM4a = resolveCaseInsensitiveDeep(relativePath: trimmed.replacingOccurrences(of: ".ogg", with: ".m4a", options: .caseInsensitive)) {
                 target = ciM4a
             }
         }
 
-        // RPG Maker MV encrypted asset fallback (.rpgmvp / .png_)
+        // Also handle literal '%' filenames (e.g. $rodywalkingwine5%(5).png) using raw un-decoded target
+        if !FileManager.default.fileExists(atPath: target.path), path.contains("%") {
+            let rawClean = String(path.drop(while: { $0 == "/" }))
+            let rawCandidate = gameRoot.appendingPathComponent(rawClean).standardizedFileURL
+            if rawCandidate.path.hasPrefix(gameRoot.path) && FileManager.default.fileExists(atPath: rawCandidate.path) {
+                target = rawCandidate
+            }
+        }
+
+        // RPG Maker MV encrypted asset fallback (.rpgmvp / .png_ / .rpgmvo / .rpgmvm)
         if !FileManager.default.fileExists(atPath: target.path) {
             let ext = target.pathExtension.lowercased()
             if ext == "png" {
@@ -158,6 +177,19 @@ final class LocalGameServer {
                     send(status: "200 OK", mime: "image/png", data: dec, connection: connection)
                     return
                 }
+            } else if ext == "m4a" || ext == "ogg" {
+                let encOgg = target.deletingPathExtension().appendingPathExtension("rpgmvo")
+                let encM4a = target.deletingPathExtension().appendingPathExtension("rpgmvm")
+                if FileManager.default.fileExists(atPath: encM4a.path), let dec = Self.decryptRPGMakerAsset(at: encM4a, gameRoot: gameRoot) {
+                    send(status: "200 OK", mime: "audio/mp4", data: dec, connection: connection)
+                    return
+                }
+                if FileManager.default.fileExists(atPath: encOgg.path), let dec = Self.decryptRPGMakerAsset(at: encOgg, gameRoot: gameRoot) {
+                    if let wav = Self.cachedDecodeOggToWav(sourceURL: encOgg, oggData: dec) {
+                        send(status: "200 OK", mime: "audio/wav", data: wav, connection: connection)
+                        return
+                    }
+                }
             }
         }
 
@@ -168,6 +200,13 @@ final class LocalGameServer {
                 let msg = "404 fallback PNG: \(trimmed)"
                 DispatchQueue.main.async { self.onLog?(msg) }
                 send(status: "200 OK", mime: "image/png", data: Self.transparentPixelPNG, connection: connection)
+                return
+            }
+            // Unused missing audio SFX/BGM should return silent WAV so preloaders never hang on black screen
+            if trimmed.lowercased().hasPrefix("audio/") {
+                let msg = "404 silent WAV: \(trimmed)"
+                DispatchQueue.main.async { self.onLog?(msg) }
+                send(status: "200 OK", mime: "audio/wav", data: Self.silentWAV, connection: connection)
                 return
             }
             let msg = "404 Not Found: \(trimmed)"
@@ -287,6 +326,17 @@ final class LocalGameServer {
 
     // 1x1 transparent PNG fallback so missing optional img/layers/*.png files never block gameplay
     private static let transparentPixelPNG = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=")!
+
+    // Minimal valid 1-sample silent PCM WAV so missing audio/se/*.m4a never hang preloaders
+    private static let silentWAV: Data = {
+        var bytes: [UInt8] = [
+            0x52,0x49,0x46,0x46, 0x26,0x00,0x00,0x00, 0x57,0x41,0x56,0x45,
+            0x66,0x6D,0x74,0x20, 0x10,0x00,0x00,0x00, 0x01,0x00, 0x01,0x00,
+            0x44,0xAC,0x00,0x00, 0x88,0x58,0x01,0x00, 0x02,0x00, 0x10,0x00,
+            0x64,0x61,0x74,0x61, 0x02,0x00,0x00,0x00, 0x00,0x00
+        ]
+        return Data(bytes)
+    }()
 
     private static func decryptRPGMakerAsset(at fileURL: URL, gameRoot: URL) -> Data? {
         guard let raw = try? Data(contentsOf: fileURL), raw.count > 32 else { return nil }

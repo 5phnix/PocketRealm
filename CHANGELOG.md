@@ -2,6 +2,13 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v1.6.5 (2026-12-20)
+- **Fixed iOS `.m4a` → `.ogg` Audio Resolution** (fixes silent audio & black-screen preloader hangs in *Married in Red* and other PC RPG Maker MV games):
+  - When iOS WebKit requests `.m4a` and only `.ogg` exists on disk, `LocalGameServer` now finds the sibling `.ogg` (case-insensitive) and transcodes it to `.wav` via `stb_vorbis` + disk cache.
+  - Added encrypted audio decryption fallback (`.rpgmvo` / `.rpgmvm`).
+  - Added minimal silent `.wav` fallback for genuinely missing unused `audio/*` SFX so plugins like `SRD_PreloaderCore` never hang.
+  - Added raw-path lookup fallback for filenames containing literal `%` characters (e.g. `$rodywalkingwine5%(5).png`).
+
 ## v1.6.4 (2026-12-20)
 - **Fixed Black Screen / Server Queue Stalling**: Switched `LocalGameServer`'s `DispatchQueue` to **concurrent** so large `.ogg` audio decodes never block parallel `img/`, `js/`, and `data/` asset loading.
 - **Added Live In-Game Debug Log (`⏸` → `Log`)**: Captures JavaScript errors, unhandled rejections, `console.error`, and HTTP `404` missing assets right on screen for instant troubleshooting.
