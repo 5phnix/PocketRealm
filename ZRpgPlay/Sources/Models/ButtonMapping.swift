@@ -7,6 +7,19 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
     let key: String
     let code: String
 
+    var shortLabel: String {
+        switch label {
+        case "ENTER": return "OK"
+        case "ESCAPE": return "ESC"
+        case "SPACE": return "SP"
+        case "SHIFT_LEFT": return "SHF"
+        case "CTRL_LEFT": return "CTL"
+        case "PAGE_UP": return "PGU"
+        case "PAGE_DOWN": return "PGD"
+        default: return label.count > 4 ? String(label.prefix(3)) : label
+        }
+    }
+
     static let enter = KeyBinding(label: "ENTER", keyCode: 13, key: "Enter", code: "Enter")
     static let escape = KeyBinding(label: "ESCAPE", keyCode: 27, key: "Escape", code: "Escape")
     static let space = KeyBinding(label: "SPACE", keyCode: 32, key: " ", code: "Space")

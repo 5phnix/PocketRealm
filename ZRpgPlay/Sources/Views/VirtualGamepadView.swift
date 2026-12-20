@@ -211,82 +211,85 @@ struct VirtualGamepadView: View {
 
     // Handheld Wings: Switch/Backbone-style curved frosted side grip panels framing the 4:3 screen.
     private var handheldWingsOverlay: some View {
+        HStack {
+            handheldLeftWing
+            Spacer()
+            handheldRightWing
+        }
+        .frame(maxHeight: .infinity, alignment: isLandscape ? .center : .bottom)
+        .allowsHitTesting(true)
+    }
+
+    private var handheldLeftWing: some View {
         let l1 = config.binding(for: .l1)
+        return VStack(spacing: 14) {
+            if let l1 {
+                CrystalPillShoulder(label: "L1 · OK", tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: l1, haptics: config.hapticsEnabled, onKey: onKey)
+            }
+            Spacer(minLength: 4)
+            directionalControl
+            Spacer(minLength: 4)
+            if config.showExtraKeys {
+                HStack(spacing: 6) {
+                    CrystalMicroPill(label: "CTRL", keyCode: 17, key: "Control", code: "ControlLeft", haptics: config.hapticsEnabled, onKey: onKey)
+                    CrystalMicroPill(label: "RUN", keyCode: 16, key: "Shift", code: "ShiftLeft", haptics: config.hapticsEnabled, onKey: onKey)
+                }
+            }
+        }
+        .padding(.vertical, 14)
+        .padding(.horizontal, 10)
+        .frame(width: isLandscape ? 156 : 140)
+        .frame(maxHeight: isLandscape ? .infinity : 260)
+        .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 26))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
+        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+        .scaleEffect(config.scale)
+        .opacity(isEditingLayout ? 1.0 : config.opacity)
+        .offset(currentOffsets.dpadOffset)
+        .gesture(isEditingLayout ? dpadDragGesture : nil)
+        .padding(.leading, isLandscape ? 12 : 8)
+        .padding(.vertical, isLandscape ? 12 : 24)
+    }
+
+    private var handheldRightWing: some View {
         let r1 = config.binding(for: .r1)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
         let bb = config.binding(for: .b)
-
-        return HStack {
-            // Left Wing
-            VStack(spacing: 14) {
-                if let l1 {
-                    CrystalPillShoulder(label: "L1 · OK", tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: l1, haptics: config.hapticsEnabled, onKey: onKey)
-                }
-                Spacer(minLength: 4)
-                directionalControl
-                Spacer(minLength: 4)
-                if config.showExtraKeys {
-                    HStack(spacing: 6) {
-                        CrystalMicroPill(label: "CTRL", keyCode: 17, key: "Control", code: "ControlLeft", haptics: config.hapticsEnabled, onKey: onKey)
-                        CrystalMicroPill(label: "RUN", keyCode: 16, key: "Shift", code: "ShiftLeft", haptics: config.hapticsEnabled, onKey: onKey)
-                    }
+        return VStack(spacing: 14) {
+            if let r1 {
+                CrystalPillShoulder(label: "R1 · BACK", tint: Color(red: 0.98, green: 0.44, blue: 0.52), binding: r1, haptics: config.hapticsEnabled, onKey: onKey)
+            }
+            Spacer(minLength: 4)
+            ZStack {
+                if let by { CrystalArcButton(label: by.shortLabel, size: 40, tint: .white, binding: by, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 0, y: -38) }
+                if let bx { CrystalArcButton(label: bx.shortLabel, size: 40, tint: .white, binding: bx, haptics: config.hapticsEnabled, onKey: onKey).offset(x: -38, y: 0) }
+                if let bb { CrystalArcButton(label: bb.shortLabel, size: 40, tint: .white, binding: bb, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 38, y: 0) }
+                if let ba { CrystalArcButton(label: ba.shortLabel, size: 42, tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 0, y: 38) }
+            }
+            .frame(width: 120, height: 120)
+            Spacer(minLength: 4)
+            if config.showExtraKeys {
+                HStack(spacing: 6) {
+                    CrystalMicroPill(label: "SKIP", keyCode: 32, key: " ", code: "Space", haptics: config.hapticsEnabled, onKey: onKey)
+                    CrystalMicroPill(label: "R", keyCode: 82, key: "r", code: "KeyR", haptics: config.hapticsEnabled, onKey: onKey)
                 }
             }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 10)
-            .frame(width: isLandscape ? 156 : 140)
-            .frame(maxHeight: isLandscape ? .infinity : 260)
-            .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 26))
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
-            .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
-            .scaleEffect(config.scale)
-            .opacity(isEditingLayout ? 1.0 : config.opacity)
-            .offset(currentOffsets.dpadOffset)
-            .gesture(isEditingLayout ? dpadDragGesture : nil)
-            .padding(.leading, isLandscape ? 12 : 8)
-            .padding(.vertical, isLandscape ? 12 : 24)
-
-            Spacer()
-
-            // Right Wing
-            VStack(spacing: 14) {
-                if let r1 {
-                    CrystalPillShoulder(label: "R1 · BACK", tint: Color(red: 0.98, green: 0.44, blue: 0.52), binding: r1, haptics: config.hapticsEnabled, onKey: onKey)
-                }
-                Spacer(minLength: 4)
-                ZStack {
-                    if let by { CrystalArcButton(label: by.shortLabel, size: 40, tint: .white, binding: by, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 0, y: -38) }
-                    if let bx { CrystalArcButton(label: bx.shortLabel, size: 40, tint: .white, binding: bx, haptics: config.hapticsEnabled, onKey: onKey).offset(x: -38, y: 0) }
-                    if let bb { CrystalArcButton(label: bb.shortLabel, size: 40, tint: .white, binding: bb, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 38, y: 0) }
-                    if let ba { CrystalArcButton(label: ba.shortLabel, size: 42, tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 0, y: 38) }
-                }
-                .frame(width: 120, height: 120)
-                Spacer(minLength: 4)
-                if config.showExtraKeys {
-                    HStack(spacing: 6) {
-                        CrystalMicroPill(label: "SKIP", keyCode: 32, key: " ", code: "Space", haptics: config.hapticsEnabled, onKey: onKey)
-                        CrystalMicroPill(label: "R", keyCode: 82, key: "r", code: "KeyR", haptics: config.hapticsEnabled, onKey: onKey)
-                    }
-                }
-            }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 10)
-            .frame(width: isLandscape ? 156 : 140)
-            .frame(maxHeight: isLandscape ? .infinity : 260)
-            .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 26))
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
-            .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
-            .scaleEffect(config.scale)
-            .opacity(isEditingLayout ? 1.0 : config.opacity)
-            .offset(currentOffsets.actionsOffset)
-            .gesture(isEditingLayout ? actionsDragGesture : nil)
-            .padding(.trailing, isLandscape ? 12 : 8)
-            .padding(.vertical, isLandscape ? 12 : 24)
         }
-        .frame(maxHeight: .infinity, alignment: isLandscape ? .center : .bottom)
-        .allowsHitTesting(true)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 10)
+        .frame(width: isLandscape ? 156 : 140)
+        .frame(maxHeight: isLandscape ? .infinity : 260)
+        .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 26))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
+        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+        .scaleEffect(config.scale)
+        .opacity(isEditingLayout ? 1.0 : config.opacity)
+        .offset(currentOffsets.actionsOffset)
+        .gesture(isEditingLayout ? actionsDragGesture : nil)
+        .padding(.trailing, isLandscape ? 12 : 8)
+        .padding(.vertical, isLandscape ? 12 : 24)
     }
 
     // Zen Glass: ultra-minimal ghost controls for visual novels, Ren'Py, and atmospheric RPGs.
