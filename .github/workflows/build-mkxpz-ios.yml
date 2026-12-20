@@ -74,8 +74,11 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_FIND_ROOT_PATH="$IOS_PREFIX" \
             -DCMAKE_PREFIX_PATH="$IOS_PREFIX" \
             -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DOGG_INCLUDE_DIR="$IOS_PREFIX/include" \
+            -DOGG_LIBRARY="$IOS_PREFIX/lib/libogg.a" \
             -DBUILD_SHARED_LIBS=OFF
           cmake --build /tmp/vorbis/build --target install
 
@@ -98,8 +101,9 @@ jobs:
       - name: Cross-compile pixman for iOS arm64
         run: |
           git clone --depth 1 --branch pixman-0.44.2 https://gitlab.freedesktop.org/pixman/pixman.git /tmp/pixman
+          sed -e "s|/opt/ios-deps|$IOS_PREFIX|g" "$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" > /tmp/meson-ios.ini
           meson setup /tmp/pixman/build /tmp/pixman \
-            --cross-file="$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" \
+            --cross-file=/tmp/meson-ios.ini \
             --prefix="$IOS_PREFIX" \
             --default-library=static \
             -Dtests=disabled \
