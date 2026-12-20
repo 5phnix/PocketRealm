@@ -126,18 +126,14 @@ jobs:
           ./configure \
             --host=arm64-apple-ios \
             --build="$(./config.guess)" \
-            --prefix="$IOS_PREFIX" \
+            --enable-framework="$IOS_PREFIX/Frameworks" \
             --with-build-python="$HOST_PY" \
-            --disable-shared \
             --disable-ipv6 \
             --without-ensurepip || (echo "=== config.log tail ===" && tail -n 40 config.log && exit 1)
 
-          make -j"$(sysctl -n hw.ncpu)" libpython3.13.a || (echo "=== CPython partial build check ===" && ls -lh libpython*.a || true)
-          mkdir -p "$IOS_PREFIX/lib" "$IOS_PREFIX/include/python3.13"
-          cp libpython3.13.a "$IOS_PREFIX/lib/" || true
-          cp -r Include/* "$IOS_PREFIX/include/python3.13/" || true
-          cp pyconfig.h "$IOS_PREFIX/include/python3.13/" || true
-          ls -lh "$IOS_PREFIX/lib/"*.a
+          make -j"$(sysctl -n hw.ncpu)"
+          make install
+          ls -lh "$IOS_PREFIX/Frameworks/"Python.framework/ || ls -lh "$IOS_PREFIX/lib/"*.a
 
       - name: Package compiled Ren'Py iOS static libs
         run: |
