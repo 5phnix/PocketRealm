@@ -2,6 +2,9 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v1.6.1 (2026-12-20)
+- **Fixed Files / `+` Import Button Not Opening**: Replaced duplicate stacked `.fileImporter` and `.alert` modifiers in `ImportView` with a single unified `ImportPickerMode` `.fileImporter` and `ImportAlertMode` `.alert` (SwiftUI only allows one `.fileImporter` per view hierarchy level).
+
 ## v1.6.0 (2026-12-20)
 - **Flash (`.swf`) Support via Ruffle WASM**: Added `GameEngine.flash` (`SWF`), direct `.swf` import in the **Import** tab, MIME support in `LocalGameServer`, and auto-generated fullscreen Ruffle player wrapper.
 - **Adaptive Appearance Base**: Updated `RootTabView` base canvas and bottom scrim to adapt cleanly to Light and Dark appearance modes.

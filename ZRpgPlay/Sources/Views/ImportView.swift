@@ -1,12 +1,30 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum ImportPickerMode {
+    case game
+    case saveRestore(GameEntry)
+}
+
+enum ImportAlertMode: Identifiable {
+    case error(String)
+    case scan(String)
+    case urlPrompt
+
+    var id: String {
+        switch self {
+        case .error: return "error"
+        case .scan: return "scan"
+        case .urlPrompt: return "urlPrompt"
+        }
+    }
+}
+
 struct ImportView: View {
     @EnvironmentObject private var store: AppStore
-    @State private var showFileImporter = false
-    @State private var showSaveRestorePicker = false
-    @State private var gameToRestoreSaves: GameEntry?
-    @State private var showURLImportAlert = false
+    @State private var showPicker = false
+    @State private var pickerMode: ImportPickerMode = .game
+    @State private var activeAlert: ImportAlertMode?
     @State private var zipURLInput = ""
     @StateObject private var wifiServer = WiFiUploadServer(
         uploadDir: FileManager.default.temporaryDirectory.appendingPathComponent("ZRpgWiFiUploads", isDirectory: true)
@@ -18,7 +36,8 @@ struct ImportView: View {
                 // Header
                 HStack {
                     Button {
-                        showFileImporter = true
+                        pickerMode = .game
+                        showPicker = true
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 17, weight: .semibold))
@@ -62,7 +81,8 @@ struct ImportView: View {
 
                 // Big Files Import Card (Manic EMU style)
                 Button {
-                    showFileImporter = true
+                    pickerMode = .game
+                    showPicker = true
                 } label: {
                     HStack(spacing: 16) {
                         ZStack {
@@ -164,7 +184,7 @@ struct ImportView: View {
                     .buttonStyle(.plain)
 
                     Button {
-                        showURLImportAlert = true
+                        activeAlert = .urlPrompt
                     } label: {
                         utilityTile(
                             icon: "link.badge.plus",
@@ -206,8 +226,8 @@ struct ImportView: View {
 
                                 HStack(spacing: 6) {
                                     Button {
-                                        gameToRestoreSaves = game
-                                        showSaveRestorePicker = true
+                                        pickerMode = .saveRestore(game)
+                                        showPicker = true
                                     } label: {
                                         Text("Restore")
                                             .font(.caption2.weight(.semibold))
@@ -241,23 +261,17 @@ struct ImportView: View {
             .padding(.bottom, 110)
         }
         .fileImporter(
-            isPresented: $showFileImporter,
-            allowedContentTypes: [.zip, UTType(filenameExtension: "swf") ?? .data],
+            isPresented: $showPicker,
+            allowedContentTypes: pickerModeAllowedTypes,
             allowsMultipleSelection: false
         ) { result in
-            if case .success(let urls) = result, let url = urls.first {
+            guard case .success(let urls) = result, let url = urls.first else { return }
+            switch pickerMode {
+            case .game:
                 store.importGameArchive(from: url)
-            }
-        }
-        .fileImporter(
-            isPresented: $showSaveRestorePicker,
-            allowedContentTypes: [.zip],
-            allowsMultipleSelection: false
-        ) { result in
-            if case .success(let urls) = result, let url = urls.first, let targetGame = gameToRestoreSaves {
+            case .saveRestore(let targetGame):
                 store.restoreSavesArchive(from: url, for: targetGame)
             }
-            gameToRestoreSaves = nil
         }
         .overlay {
             if store.isImporting {
@@ -274,33 +288,42 @@ struct ImportView: View {
                 }
             }
         }
-        .alert("Import Failed", isPresented: Binding(
-            get: { store.importError != nil },
-            set: { if !$0 { store.importError = nil } }
-        )) {
-            Button("OK", role: .cancel) { store.importError = nil }
-        } message: {
-            Text(store.importError ?? "")
-        }
-        .alert("Import from URL", isPresented: $showURLImportAlert) {
-            TextField("https://example.com/game.zip", text: $zipURLInput)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-            Button("Download") {
-                store.downloadAndImportZip(from: zipURLInput)
-                zipURLInput = ""
+        .alert(alertTitle, isPresented: Binding(
+            get: { activeAlert != nil },
+            set: { if !$0 { activeAlert = nil } }
+        ), presenting: activeAlert) { mode in
+            switch mode {
+            case .urlPrompt:
+                TextField("https://example.com/game.zip", text: $zipURLInput)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                Button("Download") {
+                    store.downloadAndImportZip(from: zipURLInput)
+                    zipURLInput = ""
+                }
+                Button("Cancel", role: .cancel) { zipURLInput = "" }
+            case .error, .scan:
+                Button("OK", role: .cancel) {}
             }
-            Button("Cancel", role: .cancel) { zipURLInput = "" }
-        } message: {
-            Text("Paste a direct link to an RPG Maker MZ/MV or HTML5 .zip archive.")
+        } message: { mode in
+            switch mode {
+            case .error(let msg), .scan(let msg):
+                Text(msg)
+            case .urlPrompt:
+                Text("Paste a direct link to an RPG Maker MZ/MV or HTML5 .zip archive.")
+            }
         }
-        .alert("Library Scan", isPresented: Binding(
-            get: { store.scanMessage != nil },
-            set: { if !$0 { store.scanMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) { store.scanMessage = nil }
-        } message: {
-            Text(store.scanMessage ?? "")
+        .onChange(of: store.importError) { err in
+            if let err {
+                activeAlert = .error(err)
+                store.importError = nil
+            }
+        }
+        .onChange(of: store.scanMessage) { msg in
+            if let msg {
+                activeAlert = .scan(msg)
+                store.scanMessage = nil
+            }
         }
         .onAppear {
             wifiServer.onZipUploaded = { tempURL in
@@ -309,6 +332,24 @@ struct ImportView: View {
         }
         .onDisappear {
             wifiServer.stop()
+        }
+    }
+
+    private var pickerModeAllowedTypes: [UTType] {
+        switch pickerMode {
+        case .game:
+            return [.zip, UTType(filenameExtension: "swf") ?? .data]
+        case .saveRestore:
+            return [.zip]
+        }
+    }
+
+    private var alertTitle: String {
+        switch activeAlert {
+        case .error: return "Import Failed"
+        case .scan: return "Library Scan"
+        case .urlPrompt: return "Import from URL"
+        case .none: return ""
         }
     }
 
