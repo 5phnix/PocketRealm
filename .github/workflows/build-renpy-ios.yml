@@ -137,7 +137,7 @@ jobs:
           export LDFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -L$IOS_PREFIX/lib"
 
           ./configure \
-            --host=aarch64-apple-ios \
+            --host=aarch64-apple-darwin \
             --build="$(./config.guess)" \
             --prefix="$IOS_PREFIX" \
             --with-build-python="$HOST_PY" \
