@@ -7,7 +7,7 @@ enum MainTab: String, CaseIterable {
 
     var icon: String {
         switch self {
-        case .games: return "rocket.fill"
+        case .games: return "gamecontroller.fill"
         case .import: return "tray.and.arrow.down.fill"
         case .settings: return "gearshape.fill"
         }
