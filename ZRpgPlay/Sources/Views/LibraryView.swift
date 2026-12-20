@@ -9,6 +9,8 @@ struct LibraryView: View {
     @State private var searchText: String = ""
     @State private var collapsedEngines: Set<GameEngine> = []
     @State private var gamePendingDelete: GameEntry?
+    @State private var gamePendingRename: GameEntry?
+    @State private var renameDraft: String = ""
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -41,6 +43,9 @@ struct LibraryView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 48)
                 } else {
+                    if let recent = store.featuredGame, searchText.isEmpty {
+                        continuePlayingBanner(recent)
+                    }
                     ForEach(groupedGames, id: \.engine) { group in
                         engineSection(engine: group.engine, games: group.games)
                     }
@@ -60,6 +65,19 @@ struct LibraryView: View {
             Button("OK", role: .cancel) { store.scanMessage = nil }
         } message: {
             Text(store.scanMessage ?? "")
+        }
+        .alert("Rename Game", isPresented: Binding(
+            get: { gamePendingRename != nil },
+            set: { if !$0 { gamePendingRename = nil } }
+        )) {
+            TextField("Game title", text: $renameDraft)
+            Button("Save") {
+                if let g = gamePendingRename {
+                    store.renameGame(g, to: renameDraft)
+                }
+                gamePendingRename = nil
+            }
+            Button("Cancel", role: .cancel) { gamePendingRename = nil }
         }
         .confirmationDialog(
             "Delete Game?",
@@ -241,10 +259,62 @@ struct LibraryView: View {
             Button { store.launch(game) } label: {
                 Label("Play", systemImage: "play.fill")
             }
+            Button {
+                renameDraft = game.title
+                gamePendingRename = game
+            } label: {
+                Label("Rename", systemImage: "pencil")
+            }
             Button(role: .destructive) { gamePendingDelete = game } label: {
                 Label("Delete Game", systemImage: "trash")
             }
         }
+    }
+
+    private func continuePlayingBanner(_ game: GameEntry) -> some View {
+        Button {
+            store.launch(game)
+        } label: {
+            HStack(spacing: 14) {
+                Group {
+                    if let cover = store.coverImage(for: game) {
+                        Image(uiImage: cover)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        LinearGradient(colors: game.gradientColors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
+                }
+                .frame(width: 58, height: 58)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("CONTINUE PLAYING")
+                        .font(.system(size: 10, weight: .bold))
+                        .tracking(1)
+                        .foregroundStyle(store.themeConfig.accent.startColor)
+                    Text(game.title)
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text("\(game.engine.rawValue) • \(game.formattedPlaytime) • \(game.lastPlayedLabel)")
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.6))
+                }
+
+                Spacer()
+
+                Image(systemName: "play.fill")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 36, height: 36)
+                    .background(store.themeConfig.accent.gradient, in: Circle())
+            }
+            .padding(12)
+            .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.1), lineWidth: 0.8))
+        }
+        .buttonStyle(.plain)
     }
 
     private var emptyState: some View {

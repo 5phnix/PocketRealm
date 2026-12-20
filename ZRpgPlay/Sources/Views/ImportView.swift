@@ -4,6 +4,9 @@ import UniformTypeIdentifiers
 struct ImportView: View {
     @EnvironmentObject private var store: AppStore
     @State private var showFileImporter = false
+    @StateObject private var wifiServer = WiFiUploadServer(
+        uploadDir: FileManager.default.temporaryDirectory.appendingPathComponent("ZRpgWiFiUploads", isDirectory: true)
+    )
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -85,6 +88,62 @@ struct ImportView: View {
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.09), lineWidth: 0.8))
                 }
                 .buttonStyle(.plain)
+
+                // WiFi Transfer Card (Manic EMU style!)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Image(systemName: "wifi")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(wifiServer.isRunning ? Color.green : Color.white.opacity(0.8))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("WiFi Upload")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(.white)
+                            Text("Transfer .zip games from your PC browser on the same WiFi.")
+                                .font(.caption2)
+                                .foregroundStyle(.white.opacity(0.58))
+                        }
+                        Spacer()
+                        Toggle("", isOn: Binding(
+                            get: { wifiServer.isRunning },
+                            set: { on in
+                                if on { wifiServer.start() } else { wifiServer.stop() }
+                            }
+                        ))
+                        .labelsHidden()
+                        .tint(store.themeConfig.accent.startColor)
+                    }
+
+                    if wifiServer.isRunning && !wifiServer.serverURLString.isEmpty {
+                        HStack {
+                            Text(wifiServer.serverURLString)
+                                .font(.caption.monospaced().weight(.bold))
+                                .foregroundStyle(.green)
+                            Spacer()
+                            Button {
+                                UIPasteboard.general.string = wifiServer.serverURLString
+                            } label: {
+                                Text("Copy URL")
+                                    .font(.caption2.weight(.semibold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 4)
+                                    .background(Color.white.opacity(0.12), in: Capsule())
+                                    .foregroundStyle(.white)
+                            }
+                        }
+                        .padding(10)
+                        .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+                    }
+
+                    if !wifiServer.lastStatus.isEmpty {
+                        Text(wifiServer.lastStatus)
+                            .font(.caption2)
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                }
+                .padding(16)
+                .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
 
                 // 2-Column Utility Tiles (Manic EMU style)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -201,6 +260,14 @@ struct ImportView: View {
             Button("OK", role: .cancel) { store.scanMessage = nil }
         } message: {
             Text(store.scanMessage ?? "")
+        }
+        .onAppear {
+            wifiServer.onZipUploaded = { tempURL in
+                store.importGameArchive(from: tempURL)
+            }
+        }
+        .onDisappear {
+            wifiServer.stop()
         }
     }
 

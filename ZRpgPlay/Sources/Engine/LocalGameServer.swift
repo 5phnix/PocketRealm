@@ -127,6 +127,12 @@ final class LocalGameServer {
             return
         }
 
+        // Case-insensitive lookup fallback for assets with mismatched casing
+        if !FileManager.default.fileExists(atPath: target.path),
+           let ciMatch = resolveCaseInsensitive(url: target) {
+            target = ciMatch
+        }
+
         // RPG Maker MV/MZ fallback: prefer .m4a when .ogg is requested on iOS WebKit
         if target.pathExtension.lowercased() == "ogg" {
             let m4a = target.deletingPathExtension().appendingPathExtension("m4a")
@@ -210,6 +216,15 @@ final class LocalGameServer {
         default:
             sendJSON(["error": "unknown endpoint"], status: "404 Not Found", connection: connection)
         }
+    }
+
+    private func resolveCaseInsensitive(url: URL) -> URL? {
+        let parent = url.deletingLastPathComponent()
+        let wanted = url.lastPathComponent.lowercased()
+        guard let entries = try? FileManager.default.contentsOfDirectory(at: parent, includingPropertiesForKeys: nil) else {
+            return nil
+        }
+        return entries.first { $0.lastPathComponent.lowercased() == wanted }
     }
 
     private func resolveBridgePath(_ raw: String) -> URL {

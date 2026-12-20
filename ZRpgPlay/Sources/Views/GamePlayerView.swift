@@ -12,6 +12,7 @@ struct GamePlayerView: View {
     @State private var serverError: String?
 
     @State private var showPauseMenu = false
+    @State private var showQuickKeyboard = false
     @State private var isEditingLayout = false
     @State private var isMuted = false
     @State private var speedMultiplier: Double = 1.0
@@ -157,6 +158,17 @@ struct GamePlayerView: View {
                     Spacer()
                 }
 
+                if showQuickKeyboard && !showPauseMenu {
+                    VStack {
+                        Spacer()
+                        QuickKeyboardBar(
+                            haptics: activeConfig.hapticsEnabled,
+                            onKey: handleKey,
+                            onClose: { showQuickKeyboard = false }
+                        )
+                    }
+                }
+
                 if showPauseMenu {
                     pauseMenuOverlay
                 }
@@ -247,6 +259,18 @@ struct GamePlayerView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 9)
                                 .background(isMuted ? Color.orange.opacity(0.55) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                .foregroundStyle(.white)
+                        }
+
+                        Button {
+                            showQuickKeyboard.toggle()
+                            showPauseMenu = false
+                        } label: {
+                            Label("Keys", systemImage: "keyboard.fill")
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 9)
+                                .background(showQuickKeyboard ? Color.cyan.opacity(0.45) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
                     }

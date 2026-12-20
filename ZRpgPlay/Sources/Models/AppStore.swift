@@ -172,6 +172,13 @@ final class AppStore: ObservableObject {
         }
     }
 
+    func renameGame(_ game: GameEntry, to newTitle: String) {
+        let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        games[idx].title = trimmed
+        saveGames()
+    }
+
     func deleteGame(_ game: GameEntry) {
         let root = gameRootURL(for: game)
         let topComponent = game.relativeFolderPath.split(separator: "/").first.map(String.init)

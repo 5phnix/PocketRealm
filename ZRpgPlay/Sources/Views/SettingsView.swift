@@ -122,7 +122,7 @@ struct SettingsView: View {
                     HStack {
                         Text("Version")
                         Spacer()
-                        Text("1.2.0").foregroundStyle(.white.opacity(0.55))
+                        Text("1.3.0").foregroundStyle(.white.opacity(0.55))
                     }
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))
