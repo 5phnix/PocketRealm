@@ -140,7 +140,7 @@ struct SettingsView: View {
                     Button {
                         showAboutSheet = true
                     } label: {
-                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v2.0.0-alpha8")
+                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v2.1.0")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 

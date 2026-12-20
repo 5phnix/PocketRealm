@@ -27,11 +27,11 @@ struct AboutView: View {
                         .scaleEffect(appeared ? 1.0 : 0.85)
                         .opacity(appeared ? 1.0 : 0.0)
 
-                        Text("ZRpg Play")
+                        Text("PocketRealm")
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
-                        Text("Version 2.0.0-alpha8 (Build 24)")
+                        Text("Version 2.1.0 (Build 25)")
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)

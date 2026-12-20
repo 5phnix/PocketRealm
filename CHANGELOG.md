@@ -2,6 +2,13 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.1.0 (2026-12-20)
+- **Full Rebrand to `PocketRealm`**:
+  - Renamed app display name (`CFBundleDisplayName` / `DISPLAY_NAME`) and bundle ID (`com.pocketrealm.app`).
+  - Replaced **AppIcon.png** with a new 1024×1024 Liquid Glass **PocketRealm** portal-crystal emblem.
+  - Updated **AnimatedSplashView**, **LibraryView**, **ImportView**, **SavesView**, **SettingsView**, **AboutView**, **OpenSourceLicensesView**, **WiFiUploadServer**, and **README.md** to **PocketRealm**.
+  - Preserved internal storage keys (`zrpg.*`) so existing imported games, playtime, and saved cheats carry over seamlessly.
+
 ## v2.0.0-alpha8 (2026-12-20)
 - **Added `About Me & App` Screen** (`AboutView.swift`): Animated glowing app badge, creator profile (`5phnix`), GitHub link, supported engines grid, and quick link to licenses.
 - **Added `Open Source Licenses` Screen** (`OpenSourceLicensesView.swift`): Searchable list of all 18 bundled open-source libraries (`mkxp-z`, `Ruby 3.3`, `SDL2`, `OpenAL Soft`, `FluidSynth`, `Ruffle`, `stb_vorbis`, `ZIPFoundation`, and more) with license badges & links.

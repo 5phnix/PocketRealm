@@ -1,6 +1,6 @@
 name: ZRpgPlay
 options:
-  bundleIdPrefix: com.zrpgplay
+  bundleIdPrefix: com.pocketrealm
   deploymentTarget:
     iOS: "16.0"
   xcodeVersion: "16.0"
@@ -24,9 +24,9 @@ targets:
     info:
       path: ZRpgPlay/Info.plist
       properties:
-        CFBundleDisplayName: ZRpg Play
-        CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "24"
+        CFBundleDisplayName: PocketRealm
+        CFBundleShortVersionString: "2.1.0"
+        CFBundleVersion: "25"
         LSRequiresIPhoneOS: true
         LSSupportsOpeningDocumentsInPlace: true
         UIFileSharingEnabled: true
@@ -51,11 +51,11 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.zrpgplay.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.pocketrealm.app
         PRODUCT_NAME: ZRpgPlay
-        DISPLAY_NAME: ZRpg Play
-        MARKETING_VERSION: "2.0.0"
-        CURRENT_PROJECT_VERSION: "24"
+        DISPLAY_NAME: PocketRealm
+        MARKETING_VERSION: "2.1.0"
+        CURRENT_PROJECT_VERSION: "25"
         SWIFT_VERSION: "5.9"
         SWIFT_OBJC_BRIDGING_HEADER: ZRpgPlay/Sources/ZRpgPlay-Bridging-Header.h
         TARGETED_DEVICE_FAMILY: "1,2"

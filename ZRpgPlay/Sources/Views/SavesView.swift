@@ -12,7 +12,7 @@ struct SavesView: View {
                     .foregroundStyle(.white)
 
                 if store.games.isEmpty {
-                    Text("Import a game to manage and back up its save slots here. Saves are also accessible via the Files app under ZRpg Play → Saves.")
+                    Text("Import a game to manage and back up its save slots here. Saves are also accessible via the Files app under PocketRealm → Saves.")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.65))
                         .padding(20)

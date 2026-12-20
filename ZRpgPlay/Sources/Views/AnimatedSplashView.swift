@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Smooth Liquid Glass launch reveal animation played once when opening ZRpg Play.
+/// Smooth Liquid Glass launch reveal animation played once when opening PocketRealm.
 struct AnimatedSplashView: View {
     let accent: AccentTheme
     let onFinish: () -> Void
@@ -62,7 +62,7 @@ struct AnimatedSplashView: View {
                 .opacity(logoOpacity)
 
                 VStack(spacing: 5) {
-                    Text("ZRpg Play")
+                    Text("PocketRealm")
                         .font(.system(size: 28, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                         .tracking(-0.4)

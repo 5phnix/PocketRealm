@@ -1,4 +1,6 @@
-# ZRpg Play (iOS)
+# PocketRealm (iOS)
+
+Formerly **ZRpg Play**.
 
 A JoiPlay-inspired **RPG Maker MV / MZ & HTML5** game runner for iOS with a **Liquid Glass** UI, **full Portrait & Landscape rotation**, and **live customizable controls**.
 

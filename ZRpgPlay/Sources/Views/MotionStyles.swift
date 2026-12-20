@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Reusable tactile press & entrance animations for ZRpg Play.
+/// Reusable tactile press & entrance animations for PocketRealm.
 struct TactilePressStyle: ButtonStyle {
     var scale: CGFloat = 0.93
     var haptics: Bool = true

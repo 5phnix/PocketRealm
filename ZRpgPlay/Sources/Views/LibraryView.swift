@@ -143,7 +143,7 @@ struct LibraryView: View {
 
             Spacer()
 
-            Text("ZRPG PLAY")
+            Text("POCKETREALM")
                 .font(.system(size: 17, weight: .black, design: .rounded))
                 .tracking(1.6)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
@@ -408,7 +408,7 @@ struct LibraryView: View {
                 .font(.title3.weight(.bold))
                 .foregroundStyle(.white)
 
-            Text("Import an RPG Maker MZ, MV, or HTML5 game archive from the Import tab, or drop folders into Files → ZRpg Play → Games.")
+            Text("Import an RPG Maker MZ, MV, or HTML5 game archive from the Import tab, or drop folders into Files → PocketRealm → Games.")
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.6))
                 .multilineTextAlignment(.center)

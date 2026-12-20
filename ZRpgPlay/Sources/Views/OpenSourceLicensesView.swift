@@ -49,7 +49,7 @@ struct OpenSourceLicensesView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("ZRpg Play is built on open-source software. Full license texts are available from each project's repository below.")
+                    Text("PocketRealm is built on open-source software. Full license texts are available from each project's repository below.")
                         .font(.caption)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .listRowBackground(AppColors.card(colorScheme))

@@ -178,7 +178,7 @@ struct ImportView: View {
                             icon: "arrow.triangle.2.circlepath",
                             iconColor: Color(red: 0.18, green: 0.82, blue: 0.56),
                             title: "Scan Folder",
-                            subtitle: "Detect unzipped games in ZRpg Play → Games"
+                            subtitle: "Detect unzipped games in PocketRealm → Games"
                         )
                     }
                     .buttonStyle(.plain)

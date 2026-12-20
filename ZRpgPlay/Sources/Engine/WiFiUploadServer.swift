@@ -147,7 +147,7 @@ final class WiFiUploadServer: ObservableObject {
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width,initial-scale=1" />
-          <title>ZRpg Play — WiFi Upload</title>
+          <title>PocketRealm — WiFi Upload</title>
           <style>
             body{margin:0;background:#0e0e13;color:#fff;font-family:-apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;box-sizing:border-box}
             .card{max-width:440px;width:100%;background:#181820;border:1px solid #2b2b36;border-radius:24px;padding:28px;text-align:center}
@@ -160,7 +160,7 @@ final class WiFiUploadServer: ObservableObject {
         </head>
         <body>
           <div class="card">
-            <h1>ZRPG PLAY</h1>
+            <h1>POCKETREALM</h1>
             <p>Upload an RPG Maker MV / MZ or HTML5 <b>.zip</b> game directly to your iPhone over WiFi.</p>
             <input id="file" type="file" accept=".zip" hidden />
             <div class="drop" onclick="document.getElementById('file').click()" id="dropLabel">Tap to choose a .zip file</div>
@@ -183,7 +183,7 @@ final class WiFiUploadServer: ObservableObject {
                 headers: { 'X-Filename': encodeURIComponent(f.name) },
                 body: f
               });
-              status.textContent = res.ok ? 'Uploaded! ZRpg Play is importing it now.' : 'Upload failed.';
+              status.textContent = res.ok ? 'Uploaded! PocketRealm is importing it now.' : 'Upload failed.';
             }
           </script>
         </body>
