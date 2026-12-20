@@ -1,0 +1,45 @@
+import SwiftUI
+
+/// Reusable tactile press & entrance animations for ZRpg Play.
+struct TactilePressStyle: ButtonStyle {
+    var scale: CGFloat = 0.93
+    var haptics: Bool = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? scale : 1.0)
+            .opacity(configuration.isPressed ? 0.88 : 1.0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.65), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { isPressed in
+                if isPressed && haptics {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                }
+            }
+    }
+}
+
+struct GlowPressStyle: ButtonStyle {
+    var tint: Color = .cyan
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+            .shadow(color: tint.opacity(configuration.isPressed ? 0.65 : 0.28), radius: configuration.isPressed ? 16 : 8, y: configuration.isPressed ? 2 : 5)
+            .animation(.spring(response: 0.24, dampingFraction: 0.62), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { isPressed in
+                if isPressed {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                }
+            }
+    }
+}
+
+extension View {
+    func tactilePress(scale: CGFloat = 0.93, haptics: Bool = true) -> some View {
+        buttonStyle(TactilePressStyle(scale: scale, haptics: haptics))
+    }
+
+    func glowPress(_ tint: Color = .cyan) -> some View {
+        buttonStyle(GlowPressStyle(tint: tint))
+    }
+}

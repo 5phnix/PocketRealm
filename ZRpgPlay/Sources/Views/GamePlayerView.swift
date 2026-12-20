@@ -92,6 +92,7 @@ struct GamePlayerView: View {
                             .background(game.engine.badgeColor, in: Capsule())
                             .foregroundStyle(.white)
                             .fontWeight(.semibold)
+                            .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
                         }
                         Button("Return to Library") {
                             if isLaunchingNative {
@@ -637,7 +638,9 @@ struct GamePlayerView: View {
                             HStack(spacing: 8) {
                                 ForEach(ControlStyle.allCases) { style in
                                     Button {
-                                        configBinding.style.wrappedValue = style
+                                        withAnimation(.spring(response: 0.28, dampingFraction: 0.74)) {
+                                            configBinding.style.wrappedValue = style
+                                        }
                                     } label: {
                                         Text(style.shortTitle)
                                             .font(.caption.weight(.semibold))
@@ -659,6 +662,7 @@ struct GamePlayerView: View {
                                             )
                                             .foregroundStyle(.white)
                                     }
+                                    .buttonStyle(TactilePressStyle(scale: 0.92))
                                 }
                             }
                         }

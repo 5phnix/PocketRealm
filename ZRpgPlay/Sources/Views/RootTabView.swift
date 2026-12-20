@@ -20,6 +20,7 @@ struct RootTabView: View {
     @State private var selectedTab: MainTab = .games
     @State private var showThemeSheet = false
     @State private var showControllerSheet = false
+    @Namespace private var dockNamespace
 
     private var baseCanvas: Color {
         AppColors.canvas(colorScheme)
@@ -50,6 +51,11 @@ struct RootTabView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .id(selectedTab)
+            .transition(.asymmetric(
+                insertion: .opacity.combined(with: .offset(y: 8)),
+                removal: .opacity
+            ))
 
             // Bottom subtle fade scrim behind the floating capsule
             LinearGradient(
@@ -88,17 +94,20 @@ struct RootTabView: View {
             ForEach(MainTab.allCases, id: \.self) { tab in
                 let isSelected = selectedTab == tab
                 Button {
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    withAnimation(.spring(response: 0.34, dampingFraction: 0.76)) {
                         selectedTab = tab
                     }
                 } label: {
                     HStack(spacing: 7) {
                         Image(systemName: tab.icon)
                             .font(.system(size: 16, weight: .semibold))
+                            .scaleEffect(isSelected ? 1.08 : 1.0)
                         if isSelected {
                             Text(tab.rawValue)
                                 .font(.system(size: 14, weight: .semibold))
                                 .lineLimit(1)
+                                .transition(.opacity.combined(with: .scale(scale: 0.85)))
                         }
                     }
                     .foregroundStyle(isSelected ? Color.white : AppColors.secondaryText(colorScheme))
@@ -108,11 +117,12 @@ struct RootTabView: View {
                         if isSelected {
                             Capsule()
                                 .fill(store.themeConfig.accent.gradient)
+                                .matchedGeometryEffect(id: "activeDockPill", in: dockNamespace)
                                 .shadow(color: store.themeConfig.accent.startColor.opacity(0.45), radius: 10, y: 4)
                         }
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TactilePressStyle(scale: 0.91, haptics: false))
             }
         }
         .padding(.horizontal, 7)

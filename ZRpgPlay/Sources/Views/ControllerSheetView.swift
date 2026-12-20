@@ -53,7 +53,9 @@ struct ControllerSheetView: View {
                             HStack(spacing: 8) {
                                 ForEach(ControlStyle.allCases) { style in
                                     Button {
-                                        store.controlConfig.style = style
+                                        withAnimation(.spring(response: 0.28, dampingFraction: 0.74)) {
+                                            store.controlConfig.style = style
+                                        }
                                     } label: {
                                         Text(style.shortTitle)
                                             .font(.caption.weight(.semibold))
@@ -75,6 +77,7 @@ struct ControllerSheetView: View {
                                             )
                                             .foregroundStyle(.white)
                                     }
+                                    .buttonStyle(TactilePressStyle(scale: 0.92))
                                 }
                             }
                         }

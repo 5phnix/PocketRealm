@@ -2,6 +2,12 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.0.0-alpha7 (2026-12-20)
+- **Smooth App Launch & Button Animations**:
+  - Added **`AnimatedSplashView`**: Liquid Glass launch reveal with glowing theme aura, spring-in controller badge, expanding pulse ring, wordmark fade-up, and smooth crossfade into the library.
+  - Added **`TactilePressStyle` & `GlowPressStyle`** (`MotionStyles.swift`): Springy scale + subtle glow/haptic feedback on buttons, chips, and primary launch CTAs.
+  - Upgraded **`RootTabView` floating dock** with `matchedGeometryEffect` so the active gradient pill glides fluidly between **Games**, **Import**, and **Settings** with smooth tab crossfade + vertical rise transitions.
+
 ## v2.0.0-alpha6 (2026-12-20)
 - **All 9 Controller Layouts Included (Choose Any!)**:
   - **`Crystal Edge`** (`Arc Halo` curved thumb arc + split corner pills)
