@@ -1,0 +1,66 @@
+import Foundation
+
+struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
+    var id: String { label }
+    let label: String
+    let keyCode: Int
+    let key: String
+    let code: String
+
+    static let enter = KeyBinding(label: "ENTER", keyCode: 13, key: "Enter", code: "Enter")
+    static let escape = KeyBinding(label: "ESCAPE", keyCode: 27, key: "Escape", code: "Escape")
+    static let space = KeyBinding(label: "SPACE", keyCode: 32, key: " ", code: "Space")
+    static let z = KeyBinding(label: "Z", keyCode: 90, key: "z", code: "KeyZ")
+    static let x = KeyBinding(label: "X", keyCode: 88, key: "x", code: "KeyX")
+    static let c = KeyBinding(label: "C", keyCode: 67, key: "c", code: "KeyC")
+    static let d = KeyBinding(label: "D", keyCode: 68, key: "d", code: "KeyD")
+    static let r = KeyBinding(label: "R", keyCode: 82, key: "r", code: "KeyR")
+    static let q = KeyBinding(label: "Q", keyCode: 81, key: "q", code: "KeyQ")
+    static let w = KeyBinding(label: "W", keyCode: 87, key: "w", code: "KeyW")
+    static let e = KeyBinding(label: "E", keyCode: 69, key: "e", code: "KeyE")
+    static let a = KeyBinding(label: "A", keyCode: 65, key: "a", code: "KeyA")
+    static let s = KeyBinding(label: "S", keyCode: 83, key: "s", code: "KeyS")
+    static let shiftLeft = KeyBinding(label: "SHIFT_LEFT", keyCode: 16, key: "Shift", code: "ShiftLeft")
+    static let ctrlLeft = KeyBinding(label: "CTRL_LEFT", keyCode: 17, key: "Control", code: "ControlLeft")
+    static let tab = KeyBinding(label: "TAB", keyCode: 9, key: "Tab", code: "Tab")
+    static let pageUp = KeyBinding(label: "PAGE_UP", keyCode: 33, key: "PageUp", code: "PageUp")
+    static let pageDown = KeyBinding(label: "PAGE_DOWN", keyCode: 34, key: "PageDown", code: "PageDown")
+    static let f5 = KeyBinding(label: "F5", keyCode: 116, key: "F5", code: "F5")
+    static let f9 = KeyBinding(label: "F9", keyCode: 120, key: "F9", code: "F9")
+    static let f12 = KeyBinding(label: "F12", keyCode: 123, key: "F12", code: "F12")
+
+    static let allKeys: [KeyBinding] = [
+        .enter, .escape, .space, .z, .x, .c, .d, .r, .q, .w, .e, .a, .s,
+        .shiftLeft, .ctrlLeft, .tab, .pageUp, .pageDown, .f5, .f9, .f12
+    ]
+}
+
+enum GamepadSlot: String, Codable, CaseIterable, Identifiable {
+    case l1 = "BUTTON_L1"
+    case r1 = "BUTTON_R1"
+    case x = "BUTTON_X"
+    case y = "BUTTON_Y"
+    case a = "BUTTON_A"
+    case b = "BUTTON_B"
+    case start = "BUTTON_START"
+    case select = "BUTTON_SELECT"
+
+    var id: String { rawValue }
+}
+
+struct GamepadMapping: Codable, Equatable, Identifiable {
+    var id: String { slot.rawValue }
+    let slot: GamepadSlot
+    var binding: KeyBinding
+
+    static let defaultMappings: [GamepadMapping] = [
+        GamepadMapping(slot: .l1, binding: .enter),
+        GamepadMapping(slot: .r1, binding: .escape),
+        GamepadMapping(slot: .x, binding: .d),
+        GamepadMapping(slot: .y, binding: .x),
+        GamepadMapping(slot: .a, binding: .ctrlLeft),
+        GamepadMapping(slot: .b, binding: .shiftLeft),
+        GamepadMapping(slot: .start, binding: .space),
+        GamepadMapping(slot: .select, binding: .r)
+    ]
+}

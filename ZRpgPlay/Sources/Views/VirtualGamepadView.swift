@@ -36,9 +36,80 @@ struct VirtualGamepadView: View {
             EmptyView()
         case .glassFloat:
             floatingOverlay
+        case .joiPlayPad:
+            joiPlayOverlay
         case .dockedDeck:
             dockedDeck
         }
+    }
+
+    private var joiPlayOverlay: some View {
+        let l1 = config.binding(for: .l1)
+        let r1 = config.binding(for: .r1)
+        let bx = config.binding(for: .x)
+        let by = config.binding(for: .y)
+        let ba = config.binding(for: .a)
+        let bb = config.binding(for: .b)
+        let bStart = config.binding(for: .start)
+        let bSelect = config.binding(for: .select)
+
+        return ZStack {
+            // Left: L1 shoulder + Cross D-Pad (or Stick)
+            VStack {
+                Spacer()
+                HStack {
+                    VStack(alignment: .leading, spacing: 14) {
+                        if let l1 {
+                            JoiShoulderButton(binding: l1, haptics: config.hapticsEnabled, onKey: onKey)
+                        }
+                        directionalControl
+                    }
+                    .scaleEffect(config.scale)
+                    .opacity(isEditingLayout ? 1.0 : config.opacity)
+                    .overlay(editBorder("Drag D-Pad", active: isEditingLayout))
+                    .offset(currentOffsets.dpadOffset)
+                    .gesture(isEditingLayout ? dpadDragGesture : nil)
+                    .padding(.leading, isLandscape ? 26 : 18)
+                    .padding(.bottom, isLandscape ? 20 : 34)
+                    Spacer()
+                }
+            }
+
+            // Right: R1 shoulder + 6-button circular cluster (exact JoiPlay mapping style!)
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 14) {
+                        if let r1 {
+                            JoiShoulderButton(binding: r1, haptics: config.hapticsEnabled, onKey: onKey)
+                        }
+                        VStack(spacing: 8) {
+                            HStack(spacing: 12) {
+                                if let bx { JoiRoundButton(binding: bx, haptics: config.hapticsEnabled, onKey: onKey) }
+                                if let by { JoiRoundButton(binding: by, haptics: config.hapticsEnabled, onKey: onKey) }
+                            }
+                            HStack(spacing: 28) {
+                                if let ba { JoiRoundButton(binding: ba, haptics: config.hapticsEnabled, onKey: onKey) }
+                                if let bb { JoiRoundButton(binding: bb, haptics: config.hapticsEnabled, onKey: onKey) }
+                            }
+                            HStack(spacing: 12) {
+                                if let bStart { JoiRoundButton(binding: bStart, haptics: config.hapticsEnabled, onKey: onKey) }
+                                if let bSelect { JoiRoundButton(binding: bSelect, haptics: config.hapticsEnabled, onKey: onKey) }
+                            }
+                        }
+                    }
+                    .scaleEffect(config.scale)
+                    .opacity(isEditingLayout ? 1.0 : config.opacity)
+                    .overlay(editBorder("Drag Buttons", active: isEditingLayout))
+                    .offset(currentOffsets.actionsOffset)
+                    .gesture(isEditingLayout ? actionsDragGesture : nil)
+                    .padding(.trailing, isLandscape ? 26 : 18)
+                    .padding(.bottom, isLandscape ? 20 : 34)
+                }
+            }
+        }
+        .allowsHitTesting(true)
     }
 
     private var floatingOverlay: some View {
@@ -399,6 +470,86 @@ private struct GlassActionButton: View {
                 .onEnded { _ in
                     isPressed = false
                     onKey(false, keyCode, key, code)
+                }
+        )
+    }
+}
+
+private struct JoiShoulderButton: View {
+    let binding: KeyBinding
+    let haptics: Bool
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var isPressed = false
+    private let generator = UIImpactFeedbackGenerator(style: .light)
+
+    var body: some View {
+        Text(binding.label)
+            .font(.system(size: 10, weight: .bold, design: .rounded))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .frame(minWidth: 74, minHeight: 34)
+            .padding(.horizontal, 10)
+            .background(Color(red: 0.14, green: 0.14, blue: 0.16).opacity(isPressed ? 0.98 : 0.85), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Color.white.opacity(isPressed ? 0.65 : 0.28), lineWidth: 1))
+            .scaleEffect(isPressed ? 0.94 : 1.0)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        if !isPressed {
+                            isPressed = true
+                            if haptics { generator.impactOccurred() }
+                            onKey(true, binding.keyCode, binding.key, binding.code)
+                        }
+                    }
+                    .onEnded { _ in
+                        isPressed = false
+                        onKey(false, binding.keyCode, binding.key, binding.code)
+                    }
+            )
+    }
+}
+
+private struct JoiRoundButton: View {
+    let binding: KeyBinding
+    let haptics: Bool
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var isPressed = false
+    private let generator = UIImpactFeedbackGenerator(style: .medium)
+
+    private var shortLabel: String {
+        binding.label.count > 7 ? binding.label.replacingOccurrences(of: "_LEFT", with: "") : binding.label
+    }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Color(red: 0.15, green: 0.15, blue: 0.17).opacity(isPressed ? 0.98 : 0.82))
+                .frame(width: 48, height: 48)
+                .overlay(Circle().stroke(Color.white.opacity(isPressed ? 0.7 : 0.28), lineWidth: 1))
+                .shadow(color: .black.opacity(0.45), radius: 6, y: 3)
+
+            Text(shortLabel)
+                .font(.system(size: shortLabel.count > 4 ? 8.5 : 11, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 4)
+        }
+        .scaleEffect(isPressed ? 0.92 : 1.0)
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    if !isPressed {
+                        isPressed = true
+                        if haptics { generator.impactOccurred() }
+                        onKey(true, binding.keyCode, binding.key, binding.code)
+                    }
+                }
+                .onEnded { _ in
+                    isPressed = false
+                    onKey(false, binding.keyCode, binding.key, binding.code)
                 }
         )
     }

@@ -4,6 +4,7 @@ import GameController
 struct ControllerSheetView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    @State private var showMappingSheet = false
 
     var body: some View {
         NavigationStack {
@@ -74,6 +75,17 @@ struct ControllerSheetView: View {
                         Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
 
                         Button {
+                            showMappingSheet = true
+                        } label: {
+                            Label("Edit Button Mapping", systemImage: "slider.horizontal.3")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 11)
+                                .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 12))
+                        }
+
+                        Button {
                             store.controlConfig.resetOffsets()
                         } label: {
                             Text("Reset Dragged Positions")
@@ -103,5 +115,8 @@ struct ControllerSheetView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $showMappingSheet) {
+            GamepadMappingView(mappings: $store.controlConfig.buttonMappings)
+        }
     }
 }

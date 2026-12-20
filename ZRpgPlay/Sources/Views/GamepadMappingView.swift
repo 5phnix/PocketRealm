@@ -1,0 +1,143 @@
+import SwiftUI
+
+struct GamepadMappingView: View {
+    @Binding var mappings: [GamepadMapping]
+    @Environment(\.dismiss) private var dismiss
+
+    private var missingSlots: [GamepadSlot] {
+        let used = Set(mappings.map { $0.slot })
+        return GamepadSlot.allCases.filter { !used.contains($0) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                Text("Tap a mapped key to change it, or add/remove gamepad buttons below.")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.72))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 14)
+                    .padding(.bottom, 10)
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 10) {
+                        ForEach(mappings) { item in
+                            HStack(spacing: 12) {
+                                Text(item.slot.rawValue)
+                                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                                    .foregroundStyle(.white.opacity(0.88))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                                Menu {
+                                    ForEach(KeyBinding.allKeys) { keyOption in
+                                        Button {
+                                            updateBinding(for: item.slot, to: keyOption)
+                                        } label: {
+                                            HStack {
+                                                Text(keyOption.label)
+                                                if keyOption.label == item.binding.label {
+                                                    Image(systemName: "checkmark")
+                                                }
+                                            }
+                                        }
+                                    }
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Text(item.binding.label)
+                                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                                        Image(systemName: "chevron.down")
+                                            .font(.system(size: 9, weight: .bold))
+                                    }
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+                                }
+
+                                Button {
+                                    removeSlot(item.slot)
+                                } label: {
+                                    Text("REMOVE")
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundStyle(.red.opacity(0.95))
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 7)
+                                        .background(Color.red.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+                                        .fixedSize()
+                                }
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 12)
+                            .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.08), lineWidth: 0.7))
+                        }
+
+                        if !missingSlots.isEmpty {
+                            Menu {
+                                ForEach(missingSlots) { slot in
+                                    Button("Add \(slot.rawValue)") {
+                                        mappings.append(GamepadMapping(slot: slot, binding: .enter))
+                                    }
+                                }
+                            } label: {
+                                Label("Add Missing Button", systemImage: "plus.circle.fill")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.cyan)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(Color.cyan.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+                                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.cyan.opacity(0.35), lineWidth: 0.8))
+                            }
+                            .padding(.top, 4)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                }
+
+                // Bottom Action Bar
+                HStack(spacing: 12) {
+                    Button {
+                        mappings = GamepadMapping.defaultMappings
+                    } label: {
+                        Text("RESET")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                    }
+
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("CLOSE")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .background(Color(red: 0.08, green: 0.08, blue: 0.11))
+            }
+            .background(Color(red: 0.055, green: 0.055, blue: 0.075).ignoresSafeArea())
+            .navigationTitle("Gamepad Mapping")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func updateBinding(for slot: GamepadSlot, to newBinding: KeyBinding) {
+        if let idx = mappings.firstIndex(where: { $0.slot == slot }) {
+            mappings[idx].binding = newBinding
+        }
+    }
+
+    private func removeSlot(_ slot: GamepadSlot) {
+        mappings.removeAll { $0.slot == slot }
+    }
+}

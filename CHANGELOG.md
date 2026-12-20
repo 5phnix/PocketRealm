@@ -2,6 +2,14 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v1.7.0 (2026-12-20)
+- **Added JoiPlay-Style 6-Button + Shoulder Layout (`JoiPlay Pad`)**:
+  - New `JoiPlay` control style featuring `L1` (`ENTER`) / `R1` (`ESCAPE`) shoulder buttons, D-Pad/Stick on the left, 6 remappable circular buttons (`BUTTON_X / Y / A / B / START / SELECT`) on the right, and a collapsible **top-center quick toolbar** (`Exit`, `Rotate`, `Keyboard`, `Map Keys`, `Speed`).
+- **Added Custom Gamepad Mapping Editor (`GamepadMappingView`)**:
+  - Remap any button (`BUTTON_L1`, `R1`, `X`, `Y`, `A`, `B`, `START`, `SELECT`) to any RPG Maker / PC key (`ENTER`, `ESCAPE`, `SPACE`, `Z`, `X`, `C`, `D`, `R`, `Q`, `W`, `E`, `A`, `S`, `SHIFT_LEFT`, `CTRL_LEFT`, `TAB`, `PAGE_UP`, `PAGE_DOWN`, `F5`, `F9`, `F12`).
+  - Add/remove buttons, reset to defaults, and live-syncs to **both** on-screen buttons and Bluetooth/MFi `GCController` gamepads.
+- **Accessible Everywhere**: Open via **Controllers → Edit Button Mapping**, Pause menu (`⏸` → **Map Keys**), or the JoiPlay top toolbar.
+
 ## v1.6.6 (2026-12-20)
 - **Added `Copy` Button to Debug Log**: One-tap copy of all captured JS errors and `404` entries straight to the clipboard (with `"Copied!"` confirmation).
 

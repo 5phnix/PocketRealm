@@ -7,6 +7,7 @@ final class GameControllerBridge: ObservableObject {
     @Published var controllerName: String = ""
 
     var onKey: ((_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void)?
+    var mappingsProvider: (() -> [GamepadMapping])?
 
     private var activeDirections: Set<String> = []
     private var connectObserver: NSObjectProtocol?
@@ -53,29 +54,34 @@ final class GameControllerBridge: ObservableObject {
         bindHandlers(to: controller)
     }
 
+    private func fire(slot: GamepadSlot, pressed: Bool, fallback: KeyBinding) {
+        let binding = mappingsProvider?().first(where: { $0.slot == slot })?.binding ?? fallback
+        onKey?(pressed, binding.keyCode, binding.key, binding.code)
+    }
+
     private func bindHandlers(to controller: GCController) {
         guard let pad = controller.extendedGamepad else { return }
 
         pad.buttonA.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.onKey?(pressed, 13, "Enter", "Enter")
+            self?.fire(slot: .a, pressed: pressed, fallback: .enter)
         }
         pad.buttonB.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.onKey?(pressed, 27, "Escape", "Escape")
+            self?.fire(slot: .b, pressed: pressed, fallback: .escape)
         }
         pad.buttonX.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.onKey?(pressed, 88, "x", "KeyX")
+            self?.fire(slot: .x, pressed: pressed, fallback: .x)
         }
         pad.buttonY.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.onKey?(pressed, 16, "Shift", "ShiftLeft")
+            self?.fire(slot: .y, pressed: pressed, fallback: .shiftLeft)
         }
         pad.buttonMenu.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.onKey?(pressed, 27, "Escape", "Escape")
+            self?.fire(slot: .start, pressed: pressed, fallback: .enter)
         }
         pad.leftShoulder.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.onKey?(pressed, 33, "PageUp", "PageUp")
+            self?.fire(slot: .l1, pressed: pressed, fallback: .enter)
         }
         pad.rightShoulder.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.onKey?(pressed, 34, "PageDown", "PageDown")
+            self?.fire(slot: .r1, pressed: pressed, fallback: .escape)
         }
 
         pad.dpad.valueChangedHandler = { [weak self] _, xValue, yValue in

@@ -14,6 +14,8 @@ struct GamePlayerView: View {
     @State private var showPauseMenu = false
     @State private var showQuickKeyboard = false
     @State private var showDebugLog = false
+    @State private var showMappingSheet = false
+    @State private var showJoiToolbar = true
     @State private var debugLogs: [String] = []
     @State private var logCopiedToast = false
     @State private var isEditingLayout = false
@@ -115,6 +117,56 @@ struct GamePlayerView: View {
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.8))
                     }
+                }
+
+                // JoiPlay-style compact top-center toolbar when using JoiPlay Pad
+                if activeConfig.style == .joiPlayPad && !showPauseMenu && !isEditingLayout {
+                    VStack(spacing: 4) {
+                        Button {
+                            withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                                showJoiToolbar.toggle()
+                            }
+                        } label: {
+                            Image(systemName: showJoiToolbar ? "chevron.up" : "chevron.down")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(.white.opacity(0.8))
+                                .frame(width: 28, height: 18)
+                                .background(Color.black.opacity(0.55), in: Capsule())
+                        }
+
+                        if showJoiToolbar {
+                            HStack(spacing: 8) {
+                                joiToolIcon("xmark") {
+                                    stopServer()
+                                    store.closeActiveGame()
+                                }
+                                joiToolIcon("rotate.right") {
+                                    let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
+                                    var updated = activeConfig
+                                    updated.orientationMode = next
+                                    configBinding.wrappedValue = updated
+                                    AppDelegate.applyOrientation(next)
+                                }
+                                joiToolIcon("keyboard") {
+                                    showQuickKeyboard.toggle()
+                                }
+                                joiToolIcon("slider.horizontal.3") {
+                                    showMappingSheet = true
+                                }
+                                joiToolIcon(speedMultiplier > 1.0 ? "bolt.fill" : "sun.max.fill") {
+                                    let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
+                                    speedMultiplier = next
+                                    webController.setSpeed(speedMultiplier)
+                                }
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 10))
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.18), lineWidth: 0.7))
+                        }
+                        Spacer()
+                    }
+                    .padding(.top, 6)
                 }
 
                 // Minimal Top Bar (Controller badge + Done Editing + Pause Pill)
@@ -250,9 +302,13 @@ struct GamePlayerView: View {
             useCustomForThisGame = store.games.first(where: { $0.id == game.id })?.useCustomConfig ?? false
             webController.onLog = { msg in appendLog(msg) }
             hardwareController.onKey = handleKey
+            hardwareController.mappingsProvider = { activeConfig.buttonMappings }
             hardwareController.start()
             startServer()
             scheduleFade()
+        }
+        .sheet(isPresented: $showMappingSheet) {
+            GamepadMappingView(mappings: configBinding.buttonMappings)
         }
         .onDisappear {
             fadeWorkItem?.cancel()
@@ -466,7 +522,20 @@ struct GamePlayerView: View {
                         .font(.subheadline).foregroundStyle(.white)
 
                     HStack(spacing: 10) {
-                        if activeConfig.style == .glassFloat {
+                        Button {
+                            showMappingSheet = true
+                            showPauseMenu = false
+                        } label: {
+                            Label("Map Keys", systemImage: "gamecontroller.fill")
+                                .font(.caption.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(Color.purple.opacity(0.32), in: RoundedRectangle(cornerRadius: 12))
+                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.purple.opacity(0.6), lineWidth: 0.8))
+                                .foregroundStyle(.white)
+                        }
+
+                        if activeConfig.style == .glassFloat || activeConfig.style == .joiPlayPad {
                             Button {
                                 isEditingLayout = true
                                 showPauseMenu = false
@@ -486,10 +555,9 @@ struct GamePlayerView: View {
                             updated.resetOffsets()
                             configBinding.wrappedValue = updated
                         } label: {
-                            Label("Reset Pos", systemImage: "arrow.counterclockwise")
+                            Image(systemName: "arrow.counterclockwise")
                                 .font(.caption.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
+                                .frame(width: 40, height: 34)
                                 .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
@@ -529,6 +597,17 @@ struct GamePlayerView: View {
             .padding(20)
             .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
         }
+    }
+
+    private func joiToolIcon(_ systemName: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 28)
+                .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
+        }
+        .buttonStyle(.plain)
     }
 
     private func startServer() {

@@ -3,6 +3,7 @@ import CoreGraphics
 
 enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     case glassFloat = "Glass Float"
+    case joiPlayPad = "JoiPlay Pad"
     case dockedDeck = "Docked Deck"
     case touchOnly = "Touch Only"
 
@@ -11,6 +12,7 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     var shortTitle: String {
         switch self {
         case .glassFloat: return "Float"
+        case .joiPlayPad: return "JoiPlay"
         case .dockedDeck: return "Deck"
         case .touchOnly: return "Touch"
         }
@@ -74,6 +76,7 @@ struct ControlConfig: Codable, Equatable {
     var showExtraKeys: Bool = true
     var autoFadeControls: Bool = false
     var hideOnController: Bool = true
+    var buttonMappings: [GamepadMapping] = GamepadMapping.defaultMappings
 
     // Saved independently so rotating keeps each layout clean
     var portraitOffsets: ControlOffsets = ControlOffsets()
@@ -92,8 +95,13 @@ struct ControlConfig: Codable, Equatable {
         showExtraKeys = try c.decodeIfPresent(Bool.self, forKey: .showExtraKeys) ?? true
         autoFadeControls = try c.decodeIfPresent(Bool.self, forKey: .autoFadeControls) ?? false
         hideOnController = try c.decodeIfPresent(Bool.self, forKey: .hideOnController) ?? true
+        buttonMappings = try c.decodeIfPresent([GamepadMapping].self, forKey: .buttonMappings) ?? GamepadMapping.defaultMappings
         portraitOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .portraitOffsets) ?? ControlOffsets()
         landscapeOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .landscapeOffsets) ?? ControlOffsets()
+    }
+
+    func binding(for slot: GamepadSlot) -> KeyBinding? {
+        buttonMappings.first(where: { $0.slot == slot })?.binding
     }
 
     mutating func resetOffsets() {
