@@ -131,7 +131,11 @@ jobs:
             --with-build-python="$HOST_PY" \
             --disable-ipv6 \
             --without-ensurepip \
-            py_cv_module__ctypes=n/a || (echo "=== config.log tail ===" && tail -n 40 config.log && exit 1)
+            py_cv_module__ctypes=n/a \
+            py_cv_module__lzma=n/a \
+            py_cv_module__bz2=n/a \
+            py_cv_module__gdbm=n/a \
+            py_cv_module__dbm=n/a || (echo "=== config.log tail ===" && tail -n 40 config.log && exit 1)
 
           make -j"$(sysctl -n hw.ncpu)"
           make install
