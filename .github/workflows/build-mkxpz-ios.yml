@@ -37,6 +37,7 @@ jobs:
             -DCMAKE_SYSTEM_NAME=iOS \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
             -DBUILD_SHARED_LIBS=OFF
           cmake --build /tmp/ogg/build --target install
@@ -48,6 +49,7 @@ jobs:
             -DCMAKE_SYSTEM_NAME=iOS \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
             -DPHYSFS_BUILD_SHARED=OFF \
             -DPHYSFS_BUILD_TEST=OFF
