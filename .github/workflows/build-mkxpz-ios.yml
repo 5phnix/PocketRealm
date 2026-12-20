@@ -423,8 +423,8 @@ jobs:
           void updateTouchBarFPSDisplay(unsigned int fps) {}
           IOSEOF
 
-          sed -e "s|/opt/ios-deps|$IOS_PREFIX|g" \
-              -e "s|'-L/opt/ios-deps/lib'|'-L/opt/ios-deps/lib', '-framework', 'ImageIO', '-framework', 'MobileCoreServices'|g" \
+          sed -e "s|'-L/opt/ios-deps/lib'|'-L/opt/ios-deps/lib', '-framework', 'ImageIO', '-framework', 'MobileCoreServices'|g" \
+              -e "s|/opt/ios-deps|$IOS_PREFIX|g" \
               "$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" > /tmp/meson-ios-mkxpz.ini
           export PKG_CONFIG_PATH="$IOS_PREFIX/lib/pkgconfig:$IOS_PREFIX/share/pkgconfig"
           meson setup /tmp/mkxp-z/build /tmp/mkxp-z \
