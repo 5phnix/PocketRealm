@@ -159,8 +159,8 @@ jobs:
             rb_cv_binary_elf=no \
             rb_cv_negative_time_t=yes
 
-          # Guard macOS-only sys/vnode.h include inside dir.c for iOS SDK
-          sed -i '' 's|# *include <sys/vnode.h>|/* sys/vnode.h not in iOS SDK */|' dir.c
+          # Replace macOS-only sys/vnode.h include with minimal iOS enum stubs for dir.c
+          sed -i '' 's|# *include <sys/vnode.h>|enum { VNON=0, VREG=1, VDIR=2, VBLK=3, VCHR=4, VLNK=5, VSOCK=6, VFIFO=7 }; enum { VT_NON=0, VT_UFS=1, VT_NFS=2, VT_HFS=16, VT_CIFS=23 };|' dir.c
 
           make -j"$(sysctl -n hw.ncpu)"
           mkdir -p "$IOS_PREFIX/lib" "$IOS_PREFIX/include/ruby-3.3.0"
