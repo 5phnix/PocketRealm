@@ -2,6 +2,15 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.0.0-alpha2 (2026-12-20)
+- **Built-In RPG Maker MV/MZ Cheat Tool (`⏸` → `🪄` or JoiPlay Toolbar)**:
+  - **Quick Cheats**: Full Heal Party, Level 99, Instant Save Menu, Instant Load Menu.
+  - **Toggles**: Walk Through Walls (No-Clip), Disable Random Encounters, God Mode (auto-refill HP/MP).
+  - **Gold Editor**: `+1K`, `+10K`, `+100K`, or set any exact amount.
+  - **Move Speed**: Normal (`4`), Fast (`5`), Turbo (`6`).
+  - **Switches & Variables Editor**: Toggle any Switch ID ON/OFF and set any Variable ID value.
+  - **Custom JS Command Runner**: Execute one-line MV/MZ commands right in the sheet with live output.
+
 ## v2.0.0-alpha1 (2026-12-20)
 - **Native Engine Detection (RPG Maker XP/VX/VX Ace & Ren'Py)**:
   - Added `GameEngine.rpgMakerXP` (`XP`) and `GameEngine.renpy` (`RENPY`) with automatic detection of `Game.ini` / `Data/System.rxdata|rvdata|rvdata2` / `Game.rgss*` and `renpy/` + `game/` folders, plus `Game.ini` title parsing.

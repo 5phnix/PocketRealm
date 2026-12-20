@@ -15,6 +15,7 @@ struct GamePlayerView: View {
     @State private var showQuickKeyboard = false
     @State private var showDebugLog = false
     @State private var showMappingSheet = false
+    @State private var showCheatsSheet = false
     @State private var showJoiToolbar = true
     @State private var debugLogs: [String] = []
     @State private var logCopiedToast = false
@@ -175,6 +176,9 @@ struct GamePlayerView: View {
                                 joiToolIcon("slider.horizontal.3") {
                                     showMappingSheet = true
                                 }
+                                joiToolIcon("wand.and.stars") {
+                                    showCheatsSheet = true
+                                }
                                 joiToolIcon(speedMultiplier > 1.0 ? "bolt.fill" : "sun.max.fill") {
                                     let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                                     speedMultiplier = next
@@ -334,6 +338,9 @@ struct GamePlayerView: View {
         .sheet(isPresented: $showMappingSheet) {
             GamepadMappingView(mappings: configBinding.buttonMappings)
         }
+        .sheet(isPresented: $showCheatsSheet) {
+            CheatToolView(webController: webController)
+        }
         .onDisappear {
             fadeWorkItem?.cancel()
             hardwareController.stop()
@@ -452,6 +459,17 @@ struct GamePlayerView: View {
                                 .font(.caption.weight(.semibold))
                                 .frame(width: 40, height: 34)
                                 .background(showDebugLog ? Color.yellow.opacity(0.4) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                .foregroundStyle(.white)
+                        }
+
+                        Button {
+                            showCheatsSheet = true
+                            showPauseMenu = false
+                        } label: {
+                            Image(systemName: "wand.and.stars")
+                                .font(.caption.weight(.semibold))
+                                .frame(width: 40, height: 34)
+                                .background(Color.pink.opacity(0.32), in: RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
 

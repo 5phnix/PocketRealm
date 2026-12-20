@@ -39,6 +39,30 @@ final class GameWebController: ObservableObject {
             }
         }
     }
+
+    func evalCheat(_ js: String, completion: ((String) -> Void)? = nil) {
+        let wrapped = """
+        (function() {
+          try {
+            var res = (function(){ \(js) })();
+            return res === undefined ? "OK" : String(res);
+          } catch (e) {
+            return "ERR: " + (e && e.message ? e.message : String(e));
+          }
+        })();
+        """
+        DispatchQueue.main.async { [weak self] in
+            self?.webView?.evaluateJavaScript(wrapped) { value, error in
+                if let error {
+                    completion?("ERR: \(error.localizedDescription)")
+                } else if let str = value as? String {
+                    completion?(str)
+                } else {
+                    completion?("OK")
+                }
+            }
+        }
+    }
 }
 
 struct GameWebView: UIViewRepresentable {
