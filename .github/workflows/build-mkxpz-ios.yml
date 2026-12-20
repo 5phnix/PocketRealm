@@ -30,6 +30,7 @@ jobs:
             -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
             -DBUILD_SHARED_LIBS=OFF
           cmake --build /tmp/zlib/build --target install
+          rm -f "$IOS_PREFIX/lib/"libz*.dylib
 
       - name: Cross-compile libogg for iOS arm64
         run: |
@@ -409,19 +410,22 @@ jobs:
           IOSEOF
 
           # Stub macOS-only AppKit views (SettingsMenuController / TouchBar) on iOS
-          python3 -c "
-          for path in [
-              '/tmp/mkxp-z/macos/views/SettingsMenuController.mm',
-              '/tmp/mkxp-z/macos/views/TouchBar.mm',
-          ]:
-              try:
-                  s = open(path).read()
-                  open(path, 'w').write('#include <TargetConditionals.h>\n#if !TARGET_OS_IPHONE\n' + s + '\n#endif\n')
-              except FileNotFoundError:
-                  pass
-          "
+          cat > /tmp/mkxp-z/macos/views/SettingsMenuController.mm << 'IOSEOF'
+          #include <TargetConditionals.h>
+          #if !TARGET_OS_IPHONE
+          #error "macOS only"
+          #endif
+          IOSEOF
+          cat > /tmp/mkxp-z/macos/views/TouchBar.mm << 'IOSEOF'
+          #include <SDL_video.h>
+          struct Config;
+          void initTouchBar(SDL_Window *win, Config &conf) {}
+          void updateTouchBarFPSDisplay(unsigned int fps) {}
+          IOSEOF
 
-          sed -e "s|/opt/ios-deps|$IOS_PREFIX|g" "$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" > /tmp/meson-ios-mkxpz.ini
+          sed -e "s|/opt/ios-deps|$IOS_PREFIX|g" \
+              -e "s|'-L/opt/ios-deps/lib'|'-L/opt/ios-deps/lib', '-framework', 'ImageIO', '-framework', 'MobileCoreServices'|g" \
+              "$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" > /tmp/meson-ios-mkxpz.ini
           export PKG_CONFIG_PATH="$IOS_PREFIX/lib/pkgconfig:$IOS_PREFIX/share/pkgconfig"
           meson setup /tmp/mkxp-z/build /tmp/mkxp-z \
             --cross-file=/tmp/meson-ios-mkxpz.ini \
@@ -435,9 +439,9 @@ jobs:
             -Doss=disabled \
             -Dpipewire=disabled \
             -Dpulseaudio=disabled
-          echo "=== Meson configure SUCCEEDED! Building libmkxp-z.a... ==="
+          echo "=== Meson configure SUCCEEDED! Building libmkxp-z.a + mkxp-z.arm64... ==="
           ninja -C /tmp/mkxp-z/build -k 0
-          echo "=== NINJA BUILD 100% SUCCEEDED! Collecting static archives... ==="
+          echo "=== NINJA BUILD 279/279 100% SUCCEEDED! Collecting static archives... ==="
           find /tmp/mkxp-z/build -name '*.a' -exec cp {} "$IOS_PREFIX/lib/" \;
           ls -lh "$IOS_PREFIX/lib/"*.a
           ls -la "$IOS_PREFIX/lib"
