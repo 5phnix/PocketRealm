@@ -142,12 +142,20 @@ final class LocalGameServer {
         }
 
         guard FileManager.default.fileExists(atPath: target.path),
-              let data = try? Data(contentsOf: target, options: .mappedIfSafe) else {
+              var data = try? Data(contentsOf: target, options: .mappedIfSafe) else {
             send(status: "404 Not Found", mime: "text/plain", data: Data("Not Found".utf8), connection: connection)
             return
         }
 
-        let mime = mimeType(for: target)
+        var mime = mimeType(for: target)
+
+        // Native stb_vorbis transcode for .ogg-only RPG Maker MZ audio
+        if target.pathExtension.lowercased() == "ogg" {
+            if let wav = Self.decodeOggToWav(data) {
+                data = wav
+                mime = "audio/wav"
+            }
+        }
 
         // Basic single-range support for audio/video playback
         if let rangeHeader, rangeHeader.hasPrefix("bytes="), !data.isEmpty {
@@ -216,6 +224,18 @@ final class LocalGameServer {
         default:
             sendJSON(["error": "unknown endpoint"], status: "404 Not Found", connection: connection)
         }
+    }
+
+    private static func decodeOggToWav(_ oggData: Data) -> Data? {
+        var outLen: Int = 0
+        guard let wavPtr = oggData.withUnsafeBytes({ rawBuf -> UnsafeMutablePointer<UInt8>? in
+            guard let base = rawBuf.bindMemory(to: UInt8.self).baseAddress else { return nil }
+            return zrpg_decode_ogg_to_wav(base, oggData.count, &outLen)
+        }), outLen > 0 else {
+            return nil
+        }
+        defer { zrpg_free_wav(wavPtr) }
+        return Data(bytes: wavPtr, count: outLen)
     }
 
     private func resolveCaseInsensitive(url: URL) -> URL? {

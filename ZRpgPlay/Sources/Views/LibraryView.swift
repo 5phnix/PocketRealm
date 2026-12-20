@@ -7,6 +7,7 @@ struct LibraryView: View {
     var openImport: () -> Void
 
     @State private var searchText: String = ""
+    @State private var selectedEngineFilter: GameEngine? = nil
     @State private var collapsedEngines: Set<GameEngine> = []
     @State private var gamePendingDelete: GameEntry?
     @State private var gamePendingRename: GameEntry?
@@ -15,7 +16,9 @@ struct LibraryView: View {
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         let filtered = store.sortedGames.filter { game in
-            query.isEmpty || game.title.localizedCaseInsensitiveContains(query)
+            let matchesEngine = selectedEngineFilter == nil || game.engine == selectedEngineFilter
+            let matchesQuery = query.isEmpty || game.title.localizedCaseInsensitiveContains(query)
+            return matchesEngine && matchesQuery
         }
         return GameEngine.allCases.compactMap { engine in
             let list = filtered.filter { $0.engine == engine }
@@ -33,6 +36,10 @@ struct LibraryView: View {
             VStack(alignment: .leading, spacing: 18) {
                 topBar
                 searchBar
+
+                if !store.games.isEmpty {
+                    engineFilterPills
+                }
 
                 if store.games.isEmpty {
                     emptyState
@@ -252,6 +259,13 @@ struct LibraryView: View {
                         .foregroundStyle(.white.opacity(0.92))
                         .lineLimit(1)
                 }
+
+                if store.themeConfig.showPlaytimeOnCards {
+                    Text("\(game.formattedPlaytime) • \(game.lastPlayedLabel)")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.52))
+                        .lineLimit(1)
+                }
             }
         }
         .buttonStyle(.plain)
@@ -313,6 +327,37 @@ struct LibraryView: View {
             .padding(12)
             .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.1), lineWidth: 0.8))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var engineFilterPills: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                filterPill(title: "All", isSelected: selectedEngineFilter == nil) {
+                    selectedEngineFilter = nil
+                }
+                ForEach(GameEngine.allCases) { engine in
+                    filterPill(title: engine.rawValue, isSelected: selectedEngineFilter == engine) {
+                        selectedEngineFilter = engine
+                    }
+                }
+            }
+        }
+    }
+
+    private func filterPill(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.75))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background(
+                    isSelected ? AnyShapeStyle(store.themeConfig.accent.gradient) : AnyShapeStyle(Color(red: 0.12, green: 0.12, blue: 0.15)),
+                    in: Capsule()
+                )
+                .overlay(Capsule().stroke(Color.white.opacity(isSelected ? 0.2 : 0.08), lineWidth: 0.7))
         }
         .buttonStyle(.plain)
     }

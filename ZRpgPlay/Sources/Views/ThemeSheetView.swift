@@ -77,6 +77,7 @@ struct ThemeSheetView: View {
 
                         Toggle("Hide Game Title", isOn: $store.themeConfig.hideGameTitle)
                         Toggle("Hide Engine Badge", isOn: $store.themeConfig.hideEngineBadge)
+                        Toggle("Show Playtime on Cards", isOn: $store.themeConfig.showPlaytimeOnCards)
                     }
 
                     // Games per Row (Manic EMU 2 / 3 / 4 / 5!)

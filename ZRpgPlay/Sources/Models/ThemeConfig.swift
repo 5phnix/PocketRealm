@@ -53,6 +53,7 @@ struct ThemeConfig: Codable, Equatable {
     var cardCornerRadius: Double = 16
     var hideGameTitle: Bool = false
     var hideEngineBadge: Bool = false
+    var showPlaytimeOnCards: Bool = true
     var sortBy: GameSortMode = .recent
     var nickname: String = "Adventurer"
     var joinedDate: Date = Date()
@@ -66,6 +67,7 @@ struct ThemeConfig: Codable, Equatable {
         cardCornerRadius = try c.decodeIfPresent(Double.self, forKey: .cardCornerRadius) ?? 16
         hideGameTitle = try c.decodeIfPresent(Bool.self, forKey: .hideGameTitle) ?? false
         hideEngineBadge = try c.decodeIfPresent(Bool.self, forKey: .hideEngineBadge) ?? false
+        showPlaytimeOnCards = try c.decodeIfPresent(Bool.self, forKey: .showPlaytimeOnCards) ?? true
         sortBy = try c.decodeIfPresent(GameSortMode.self, forKey: .sortBy) ?? .recent
         nickname = try c.decodeIfPresent(String.self, forKey: .nickname) ?? "Adventurer"
         joinedDate = try c.decodeIfPresent(Date.self, forKey: .joinedDate) ?? Date()

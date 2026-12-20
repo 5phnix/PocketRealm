@@ -186,6 +186,34 @@ struct GameImporter {
         return tempZip
     }
 
+    static func importSavesZip(from zipURL: URL, to saveDir: URL) throws -> Int {
+        let accessed = zipURL.startAccessingSecurityScopedResource()
+        defer {
+            if accessed { zipURL.stopAccessingSecurityScopedResource() }
+        }
+
+        let fm = FileManager.default
+        let tempDir = fm.temporaryDirectory.appendingPathComponent("zrpg-restore-\(UUID().uuidString.prefix(6))", isDirectory: true)
+        try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: tempDir) }
+
+        try fm.unzipItem(at: zipURL, to: tempDir)
+        try fm.createDirectory(at: saveDir, withIntermediateDirectories: true)
+
+        var restoredCount = 0
+        if let enumerator = fm.enumerator(at: tempDir, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) {
+            for case let fileURL as URL in enumerator {
+                let isDir = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+                if isDir { continue }
+                let dest = saveDir.appendingPathComponent(fileURL.lastPathComponent)
+                try? fm.removeItem(at: dest)
+                try fm.copyItem(at: fileURL, to: dest)
+                restoredCount += 1
+            }
+        }
+        return restoredCount
+    }
+
     static func relativePath(from base: URL, to target: URL) -> String {
         let basePath = base.standardizedFileURL.path
         let targetPath = target.standardizedFileURL.path

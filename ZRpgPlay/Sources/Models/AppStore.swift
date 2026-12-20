@@ -204,6 +204,17 @@ final class AppStore: ObservableObject {
         return try? GameImporter.exportSavesZip(for: game, saveDir: dir)
     }
 
+    func restoreSavesArchive(from zipURL: URL, for game: GameEntry) {
+        let dir = saveRootURL(for: game)
+        do {
+            let count = try GameImporter.importSavesZip(from: zipURL, to: dir)
+            scanMessage = "Restored \(count) save file\(count == 1 ? "" : "s") for \(game.title)."
+            objectWillChange.send()
+        } catch {
+            importError = "Failed to restore saves: \(error.localizedDescription)"
+        }
+    }
+
     func deleteSaveFile(_ url: URL) {
         try? FileManager.default.removeItem(at: url)
         objectWillChange.send()

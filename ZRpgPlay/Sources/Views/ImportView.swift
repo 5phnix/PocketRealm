@@ -4,6 +4,8 @@ import UniformTypeIdentifiers
 struct ImportView: View {
     @EnvironmentObject private var store: AppStore
     @State private var showFileImporter = false
+    @State private var showSaveRestorePicker = false
+    @State private var gameToRestoreSaves: GameEntry?
     @StateObject private var wifiServer = WiFiUploadServer(
         uploadDir: FileManager.default.temporaryDirectory.appendingPathComponent("ZRpgWiFiUploads", isDirectory: true)
     )
@@ -195,19 +197,29 @@ struct ImportView: View {
 
                                 Spacer()
 
-                                if !files.isEmpty, let zipURL = store.exportSavesArchive(for: game) {
-                                    ShareLink(item: zipURL) {
-                                        Label("Backup", systemImage: "square.and.arrow.up")
-                                            .font(.caption.weight(.semibold))
-                                            .foregroundStyle(.white)
-                                            .padding(.horizontal, 12)
+                                HStack(spacing: 6) {
+                                    Button {
+                                        gameToRestoreSaves = game
+                                        showSaveRestorePicker = true
+                                    } label: {
+                                        Text("Restore")
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundStyle(.white.opacity(0.9))
+                                            .padding(.horizontal, 10)
                                             .padding(.vertical, 6)
-                                            .background(store.themeConfig.accent.gradient, in: Capsule())
+                                            .background(Color.white.opacity(0.12), in: Capsule())
                                     }
-                                } else {
-                                    Text("No saves")
-                                        .font(.caption2)
-                                        .foregroundStyle(.white.opacity(0.4))
+
+                                    if !files.isEmpty, let zipURL = store.exportSavesArchive(for: game) {
+                                        ShareLink(item: zipURL) {
+                                            Label("Backup", systemImage: "square.and.arrow.up")
+                                                .font(.caption2.weight(.semibold))
+                                                .foregroundStyle(.white)
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 6)
+                                                .background(store.themeConfig.accent.gradient, in: Capsule())
+                                        }
+                                    }
                                 }
                             }
                             .padding(12)
@@ -229,6 +241,16 @@ struct ImportView: View {
             if case .success(let urls) = result, let url = urls.first {
                 store.importGameArchive(from: url)
             }
+        }
+        .fileImporter(
+            isPresented: $showSaveRestorePicker,
+            allowedContentTypes: [.zip],
+            allowsMultipleSelection: false
+        ) { result in
+            if case .success(let urls) = result, let url = urls.first, let targetGame = gameToRestoreSaves {
+                store.restoreSavesArchive(from: url, for: targetGame)
+            }
+            gameToRestoreSaves = nil
         }
         .overlay {
             if store.isImporting {
