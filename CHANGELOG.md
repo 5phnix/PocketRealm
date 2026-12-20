@@ -2,6 +2,9 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v1.6.6 (2026-12-20)
+- **Added `Copy` Button to Debug Log**: One-tap copy of all captured JS errors and `404` entries straight to the clipboard (with `"Copied!"` confirmation).
+
 ## v1.6.5 (2026-12-20)
 - **Fixed iOS `.m4a` → `.ogg` Audio Resolution** (fixes silent audio & black-screen preloader hangs in *Married in Red* and other PC RPG Maker MV games):
   - When iOS WebKit requests `.m4a` and only `.ogg` exists on disk, `LocalGameServer` now finds the sibling `.ogg` (case-insensitive) and transcodes it to `.wav` via `stb_vorbis` + disk cache.

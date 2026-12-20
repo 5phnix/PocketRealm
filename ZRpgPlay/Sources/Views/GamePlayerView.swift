@@ -15,6 +15,7 @@ struct GamePlayerView: View {
     @State private var showQuickKeyboard = false
     @State private var showDebugLog = false
     @State private var debugLogs: [String] = []
+    @State private var logCopiedToast = false
     @State private var isEditingLayout = false
     @State private var isMuted = false
     @State private var isSkipping = false
@@ -169,6 +170,18 @@ struct GamePlayerView: View {
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(.yellow)
                             Spacer()
+                            Button {
+                                UIPasteboard.general.string = debugLogs.joined(separator: "\n")
+                                logCopiedToast = true
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                    logCopiedToast = false
+                                }
+                            } label: {
+                                Text(logCopiedToast ? "Copied!" : "Copy")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(logCopiedToast ? Color.green : Color.cyan)
+                            }
+                            .padding(.trailing, 6)
                             Button("Clear") { debugLogs.removeAll() }
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.white.opacity(0.75))
