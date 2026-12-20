@@ -117,6 +117,7 @@ jobs:
           cd /tmp/Python-3.13.1
 
           export CC="xcrun --sdk iphoneos clang -target arm64-apple-ios16.0"
+          export CPP="xcrun --sdk iphoneos clang -target arm64-apple-ios16.0 -E"
           export CXX="xcrun --sdk iphoneos clang++ -target arm64-apple-ios16.0"
           export AR="xcrun --sdk iphoneos ar"
           export RANLIB="xcrun --sdk iphoneos ranlib"
