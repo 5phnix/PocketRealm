@@ -1,0 +1,45 @@
+# Changelog — ZRpg Play (iOS)
+
+All notable changes to **ZRpg Play** are documented in this file.
+
+## v1.5.0 (2026-12-20)
+- **`.ogg → .wav` Disk Cache**: Caches decoded Vorbis `.wav` files in `Caches/ZRpgOggCache/` so looping BGM and repeated SFX play instantly with lower CPU/battery usage.
+- **Custom Cover Art Picker**: Long-press any game card → **Change Cover** to pick any image from your iPhone Photos library (`PhotosPicker`).
+- **In-Game `1x–4x` Speed, Dialogue `Skip` & Screenshot**: Added `1x / 2x / 3x / 4x` speed cycling, one-tap `Skip` toggle (holds `Control`), and **Screenshot** capture saved straight to Photos (`NSPhotoLibraryAddUsageDescription`).
+- **Direct `.zip` URL Import**: Paste any direct `.zip` link in **Import → Import URL** to download and extract straight inside the app.
+- **Appearance Toggle**: Switch between **System / Dark / Light** in **Settings**.
+
+## v1.4.0 (2026-12-20)
+- **Native `.ogg` Vorbis Audio Decoder**: Integrated public-domain `stb_vorbis.c` + `OggDecoder.c` via Swift/C bridging header so `.ogg`-only RPG Maker MZ audio plays natively on iOS WebKit.
+- **Save Backup Restore (`.zip`)**: Added **Restore** button next to **Backup** in **Import → Save Backups**.
+- **Engine Filter Pills (`All / MZ / MV / HTML5`)**: Added compact gradient filter pills below the search bar in **Games**.
+- **Playtime & Last Played on Game Cards**: Shown under each cover card with a toggle inside the **Theme** sheet.
+- **Native Engine Scaffolds (`engines/`)**: Added `mkxp-z` (`meson-ios-arm64.ini`, `win32api_shim.rb`) and Ren'Py architecture notes for future Phase 2 support.
+
+## v1.3.0 (2026-12-20)
+- **WiFi Wireless Upload Server**: Toggle **WiFi Upload** in the **Import** tab to open `http://<iphone-ip>:8080` in a PC browser and transfer `.zip` games wirelessly.
+- **In-Game Quick Keyboard Drawer**: Added **`⏸` → Keys** overlay (`ESC / TAB / Q / W / F5 / F9 / F12 / CTRL / SHIFT / Z / X / SPACE / ENTER`).
+- **Continue Playing Banner & Rename Game**: Quick-resume banner at the top of **Games**, plus long-press → **Rename** on any card.
+- **Case-Insensitive Asset Lookup**: Fallback resolver inside `LocalGameServer` for games/mods with mismatched filename casing.
+- **Fixed `Games` Tab Icon**: Replaced invalid SF Symbol `rocket.fill` with `gamecontroller.fill` so all 3 tabs render cleanly.
+
+## v1.2.0 (2026-12-20)
+- **Fixed Full-Screen `Info.plist` Bug**: Moved `Info.plist` keys into `project.yml` `info.properties` so XcodeGen preserves `UILaunchStoryboardName`, `UISupportedInterfaceOrientations`, `UIFileSharingEnabled`, and `NSAppTransportSecurity` (eliminating top/bottom black letterbox bars).
+- **Manic EMU-Style UI Redesign**:
+  - Branded dark launch screen (`ZRPG PLAY`).
+  - Expanding gradient pill floating dock (`Games` / `Import` / `Settings`).
+  - Dedicated **Import** hub, **Theme** customization sheet (`5` color presets, `2–5` games per row, corner radius, hide title/badge, sort), **Controllers** sheet, and **Adventurer Card** in Settings.
+- **CI Browser Simulator Build**: Added `build-simulator` job generating `ZRpgPlay-Simulator.zip` for **Appetize.io** testing.
+
+## v1.1.0 (2026-12-19)
+- **Real Cover Art Extraction**: Auto-detects `img/titles1/` from `data/System.json` (or `icon/icon.png`) with blurred ambient background.
+- **Unzipped Folder Auto-Scan**: Pull-to-refresh or tap `↻` to scan `Files → ZRpg Play → Games`.
+- **Save Backup Export (`.zip`)**: One-tap `ShareLink` `.zip` backup.
+- **Physical Controller Support**: Bluetooth / MFi / Backbone / Xbox / PlayStation support via `GCController`.
+- **Per-Game Settings & In-Game Tools**: Custom per-game controls/orientation, `1x / 2x` speed toggle, Mute toggle, and Auto-Fade idle controls.
+- **Search & Playtime Tracking**: Live search bar and playtime tracking.
+
+## v1.0.0 (2026-12-19)
+- Initial **ZRpg Play** iOS release (`WKWebView` + `Network.framework` local HTTP server + NW.js/Node sync `fs` bridge + `.zip` importer via `ZIPFoundation`).
+- Full **Portrait & Landscape** rotation support with live customizable controls (`Glass Float` / `Docked Deck` / `Touch Only`, `D-Pad` / `Analog Stick`, drag-to-reposition editor, opacity, scale, haptics).
+- Liquid Glass 1024×1024 app icon & GitHub Actions macOS `.ipa` workflow.
