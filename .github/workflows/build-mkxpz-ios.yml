@@ -66,6 +66,48 @@ jobs:
             -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF
           cmake --build /tmp/SDL/build --target install
 
+      - name: Cross-compile libvorbis for iOS arm64
+        run: |
+          git clone --depth 1 --branch v1.3.7 https://github.com/xiph/vorbis.git /tmp/vorbis
+          cmake -S /tmp/vorbis -B /tmp/vorbis/build -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_PREFIX_PATH="$IOS_PREFIX" \
+            -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DBUILD_SHARED_LIBS=OFF
+          cmake --build /tmp/vorbis/build --target install
+
+      - name: Cross-compile freetype for iOS arm64
+        run: |
+          git clone --depth 1 --branch VER-2-13-3 https://github.com/freetype/freetype.git /tmp/freetype
+          cmake -S /tmp/freetype -B /tmp/freetype/build -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_PREFIX_PATH="$IOS_PREFIX" \
+            -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DFT_DISABLE_HARFBUZZ=ON \
+            -DFT_DISABLE_BZIP2=ON \
+            -DFT_DISABLE_PNG=ON \
+            -DFT_DISABLE_BROTLI=ON
+          cmake --build /tmp/freetype/build --target install
+
+      - name: Cross-compile pixman for iOS arm64
+        run: |
+          git clone --depth 1 --branch pixman-0.44.2 https://gitlab.freedesktop.org/pixman/pixman.git /tmp/pixman
+          meson setup /tmp/pixman/build /tmp/pixman \
+            --cross-file="$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" \
+            --prefix="$IOS_PREFIX" \
+            --default-library=static \
+            -Dtests=disabled \
+            -Ddemos=disabled \
+            -Darm-simd=disabled \
+            -Da64-neon=disabled
+          ninja -C /tmp/pixman/build install
+
       - name: Package compiled iOS static libs
         run: |
           tar -czf mkxpz-ios-deps-arm64.tar.gz -C "$IOS_PREFIX" .

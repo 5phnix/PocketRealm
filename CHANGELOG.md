@@ -2,6 +2,12 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.0.0-alpha3 (2026-12-20)
+- **Cheat Tool Upgrade**:
+  - **Visual Item / Weapon / Armor Giver**: Load and search live `$dataItems`, `$dataWeapons`, and `$dataArmors` by name, pick quantity (`+1 / +5 / +10 / +99`), and give directly without writing JavaScript.
+  - **Saved Favorite Cheats**: Name and pin custom JS cheat buttons to `UserDefaults` so they persist across game sessions for one-tap execution.
+- **Expanded `mkxp-z` iOS ARM64 Cross-Compile CI**: Added **`libvorbis`**, **`freetype`**, and **`pixman`** static iOS library builds to `.github/workflows/build-mkxpz-ios.yml`.
+
 ## v2.0.0-alpha2 (2026-12-20)
 - **Built-In RPG Maker MV/MZ Cheat Tool (`⏸` → `🪄` or JoiPlay Toolbar)**:
   - **Quick Cheats**: Full Heal Party, Level 99, Instant Save Menu, Instant Load Menu.

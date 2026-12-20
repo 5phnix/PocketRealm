@@ -1,5 +1,32 @@
 import SwiftUI
 
+struct SavedCheat: Codable, Identifiable, Equatable {
+    var id: UUID = UUID()
+    var name: String
+    var script: String
+}
+
+struct CheatCatalogItem: Codable, Identifiable {
+    let id: Int
+    let name: String
+}
+
+enum ItemCategory: String, CaseIterable, Identifiable {
+    case items = "Items"
+    case weapons = "Weapons"
+    case armors = "Armors"
+
+    var id: String { rawValue }
+
+    var dataArrayName: String {
+        switch self {
+        case .items: return "$dataItems"
+        case .weapons: return "$dataWeapons"
+        case .armors: return "$dataArmors"
+        }
+    }
+}
+
 struct CheatToolView: View {
     @ObservedObject var webController: GameWebController
     @Environment(\.dismiss) private var dismiss
@@ -13,6 +40,22 @@ struct CheatToolView: View {
     @State private var variableIDInput: String = "1"
     @State private var variableValueInput: String = "0"
     @State private var customJSInput: String = ""
+    @State private var customNameInput: String = ""
+    @State private var savedCheats: [SavedCheat] = []
+
+    // Visual Item / Weapon / Armor Giver state
+    @State private var selectedCategory: ItemCategory = .items
+    @State private var catalogItems: [CheatCatalogItem] = []
+    @State private var itemSearch: String = ""
+    @State private var itemQty: Int = 1
+
+    private let savedCheatsKey = "zrpg.savedCheats.v1"
+
+    private var filteredItems: [CheatCatalogItem] {
+        let q = itemSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        let list = q.isEmpty ? catalogItems : catalogItems.filter { $0.name.localizedCaseInsensitiveContains(q) }
+        return Array(list.prefix(30))
+    }
 
     var body: some View {
         NavigationStack {
@@ -25,6 +68,47 @@ struct CheatToolView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
                         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+
+                    // Saved Favorite Cheats
+                    if !savedCheats.isEmpty {
+                        card(title: "Saved Favorite Cheats") {
+                            ForEach(savedCheats) { cheat in
+                                HStack(spacing: 8) {
+                                    Button {
+                                        run(cheat.script)
+                                    } label: {
+                                        HStack {
+                                            Image(systemName: "star.fill").foregroundStyle(.yellow)
+                                            Text(cheat.name)
+                                                .font(.caption.weight(.bold))
+                                                .foregroundStyle(.white)
+                                                .lineLimit(1)
+                                            Spacer()
+                                            Text("RUN")
+                                                .font(.system(size: 10, weight: .bold))
+                                                .foregroundStyle(.black)
+                                                .padding(.horizontal, 8)
+                                                .padding(.vertical, 4)
+                                                .background(Color.yellow, in: Capsule())
+                                        }
+                                        .padding(10)
+                                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    Button {
+                                        savedCheats.removeAll { $0.id == cheat.id }
+                                        persistSavedCheats()
+                                    } label: {
+                                        Image(systemName: "trash")
+                                            .font(.caption)
+                                            .foregroundStyle(.red.opacity(0.85))
+                                            .padding(8)
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                     // Quick One-Tap Cheats
                     card(title: "Quick Cheats") {
@@ -80,6 +164,73 @@ struct CheatToolView: View {
                                 return 'God Mode: \(on ? "ON" : "OFF")';
                                 """)
                             }
+                    }
+
+                    // Visual Item / Weapon / Armor Giver
+                    card(title: "Item / Weapon / Armor Giver") {
+                        Picker("Category", selection: $selectedCategory) {
+                            ForEach(ItemCategory.allCases) { cat in
+                                Text(cat.rawValue).tag(cat)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .onChange(of: selectedCategory) { _ in loadCatalog() }
+
+                        HStack(spacing: 8) {
+                            TextField("Search name...", text: $itemSearch)
+                                .autocorrectionDisabled()
+                                .padding(9)
+                                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                            Button("Load") { loadCatalog() }
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 12).padding(.vertical, 9)
+                                .background(Color.cyan.opacity(0.8), in: RoundedRectangle(cornerRadius: 10))
+                                .foregroundStyle(.black)
+                        }
+
+                        HStack(spacing: 8) {
+                            Text("Qty:")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.75))
+                            ForEach([1, 5, 10, 99], id: \.self) { q in
+                                Button {
+                                    itemQty = q
+                                } label: {
+                                    Text("+\(q)")
+                                        .font(.caption.weight(.bold))
+                                        .padding(.horizontal, 10).padding(.vertical, 5)
+                                        .background(itemQty == q ? Color.white : Color.white.opacity(0.12), in: Capsule())
+                                        .foregroundStyle(itemQty == q ? Color.black : Color.white)
+                                }
+                            }
+                        }
+
+                        if filteredItems.isEmpty {
+                            Text("Tap Load while in-game to list \(selectedCategory.rawValue.lowercased()).")
+                                .font(.caption2)
+                                .foregroundStyle(.white.opacity(0.55))
+                        } else {
+                            VStack(spacing: 6) {
+                                ForEach(filteredItems) { item in
+                                    HStack {
+                                        Text("#\(item.id) \(item.name)")
+                                            .font(.caption.weight(.medium))
+                                            .foregroundStyle(.white)
+                                            .lineLimit(1)
+                                        Spacer()
+                                        Button("Give +\(itemQty)") {
+                                            let arr = selectedCategory.dataArrayName
+                                            run("if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(item.name.replacingOccurrences(of: "'", with: ""))'; } return 'ERR: Load a save first';")
+                                        }
+                                        .font(.caption2.weight(.bold))
+                                        .padding(.horizontal, 10).padding(.vertical, 5)
+                                        .background(Color.green.opacity(0.75), in: Capsule())
+                                        .foregroundStyle(.white)
+                                    }
+                                    .padding(.vertical, 2)
+                                }
+                            }
+                        }
                     }
 
                     // Gold Editor
@@ -186,25 +337,48 @@ struct CheatToolView: View {
                         }
                     }
 
-                    // Custom JS Command
+                    // Custom JS Command + Save to Favorites
                     card(title: "Custom JS Command") {
+                        TextField("Favorite label (e.g. Max Potions)", text: $customNameInput)
+                            .font(.caption)
+                            .padding(10)
+                            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                         TextField("$gameParty.gainItem($dataItems[1], 5);", text: $customJSInput)
                             .font(.caption.monospaced())
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                             .padding(10)
                             .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-                        Button {
-                            let cmd = customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
-                            guard !cmd.isEmpty else { return }
-                            run("return (\(cmd));")
-                        } label: {
-                            Text("Run Command")
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(Color.purple.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
+                        HStack(spacing: 10) {
+                            Button {
+                                let cmd = customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                                guard !cmd.isEmpty else { return }
+                                run("return (\(cmd));")
+                            } label: {
+                                Text("Run")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 10)
+                                    .background(Color.purple.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
+                            }
+
+                            Button {
+                                let cmd = customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                                guard !cmd.isEmpty else { return }
+                                let title = customNameInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                                savedCheats.append(SavedCheat(name: title.isEmpty ? "Custom Cheat" : title, script: cmd))
+                                persistSavedCheats()
+                                customNameInput = ""
+                                statusMessage = "Saved to Favorites!"
+                            } label: {
+                                Label("Pin", systemImage: "star.fill")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(.black)
+                                    .padding(.horizontal, 18)
+                                    .padding(.vertical, 10)
+                                    .background(Color.yellow, in: RoundedRectangle(cornerRadius: 12))
+                            }
                         }
                     }
                 }
@@ -224,11 +398,51 @@ struct CheatToolView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .onAppear {
+            loadSavedCheats()
+            loadCatalog()
+        }
+    }
+
+    private func loadCatalog() {
+        let arr = selectedCategory.dataArrayName
+        let js = """
+        if (!window.\(arr)) return "[]";
+        var out = [];
+        for (var i = 1; i < \(arr).length; i++) {
+          var obj = \(arr)[i];
+          if (obj && obj.name && String(obj.name).trim().length > 0) {
+            out.push({ id: i, name: String(obj.name) });
+          }
+        }
+        return JSON.stringify(out);
+        """
+        webController.evalCheat(js) { result in
+            guard let data = result.data(using: .utf8),
+                  let decoded = try? JSONDecoder().decode([CheatCatalogItem].self, from: data) else {
+                catalogItems = []
+                return
+            }
+            catalogItems = decoded
+            statusMessage = "Loaded \(decoded.count) \(selectedCategory.rawValue.lowercased())"
+        }
     }
 
     private func run(_ js: String) {
         webController.evalCheat(js) { result in
             statusMessage = result
+        }
+    }
+
+    private func loadSavedCheats() {
+        guard let data = UserDefaults.standard.data(forKey: savedCheatsKey),
+              let decoded = try? JSONDecoder().decode([SavedCheat].self, from: data) else { return }
+        savedCheats = decoded
+    }
+
+    private func persistSavedCheats() {
+        if let data = try? JSONEncoder().encode(savedCheats) {
+            UserDefaults.standard.set(data, forKey: savedCheatsKey)
         }
     }
 
