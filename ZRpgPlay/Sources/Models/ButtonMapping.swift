@@ -59,6 +59,8 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
 enum GamepadSlot: String, Codable, CaseIterable, Identifiable {
     case l1 = "BUTTON_L1"
     case r1 = "BUTTON_R1"
+    case l2 = "BUTTON_L2"
+    case r2 = "BUTTON_R2"
     case x = "BUTTON_X"
     case y = "BUTTON_Y"
     case a = "BUTTON_A"

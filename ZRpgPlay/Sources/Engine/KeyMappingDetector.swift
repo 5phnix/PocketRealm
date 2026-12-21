@@ -22,10 +22,12 @@ enum KeyMappingDetector {
         case .psx:
             return DetectedKeyProfile(
                 profileName: "PlayStation 1 (PSX)",
-                reason: "Cross/Circle/Square/Triangle/L1/R1/Start/Select",
+                reason: "Cross/Circle/Square/Triangle/L1/R1/L2/R2/Start/Select",
                 mappings: [
                     GamepadMapping(slot: .l1, binding: .q),
                     GamepadMapping(slot: .r1, binding: .w),
+                    GamepadMapping(slot: .l2, binding: .e),
+                    GamepadMapping(slot: .r2, binding: .r),
                     GamepadMapping(slot: .x, binding: .a),   // Square
                     GamepadMapping(slot: .y, binding: .s),   // Triangle
                     GamepadMapping(slot: .a, binding: .z),   // Circle / Cross

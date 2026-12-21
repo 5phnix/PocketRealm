@@ -1,4 +1,5 @@
 import Foundation
+import QuartzCore
 
 /// Runtime hook for native (non-WebView) game engines linked as iOS static frameworks:
 /// - RPG Maker XP / VX / VX Ace via `mkxp-z` (SDL2 + MRI Ruby 3.3 + OpenGL ES 3 + OpenAL Soft)
@@ -158,6 +159,39 @@ enum NativeEngineBridge {
             zrpg_renpy_send_touch(phase, x, y)
         default:
             break
+        }
+    }
+
+    static func launchLibretro(romURL: URL, saveURL: URL, coreHint: String, completion: @escaping (Int32) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = romURL.path.withCString { romPtr in
+                saveURL.path.withCString { savePtr in
+                    coreHint.withCString { corePtr in
+                        zrpg_libretro_run_rom(romPtr, savePtr, corePtr)
+                    }
+                }
+            }
+            DispatchQueue.main.async {
+                completion(result)
+            }
+        }
+    }
+
+    static func stopLibretro() {
+        zrpg_libretro_stop()
+    }
+
+    static func sendLibretroButton(down: Bool, code: String) {
+        code.withCString { ptr in
+            zrpg_libretro_send_button(down ? 1 : 0, ptr)
+        }
+    }
+
+    static func setLibretroVideoLayer(_ layer: CALayer?) {
+        if let layer {
+            zrpg_libretro_set_video_layer(Unmanaged.passUnretained(layer).toOpaque())
+        } else {
+            zrpg_libretro_set_video_layer(nil)
         }
     }
 

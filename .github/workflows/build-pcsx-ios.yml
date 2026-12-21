@@ -42,6 +42,10 @@ jobs:
             echo "Archiving compiled .o files into libpcsx_rearmed_ios.a"
             find obj -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libpcsx_rearmed_ios.a"
           fi
+          echo "=== Verifying libretro entrypoints in libpcsx_rearmed_ios.a ==="
+          xcrun nm -gU "$OUT"/*.a 2>/dev/null | grep -E "T _retro_(init|load_game|run|deinit|get_system_av_info)$" | head -n 20 || true
+          echo "=== Checking total object count ==="
+          xcrun ar -t "$OUT"/*.a | wc -l
           ls -lh "$OUT"
 
       - name: Upload PCSX-ReARMed iOS artifact

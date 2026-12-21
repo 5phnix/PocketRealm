@@ -117,11 +117,40 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white)
                                 .fontWeight(.semibold)
                                 .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                            } else if game.engine == .retro && NativeEngineBridge.isLibretroLinked {
+                                Button(isLaunchingNative ? "Running mGBA…" : "Launch Game (mGBA)") {
+                                    isLaunchingNative = true
+                                    nativeEngineStatus = "Starting mGBA libretro core…"
+                                    let gameRoot = store.gameRootURL(for: game)
+                                    let saveURL = store.saveRootURL(for: game)
+                                    try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                                    let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
+                                    if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
+                                        NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: "mgba") { code in
+                                            isLaunchingNative = false
+                                            NativeEngineBridge.setLibretroVideoLayer(nil)
+                                            nativeEngineStatus = code == 0 ? "Game exited cleanly." : "mGBA exited with code \(code)."
+                                        }
+                                    } else {
+                                        isLaunchingNative = false
+                                        nativeEngineStatus = "No ROM file found inside game folder."
+                                    }
+                                }
+                                .disabled(isLaunchingNative)
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 11)
+                                .background(game.engine.badgeColor, in: Capsule())
+                                .foregroundStyle(.white)
+                                .fontWeight(.semibold)
+                                .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
                             }
                             Button("Return to Library") {
                                 if isLaunchingNative {
                                     if game.engine == .renpy {
                                         NativeEngineBridge.stopRenPy()
+                                    } else if game.engine == .retro || game.engine == .psx {
+                                        NativeEngineBridge.stopLibretro()
+                                        NativeEngineBridge.setLibretroVideoLayer(nil)
                                     } else {
                                         NativeEngineBridge.stopMKXPZ()
                                     }
@@ -135,8 +164,22 @@ struct GamePlayerView: View {
                             .padding(.top, 6)
                         }
 
+                        // Live libretro framebuffer layer + VirtualGamepad overlay while running mGBA
+                        if isLaunchingNative && (game.engine == .retro || game.engine == .psx) {
+                            LibretroVideoHost()
+                                .ignoresSafeArea()
+                            if !shouldHideVirtualPad {
+                                VirtualGamepadView(
+                                    config: configBinding,
+                                    isLandscape: isLandscape,
+                                    isEditingLayout: isEditingLayout,
+                                    onKey: handleKey
+                                )
+                            }
+                        }
+
                         // Direct touch forwarding overlay while a native engine is running
-                        if isLaunchingNative {
+                        if isLaunchingNative && (game.engine == .rpgMakerXP || game.engine == .renpy) {
                             Color.clear
                                 .contentShape(Rectangle())
                                 .gesture(
@@ -616,6 +659,10 @@ struct GamePlayerView: View {
             NativeEngineBridge.sendRenPyKey(down: down, code: code)
             return
         }
+        if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+            NativeEngineBridge.sendLibretroButton(down: down, code: code)
+            return
+        }
         webController.sendKey(down: down, keyCode: keyCode, key: key, code: code)
     }
 
@@ -1051,5 +1098,22 @@ struct GamePlayerView: View {
         server?.stop()
         server = nil
         gameURL = nil
+    }
+}
+
+private struct LibretroVideoHost: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .black
+        NativeEngineBridge.setLibretroVideoLayer(view.layer)
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        NativeEngineBridge.setLibretroVideoLayer(uiView.layer)
+    }
+
+    static func dismantleUIView(_ uiView: UIView, coordinator: ()) {
+        NativeEngineBridge.setLibretroVideoLayer(nil)
     }
 }
