@@ -159,13 +159,15 @@ jobs:
 
           # 0. Generate pygame_sdl2 Cython C + *_api.h headers (needed by renpy/module/core.c & renpysound_core.c)
           mkdir -p "$IOS_PREFIX/include/pygame_sdl2" /tmp/pg-gen
-          for pyx in /tmp/pygame_sdl2/src/pygame_sdl2/*.pyx; do
+          cd /tmp/pygame_sdl2
+          "$HOST_PY" -m cython -3 -I/tmp/pygame_sdl2/src -I/tmp/pygame_sdl2/include -o /tmp/pg-gen/rwobject.c src/pygame_sdl2/rwobject.pyx || true
+          for pyx in src/pygame_sdl2/*.pyx; do
             [ -f "$pyx" ] || continue
             base="$(basename "$pyx" .pyx)"
-            "$HOST_PY" -m cython -3 -I/tmp/pygame_sdl2/src -o "/tmp/pg-gen/${base}.c" "$pyx" 2>/dev/null || true
+            "$HOST_PY" -m cython -3 -I/tmp/pygame_sdl2/src -I/tmp/pygame_sdl2/include -o "/tmp/pg-gen/${base}.c" "$pyx" 2>/tmp/pg-gen/"${base}.cerr" || echo "CYTHON SKIP: ${base}.pyx -> $(head -n 1 /tmp/pg-gen/${base}.cerr)"
           done
           cp /tmp/pygame_sdl2/src/pygame_sdl2/*.h "$IOS_PREFIX/include/pygame_sdl2/" 2>/dev/null || true
-          for h in /tmp/pg-gen/*_api.h; do
+          for h in /tmp/pg-gen/*_api.h /tmp/pygame_sdl2/src/pygame_sdl2/*_api.h; do
             [ -f "$h" ] || continue
             bn="$(basename "$h")"
             cp "$h" "$IOS_PREFIX/include/pygame_sdl2/$bn"
@@ -173,6 +175,8 @@ jobs:
           done
           echo "Generated pygame_sdl2 headers:"
           ls -la "$IOS_PREFIX/include/pygame_sdl2/" | head -n 25
+          echo "=== /tmp/pg-gen count ==="
+          ls -1 /tmp/pg-gen/*.c 2>/dev/null | wc -l
 
           # 1. Compile pygame_sdl2 core C + Cython sources into libpygame_sdl2_core.a
           mkdir -p /tmp/pg-obj /tmp/renpy-obj "$IOS_PREFIX/lib"
