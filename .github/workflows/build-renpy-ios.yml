@@ -149,7 +149,7 @@ jobs:
           echo "Python.h dir: $PY_INC"
 
           git clone --depth 1 https://github.com/renpy/pygame_sdl2.git /tmp/pygame_sdl2
-          git clone --depth 1 --branch 8.3.7 https://github.com/renpy/renpy.git /tmp/renpy
+          git clone --depth 1 --branch 8.3.7.25031702 https://github.com/renpy/renpy.git /tmp/renpy
 
           echo "=== pygame_sdl2 C/Cython sources ==="
           ls -la /tmp/pygame_sdl2/src/ | head -n 30
