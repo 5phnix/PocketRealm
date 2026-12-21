@@ -61,76 +61,97 @@ struct GamePlayerView: View {
                 Color.black.ignoresSafeArea()
 
                 if game.engine.isNativeEngine {
-                    VStack(spacing: 14) {
-                        Image(systemName: "cpu.fill")
-                            .font(.system(size: 44))
-                            .foregroundStyle(game.engine.badgeColor)
-                        Text(game.engine.displayName)
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(.white)
-                        Text(nativeEngineStatus ?? NativeEngineBridge.statusMessage(for: game.engine))
-                            .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.75))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 28)
-                        if game.engine == .rpgMakerXP && NativeEngineBridge.isMKXPZLinked {
-                            Button(isLaunchingNative ? "Launching mkxp-z…" : "Launch Game (mkxp-z)") {
-                                isLaunchingNative = true
-                                nativeEngineStatus = "Starting mkxp-z native engine…"
-                                let gameRoot = store.gameRootURL(for: game)
-                                let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
-                                try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                                NativeEngineBridge.launchMKXPZ(gameURL: gameRoot, saveURL: saveURL) { code in
-                                    isLaunchingNative = false
-                                    nativeEngineStatus = code == 0
-                                        ? "Game exited cleanly."
-                                        : "mkxp-z exited with code \(code)."
+                    ZStack {
+                        VStack(spacing: 14) {
+                            Image(systemName: "cpu.fill")
+                                .font(.system(size: 44))
+                                .foregroundStyle(game.engine.badgeColor)
+                            Text(game.engine.displayName)
+                                .font(.title3.weight(.bold))
+                                .foregroundStyle(.white)
+                            Text(nativeEngineStatus ?? NativeEngineBridge.statusMessage(for: game.engine))
+                                .font(.subheadline)
+                                .foregroundStyle(.white.opacity(0.75))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 28)
+                            if game.engine == .rpgMakerXP && NativeEngineBridge.isMKXPZLinked {
+                                Button(isLaunchingNative ? "Launching mkxp-z…" : "Launch Game (mkxp-z)") {
+                                    isLaunchingNative = true
+                                    nativeEngineStatus = "Starting mkxp-z native engine…"
+                                    let gameRoot = store.gameRootURL(for: game)
+                                    let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+                                    try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                                    NativeEngineBridge.launchMKXPZ(gameURL: gameRoot, saveURL: saveURL) { code in
+                                        isLaunchingNative = false
+                                        nativeEngineStatus = code == 0
+                                            ? "Game exited cleanly."
+                                            : "mkxp-z exited with code \(code)."
+                                    }
                                 }
-                            }
-                            .disabled(isLaunchingNative)
-                            .padding(.horizontal, 22)
-                            .padding(.vertical, 11)
-                            .background(game.engine.badgeColor, in: Capsule())
-                            .foregroundStyle(.white)
-                            .fontWeight(.semibold)
-                            .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                        } else if game.engine == .renpy && NativeEngineBridge.isRenPyLinked {
-                            Button(isLaunchingNative ? "Launching Ren'Py…" : "Launch Game (Ren'Py 8)") {
-                                isLaunchingNative = true
-                                nativeEngineStatus = "Starting Ren'Py 8 native engine…"
-                                let gameRoot = store.gameRootURL(for: game)
-                                let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
-                                try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                                NativeEngineBridge.launchRenPy(gameURL: gameRoot, saveURL: saveURL) { code in
-                                    isLaunchingNative = false
-                                    nativeEngineStatus = code == 0
-                                        ? "Visual novel exited cleanly."
-                                        : "Ren'Py exited with code \(code)."
+                                .disabled(isLaunchingNative)
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 11)
+                                .background(game.engine.badgeColor, in: Capsule())
+                                .foregroundStyle(.white)
+                                .fontWeight(.semibold)
+                                .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                            } else if game.engine == .renpy && NativeEngineBridge.isRenPyLinked {
+                                Button(isLaunchingNative ? "Launching Ren'Py…" : "Launch Game (Ren'Py 8)") {
+                                    isLaunchingNative = true
+                                    nativeEngineStatus = "Starting Ren'Py 8 native engine…"
+                                    let gameRoot = store.gameRootURL(for: game)
+                                    let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+                                    try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                                    NativeEngineBridge.launchRenPy(gameURL: gameRoot, saveURL: saveURL) { code in
+                                        isLaunchingNative = false
+                                        nativeEngineStatus = code == 0
+                                            ? "Visual novel exited cleanly."
+                                            : "Ren'Py exited with code \(code)."
+                                    }
                                 }
+                                .disabled(isLaunchingNative)
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 11)
+                                .background(game.engine.badgeColor, in: Capsule())
+                                .foregroundStyle(.white)
+                                .fontWeight(.semibold)
+                                .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
                             }
-                            .disabled(isLaunchingNative)
-                            .padding(.horizontal, 22)
-                            .padding(.vertical, 11)
-                            .background(game.engine.badgeColor, in: Capsule())
-                            .foregroundStyle(.white)
-                            .fontWeight(.semibold)
-                            .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                            Button("Return to Library") {
+                                if isLaunchingNative {
+                                    if game.engine == .renpy {
+                                        NativeEngineBridge.stopRenPy()
+                                    } else {
+                                        NativeEngineBridge.stopMKXPZ()
+                                    }
+                                }
+                                store.closeActiveGame()
+                            }
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
+                            .background(Color.white, in: Capsule())
+                            .foregroundStyle(.black)
+                            .padding(.top, 6)
                         }
-                        Button("Return to Library") {
-                            if isLaunchingNative {
-                                if game.engine == .renpy {
-                                    NativeEngineBridge.stopRenPy()
-                                } else {
-                                    NativeEngineBridge.stopMKXPZ()
-                                }
-                            }
-                            store.closeActiveGame()
+
+                        // Direct touch forwarding overlay while a native engine is running
+                        if isLaunchingNative {
+                            Color.clear
+                                .contentShape(Rectangle())
+                                .gesture(
+                                    DragGesture(minimumDistance: 0)
+                                        .onChanged { value in
+                                            let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
+                                            let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
+                                            NativeEngineBridge.sendTouch(engine: game.engine, phase: 0, x: nx, y: ny)
+                                        }
+                                        .onEnded { value in
+                                            let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
+                                            let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
+                                            NativeEngineBridge.sendTouch(engine: game.engine, phase: 2, x: nx, y: ny)
+                                        }
+                                )
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        .background(Color.white, in: Capsule())
-                        .foregroundStyle(.black)
-                        .padding(.top, 6)
                     }
                 } else if let gameURL {
                     if activeConfig.style == .dockedDeck && !isLandscape && !shouldHideVirtualPad {

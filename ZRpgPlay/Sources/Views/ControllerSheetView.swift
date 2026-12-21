@@ -107,6 +107,15 @@ struct ControllerSheetView: View {
                         Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
                         Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
 
+                        if store.controlConfig.hapticsEnabled {
+                            Picker("Haptic Strength", selection: $store.controlConfig.hapticStrength) {
+                                ForEach(HapticStrength.allCases) { s in
+                                    Text(s.rawValue).tag(s)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                        }
+
                         Button {
                             showMappingSheet = true
                         } label: {

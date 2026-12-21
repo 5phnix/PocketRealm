@@ -16,16 +16,20 @@ struct LibraryView: View {
     @State private var renameDraft: String = ""
     @State private var gamePendingCover: GameEntry?
     @State private var pickedPhotoItem: PhotosPickerItem?
+    @State private var selectedGameDetails: GameEntry?
+    @State private var favoritesOnly: Bool = false
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         let filtered = store.sortedGames.filter { game in
             let matchesEngine = selectedEngineFilter == nil || game.engine == selectedEngineFilter
+            let matchesFav = !favoritesOnly || game.isFavorite
             let matchesQuery = query.isEmpty || game.title.localizedCaseInsensitiveContains(query)
-            return matchesEngine && matchesQuery
+            return matchesEngine && matchesFav && matchesQuery
         }
         return GameEngine.allCases.compactMap { engine in
             let list = filtered.filter { $0.engine == engine }
+                .sorted { ($0.isFavorite ? 1 : 0) > ($1.isFavorite ? 1 : 0) }
             return list.isEmpty ? nil : (engine, list)
         }
     }
@@ -89,6 +93,10 @@ struct LibraryView: View {
                 gamePendingRename = nil
             }
             Button("Cancel", role: .cancel) { gamePendingRename = nil }
+        }
+        .sheet(item: $selectedGameDetails) { game in
+            GameDetailsSheet(game: game)
+                .environmentObject(store)
         }
         .photosPicker(
             isPresented: Binding(
@@ -280,10 +288,17 @@ struct LibraryView: View {
                 }
 
                 if !store.themeConfig.hideGameTitle {
-                    Text(game.title)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(AppColors.primaryText(colorScheme))
-                        .lineLimit(1)
+                    HStack(spacing: 3) {
+                        if game.isFavorite {
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 9))
+                                .foregroundStyle(.yellow)
+                        }
+                        Text(game.title)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                            .lineLimit(1)
+                    }
                 }
 
                 if store.themeConfig.showPlaytimeOnCards {
@@ -294,10 +309,16 @@ struct LibraryView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactilePressStyle(scale: 0.95))
         .contextMenu {
             Button { store.launch(game) } label: {
                 Label("Play", systemImage: "play.fill")
+            }
+            Button { selectedGameDetails = game } label: {
+                Label("Game Details & Gallery", systemImage: "info.circle")
+            }
+            Button { store.toggleFavorite(for: game) } label: {
+                Label(game.isFavorite ? "Unfavorite" : "Favorite", systemImage: game.isFavorite ? "star.slash" : "star.fill")
             }
             Button {
                 renameDraft = game.title
@@ -365,8 +386,12 @@ struct LibraryView: View {
     private var engineFilterPills: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                filterPill(title: "All", isSelected: selectedEngineFilter == nil) {
+                filterPill(title: "All", isSelected: selectedEngineFilter == nil && !favoritesOnly) {
                     selectedEngineFilter = nil
+                    favoritesOnly = false
+                }
+                filterPill(title: "★ Favorites", isSelected: favoritesOnly) {
+                    favoritesOnly.toggle()
                 }
                 ForEach(GameEngine.allCases) { engine in
                     filterPill(title: engine.rawValue, isSelected: selectedEngineFilter == engine) {
@@ -422,6 +447,30 @@ struct LibraryView: View {
                     .padding(.vertical, 12)
                     .background(store.themeConfig.accent.gradient, in: Capsule())
                     .shadow(color: store.themeConfig.accent.startColor.opacity(0.4), radius: 12, y: 5)
+            }
+            .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("QUICK START")
+                    .font(.system(size: 10, weight: .bold))
+                    .tracking(1)
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                Label("1. Zip your RPG Maker, Ren'Py, HTML5, or .swf game", systemImage: "doc.zipper")
+                Label("2. Import via Files, Wi-Fi Upload, or Games folder", systemImage: "folder.fill")
+                Label("3. Pick any of 9 layouts & press Play", systemImage: "gamecontroller.fill")
+            }
+            .font(.caption)
+            .foregroundStyle(AppColors.secondaryText(colorScheme))
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 14))
+
+            if let discordURL = URL(string: "https://discord.gg/BgtqebFu7q") {
+                Link(destination: discordURL) {
+                    Label("Need help? Join Discord", systemImage: "bubble.left.and.bubble.right.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color(red: 0.345, green: 0.396, blue: 0.949))
+                }
             }
         }
         .frame(maxWidth: .infinity)

@@ -2,6 +2,15 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.5.0 (2026-12-21)
+- **Wired `GameDetailsSheet` & Favorites in `LibraryView`**: Long-press any card for **Game Details & Gallery** or **Favorite/Unfavorite**; gold star badge on favorited cards, Favorites pinned to top, and a **`★ Favorites`** filter pill.
+- **Library Empty-State Quick Start + Discord Help**: 3-step import guide & direct Discord button right in the empty state.
+- **Wired Direct Touch Forwarding (`DragGesture`)**: Native `mkxp-z` and `Ren'Py 8` screens now forward normalized touch coordinates directly to `SDL_FINGER*` events.
+- **Backup All Saves & Screenshots (`.zip`)**: One-tap full backup & share sheet in **Settings → About**.
+- **Decrypted Asset Disk Cache (`PocketRealmDecryptCache`)**: Caches decrypted `.rpgmvp` / `.rpgmvo` / `.rpgmvm` assets for much faster repeat game launches.
+- **Haptic Strength Picker**: Added `Light / Medium / Heavy` selector inside **Controllers**.
+- **Privacy Policy & Support Tip Jar**: Added [PrivacyPolicyView.swift](ZRpgPlay/Sources/Views/PrivacyPolicyView.swift) and [TipJarView.swift](ZRpgPlay/Sources/Views/TipJarView.swift) under **Settings → About**.
+
 ## v2.4.0 (2026-12-21)
 - **Direct Touch Forwarding for Native Engines**: Added `zrpg_mkxpz_send_touch` & `zrpg_renpy_send_touch` (`SDL_FINGER*`) in `MKXPZBridge.mm` & `RenPyBridge.mm`.
 - **Live Controller Layout Preview Card** (`LayoutPreviewCard.swift`): Miniature live visual preview of all 9 layouts right inside **Controllers** (updates instantly with D-Pad / Analog Stick & accent theme).

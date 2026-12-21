@@ -1,4 +1,5 @@
 import SwiftUI
+import ZIPFoundation
 
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
@@ -10,6 +11,10 @@ struct SettingsView: View {
     @State private var draftNickname = ""
     @State private var showAboutSheet = false
     @State private var showLicensesSheet = false
+    @State private var showPrivacySheet = false
+    @State private var showTipJarSheet = false
+    @State private var backupAllURL: URL?
+    @State private var backupAlertMessage: String?
 
     private var joinedFormatted: String {
         let df = DateFormatter()
@@ -149,7 +154,7 @@ struct SettingsView: View {
                     Button {
                         showAboutSheet = true
                     } label: {
-                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v2.4.0")
+                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v2.5.0")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -161,6 +166,44 @@ struct SettingsView: View {
                         settingsRow(icon: "doc.text.fill", iconColor: .teal, title: "Open Source Licenses", subtitle: "18 bundled libraries & notices")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        showPrivacySheet = true
+                    } label: {
+                        settingsRow(icon: "lock.shield.fill", iconColor: .green, title: "Privacy Policy", subtitle: "100% on-device • no tracking")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        showTipJarSheet = true
+                    } label: {
+                        settingsRow(icon: "cup.and.saucer.fill", iconColor: .orange, title: "Support PocketRealm", subtitle: "Optional tip jar")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        createBackupAllZip()
+                    } label: {
+                        settingsRow(icon: "archivebox.fill", iconColor: .cyan, title: "Backup All Saves & Shots", subtitle: "Export one .zip before re-signing")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    if let backupAllURL {
+                        ShareLink(item: backupAllURL) {
+                            Label("Share Backup (.zip)", systemImage: "square.and.arrow.up")
+                                .font(.caption.weight(.bold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .background(Color.cyan.opacity(0.2), in: RoundedRectangle(cornerRadius: 10))
+                                .foregroundStyle(.cyan)
+                        }
+                    }
 
                     Divider().background(Color.white.opacity(0.08))
 
@@ -190,6 +233,21 @@ struct SettingsView: View {
         .sheet(isPresented: $showLicensesSheet) {
             OpenSourceLicensesView()
         }
+        .sheet(isPresented: $showPrivacySheet) {
+            PrivacyPolicyView()
+        }
+        .sheet(isPresented: $showTipJarSheet) {
+            TipJarView()
+                .environmentObject(store)
+        }
+        .alert("Backup All", isPresented: Binding(
+            get: { backupAlertMessage != nil },
+            set: { if !$0 { backupAlertMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { backupAlertMessage = nil }
+        } message: {
+            Text(backupAlertMessage ?? "")
+        }
         .alert("Edit Nickname", isPresented: $editingNickname) {
             TextField("Nickname", text: $draftNickname)
             Button("Save") {
@@ -199,6 +257,25 @@ struct SettingsView: View {
                 }
             }
             Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    private func createBackupAllZip() {
+        let fm = FileManager.default
+        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let prDir = docs.appendingPathComponent("PocketRealm", isDirectory: true)
+        guard fm.fileExists(atPath: prDir.path) else {
+            backupAlertMessage = "No PocketRealm data found yet to back up."
+            return
+        }
+        let zipURL = fm.temporaryDirectory.appendingPathComponent("PocketRealm-FullBackup.zip")
+        try? fm.removeItem(at: zipURL)
+        do {
+            try fm.zipItem(at: prDir, to: zipURL)
+            backupAllURL = zipURL
+            backupAlertMessage = "Backup ready! Tap 'Share Backup (.zip)' below to save it to Files or iCloud."
+        } catch {
+            backupAlertMessage = "Backup failed: \(error.localizedDescription)"
         }
     }
 

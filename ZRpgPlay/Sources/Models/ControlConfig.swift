@@ -45,6 +45,14 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+enum HapticStrength: String, Codable, CaseIterable, Identifiable {
+    case light = "Light"
+    case medium = "Medium"
+    case heavy = "Heavy"
+
+    var id: String { rawValue }
+}
+
 enum ScreenFilter: String, Codable, CaseIterable, Identifiable {
     case none = "Off"
     case crisp = "Crisp"
@@ -113,6 +121,7 @@ struct ControlConfig: Codable, Equatable {
     var hideOnController: Bool = true
     var autoLayoutByEngine: Bool = true
     var screenFilter: ScreenFilter = .none
+    var hapticStrength: HapticStrength = .medium
     var buttonMappings: [GamepadMapping] = GamepadMapping.defaultMappings
 
     // Saved independently so rotating keeps each layout clean
@@ -134,6 +143,7 @@ struct ControlConfig: Codable, Equatable {
         hideOnController = try c.decodeIfPresent(Bool.self, forKey: .hideOnController) ?? true
         autoLayoutByEngine = try c.decodeIfPresent(Bool.self, forKey: .autoLayoutByEngine) ?? true
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
+        hapticStrength = try c.decodeIfPresent(HapticStrength.self, forKey: .hapticStrength) ?? .medium
         buttonMappings = try c.decodeIfPresent([GamepadMapping].self, forKey: .buttonMappings) ?? GamepadMapping.defaultMappings
         portraitOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .portraitOffsets) ?? ControlOffsets()
         landscapeOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .landscapeOffsets) ?? ControlOffsets()
