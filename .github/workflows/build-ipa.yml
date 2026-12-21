@@ -46,17 +46,17 @@ jobs:
           ls -lh "$RUNNER_TEMP/renpy-ios-deps/lib/"*.a
           ls -lh "$RUNNER_TEMP/renpy-ios-deps/Frameworks/Python.framework/"
 
-      - name: Download prebuilt mGBA libretro static core (arm64-apple-ios)
+      - name: Download prebuilt PCSX-ReARMed (PS1) libretro static core (arm64-apple-ios)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/libretro-ios-deps"
-          RUN_ID="$(gh run list --workflow=build-libretro-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
-          echo "Downloading libretro-ios-deps-arm64 from run $RUN_ID"
-          gh run download "$RUN_ID" -n libretro-ios-deps-arm64 -D "$RUNNER_TEMP/libretro-ios-deps" || true
+          RUN_ID="$(gh run list --workflow=build-pcsx-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          echo "Downloading pcsx-ios-deps-arm64 from run $RUN_ID"
+          gh run download "$RUN_ID" -n pcsx-ios-deps-arm64 -D "$RUNNER_TEMP/libretro-ios-deps" || true
           ls -lh "$RUNNER_TEMP/libretro-ios-deps/"*.a || true
 
-      - name: Build unsigned Release .app (with linked mkxp-z + Ren'Py 8 + mGBA ARM64 engines)
+      - name: Build unsigned Release .app (with linked mkxp-z + Ren'Py 8 + PCSX-ReARMed ARM64 engines)
         run: |
           MKXPZ_INC="$RUNNER_TEMP/mkxpz-ios-deps/include"
           MKXPZ_LIB="$RUNNER_TEMP/mkxpz-ios-deps/lib"
@@ -68,7 +68,7 @@ jobs:
           EXTRA_SWIFT=""
           EXTRA_GCC=""
           if [ -n "$MGBA_LIB" ]; then
-            echo "Linking mGBA static core: $MGBA_LIB"
+            echo "Linking PCSX-ReARMed (PS1) static core: $MGBA_LIB"
             EXTRA_FLAGS="-force_load ${MGBA_LIB}"
             EXTRA_SWIFT="ZRPG_HAS_LIBRETRO"
             EXTRA_GCC="ZRPG_HAS_LIBRETRO=1"

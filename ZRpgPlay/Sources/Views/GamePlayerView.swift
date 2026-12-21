@@ -117,23 +117,23 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white)
                                 .fontWeight(.semibold)
                                 .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                            } else if game.engine == .retro && NativeEngineBridge.isLibretroLinked {
-                                Button(isLaunchingNative ? "Running mGBA…" : "Launch Game (mGBA)") {
+                            } else if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                Button(isLaunchingNative ? "Running \(game.engine == .psx ? "PS1" : "mGBA")…" : "Launch Game (\(game.engine == .psx ? "PS1" : "mGBA"))") {
                                     isLaunchingNative = true
-                                    nativeEngineStatus = "Starting mGBA libretro core…"
+                                    nativeEngineStatus = "Starting \(game.engine == .psx ? "PCSX-ReARMed (PS1)" : "mGBA") core…"
                                     let gameRoot = store.gameRootURL(for: game)
                                     let saveURL = store.saveRootURL(for: game)
                                     try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
                                     let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
                                     if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
-                                        NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: "mgba") { code in
+                                        NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: game.engine == .psx ? "pcsx_rearmed" : "mgba") { code in
                                             isLaunchingNative = false
                                             NativeEngineBridge.setLibretroVideoLayer(nil)
-                                            nativeEngineStatus = code == 0 ? "Game exited cleanly." : "mGBA exited with code \(code)."
+                                            nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
                                         }
                                     } else {
                                         isLaunchingNative = false
-                                        nativeEngineStatus = "No ROM file found inside game folder."
+                                        nativeEngineStatus = "No ROM/disc image found inside game folder."
                                     }
                                 }
                                 .disabled(isLaunchingNative)

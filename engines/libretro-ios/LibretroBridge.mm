@@ -51,6 +51,9 @@ typedef size_t (*retro_audio_sample_batch_t)(const int16_t *data, size_t frames)
 typedef void (*retro_input_poll_t)(void);
 typedef int16_t (*retro_input_state_t)(unsigned port, unsigned device, unsigned index, unsigned id);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 extern void retro_set_environment(retro_environment_t);
 extern void retro_set_video_refresh(retro_video_refresh_t);
 extern void retro_set_audio_sample(retro_audio_sample_t);
@@ -63,6 +66,9 @@ extern bool retro_load_game(const struct retro_game_info *game);
 extern void retro_unload_game(void);
 extern void retro_get_system_av_info(struct retro_system_av_info *info);
 extern void retro_run(void);
+#ifdef __cplusplus
+}
+#endif
 
 static bool g_libretro_running = false;
 static int16_t g_joypad_state[16] = {0};
