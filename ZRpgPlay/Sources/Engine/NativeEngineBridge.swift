@@ -95,4 +95,27 @@ enum NativeEngineBridge {
             zrpg_mkxpz_send_key(down ? 1 : 0, ptr)
         }
     }
+
+    static func launchRenPy(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = gameURL.path.withCString { gamePtr in
+                saveURL.path.withCString { savePtr in
+                    zrpg_renpy_run_game(gamePtr, savePtr)
+                }
+            }
+            DispatchQueue.main.async {
+                completion(result)
+            }
+        }
+    }
+
+    static func stopRenPy() {
+        zrpg_renpy_stop()
+    }
+
+    static func sendRenPyKey(down: Bool, code: String) {
+        code.withCString { ptr in
+            zrpg_renpy_send_key(down ? 1 : 0, ptr)
+        }
+    }
 }

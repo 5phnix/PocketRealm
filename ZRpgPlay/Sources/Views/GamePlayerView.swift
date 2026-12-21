@@ -94,10 +94,35 @@ struct GamePlayerView: View {
                             .foregroundStyle(.white)
                             .fontWeight(.semibold)
                             .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                        } else if game.engine == .renpy && NativeEngineBridge.isRenPyLinked {
+                            Button(isLaunchingNative ? "Launching Ren'Py…" : "Launch Game (Ren'Py 8)") {
+                                isLaunchingNative = true
+                                nativeEngineStatus = "Starting Ren'Py 8 native engine…"
+                                let gameRoot = store.gameRootURL(for: game)
+                                let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+                                try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                                NativeEngineBridge.launchRenPy(gameURL: gameRoot, saveURL: saveURL) { code in
+                                    isLaunchingNative = false
+                                    nativeEngineStatus = code == 0
+                                        ? "Visual novel exited cleanly."
+                                        : "Ren'Py exited with code \(code)."
+                                }
+                            }
+                            .disabled(isLaunchingNative)
+                            .padding(.horizontal, 22)
+                            .padding(.vertical, 11)
+                            .background(game.engine.badgeColor, in: Capsule())
+                            .foregroundStyle(.white)
+                            .fontWeight(.semibold)
+                            .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
                         }
                         Button("Return to Library") {
                             if isLaunchingNative {
-                                NativeEngineBridge.stopMKXPZ()
+                                if game.engine == .renpy {
+                                    NativeEngineBridge.stopRenPy()
+                                } else {
+                                    NativeEngineBridge.stopMKXPZ()
+                                }
                             }
                             store.closeActiveGame()
                         }
@@ -475,6 +500,10 @@ struct GamePlayerView: View {
         wakeControls()
         if game.engine == .rpgMakerXP && NativeEngineBridge.isMKXPZLinked {
             NativeEngineBridge.sendKey(down: down, code: code)
+            return
+        }
+        if game.engine == .renpy && NativeEngineBridge.isRenPyLinked {
+            NativeEngineBridge.sendRenPyKey(down: down, code: code)
             return
         }
         webController.sendKey(down: down, keyCode: keyCode, key: key, code: code)

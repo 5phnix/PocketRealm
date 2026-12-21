@@ -18,6 +18,7 @@ targets:
     sources:
       - path: ZRpgPlay/Sources
       - path: engines/mkxp-z-ios/MKXPZBridge.mm
+      - path: engines/renpy-ios/RenPyBridge.mm
       - path: ZRpgPlay/Resources
         excludes:
           - "**/*.md"

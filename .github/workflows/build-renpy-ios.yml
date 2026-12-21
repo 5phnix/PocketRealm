@@ -153,26 +153,45 @@ jobs:
 
           echo "=== pygame_sdl2 C/Cython sources ==="
           ls -la /tmp/pygame_sdl2/src/ | head -n 30
-          echo "=== renpy module/ C sources ==="
-          ls -la /tmp/renpy/module/ | head -n 30
+          echo "=== renpy top-level & C files ==="
+          ls -la /tmp/renpy/ | head -n 30
+          find /tmp/renpy -maxdepth 3 -name '*.c' | head -n 40
 
-          # Build SDL2-based core C files from renpy/module into librenpy-ios-core.a probe
-          mkdir -p /tmp/renpy-obj "$IOS_PREFIX/lib"
+          # 1. Compile pygame_sdl2 core C sources into libpygame_sdl2_core.a
+          mkdir -p /tmp/pg-obj /tmp/renpy-obj "$IOS_PREFIX/lib"
           CC="xcrun --sdk iphoneos clang -target arm64-apple-ios16.0"
-          CFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -O2 -I$PY_INC -I$IOS_PREFIX/include -I$IOS_PREFIX/include/SDL2 -I$IOS_PREFIX/include/freetype2 -I/tmp/renpy/module"
-          COMPILED=0
-          for f in /tmp/renpy/module/*.c; do
+          CFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -O2 -I$PY_INC -I$IOS_PREFIX/include -I$IOS_PREFIX/include/SDL2 -I$IOS_PREFIX/include/freetype2 -I/tmp/pygame_sdl2/src"
+          PG_OK=0
+          for f in /tmp/pygame_sdl2/src/*.c; do
             [ -f "$f" ] || continue
             base="$(basename "$f" .c)"
-            if $CC $CFLAGS -c "$f" -o "/tmp/renpy-obj/${base}.o" 2>/tmp/renpy-obj/"${base}.err"; then
-              COMPILED=$((COMPILED + 1))
-              echo "OK: ${base}.c"
+            if $CC $CFLAGS -c "$f" -o "/tmp/pg-obj/${base}.o" 2>/tmp/pg-obj/"${base}.err"; then
+              PG_OK=$((PG_OK + 1))
+              echo "PG OK: ${base}.c"
             else
-              echo "SKIP: ${base}.c -> $(head -n 2 /tmp/renpy-obj/${base}.err | tr '\n' ' ')"
+              echo "PG SKIP: ${base}.c -> $(head -n 2 /tmp/pg-obj/${base}.err | tr '\n' ' ')"
             fi
           done
-          echo "Compiled $COMPILED C files from renpy/module/"
-          if [ "$COMPILED" -gt 0 ]; then
+          echo "Compiled $PG_OK C files from pygame_sdl2/src/"
+          if [ "$PG_OK" -gt 0 ]; then
+            xcrun --sdk iphoneos ar rcs "$IOS_PREFIX/lib/libpygame_sdl2_core.a" /tmp/pg-obj/*.o
+            ls -lh "$IOS_PREFIX/lib/libpygame_sdl2_core.a"
+          fi
+
+          # 2. Compile Ren'Py C sources (src/ or module/) into librenpy_core.a
+          RP_OK=0
+          for f in $(find /tmp/renpy -maxdepth 2 -path '*/src/*.c' -o -path '*/module/*.c'); do
+            [ -f "$f" ] || continue
+            base="$(basename "$f" .c)"
+            if $CC $CFLAGS -I/tmp/renpy/src -I/tmp/renpy/module -c "$f" -o "/tmp/renpy-obj/${base}.o" 2>/tmp/renpy-obj/"${base}.err"; then
+              RP_OK=$((RP_OK + 1))
+              echo "RP OK: ${base}.c"
+            else
+              echo "RP SKIP: ${base}.c -> $(head -n 2 /tmp/renpy-obj/${base}.err | tr '\n' ' ')"
+            fi
+          done
+          echo "Compiled $RP_OK C files from renpy/"
+          if [ "$RP_OK" -gt 0 ]; then
             xcrun --sdk iphoneos ar rcs "$IOS_PREFIX/lib/librenpy_core.a" /tmp/renpy-obj/*.o
             ls -lh "$IOS_PREFIX/lib/librenpy_core.a"
           fi
