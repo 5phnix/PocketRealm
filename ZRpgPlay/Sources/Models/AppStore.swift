@@ -17,6 +17,7 @@ final class AppStore: ObservableObject {
     @Published var scanMessage: String?
 
     private var sessionStartDate: Date?
+    private var keyProfileCache: [UUID: DetectedKeyProfile] = [:]
     private let gamesKey = "zrpg.games.v1"
     private let configKey = "zrpg.controlConfig.v1"
     private let themeKey = "zrpg.themeConfig.v1"
@@ -117,7 +118,36 @@ final class AppStore: ObservableObject {
         if cfg.autoLayoutByEngine {
             cfg.style = ControlStyle.recommended(for: game.engine)
         }
+        if cfg.autoDetectMappings {
+            let detected = detectKeyProfile(for: game)
+            cfg.buttonMappings = detected.mappings
+        }
         return cfg
+    }
+
+    func detectKeyProfile(for game: GameEntry, forceRefresh: Bool = false) -> DetectedKeyProfile {
+        if !forceRefresh, let cached = keyProfileCache[game.id] {
+            return cached
+        }
+        let root = gameRootURL(for: game)
+        let profile = KeyMappingDetector.detect(for: game.engine, at: root)
+        keyProfileCache[game.id] = profile
+        return profile
+    }
+
+    func applyAutoDetectedMappings(for game: GameEntry) -> DetectedKeyProfile {
+        let profile = detectKeyProfile(for: game, forceRefresh: true)
+        if let idx = games.firstIndex(where: { $0.id == game.id }), games[idx].useCustomConfig {
+            var updated = games[idx].customConfig ?? controlConfig
+            updated.buttonMappings = profile.mappings
+            games[idx].customConfig = updated
+            saveGames()
+        } else {
+            var updated = controlConfig
+            updated.buttonMappings = profile.mappings
+            controlConfig = updated
+        }
+        return profile
     }
 
     func updateEffectiveConfig(_ config: ControlConfig, for game: GameEntry) {

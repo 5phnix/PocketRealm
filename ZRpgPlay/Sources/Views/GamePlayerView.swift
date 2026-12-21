@@ -27,6 +27,7 @@ struct GamePlayerView: View {
     @State private var isSkipping = false
     @State private var speedMultiplier: Double = 1.0
     @State private var snapshotToast = false
+    @State private var autoMapToast: String?
     @State private var controlsFaded = false
     @State private var fadeWorkItem: DispatchWorkItem?
     @State private var useCustomForThisGame: Bool = false
@@ -493,6 +494,22 @@ struct GamePlayerView: View {
                     }
                     .transition(.opacity)
                 }
+
+                if let autoMapToast {
+                    VStack {
+                        Label(autoMapToast, systemImage: "wand.and.stars")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.cyan)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .overlay(Capsule().stroke(Color.cyan.opacity(0.4), lineWidth: 0.7))
+                            .padding(.top, 56)
+                        Spacer()
+                    }
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+                }
             }
         }
         .statusBarHidden(true)
@@ -505,10 +522,33 @@ struct GamePlayerView: View {
             if !game.engine.isNativeEngine {
                 startServer()
             }
+            if activeConfig.autoDetectMappings && !useCustomForThisGame {
+                let profile = store.detectKeyProfile(for: game)
+                withAnimation {
+                    autoMapToast = "Keys: \(profile.profileName)"
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
+                    withAnimation { autoMapToast = nil }
+                }
+            }
             scheduleFade()
         }
         .sheet(isPresented: $showMappingSheet) {
-            GamepadMappingView(mappings: configBinding.buttonMappings)
+            GamepadMappingView(
+                mappings: Binding(
+                    get: { activeConfig.buttonMappings },
+                    set: { newMappings in
+                        var updated = activeConfig
+                        updated.autoDetectMappings = false
+                        updated.buttonMappings = newMappings
+                        configBinding.wrappedValue = updated
+                    }
+                ),
+                autoDetectAction: {
+                    let profile = store.applyAutoDetectedMappings(for: game)
+                    return profile
+                }
+            )
         }
         .sheet(isPresented: $showCheatsSheet) {
             CheatToolView(webController: webController)
@@ -774,6 +814,8 @@ struct GamePlayerView: View {
                     Toggle("Auto-Fade Idle Controls", isOn: configBinding.autoFadeControls)
                         .font(.subheadline).foregroundStyle(.white)
                     Toggle("Auto Layout Per Engine", isOn: configBinding.autoLayoutByEngine)
+                        .font(.subheadline).foregroundStyle(.white)
+                    Toggle("Auto-Detect Game Keys", isOn: configBinding.autoDetectMappings)
                         .font(.subheadline).foregroundStyle(.white)
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Screen Filter")

@@ -46,6 +46,10 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
         .enter, .escape, .space, .z, .x, .c, .d, .r, .q, .w, .e, .a, .s,
         .shiftLeft, .ctrlLeft, .tab, .pageUp, .pageDown, .f5, .f9, .f12
     ]
+
+    static func binding(forKeyCode code: Int) -> KeyBinding? {
+        allKeys.first { $0.keyCode == code }
+    }
 }
 
 enum GamepadSlot: String, Codable, CaseIterable, Identifiable {
@@ -69,14 +73,14 @@ struct GamepadMapping: Codable, Equatable, Identifiable {
     static let defaultMappings: [GamepadMapping] = rpgMakerPreset
 
     static let rpgMakerPreset: [GamepadMapping] = [
-        GamepadMapping(slot: .l1, binding: .enter),
-        GamepadMapping(slot: .r1, binding: .escape),
-        GamepadMapping(slot: .x, binding: .d),
-        GamepadMapping(slot: .y, binding: .x),
-        GamepadMapping(slot: .a, binding: .ctrlLeft),
-        GamepadMapping(slot: .b, binding: .shiftLeft),
+        GamepadMapping(slot: .l1, binding: .pageUp),
+        GamepadMapping(slot: .r1, binding: .pageDown),
+        GamepadMapping(slot: .x, binding: .shiftLeft),
+        GamepadMapping(slot: .y, binding: .ctrlLeft),
+        GamepadMapping(slot: .a, binding: .enter),
+        GamepadMapping(slot: .b, binding: .escape),
         GamepadMapping(slot: .start, binding: .space),
-        GamepadMapping(slot: .select, binding: .r)
+        GamepadMapping(slot: .select, binding: .f5)
     ]
 
     static let actionPreset: [GamepadMapping] = [

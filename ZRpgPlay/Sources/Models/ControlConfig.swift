@@ -120,6 +120,7 @@ struct ControlConfig: Codable, Equatable {
     var autoFadeControls: Bool = false
     var hideOnController: Bool = true
     var autoLayoutByEngine: Bool = true
+    var autoDetectMappings: Bool = true
     var screenFilter: ScreenFilter = .none
     var hapticStrength: HapticStrength = .medium
     var buttonMappings: [GamepadMapping] = GamepadMapping.defaultMappings
@@ -142,6 +143,7 @@ struct ControlConfig: Codable, Equatable {
         autoFadeControls = try c.decodeIfPresent(Bool.self, forKey: .autoFadeControls) ?? false
         hideOnController = try c.decodeIfPresent(Bool.self, forKey: .hideOnController) ?? true
         autoLayoutByEngine = try c.decodeIfPresent(Bool.self, forKey: .autoLayoutByEngine) ?? true
+        autoDetectMappings = try c.decodeIfPresent(Bool.self, forKey: .autoDetectMappings) ?? true
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
         hapticStrength = try c.decodeIfPresent(HapticStrength.self, forKey: .hapticStrength) ?? .medium
         buttonMappings = try c.decodeIfPresent([GamepadMapping].self, forKey: .buttonMappings) ?? GamepadMapping.defaultMappings

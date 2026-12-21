@@ -2,6 +2,15 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.5.1 (2026-12-21)
+- **Fixed Default RPG Maker Key Mapping**: Corrected `rpgMakerPreset` so **A = `ENTER`**, **B = `ESCAPE`**, **X = `SHIFT`**, **Y = `CTRL`**, **L1 = `PAGE_UP`**, **R1 = `PAGE_DOWN`**, **START = `SPACE`**, **SELECT = `F5`** (previously `A` was `CTRL` and `B` was `SHIFT`, which didn't work in menus or dialogue).
+- **Automatic Per-Game Key Mapping Detection (`KeyMappingDetector.swift`)**:
+  - **RPG Maker MV/MZ**: Reads `js/plugins.js` and scans enabled plugins for `Input.keyMapper[keyCode] = 'action'` overrides, action/ABS plugins, and VN plugins.
+  - **RPG Maker XP / VX / VX Ace**: Automatically detects RGSS1 (`Z/X/A/S/Q/W`) vs RGSS2/3 (`Enter/Esc/Shift/Q/W`).
+  - **Ren'Py 8**: Automatically applies Visual Novel advance/skip/rollback bindings.
+  - **HTML5 / Flash**: Scans `index.html` for WASD/action key listeners.
+  - Added cached per-game profile detection, launch toast (`Keys: …`), Pause Menu **`Auto-Detect Game Keys`** toggle, and an **`Auto-Detect`** button inside **Gamepad Mapping**.
+
 ## v2.5.0 (2026-12-21)
 - **Wired `GameDetailsSheet` & Favorites in `LibraryView`**: Long-press any card for **Game Details & Gallery** or **Favorite/Unfavorite**; gold star badge on favorited cards, Favorites pinned to top, and a **`★ Favorites`** filter pill.
 - **Library Empty-State Quick Start + Discord Help**: 3-step import guide & direct Discord button right in the empty state.

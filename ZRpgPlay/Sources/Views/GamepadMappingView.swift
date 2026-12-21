@@ -2,6 +2,8 @@ import SwiftUI
 
 struct GamepadMappingView: View {
     @Binding var mappings: [GamepadMapping]
+    var autoDetectAction: (() -> DetectedKeyProfile)? = nil
+    @State private var detectedBanner: String?
     @Environment(\.dismiss) private var dismiss
 
     private var missingSlots: [GamepadSlot] {
@@ -20,12 +22,28 @@ struct GamepadMappingView: View {
                     .padding(.top, 14)
                     .padding(.bottom, 10)
 
-                // Quick Layout Presets (RPG Maker / Action / Visual Novel)
+                // Quick Layout Presets (Auto-Detect / RPG Maker / Action / Visual Novel)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
+                        if let autoDetectAction {
+                            Button {
+                                let profile = autoDetectAction()
+                                mappings = profile.mappings
+                                detectedBanner = "Auto-mapped: \(profile.profileName) — \(profile.reason)"
+                            } label: {
+                                Label("Auto-Detect", systemImage: "wand.and.stars")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.black)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(Color.cyan, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
                         ForEach(MappingPreset.allCases) { preset in
                             Button {
                                 mappings = preset.mappings
+                                detectedBanner = "Applied \(preset.rawValue) preset"
                             } label: {
                                 Text(preset.rawValue)
                                     .font(.caption.weight(.semibold))
@@ -41,6 +59,14 @@ struct GamepadMappingView: View {
                     .padding(.horizontal, 16)
                 }
                 .padding(.bottom, 8)
+
+                if let detectedBanner {
+                    Text(detectedBanner)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.cyan)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 6)
+                }
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 10) {

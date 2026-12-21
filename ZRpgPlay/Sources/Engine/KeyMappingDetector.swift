@@ -1,0 +1,225 @@
+import Foundation
+
+struct DetectedKeyProfile: Equatable {
+    let profileName: String
+    let reason: String
+    let mappings: [GamepadMapping]
+}
+
+enum KeyMappingDetector {
+    static func detect(for engine: GameEngine, at gameRoot: URL) -> DetectedKeyProfile {
+        switch engine {
+        case .rpgMakerMZ, .rpgMakerMV:
+            return detectRPGMakerWeb(engine: engine, at: gameRoot)
+        case .rpgMakerXP:
+            return detectRPGMakerNative(at: gameRoot)
+        case .renpy:
+            return DetectedKeyProfile(
+                profileName: "Ren'Py Visual Novel",
+                reason: "Standard advance/skip/rollback keys",
+                mappings: GamepadMapping.visualNovelPreset
+            )
+        case .html5, .flash:
+            return detectHTML5(at: gameRoot)
+        }
+    }
+
+    // MARK: - RPG Maker MV / MZ
+
+    private static func detectRPGMakerWeb(engine: GameEngine, at root: URL) -> DetectedKeyProfile {
+        let fm = FileManager.default
+        let pluginsJSURL = root.appendingPathComponent("js/plugins.js")
+        let pluginsDir = root.appendingPathComponent("js/plugins", isDirectory: true)
+
+        var enabledPluginNames: [String] = []
+        if let pluginsText = try? String(contentsOf: pluginsJSURL, encoding: .utf8) {
+            enabledPluginNames = parseEnabledPluginNames(from: pluginsText)
+        }
+
+        // Start from standard RPG Maker bindings (A=Enter, B=Escape, X=Shift, Y=Ctrl, L1=PageUp, R1=PageDown)
+        var slots: [GamepadSlot: KeyBinding] = [
+            .l1: .pageUp,
+            .r1: .pageDown,
+            .x: .shiftLeft,
+            .y: .ctrlLeft,
+            .a: .enter,
+            .b: .escape,
+            .start: .space,
+            .select: .f5
+        ]
+
+        var customOverridesFound = 0
+        var detectedKind: String?
+        var detectedReason: String?
+
+        // Check plugin names for common archetypes
+        let joinedLower = enabledPluginNames.joined(separator: " ").lowercased()
+        if joinedLower.contains("chrono") || joinedLower.contains("abs") || joinedLower.contains("actioncombat") {
+            slots[.a] = .z
+            slots[.b] = .x
+            slots[.x] = .c
+            slots[.y] = .shiftLeft
+            slots[.l1] = .q
+            slots[.r1] = .e
+            slots[.start] = .enter
+            slots[.select] = .escape
+            detectedKind = "RPG Maker Action"
+            detectedReason = "Detected action/ABS plugin"
+        } else if joinedLower.contains("live2d") || joinedLower.contains("tyrano") || joinedLower.contains("novelmessage") {
+            return DetectedKeyProfile(
+                profileName: "Visual Novel (MV/MZ)",
+                reason: "Detected VN/dialogue plugin",
+                mappings: GamepadMapping.visualNovelPreset
+            )
+        }
+
+        // Scan up to 40 enabled plugin files for explicit Input.keyMapper[code] = 'action' overrides
+        let pluginRegex = try? NSRegularExpression(
+            pattern: #"Input\.keyMapper\[\s*(\d{1,3})\s*\]\s*=\s*['"]([a-zA-Z0-9_]+)['"]"#,
+            options: []
+        )
+
+        var filesToScan: [URL] = []
+        for name in enabledPluginNames.prefix(40) {
+            let candidate = pluginsDir.appendingPathComponent("\(name).js")
+            if fm.fileExists(atPath: candidate.path) {
+                filesToScan.append(candidate)
+            }
+        }
+        if filesToScan.isEmpty,
+           let allFiles = try? fm.contentsOfDirectory(at: pluginsDir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
+            filesToScan = Array(allFiles.filter { $0.pathExtension.lowercased() == "js" }.prefix(25))
+        }
+
+        if let pluginRegex {
+            for file in filesToScan {
+                guard let content = try? String(contentsOf: file, encoding: .utf8),
+                      content.count < 500_000 else { continue }
+                let ns = content as NSString
+                let matches = pluginRegex.matches(in: content, options: [], range: NSRange(location: 0, length: ns.length))
+                for match in matches {
+                    guard match.numberOfRanges == 3,
+                          let codeVal = Int(ns.substring(with: match.range(at: 1))),
+                          let binding = KeyBinding.binding(forKeyCode: codeVal) else { continue }
+                    let action = ns.substring(with: match.range(at: 2)).lowercased()
+                    switch action {
+                    case "ok":
+                        slots[.a] = binding
+                        customOverridesFound += 1
+                    case "escape", "cancel", "menu":
+                        slots[.b] = binding
+                        customOverridesFound += 1
+                    case "shift", "dash":
+                        slots[.x] = binding
+                        customOverridesFound += 1
+                    case "control", "ctrl", "skip":
+                        slots[.y] = binding
+                        customOverridesFound += 1
+                    case "pageup", "prev":
+                        slots[.l1] = binding
+                        customOverridesFound += 1
+                    case "pagedown", "next":
+                        slots[.r1] = binding
+                        customOverridesFound += 1
+                    case "debug":
+                        slots[.select] = binding
+                        customOverridesFound += 1
+                    default:
+                        break
+                    }
+                }
+            }
+        }
+
+        if customOverridesFound > 0 {
+            detectedKind = "\(engine.displayName) (Custom)"
+            detectedReason = "Matched \(customOverridesFound) plugin keyMapper override\(customOverridesFound == 1 ? "" : "s")"
+        }
+
+        let ordered: [GamepadMapping] = GamepadSlot.allCases.compactMap { slot in
+            guard let binding = slots[slot] else { return nil }
+            return GamepadMapping(slot: slot, binding: binding)
+        }
+
+        return DetectedKeyProfile(
+            profileName: detectedKind ?? engine.displayName,
+            reason: detectedReason ?? "Standard OK / Cancel / Dash / Skip keys",
+            mappings: ordered
+        )
+    }
+
+    private static func parseEnabledPluginNames(from pluginsJS: String) -> [String] {
+        // Matches {"name":"Foo","status":true,...}
+        guard let regex = try? NSRegularExpression(
+            pattern: #"\{[^}]*"name"\s*:\s*"([^"]+)"[^}]*"status"\s*:\s*true"#,
+            options: []
+        ) else { return [] }
+        let ns = pluginsJS as NSString
+        return regex.matches(in: pluginsJS, options: [], range: NSRange(location: 0, length: ns.length)).compactMap { m in
+            guard m.numberOfRanges >= 2 else { return nil }
+            return ns.substring(with: m.range(at: 1))
+        }
+    }
+
+    // MARK: - RPG Maker XP / VX / VX Ace
+
+    private static func detectRPGMakerNative(at root: URL) -> DetectedKeyProfile {
+        let fm = FileManager.default
+        let isXP = fm.fileExists(atPath: root.appendingPathComponent("Data/System.rxdata").path) ||
+                   fm.fileExists(atPath: root.appendingPathComponent("data/System.rxdata").path)
+
+        let mappings: [GamepadMapping] = isXP
+            ? [
+                GamepadMapping(slot: .l1, binding: .q),
+                GamepadMapping(slot: .r1, binding: .w),
+                GamepadMapping(slot: .x, binding: .a),
+                GamepadMapping(slot: .y, binding: .s),
+                GamepadMapping(slot: .a, binding: .z),
+                GamepadMapping(slot: .b, binding: .x),
+                GamepadMapping(slot: .start, binding: .enter),
+                GamepadMapping(slot: .select, binding: .escape)
+            ]
+            : [
+                GamepadMapping(slot: .l1, binding: .q),
+                GamepadMapping(slot: .r1, binding: .w),
+                GamepadMapping(slot: .x, binding: .shiftLeft),
+                GamepadMapping(slot: .y, binding: .ctrlLeft),
+                GamepadMapping(slot: .a, binding: .enter),
+                GamepadMapping(slot: .b, binding: .escape),
+                GamepadMapping(slot: .start, binding: .z),
+                GamepadMapping(slot: .select, binding: .x)
+            ]
+
+        return DetectedKeyProfile(
+            profileName: isXP ? "RPG Maker XP" : "RPG Maker VX / VXA",
+            reason: isXP ? "RGSS1 defaults (Z/X/A/S/Q/W)" : "RGSS2/3 defaults (Enter/Esc/Shift/Q/W)",
+            mappings: mappings
+        )
+    }
+
+    // MARK: - HTML5 / Flash
+
+    private static func detectHTML5(at root: URL) -> DetectedKeyProfile {
+        let indexURL = root.appendingPathComponent("index.html")
+        var sample = (try? String(contentsOf: indexURL, encoding: .utf8)) ?? ""
+        if sample.count > 200_000 { sample = String(sample.prefix(200_000)) }
+        let lower = sample.lowercased()
+
+        let hasWASD = lower.contains("keyw") || lower.contains("keya") || lower.contains("keys") || lower.contains("keyd")
+        let hasAction = lower.contains("space") && (lower.contains("shift") || lower.contains("attack") || lower.contains("jump"))
+
+        if hasWASD || hasAction {
+            return DetectedKeyProfile(
+                profileName: "HTML5 Action",
+                reason: "Detected WASD / action key listeners",
+                mappings: GamepadMapping.actionPreset
+            )
+        }
+
+        return DetectedKeyProfile(
+            profileName: "HTML5 Standard",
+            reason: "General Enter / Escape / Space controls",
+            mappings: GamepadMapping.rpgMakerPreset
+        )
+    }
+}
