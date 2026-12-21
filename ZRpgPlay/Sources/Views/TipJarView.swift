@@ -1,70 +1,158 @@
 import SwiftUI
-import StoreKit
 
 struct TipJarView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
-    @State private var statusText: String?
+    @State private var copiedSource = false
 
-    private let tipTiers: [(id: String, title: String, subtitle: String, price: String, icon: String)] = [
-        ("com.pocketrealm.tip.small", "Buy a Coffee", "Support ongoing updates & bug fixes", "$0.99", "cup.and.saucer.fill"),
-        ("com.pocketrealm.tip.medium", "Supporter Pack", "Help fund Ren'Py & mkxp-z work", "$2.99", "heart.fill"),
-        ("com.pocketrealm.tip.large", "Super Supporter", "Fuel new engines & layouts", "$4.99", "sparkles")
+    private let perks: [(icon: String, title: String, detail: String)] = [
+        ("bolt.fill", "Early-Access Beta IPAs", "Try new engines (EasyRPG, mGBA, SNES) before public releases."),
+        ("crown.fill", "Discord Supporter Role", "Special badge & supporter chat inside the PocketRealm Discord."),
+        ("ladybug.fill", "Priority Bug Fixes", "Submit Diagnostic Reports to jump to the front of the fix queue."),
+        ("checkmark.seal.fill", "Vote on the Roadmap", "Help decide which engine or controller skin gets built next.")
     ]
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 14) {
-                    Text("PocketRealm is free and open-source. Optional tips help keep development active (in-app purchases activate automatically on App Store builds).")
-                        .font(.subheadline)
-                        .foregroundStyle(AppColors.secondaryText(colorScheme))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 12)
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    // Header message
+                    VStack(spacing: 8) {
+                        ZStack {
+                            Circle()
+                                .fill(store.themeConfig.accent.gradient.opacity(0.22))
+                                .frame(width: 64, height: 64)
+                            Image(systemName: "heart.fill")
+                                .font(.title)
+                                .foregroundStyle(store.themeConfig.accent.startColor)
+                        }
+                        Text("Support PocketRealm")
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                        Text("PocketRealm is free and open-source. Zero ads, zero Apple cut — support directly via community links below.")
+                            .font(.caption)
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 12)
+                    }
+                    .padding(.top, 4)
 
-                    ForEach(tipTiers, id: \.id) { tier in
-                        Button {
-                            statusText = "Thanks for supporting PocketRealm! StoreKit products activate on App Store release."
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: tier.icon)
-                                    .font(.title3)
-                                    .foregroundStyle(.white)
-                                    .frame(width: 42, height: 42)
-                                    .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 12))
+                    // Direct Support Links (Sideload-friendly — works outside the App Store!)
+                    VStack(spacing: 10) {
+                        linkCard(
+                            url: SupportLinks.discordURL,
+                            icon: "bubble.left.and.bubble.right.fill",
+                            color: Color(red: 0.345, green: 0.396, blue: 0.949),
+                            title: "Join the Discord",
+                            subtitle: "Get beta news, help & supporter perks"
+                        )
+
+                        linkCard(
+                            url: SupportLinks.githubSponsorsURL,
+                            icon: "heart.circle.fill",
+                            color: .pink,
+                            title: "GitHub Sponsors",
+                            subtitle: "One-time or monthly via GitHub"
+                        )
+
+                        if let kofiURL = SupportLinks.kofiURL {
+                            linkCard(
+                                url: kofiURL,
+                                icon: "cup.and.saucer.fill",
+                                color: .orange,
+                                title: "Ko-fi",
+                                subtitle: "Buy a coffee or join early access"
+                            )
+                        }
+
+                        if let patreonURL = SupportLinks.patreonURL {
+                            linkCard(
+                                url: patreonURL,
+                                icon: "sparkles",
+                                color: .purple,
+                                title: "Patreon",
+                                subtitle: "Monthly supporter tiers & beta IPAs"
+                            )
+                        }
+
+                        if let bmacURL = SupportLinks.buyMeACoffeeURL {
+                            linkCard(
+                                url: bmacURL,
+                                icon: "mug.fill",
+                                color: .yellow,
+                                title: "Buy Me a Coffee",
+                                subtitle: "Quick tip to fuel updates"
+                            )
+                        }
+                    }
+
+                    // One-Tap AltStore / SideStore Source Copy
+                    Button {
+                        UIPasteboard.general.string = SupportLinks.altStoreSourceString
+                        withAnimation { copiedSource = true }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                            withAnimation { copiedSource = false }
+                        }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: copiedSource ? "checkmark.circle.fill" : "square.and.arrow.down.on.square.fill")
+                                .font(.title3)
+                                .foregroundStyle(.white)
+                                .frame(width: 42, height: 42)
+                                .background(copiedSource ? Color.green : Color.cyan, in: RoundedRectangle(cornerRadius: 12))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(copiedSource ? "Copied AltStore / SideStore URL!" : "Copy AltStore / SideStore Feed")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(AppColors.primaryText(colorScheme))
+                                Text("Paste into AltStore or SideStore for 1-tap updates")
+                                    .font(.caption)
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            }
+                            Spacer()
+                            Image(systemName: "doc.on.doc")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.cyan)
+                        }
+                        .padding(14)
+                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18))
+                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.96))
+
+                    // Supporter Perks
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Supporter Perks")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            .textCase(.uppercase)
+
+                        ForEach(perks, id: \.title) { perk in
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: perk.icon)
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(store.themeConfig.accent.startColor)
+                                    .frame(width: 24)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(tier.title)
-                                        .font(.subheadline.weight(.bold))
+                                    Text(perk.title)
+                                        .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
-                                    Text(tier.subtitle)
+                                    Text(perk.detail)
                                         .font(.caption)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
-                                Spacer()
-                                Text(tier.price)
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(store.themeConfig.accent.startColor)
                             }
-                            .padding(14)
-                            .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18))
-                            .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                         }
-                        .buttonStyle(TactilePressStyle(scale: 0.96))
                     }
-
-                    if let statusText {
-                        Text(statusText)
-                            .font(.caption)
-                            .foregroundStyle(.cyan)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 6)
-                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18))
+                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                 }
                 .padding(16)
             }
             .background(AppColors.canvas(colorScheme).ignoresSafeArea())
-            .navigationTitle("Support PocketRealm")
+            .navigationTitle("Support")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -72,5 +160,33 @@ struct TipJarView: View {
                 }
             }
         }
+    }
+
+    private func linkCard(url: URL, icon: String, color: Color, title: String, subtitle: String) -> some View {
+        Link(destination: url) {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.title3)
+                    .foregroundStyle(.white)
+                    .frame(width: 42, height: 42)
+                    .background(color, in: RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
+                }
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+            }
+            .padding(14)
+            .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+        }
+        .buttonStyle(TactilePressStyle(scale: 0.96))
     }
 }

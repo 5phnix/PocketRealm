@@ -1,0 +1,15 @@
+import Foundation
+
+/// Single place to configure all PocketRealm community & supporter links.
+/// Replace nil values with your real Ko-fi / Patreon / Buy Me a Coffee URLs when ready.
+enum SupportLinks {
+    static let discordURL = URL(string: "https://discord.gg/BgtqebFu7q")!
+    static let githubRepoURL = URL(string: "https://github.com/5phnix/PocketRealm")!
+    static let githubSponsorsURL = URL(string: "https://github.com/sponsors/5phnix")!
+    static let altStoreSourceString = "https://raw.githubusercontent.com/5phnix/PocketRealm/main/apps.json"
+
+    // Paste your personal URLs here once created (nil hides or marks them as coming soon):
+    static let kofiURL: URL? = nil
+    static let patreonURL: URL? = nil
+    static let buyMeACoffeeURL: URL? = nil
+}
