@@ -157,12 +157,29 @@ jobs:
           ls -la /tmp/renpy/ | head -n 30
           find /tmp/renpy -maxdepth 3 -name '*.c' | head -n 40
 
-          # 1. Compile pygame_sdl2 core C sources into libpygame_sdl2_core.a
+          # 0. Generate pygame_sdl2 Cython C + *_api.h headers (needed by renpy/module/core.c & renpysound_core.c)
+          mkdir -p "$IOS_PREFIX/include/pygame_sdl2" /tmp/pg-gen
+          for pyx in /tmp/pygame_sdl2/src/pygame_sdl2/*.pyx; do
+            [ -f "$pyx" ] || continue
+            base="$(basename "$pyx" .pyx)"
+            "$HOST_PY" -m cython -3 -I/tmp/pygame_sdl2/src -o "/tmp/pg-gen/${base}.c" "$pyx" 2>/dev/null || true
+          done
+          cp /tmp/pygame_sdl2/src/pygame_sdl2/*.h "$IOS_PREFIX/include/pygame_sdl2/" 2>/dev/null || true
+          for h in /tmp/pg-gen/*_api.h; do
+            [ -f "$h" ] || continue
+            bn="$(basename "$h")"
+            cp "$h" "$IOS_PREFIX/include/pygame_sdl2/$bn"
+            cp "$h" "$IOS_PREFIX/include/pygame_sdl2/pygame_sdl2.$bn"
+          done
+          echo "Generated pygame_sdl2 headers:"
+          ls -la "$IOS_PREFIX/include/pygame_sdl2/" | head -n 25
+
+          # 1. Compile pygame_sdl2 core C + Cython sources into libpygame_sdl2_core.a
           mkdir -p /tmp/pg-obj /tmp/renpy-obj "$IOS_PREFIX/lib"
           CC="xcrun --sdk iphoneos clang -target arm64-apple-ios16.0"
-          CFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -O2 -I$PY_INC -I$IOS_PREFIX/include -I$IOS_PREFIX/include/SDL2 -I$IOS_PREFIX/include/freetype2 -I/tmp/pygame_sdl2/src"
+          CFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -O2 -I$PY_INC -I$IOS_PREFIX/include -I$IOS_PREFIX/include/SDL2 -I$IOS_PREFIX/include/freetype2 -I/tmp/pygame_sdl2/src -I/tmp/pygame_sdl2/src/pygame_sdl2 -I/tmp/pg-gen"
           PG_OK=0
-          for f in /tmp/pygame_sdl2/src/*.c; do
+          for f in /tmp/pygame_sdl2/src/*.c /tmp/pg-gen/*.c; do
             [ -f "$f" ] || continue
             base="$(basename "$f" .c)"
             if $CC $CFLAGS -c "$f" -o "/tmp/pg-obj/${base}.o" 2>/tmp/pg-obj/"${base}.err"; then
