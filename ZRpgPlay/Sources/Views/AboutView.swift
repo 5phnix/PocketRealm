@@ -31,7 +31,7 @@ struct AboutView: View {
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
-                        Text("Version 2.2.1 (Build 27)")
+                        Text("Version 2.3.0 (Build 28)")
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)

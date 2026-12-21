@@ -2,6 +2,11 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.3.0 (2026-12-21)
+- **Native Ren'Py 8 Visual Novel Engine Linked (`ZRPG_HAS_RENPY=1`)**:
+  - Cross-compiled official PEP 730 **`Python.framework` (CPython `3.13.1`)**, **`libpygame_sdl2_core.a` (25/28 modules incl. `surface.c`)**, and **`librenpy_core.a`** (`renpysound_core.c`, `core.c`, `ttgsubtable.c`, `ftsupport.c`, `IMG_savepng.c`) for `arm64-apple-ios`.
+  - Embedded `Python.framework` inside `ZRpgPlay.app/Frameworks/` and wired `RenPyBridge.mm` + `Launch Game (Ren'Py 8)` + `SDL_PushEvent` key forwarding (pairs automatically with **`Zen Glass`** layout!).
+
 ## v2.2.1 (2026-12-21)
 - **Fixed `Error: Header is wrong @ rpg_core.js:9230` on encrypted RPG Maker MV games**:
   - When a missing `.rpgmvm` / `.rpgmvo` / `.rpgmvp` file is requested, `LocalGameServer` now resolves sibling `.rpgmvo` audio (decrypting & transcoding via `stb_vorbis`) and wraps fallback/transcoded bytes with the valid 16-byte RPGMV header + XOR key so `Decrypter.decryptArrayBuffer()` never throws.
