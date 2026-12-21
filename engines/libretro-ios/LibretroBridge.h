@@ -9,11 +9,14 @@ extern "C" {
 /// Returns 0 on clean exit, non-zero if not linked or ROM load failed.
 int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const char *coreHint);
 
-/// Stops the running libretro emulation loop.
+/// Stops the running libretro emulation loop and releases AVAudioEngine.
 void zrpg_libretro_stop(void);
 
 /// Forwards a virtual gamepad or GCController button event to the active libretro core.
 void zrpg_libretro_send_button(int down, const char *code);
+
+/// Registers the UIView host whose layer receives live rendered libretro video frames.
+void zrpg_libretro_set_video_layer(void *caLayerPtr);
 
 #ifdef __cplusplus
 }

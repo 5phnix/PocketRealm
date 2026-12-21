@@ -15,12 +15,16 @@ final class AppStore: ObservableObject {
     @Published var isImporting: Bool = false
     @Published var importError: String?
     @Published var scanMessage: String?
+    @Published var collections: [String] = ["Horror RPGs", "Visual Novels", "GBA Classics"] {
+        didSet { saveCollections() }
+    }
 
     private var sessionStartDate: Date?
     private var keyProfileCache: [UUID: DetectedKeyProfile] = [:]
     private let gamesKey = "zrpg.games.v1"
     private let configKey = "zrpg.controlConfig.v1"
     private let themeKey = "zrpg.themeConfig.v1"
+    private let collectionsKey = "zrpg.collections.v1"
 
     var documentsDirectory: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -168,6 +172,51 @@ final class AppStore: ObservableObject {
         guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
         games[idx].isFavorite.toggle()
         saveGames()
+    }
+
+    func addCollection(_ name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !collections.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame }) else { return }
+        collections.append(trimmed)
+    }
+
+    func removeCollection(_ name: String) {
+        collections.removeAll { $0 == name }
+        for idx in games.indices {
+            games[idx].collections.removeAll { $0 == name }
+        }
+        saveGames()
+    }
+
+    func toggleGame(_ game: GameEntry, inCollection name: String) {
+        guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        if games[idx].collections.contains(name) {
+            games[idx].collections.removeAll { $0 == name }
+        } else {
+            games[idx].collections.append(name)
+        }
+        saveGames()
+    }
+
+    struct AdventurerBadge: Identifiable {
+        let id: String
+        let title: String
+        let icon: String
+        let color: Color
+        let unlocked: Bool
+    }
+
+    var adventurerBadges: [AdventurerBadge] {
+        let uniqueEngines = Set(games.map(\.engine)).count
+        let totalHours = games.reduce(0) { $0 + $1.totalPlaytimeSeconds } / 3600.0
+        let favCount = games.filter(\.isFavorite).count
+        return [
+            AdventurerBadge(id: "first", title: "First Quest", icon: "flag.fill", color: .cyan, unlocked: !games.isEmpty),
+            AdventurerBadge(id: "collector", title: "Collector (5+)", icon: "square.stack.3d.up.fill", color: .purple, unlocked: games.count >= 5),
+            AdventurerBadge(id: "poly", title: "Multi-Engine", icon: "cpu.fill", color: .orange, unlocked: uniqueEngines >= 2),
+            AdventurerBadge(id: "star", title: "Curator", icon: "star.fill", color: .yellow, unlocked: favCount >= 1),
+            AdventurerBadge(id: "hour", title: "1h+ Played", icon: "clock.fill", color: .green, unlocked: totalHours >= 1.0)
+        ]
     }
 
     func setUseCustomConfig(_ enabled: Bool, for game: GameEntry) {
@@ -383,6 +432,17 @@ final class AppStore: ObservableObject {
         if let data = UserDefaults.standard.data(forKey: themeKey),
            let decoded = try? JSONDecoder().decode(ThemeConfig.self, from: data) {
             themeConfig = decoded
+        }
+        if let data = UserDefaults.standard.data(forKey: collectionsKey),
+           let decoded = try? JSONDecoder().decode([String].self, from: data),
+           !decoded.isEmpty {
+            collections = decoded
+        }
+    }
+
+    private func saveCollections() {
+        if let data = try? JSONEncoder().encode(collections) {
+            UserDefaults.standard.set(data, forKey: collectionsKey)
         }
     }
 

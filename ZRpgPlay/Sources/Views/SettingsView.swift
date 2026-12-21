@@ -56,6 +56,34 @@ struct SettingsView: View {
                                 .foregroundStyle(.white)
                         }
                     }
+
+                    // Adventurer Milestones & Badges strip
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(store.adventurerBadges) { badge in
+                                HStack(spacing: 5) {
+                                    Image(systemName: badge.icon)
+                                        .font(.system(size: 10, weight: .bold))
+                                    Text(badge.title)
+                                        .font(.system(size: 10, weight: .semibold))
+                                }
+                                .foregroundStyle(badge.unlocked ? badge.color : AppColors.secondaryText(colorScheme).opacity(0.55))
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 5)
+                                .background(
+                                    badge.unlocked ? badge.color.opacity(0.16) : Color.white.opacity(0.05),
+                                    in: Capsule()
+                                )
+                                .overlay(
+                                    Capsule().strokeBorder(
+                                        badge.unlocked ? badge.color.opacity(0.45) : Color.white.opacity(0.08),
+                                        lineWidth: 0.7
+                                    )
+                                )
+                            }
+                        }
+                    }
+                    .padding(.top, 4)
                 }
                 .padding(16)
                 .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 22, style: .continuous))

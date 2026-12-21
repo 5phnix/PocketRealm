@@ -57,6 +57,7 @@ struct GameEntry: Identifiable, Codable, Equatable {
     var useCustomConfig: Bool = false
     var customConfig: ControlConfig?
     var isFavorite: Bool = false
+    var collections: [String] = []
 
     init(
         id: UUID,
@@ -70,7 +71,8 @@ struct GameEntry: Identifiable, Codable, Equatable {
         totalPlaytimeSeconds: TimeInterval = 0,
         useCustomConfig: Bool = false,
         customConfig: ControlConfig? = nil,
-        isFavorite: Bool = false
+        isFavorite: Bool = false,
+        collections: [String] = []
     ) {
         self.id = id
         self.title = title
@@ -84,6 +86,7 @@ struct GameEntry: Identifiable, Codable, Equatable {
         self.useCustomConfig = useCustomConfig
         self.customConfig = customConfig
         self.isFavorite = isFavorite
+        self.collections = collections
     }
 
     init(from decoder: Decoder) throws {
@@ -100,6 +103,7 @@ struct GameEntry: Identifiable, Codable, Equatable {
         useCustomConfig = try c.decodeIfPresent(Bool.self, forKey: .useCustomConfig) ?? false
         customConfig = try c.decodeIfPresent(ControlConfig.self, forKey: .customConfig)
         isFavorite = try c.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+        collections = try c.decodeIfPresent([String].self, forKey: .collections) ?? []
     }
 
     var gradientColors: [Color] {

@@ -18,14 +18,18 @@ struct LibraryView: View {
     @State private var pickedPhotoItem: PhotosPickerItem?
     @State private var selectedGameDetails: GameEntry?
     @State private var favoritesOnly: Bool = false
+    @State private var selectedCollection: String? = nil
+    @State private var showNewCollectionAlert: Bool = false
+    @State private var newCollectionName: String = ""
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         let filtered = store.sortedGames.filter { game in
             let matchesEngine = selectedEngineFilter == nil || game.engine == selectedEngineFilter
             let matchesFav = !favoritesOnly || game.isFavorite
+            let matchesCol = selectedCollection == nil || game.collections.contains(selectedCollection!)
             let matchesQuery = query.isEmpty || game.title.localizedCaseInsensitiveContains(query)
-            return matchesEngine && matchesFav && matchesQuery
+            return matchesEngine && matchesFav && matchesCol && matchesQuery
         }
         return GameEngine.allCases.compactMap { engine in
             let list = filtered.filter { $0.engine == engine }
@@ -80,6 +84,14 @@ struct LibraryView: View {
             Button("OK", role: .cancel) { store.scanMessage = nil }
         } message: {
             Text(store.scanMessage ?? "")
+        }
+        .alert("New Collection", isPresented: $showNewCollectionAlert) {
+            TextField("Collection name (e.g. Cozy RPGs)", text: $newCollectionName)
+            Button("Create") {
+                store.addCollection(newCollectionName)
+                newCollectionName = ""
+            }
+            Button("Cancel", role: .cancel) { newCollectionName = "" }
         }
         .alert("Rename Game", isPresented: Binding(
             get: { gamePendingRename != nil },
@@ -320,6 +332,25 @@ struct LibraryView: View {
             Button { store.toggleFavorite(for: game) } label: {
                 Label(game.isFavorite ? "Unfavorite" : "Favorite", systemImage: game.isFavorite ? "star.slash" : "star.fill")
             }
+            Menu {
+                ForEach(store.collections, id: \.self) { col in
+                    let inCol = game.collections.contains(col)
+                    Button {
+                        store.toggleGame(game, inCollection: col)
+                    } label: {
+                        Label(col, systemImage: inCol ? "checkmark.circle.fill" : "folder")
+                    }
+                }
+                Divider()
+                Button {
+                    newCollectionName = ""
+                    showNewCollectionAlert = true
+                } label: {
+                    Label("New Collection…", systemImage: "folder.badge.plus")
+                }
+            } label: {
+                Label("Collections", systemImage: "folder")
+            }
             Button {
                 renameDraft = game.title
                 gamePendingRename = game
@@ -384,19 +415,51 @@ struct LibraryView: View {
     }
 
     private var engineFilterPills: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                filterPill(title: "All", isSelected: selectedEngineFilter == nil && !favoritesOnly) {
-                    selectedEngineFilter = nil
-                    favoritesOnly = false
-                }
-                filterPill(title: "★ Favorites", isSelected: favoritesOnly) {
-                    favoritesOnly.toggle()
-                }
-                ForEach(GameEngine.allCases) { engine in
-                    filterPill(title: engine.rawValue, isSelected: selectedEngineFilter == engine) {
-                        selectedEngineFilter = engine
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    filterPill(title: "All", isSelected: selectedEngineFilter == nil && !favoritesOnly && selectedCollection == nil) {
+                        selectedEngineFilter = nil
+                        favoritesOnly = false
+                        selectedCollection = nil
                     }
+                    filterPill(title: "★ Favorites", isSelected: favoritesOnly) {
+                        favoritesOnly.toggle()
+                    }
+                    ForEach(GameEngine.allCases) { engine in
+                        filterPill(title: engine.rawValue, isSelected: selectedEngineFilter == engine) {
+                            selectedEngineFilter = engine
+                        }
+                    }
+                }
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(store.collections, id: \.self) { col in
+                        filterPill(title: "📁 \(col)", isSelected: selectedCollection == col) {
+                            selectedCollection = (selectedCollection == col) ? nil : col
+                        }
+                        .contextMenu {
+                            Button("Delete Collection", role: .destructive) {
+                                if selectedCollection == col { selectedCollection = nil }
+                                store.removeCollection(col)
+                            }
+                        }
+                    }
+                    Button {
+                        newCollectionName = ""
+                        showNewCollectionAlert = true
+                    } label: {
+                        Label("New Folder", systemImage: "plus")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.cyan)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(Color.cyan.opacity(0.12), in: Capsule())
+                            .overlay(Capsule().stroke(Color.cyan.opacity(0.35), lineWidth: 0.7))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
