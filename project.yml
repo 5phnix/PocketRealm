@@ -26,8 +26,8 @@ targets:
       path: ZRpgPlay/Info.plist
       properties:
         CFBundleDisplayName: PocketRealm
-        CFBundleShortVersionString: "2.2.0"
-        CFBundleVersion: "26"
+        CFBundleShortVersionString: "2.2.1"
+        CFBundleVersion: "27"
         LSRequiresIPhoneOS: true
         LSSupportsOpeningDocumentsInPlace: true
         UIFileSharingEnabled: true
@@ -55,8 +55,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.pocketrealm.app
         PRODUCT_NAME: ZRpgPlay
         DISPLAY_NAME: PocketRealm
-        MARKETING_VERSION: "2.2.0"
-        CURRENT_PROJECT_VERSION: "26"
+        MARKETING_VERSION: "2.2.1"
+        CURRENT_PROJECT_VERSION: "27"
         SWIFT_VERSION: "5.9"
         SWIFT_OBJC_BRIDGING_HEADER: ZRpgPlay/Sources/ZRpgPlay-Bridging-Header.h
         TARGETED_DEVICE_FAMILY: "1,2"

@@ -193,16 +193,17 @@ final class LocalGameServer {
                     send(status: "200 OK", mime: "image/png", data: dec, connection: connection)
                     return
                 }
-            } else if ext == "m4a" || ext == "ogg" {
+            } else if ext == "m4a" || ext == "ogg" || ext == "rpgmvm" || ext == "rpgmvo" {
                 let encOgg = target.deletingPathExtension().appendingPathExtension("rpgmvo")
                 let encM4a = target.deletingPathExtension().appendingPathExtension("rpgmvm")
-                if FileManager.default.fileExists(atPath: encM4a.path), let dec = Self.decryptRPGMakerAsset(at: encM4a, gameRoot: gameRoot) {
+                if ext != "rpgmvm", FileManager.default.fileExists(atPath: encM4a.path), let dec = Self.decryptRPGMakerAsset(at: encM4a, gameRoot: gameRoot) {
                     send(status: "200 OK", mime: "audio/mp4", data: dec, connection: connection)
                     return
                 }
                 if FileManager.default.fileExists(atPath: encOgg.path), let dec = Self.decryptRPGMakerAsset(at: encOgg, gameRoot: gameRoot) {
                     if let wav = Self.cachedDecodeOggToWav(sourceURL: encOgg, oggData: dec) {
-                        send(status: "200 OK", mime: "audio/wav", data: wav, connection: connection)
+                        let out = (ext == "rpgmvm" || ext == "rpgmvo") ? Self.wrapAsRPGMV(wav, gameRoot: gameRoot) : wav
+                        send(status: "200 OK", mime: (ext == "rpgmvm" || ext == "rpgmvo") ? "application/octet-stream" : "audio/wav", data: out, connection: connection)
                         return
                     }
                 }
@@ -212,14 +213,32 @@ final class LocalGameServer {
         guard FileManager.default.fileExists(atPath: target.path),
               var data = try? Data(contentsOf: target, options: .mappedIfSafe) else {
             // Optional missing layer/parallax PNGs should not crash indie RPG Maker MV games
-            if trimmed.lowercased().hasPrefix("img/") && target.pathExtension.lowercased() == "png" {
-                let msg = "404 fallback PNG: \(trimmed)"
-                DispatchQueue.main.async { self.onLog?(msg) }
-                send(status: "200 OK", mime: "image/png", data: Self.transparentPixelPNG, connection: connection)
-                return
+            if trimmed.lowercased().hasPrefix("img/") {
+                let ext = target.pathExtension.lowercased()
+                if ext == "png" {
+                    let msg = "404 fallback PNG: \(trimmed)"
+                    DispatchQueue.main.async { self.onLog?(msg) }
+                    send(status: "200 OK", mime: "image/png", data: Self.transparentPixelPNG, connection: connection)
+                    return
+                } else if ext == "rpgmvp" || ext == "png_" {
+                    let msg = "404 fallback encrypted PNG: \(trimmed)"
+                    DispatchQueue.main.async { self.onLog?(msg) }
+                    let wrapped = Self.wrapAsRPGMV(Self.transparentPixelPNG, gameRoot: gameRoot)
+                    send(status: "200 OK", mime: "application/octet-stream", data: wrapped, connection: connection)
+                    return
+                }
             }
-            // Unused missing audio SFX/BGM should return silent WAV so preloaders never hang on black screen
+            // Unused missing audio SFX/BGM should return silent WAV so preloaders never hang on black screen.
+            // Wrap with RPGMV 16-byte header when requested as .rpgmvm/.rpgmvo so Decrypter never throws "Header is wrong".
             if trimmed.lowercased().hasPrefix("audio/") {
+                let ext = target.pathExtension.lowercased()
+                if ext == "rpgmvm" || ext == "rpgmvo" {
+                    let msg = "404 silent RPGMV WAV: \(trimmed)"
+                    DispatchQueue.main.async { self.onLog?(msg) }
+                    let wrapped = Self.wrapAsRPGMV(Self.silentWAV, gameRoot: gameRoot)
+                    send(status: "200 OK", mime: "application/octet-stream", data: wrapped, connection: connection)
+                    return
+                }
                 let msg = "404 silent WAV: \(trimmed)"
                 DispatchQueue.main.async { self.onLog?(msg) }
                 send(status: "200 OK", mime: "audio/wav", data: Self.silentWAV, connection: connection)
@@ -354,15 +373,13 @@ final class LocalGameServer {
         return Data(bytes)
     }()
 
-    private static func decryptRPGMakerAsset(at fileURL: URL, gameRoot: URL) -> Data? {
-        guard let raw = try? Data(contentsOf: fileURL), raw.count > 32 else { return nil }
+    private static func encryptionKeyBytes(gameRoot: URL) -> [UInt8]? {
         let sysURL = gameRoot.appendingPathComponent("data/System.json")
         guard let sysData = try? Data(contentsOf: sysURL),
               let json = try? JSONSerialization.jsonObject(with: sysData) as? [String: Any],
               let keyHex = json["encryptionKey"] as? String, keyHex.count >= 32 else {
             return nil
         }
-
         var keyBytes: [UInt8] = []
         var idx = keyHex.startIndex
         for _ in 0..<16 {
@@ -372,13 +389,35 @@ final class LocalGameServer {
             }
             idx = next
         }
-        guard keyBytes.count == 16 else { return nil }
+        return keyBytes.count == 16 ? keyBytes : nil
+    }
+
+    private static func decryptRPGMakerAsset(at fileURL: URL, gameRoot: URL) -> Data? {
+        guard let raw = try? Data(contentsOf: fileURL), raw.count > 32,
+              let keyBytes = encryptionKeyBytes(gameRoot: gameRoot) else { return nil }
 
         // Strip 16-byte fake RPGMV header, XOR next 16 bytes with encryptionKey
         var out = Data(raw.dropFirst(16))
         for i in 0..<min(16, out.count) {
             out[i] ^= keyBytes[i]
         }
+        return out
+    }
+
+    private static func wrapAsRPGMV(_ data: Data, gameRoot: URL) -> Data {
+        // Standard 16-byte RPG Maker MV fake header ("RPGMV\0\0\0\0\x03\x01\0\0\0\0\0")
+        let header: [UInt8] = [
+            0x52, 0x50, 0x47, 0x4D, 0x56, 0x00, 0x00, 0x00,
+            0x00, 0x03, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00
+        ]
+        var payload = data
+        if let keyBytes = encryptionKeyBytes(gameRoot: gameRoot) {
+            for i in 0..<min(16, payload.count) {
+                payload[i] ^= keyBytes[i]
+            }
+        }
+        var out = Data(header)
+        out.append(payload)
         return out
     }
 

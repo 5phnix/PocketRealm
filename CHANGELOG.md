@@ -2,6 +2,12 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.2.1 (2026-12-21)
+- **Fixed `Error: Header is wrong @ rpg_core.js:9230` on encrypted RPG Maker MV games**:
+  - When a missing `.rpgmvm` / `.rpgmvo` / `.rpgmvp` file is requested, `LocalGameServer` now resolves sibling `.rpgmvo` audio (decrypting & transcoding via `stb_vorbis`) and wraps fallback/transcoded bytes with the valid 16-byte RPGMV header + XOR key so `Decrypter.decryptArrayBuffer()` never throws.
+- **Fixed Controller Layout Picker Staying Stuck on `Crystal Edge`**:
+  - Picking any layout chip in **Controllers** or the in-game **Pause Menu** now disables `autoLayoutByEngine` automatically so your chosen layout switches immediately and sticks.
+
 ## v2.2.0 (2026-12-20)
 - **Auto Layout Per Engine**: Automatically selects the best layout (`Zen Glass` for Ren'Py, `Crystal Edge` for RPG Maker MV/MZ/XP, `Glass Float` for Flash/HTML5) when a game doesn't have custom settings (toggleable in Pause Menu).
 - **Auto-Generated `mkxp.json` for RPG Maker XP / VX / VX Ace**: `NativeEngineBridge.ensureMKXPConfig` writes an iPhone-tuned `mkxp.json` (`rgssVersion`, `fixedAspectRatio`, `smoothScaling`, `vsync`, `fixedFramerate: 60`) before launching `mkxp-z`.

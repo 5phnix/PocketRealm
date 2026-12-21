@@ -673,7 +673,10 @@ struct GamePlayerView: View {
                                 ForEach(ControlStyle.allCases) { style in
                                     Button {
                                         withAnimation(.spring(response: 0.28, dampingFraction: 0.74)) {
-                                            configBinding.style.wrappedValue = style
+                                            var updated = activeConfig
+                                            updated.autoLayoutByEngine = false
+                                            updated.style = style
+                                            configBinding.wrappedValue = updated
                                         }
                                     } label: {
                                         Text(style.shortTitle)

@@ -54,6 +54,7 @@ struct ControllerSheetView: View {
                                 ForEach(ControlStyle.allCases) { style in
                                     Button {
                                         withAnimation(.spring(response: 0.28, dampingFraction: 0.74)) {
+                                            store.controlConfig.autoLayoutByEngine = false
                                             store.controlConfig.style = style
                                         }
                                     } label: {
