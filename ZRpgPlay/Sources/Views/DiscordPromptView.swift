@@ -1,0 +1,80 @@
+import SwiftUI
+
+struct DiscordPromptView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let onDismiss: () -> Void
+    let onDontShowAgain: () -> Void
+
+    private let discordBlurple = Color(red: 0.345, green: 0.396, blue: 0.949)
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.58)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onDismiss)
+
+            VStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .fill(discordBlurple.opacity(0.18))
+                        .frame(width: 72, height: 72)
+                    Image(systemName: "bubble.left.and.bubble.right.fill")
+                        .font(.system(size: 32, weight: .semibold))
+                        .foregroundStyle(discordBlurple)
+                }
+                .padding(.top, 4)
+
+                VStack(spacing: 6) {
+                    Text("Join the PocketRealm Discord!")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
+                        .multilineTextAlignment(.center)
+                    Text("Get game compatibility lists, early beta builds, help & share your feedback directly with 5phnix.")
+                        .font(.caption)
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 6)
+                }
+
+                VStack(spacing: 8) {
+                    Link(destination: SupportLinks.discordURL) {
+                        Label("Join Discord Server", systemImage: "arrow.up.right.circle.fill")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(discordBlurple, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .simultaneousGesture(TapGesture().onEnded {
+                        onDismiss()
+                    })
+
+                    HStack(spacing: 10) {
+                        Button("Maybe Later", action: onDismiss)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.8))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+
+                        Button("Don't Show Again", action: onDontShowAgain)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .background(AppColors.surface(colorScheme).opacity(0.6), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    }
+                }
+            }
+            .padding(22)
+            .frame(maxWidth: 330)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.9)
+            )
+            .shadow(color: .black.opacity(0.55), radius: 28, y: 12)
+            .padding(20)
+        }
+    }
+}

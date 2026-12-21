@@ -20,6 +20,8 @@ struct RootTabView: View {
     @State private var selectedTab: MainTab = .games
     @State private var showThemeSheet = false
     @State private var showControllerSheet = false
+    @State private var showDiscordPrompt = false
+    @AppStorage("zrpg.hideDiscordPrompt.v1") private var hideDiscordPrompt = false
     @Namespace private var dockNamespace
 
     private var baseCanvas: Color {
@@ -74,6 +76,33 @@ struct RootTabView: View {
             // Manic-style expanding gradient active pill floating dock
             floatingDock
                 .padding(.bottom, 10)
+
+            if showDiscordPrompt {
+                DiscordPromptView(
+                    onDismiss: {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                            showDiscordPrompt = false
+                        }
+                    },
+                    onDontShowAgain: {
+                        hideDiscordPrompt = true
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                            showDiscordPrompt = false
+                        }
+                    }
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.94)))
+                .zIndex(50)
+            }
+        }
+        .onAppear {
+            if !hideDiscordPrompt {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                    withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                        showDiscordPrompt = true
+                    }
+                }
+            }
         }
         .sheet(isPresented: $showThemeSheet) {
             ThemeSheetView()
