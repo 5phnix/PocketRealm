@@ -14,6 +14,7 @@ struct SettingsView: View {
     @State private var showPrivacySheet = false
     @State private var showTipJarSheet = false
     @State private var showSmokeTestSheet = false
+    @State private var showAssignSkinSheet = false
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
 
@@ -31,38 +32,17 @@ struct SettingsView: View {
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                     .frame(maxWidth: .infinity, alignment: .center)
 
-                // Adventurer Card (Manic EMU style!)
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
+                // Adventurer Card (Manic EMU style with gold left bars)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Adventurer Card")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
+
+                    HStack(spacing: 14) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Adventurer Card")
-                                .font(.headline.weight(.bold))
-                                .foregroundStyle(AppColors.primaryText(colorScheme))
-
-                            HStack(spacing: 4) {
-                                Text("Nickname:")
-                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                Text(store.themeConfig.nickname)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(AppColors.primaryText(colorScheme))
-                            }
-                            .font(.subheadline)
-
-                            HStack(spacing: 4) {
-                                Text("Play Time:")
-                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                Text(store.totalPlaytimeFormatted)
-                                    .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.9))
-                            }
-                            .font(.subheadline)
-
-                            HStack(spacing: 4) {
-                                Text("Joined:")
-                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                Text(joinedFormatted)
-                                    .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.9))
-                            }
-                            .font(.subheadline)
+                            adventurerStatBar(label: "Nickname", value: store.themeConfig.nickname)
+                            adventurerStatBar(label: "Play Time", value: store.totalPlaytimeFormatted)
+                            adventurerStatBar(label: "Joined", value: joinedFormatted)
                         }
 
                         Spacer()
@@ -70,14 +50,14 @@ struct SettingsView: View {
                         ZStack {
                             Circle()
                                 .fill(store.themeConfig.accent.previewGradient)
-                                .frame(width: 68, height: 68)
+                                .frame(width: 72, height: 72)
                             Image(systemName: "gamecontroller.fill")
-                                .font(.system(size: 28))
+                                .font(.system(size: 30))
                                 .foregroundStyle(.white)
                         }
                     }
                 }
-                .padding(18)
+                .padding(16)
                 .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                 .onTapGesture {
@@ -85,62 +65,77 @@ struct SettingsView: View {
                     editingNickname = true
                 }
 
-                // General Section
+                // General Section (Manic EMU style: small colored logo icon on every row!)
                 settingsGroup(title: "General") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Appearance")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                        Picker("Appearance", selection: $store.themeConfig.appearance) {
-                            ForEach(AppearanceMode.allCases) { mode in
-                                Text(mode.rawValue).tag(mode)
+                    HStack(spacing: 12) {
+                        settingsIconBadge("circle.lefthalf.filled", color: Color(red: 0.55, green: 0.52, blue: 0.98))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Appearance")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                            Text(store.themeConfig.appearance.rawValue)
+                                .font(.caption)
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        }
+                        Spacer()
+                        HStack(spacing: 4) {
+                            appearanceIconPill("moon.fill", active: store.themeConfig.appearance == .dark) {
+                                store.themeConfig.appearance = .dark
+                            }
+                            appearanceIconPill("sun.max.fill", active: store.themeConfig.appearance == .light) {
+                                store.themeConfig.appearance = .light
+                            }
+                            appearanceIconPill("circle.lefthalf.filled", active: store.themeConfig.appearance == .system) {
+                                store.themeConfig.appearance = .system
                             }
                         }
-                        .pickerStyle(.segmented)
+                        .padding(3)
+                        .background(Color.white.opacity(0.08), in: Capsule())
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 2)
 
                     Divider().background(Color.white.opacity(0.08))
 
                     Button(action: openTheme) {
-                        settingsRow(icon: "paintpalette.fill", iconColor: .purple, title: "Theme", subtitle: "\(store.themeConfig.accent.rawValue) • \(store.themeConfig.gamesPerRow) per row")
+                        settingsRow(icon: "paintpalette", iconColor: .orange, title: "Theme", subtitle: "\(store.themeConfig.accent.rawValue) • \(store.themeConfig.gamesPerRow) per row")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        showAssignSkinSheet = true
+                    } label: {
+                        settingsRow(icon: "tshirt", iconColor: .pink, title: "Assign Skin", subtitle: "Per-engine controller skins & previews")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
                     Divider().background(Color.white.opacity(0.08))
 
                     Button(action: openControllers) {
-                        settingsRow(icon: "gamecontroller.fill", iconColor: .cyan, title: "Controllers", subtitle: "\(store.controlConfig.style.shortTitle) • \(store.controlConfig.directionalStyle.shortTitle)")
+                        settingsRow(icon: "gamecontroller", iconColor: .cyan, title: "Controllers", subtitle: "\(store.controlConfig.style.shortTitle) • \(store.controlConfig.directionalStyle.shortTitle)")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
                     Divider().background(Color.white.opacity(0.08))
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Default Rotation")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                        Picker("Rotation", selection: $store.controlConfig.orientationMode) {
-                            ForEach(OrientationMode.allCases) { mode in
-                                Text(mode.shortTitle).tag(mode)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                    }
-                    .padding(.vertical, 4)
+                    settingsToggleRow(icon: "externaldrive.badge.checkmark", color: .green, title: "Auto-Backup Saves", subtitle: "Save .zip snapshot on exit", isOn: $store.controlConfig.autoBackupSaves)
 
                     Divider().background(Color.white.opacity(0.08))
 
-                    Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
-                        .tint(store.themeConfig.accent.startColor)
-                    Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
-                        .tint(store.themeConfig.accent.startColor)
-                    Toggle("Show Extra Keys (Menu / Shift / F5)", isOn: $store.controlConfig.showExtraKeys)
-                        .tint(store.themeConfig.accent.startColor)
-                    Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
-                        .tint(store.themeConfig.accent.startColor)
-                    Toggle("Auto-Backup Saves on Exit", isOn: $store.controlConfig.autoBackupSaves)
-                        .tint(store.themeConfig.accent.startColor)
+                    settingsToggleRow(icon: "waveform", color: .purple, title: "Haptic Feedback", subtitle: nil, isOn: $store.controlConfig.hapticsEnabled)
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    settingsToggleRow(icon: "sparkles", color: .yellow, title: "Auto-Fade Controls", subtitle: nil, isOn: $store.controlConfig.autoFadeControls)
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    settingsToggleRow(icon: "keyboard", color: .blue, title: "Extra Keys (Menu / Shift / F5)", subtitle: nil, isOn: $store.controlConfig.showExtraKeys)
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    settingsToggleRow(icon: "dot.radiowaves.left.and.right", color: .indigo, title: "Hide Pad on Bluetooth", subtitle: nil, isOn: $store.controlConfig.hideOnController)
                 }
 
                 // About Section
@@ -255,6 +250,10 @@ struct SettingsView: View {
         .sheet(isPresented: $showSmokeTestSheet) {
             SmokeTestGuideView()
         }
+        .sheet(isPresented: $showAssignSkinSheet) {
+            AssignSkinView()
+                .environmentObject(store)
+        }
         .alert("Backup All", isPresented: Binding(
             get: { backupAlertMessage != nil },
             set: { if !$0 { backupAlertMessage = nil } }
@@ -311,13 +310,68 @@ struct SettingsView: View {
         }
     }
 
+    private func adventurerStatBar(label: String, value: String) -> some View {
+        HStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(Color(red: 0.96, green: 0.72, blue: 0.22))
+                .frame(width: 3, height: 18)
+            HStack(spacing: 4) {
+                Text("\(label):")
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                Text(value)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(AppColors.primaryText(colorScheme))
+            }
+            .font(.caption)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 4)
+        .padding(.horizontal, 6)
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
+    }
+
+    private func settingsIconBadge(_ systemName: String, color: Color) -> some View {
+        Image(systemName: systemName)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(color)
+            .frame(width: 30, height: 30)
+            .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+    }
+
+    private func appearanceIconPill(_ systemName: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(active ? .white : .white.opacity(0.55))
+                .frame(width: 26, height: 24)
+                .background(active ? Color.white.opacity(0.22) : Color.clear, in: Circle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func settingsToggleRow(icon: String, color: Color, title: String, subtitle: String?, isOn: Binding<Bool>) -> some View {
+        HStack(spacing: 12) {
+            settingsIconBadge(icon, color: color)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppColors.primaryText(colorScheme))
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
+                }
+            }
+            Spacer()
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .tint(store.themeConfig.accent.startColor)
+        }
+    }
+
     private func settingsRow(icon: String, iconColor: Color, title: String, subtitle: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(iconColor)
-                .frame(width: 30, height: 30)
-                .background(iconColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 8))
+            settingsIconBadge(icon, color: iconColor)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

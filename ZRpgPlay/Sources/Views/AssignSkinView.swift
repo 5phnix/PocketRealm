@@ -1,0 +1,308 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct AssignSkinView: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var selectedEngine: GameEngine = .rpgMakerMV
+    @State private var isLandscapePreview = false
+    @State private var previewingStyle: ControlStyle?
+    @State private var showSkinImporter = false
+    @State private var importStatus: String?
+
+    private var assignedStyle: ControlStyle {
+        store.controlConfig.engineSkins[selectedEngine.rawValue] ?? ControlStyle.recommended(for: selectedEngine)
+    }
+
+    private let columns = [
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12)
+    ]
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 14) {
+                // Header: Engine dropdown picker + Subtitle + Close X
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Menu {
+                            ForEach(GameEngine.allCases) { eng in
+                                Button {
+                                    withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                        selectedEngine = eng
+                                    }
+                                } label: {
+                                    Label(eng.displayName, systemImage: selectedEngine == eng ? "checkmark" : "gamecontroller")
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(selectedEngine.rawValue)
+                                    .font(.title3.weight(.bold))
+                                    .foregroundStyle(.white)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.white.opacity(0.75))
+                            }
+                        }
+                        Text("Assign a controller skin for \(selectedEngine.displayName)")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.55))
+                    }
+                    Spacer()
+
+                    Button {
+                        showSkinImporter = true
+                    } label: {
+                        Image(systemName: "square.and.arrow.down")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .frame(width: 34, height: 34)
+                            .background(Color.white.opacity(0.1), in: Circle())
+                    }
+
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 34, height: 34)
+                            .background(Color.white.opacity(0.12), in: Circle())
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+
+                // Portrait / Landscape segmented capsule
+                HStack(spacing: 0) {
+                    orientationTab(title: "Portrait", active: !isLandscapePreview) {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { isLandscapePreview = false }
+                    }
+                    orientationTab(title: "Landscape", active: isLandscapePreview) {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { isLandscapePreview = true }
+                    }
+                }
+                .padding(3)
+                .background(Color.white.opacity(0.08), in: Capsule())
+                .padding(.horizontal, 16)
+
+                if let importStatus {
+                    Text(importStatus)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.cyan)
+                        .padding(.horizontal, 16)
+                }
+
+                // 2-Column Skin Cards Grid (Manic EMU style)
+                ScrollView(showsIndicators: false) {
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(ControlStyle.allCases) { style in
+                            let isSelected = assignedStyle == style
+                            skinCard(style: style, isSelected: isSelected)
+                        }
+
+                        // "+ New Skin" card (import custom mapping JSON)
+                        Button {
+                            showSkinImporter = true
+                        } label: {
+                            VStack(spacing: 10) {
+                                Image(systemName: "plus.circle.fill")
+                                    .font(.title)
+                                    .foregroundStyle(.white.opacity(0.65))
+                                Text("New Skin")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white.opacity(0.7))
+                            }
+                            .frame(maxWidth: .infinity)
+                            .frame(height: isLandscapePreview ? 126 : 210)
+                            .background(Color(red: 0.08, green: 0.08, blue: 0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .strokeBorder(Color.white.opacity(0.14), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                            )
+                        }
+                        .buttonStyle(TactilePressStyle(scale: 0.96))
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 24)
+                }
+            }
+            .background(Color(red: 0.055, green: 0.055, blue: 0.075).ignoresSafeArea())
+            .sheet(item: $previewingStyle) { style in
+                SkinFullscreenPreview(
+                    style: style,
+                    engine: selectedEngine,
+                    isLandscape: isLandscapePreview,
+                    isAssigned: assignedStyle == style,
+                    onAssign: {
+                        store.controlConfig.engineSkins[selectedEngine.rawValue] = style
+                        previewingStyle = nil
+                    }
+                )
+            }
+            .fileImporter(isPresented: $showSkinImporter, allowedContentTypes: [.json]) { result in
+                guard case .success(let url) = result else { return }
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url),
+                   let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
+                   !decoded.isEmpty {
+                    store.controlConfig.buttonMappings = decoded
+                    importStatus = "Imported \(decoded.count) bindings from \(url.lastPathComponent)"
+                } else {
+                    importStatus = "Drop a valid PocketRealm controller .json file."
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func orientationTab(title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(active ? .white : .white.opacity(0.55))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(active ? Color(red: 0.24, green: 0.24, blue: 0.28) : Color.clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func skinCard(style: ControlStyle, isSelected: Bool) -> some View {
+        Button {
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.78)) {
+                store.controlConfig.engineSkins[selectedEngine.rawValue] = style
+            }
+        } label: {
+            ZStack {
+                VStack(spacing: 8) {
+                    // Black screen area mockup
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.black)
+                        .frame(height: isLandscapePreview ? 50 : 74)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.6)
+                        )
+                        .padding(.horizontal, 10)
+                        .padding(.top, 10)
+
+                    // Mini controller graphic
+                    HStack {
+                        if store.controlConfig.directionalStyle == .joystick {
+                            Circle()
+                                .strokeBorder(isSelected ? store.themeConfig.accent.startColor : Color.white.opacity(0.45), lineWidth: 1.5)
+                                .frame(width: 34, height: 34)
+                                .overlay(Circle().fill(Color.white.opacity(0.22)).frame(width: 14, height: 14))
+                        } else {
+                            Image(systemName: "dpad.fill")
+                                .font(.system(size: 32))
+                                .foregroundStyle(isSelected ? store.themeConfig.accent.startColor : .white.opacity(0.55))
+                        }
+                        Spacer()
+                        VStack(spacing: 3) {
+                            Circle().strokeBorder(Color.white.opacity(0.55), lineWidth: 1).frame(width: 12, height: 12)
+                            HStack(spacing: 8) {
+                                Circle().strokeBorder(Color.white.opacity(0.55), lineWidth: 1).frame(width: 12, height: 12)
+                                Circle().strokeBorder(Color.white.opacity(0.55), lineWidth: 1).frame(width: 12, height: 12)
+                            }
+                            Circle().strokeBorder(Color.white.opacity(0.55), lineWidth: 1).frame(width: 12, height: 12)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+
+                    Spacer(minLength: 4)
+
+                    // Footer name + active check
+                    HStack(spacing: 4) {
+                        Text(style.shortTitle)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white)
+                        if isSelected {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.caption2)
+                                .foregroundStyle(store.themeConfig.accent.startColor)
+                        }
+                    }
+                    .padding(.bottom, 10)
+                }
+
+                // Centered frosted "Preview" pill (Manic EMU style)
+                Button {
+                    previewingStyle = style
+                } label: {
+                    Label("Preview", systemImage: "arrow.up.left.and.arrow.down.right")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
+                }
+                .buttonStyle(.plain)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: isLandscapePreview ? 126 : 210)
+            .background(
+                style == .dockedDeck || style == .crystalEdge
+                    ? Color(red: 0.14, green: 0.14, blue: 0.18)
+                    : Color(red: 0.08, green: 0.08, blue: 0.11),
+                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(isSelected ? store.themeConfig.accent.startColor : Color.white.opacity(0.1), lineWidth: isSelected ? 2 : 0.8)
+            )
+        }
+        .buttonStyle(TactilePressStyle(scale: 0.96))
+    }
+}
+
+private struct SkinFullscreenPreview: View {
+    let style: ControlStyle
+    let engine: GameEngine
+    let isLandscape: Bool
+    let isAssigned: Bool
+    let onAssign: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 18) {
+                LayoutPreviewCard(style: style, directional: .dpad, accent: .purple)
+                    .scaleEffect(1.08)
+                    .padding(.top, 20)
+
+                Text(style.rawValue)
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.white)
+                Text("Recommended for \(engine.displayName) in \(isLandscape ? "Landscape" : "Portrait").")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.65))
+
+                Button(isAssigned ? "Assigned to \(engine.rawValue)" : "Assign to \(engine.rawValue)") {
+                    onAssign()
+                }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 13)
+                .background(isAssigned ? Color.green.opacity(0.75) : Color.cyan, in: RoundedRectangle(cornerRadius: 14))
+                .padding(.horizontal, 24)
+
+                Spacer()
+            }
+            .background(Color(red: 0.055, green: 0.055, blue: 0.075).ignoresSafeArea())
+            .navigationTitle("Skin Preview")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}

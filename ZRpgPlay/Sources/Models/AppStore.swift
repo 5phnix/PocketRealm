@@ -121,7 +121,7 @@ final class AppStore: ObservableObject {
         }
         var cfg = controlConfig
         if cfg.autoLayoutByEngine {
-            cfg.style = ControlStyle.recommended(for: game.engine)
+            cfg.style = cfg.engineSkins[game.engine.rawValue] ?? ControlStyle.recommended(for: game.engine)
         }
         if cfg.autoDetectMappings {
             let detected = detectKeyProfile(for: game)
