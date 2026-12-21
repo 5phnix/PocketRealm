@@ -63,7 +63,7 @@ jobs:
           RENPY_LIB="$RUNNER_TEMP/renpy-ios-deps/lib"
           RENPY_FW="$RUNNER_TEMP/renpy-ios-deps/Frameworks"
           PY_INC="$(find "${RENPY_FW}/Python.framework" -name 'Python.h' -exec dirname {} \; | head -n 1)"
-          MGBA_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -name '*libretro*.a' | head -n 1 || true)"
+          MGBA_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -name '*.a' | head -n 1 || true)"
           EXTRA_FLAGS=""
           EXTRA_SWIFT=""
           EXTRA_GCC=""

@@ -15,11 +15,11 @@
       "category": "games",
       "versions": [
         {
-          "version": "2.7.0",
+          "version": "2.8.0",
           "date": "2026-12-21",
-          "localizedDescription": "EasyRPG & libretro scaffolding, one-tap Diagnostic Report export, interactive iPhone Smoke-Test Guide, Quick Save/Load, auto-backups, CRT scanlines, and automatic per-game key mapping detection.",
-          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v2.7.0/ZRpgPlay-unsigned.ipa",
-          "size": 20100000
+          "localizedDescription": "New Settings UI with icon logos & Assign Skin screen, Custom Game Collections, Adventurer Card badges, Discord welcome pop-up, live Ko-fi support link, per-game speed/mute memory, direct Retro ROM import, shareable .json mapping profiles, and mGBA libretro linking.",
+          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v2.8.0/ZRpgPlay-unsigned.ipa",
+          "size": 20500000
         }
       ],
       "appPermissions": {
@@ -32,13 +32,13 @@
   ],
   "news": [
     {
-      "title": "PocketRealm v2.7.0 Released!",
-      "identifier": "pocketrealm-v2.7.0",
-      "caption": "Diagnostic Report export, iPhone Smoke-Test Guide, and EasyRPG / libretro scaffolding.",
+      "title": "PocketRealm v2.8.0 Released!",
+      "identifier": "pocketrealm-v2.8.0",
+      "caption": "Assign Skin screen, Settings polish, Custom Collections, Adventurer badges & Discord pop-up.",
       "date": "2026-12-21",
       "tintColor": "06B6D4",
       "notify": true,
-      "url": "https://github.com/5phnix/PocketRealm/releases/tag/v2.7.0"
+      "url": "https://github.com/5phnix/PocketRealm/releases/tag/v2.8.0"
     }
   ]
 }

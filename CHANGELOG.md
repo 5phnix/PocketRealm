@@ -2,6 +2,17 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.8.0 (2026-12-21)
+- **Settings UI Polish & `Assign Skin` Screen**:
+  - Updated **Adventurer Card** with gold vertical stat bars & unlockable **Milestones & Badges** (*First Quest*, *Collector 5+*, *Multi-Engine*, *Curator*, *1h+ Played*).
+  - Added colorful small icon logos on every **Settings** row + compact **`🌙 / ☀️ / ◐`** Appearance pill toggle.
+  - Added **`Assign Skin`** screen (`AssignSkinView.swift`) with per-engine dropdown switcher, Portrait/Landscape tabs, 2-column skin preview grid, and **`.json` skin importer**.
+- **Custom Game Collections**: Create/delete folders (`Horror RPGs`, `Visual Novels`, `GBA Classics`, `+ New Folder`), filter by folder, and assign games via long-press context menu.
+- **Per-Game Speed & Mute Memory + Direct Retro ROM Import + Shareable Mapping Profiles**: Saves `preferredSpeed` / `startMuted`, imports `.gba`/`.gbc`/`.gb`/`.sfc`/`.smc`/`.nes`/`.nds`/`.iso`/`.cue`/`.chd`, and exports/imports `.json` button configs.
+- **`mGBA` libretro Frontend + Linking Fix**: Wired `CGImage` → `CALayer` nearest-neighbor video + `AVAudioEngine` stereo PCM audio in `LibretroBridge.mm` and fixed `libmgba-static.a` linking in `build-ipa.yml`.
+- **Discord Welcome Pop-Up**: Optional on-launch pop-up with **`Join Discord Server`**, **`Maybe Later`**, and **`Don't Show Again`**.
+- **Monetization & Community Setup**: Live **Ko-fi** link (`https://ko-fi.com/5phnix`), **GitHub Sponsors** (`FUNDING.yml`), **AltStore / SideStore** feeds (`apps.json` & `apps-beta.json`), `COMPATIBILITY.md`, and `SUPPORT.md`.
+
 ## v2.7.0 (2026-12-21)
 - **EasyRPG Player (RPG Maker 2000 / 2003) Scaffolding**:
   - Added `.rpgMaker2k` engine detection (`RPG_RT.ldb` / `RPG_RT.lmt`), `KeyMappingDetector` profile, `engines/easyrpg-ios/EasyRPGBridge.h` & `.mm`, and `.github/workflows/build-easyrpg-ios.yml` (`liblcf` ARM64 cross-compile).

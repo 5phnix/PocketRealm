@@ -15,11 +15,11 @@
       "category": "games",
       "versions": [
         {
-          "version": "2.7.0",
+          "version": "2.8.0",
           "date": "2026-12-21",
-          "localizedDescription": "Latest verified build. Update downloadURL when posting a supporter beta IPA.",
-          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v2.7.0/ZRpgPlay-unsigned.ipa",
-          "size": 20100000
+          "localizedDescription": "Latest verified build with Assign Skin, Collections, Badges & mGBA libretro linking.",
+          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v2.8.0/ZRpgPlay-unsigned.ipa",
+          "size": 20500000
         }
       ],
       "appPermissions": {
