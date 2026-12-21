@@ -52,6 +52,13 @@ jobs:
           cmake --install "$RUNNER_TEMP/liblcf/build-ios"
           ls -lh "$IOS_PREFIX/lib"
 
+      - name: Configure EasyRPG Player info check (arm64-apple-ios)
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          IOS_PREFIX="$RUNNER_TEMP/easyrpg-ios-arm64"
+          git clone --depth 1 https://github.com/EasyRPG/Player.git "$RUNNER_TEMP/player"
+          echo "EasyRPG Player cloned ($(git -C "$RUNNER_TEMP/player" rev-parse --short HEAD)). Ready for SDL2 + liblcf link step."
+
       - name: Upload EasyRPG iOS artifact
         uses: actions/upload-artifact@v4
         with:

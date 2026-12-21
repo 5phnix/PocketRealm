@@ -124,6 +124,8 @@ struct ControlConfig: Codable, Equatable {
     var autoDetectMappings: Bool = true
     var autoBackupSaves: Bool = true
     var showActionLabels: Bool = true
+    var preferredSpeed: Double = 1.0
+    var startMuted: Bool = false
     var screenFilter: ScreenFilter = .none
     var hapticStrength: HapticStrength = .medium
     var buttonMappings: [GamepadMapping] = GamepadMapping.defaultMappings
@@ -149,6 +151,8 @@ struct ControlConfig: Codable, Equatable {
         autoDetectMappings = try c.decodeIfPresent(Bool.self, forKey: .autoDetectMappings) ?? true
         autoBackupSaves = try c.decodeIfPresent(Bool.self, forKey: .autoBackupSaves) ?? true
         showActionLabels = try c.decodeIfPresent(Bool.self, forKey: .showActionLabels) ?? true
+        preferredSpeed = try c.decodeIfPresent(Double.self, forKey: .preferredSpeed) ?? 1.0
+        startMuted = try c.decodeIfPresent(Bool.self, forKey: .startMuted) ?? false
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
         hapticStrength = try c.decodeIfPresent(HapticStrength.self, forKey: .hapticStrength) ?? .medium
         buttonMappings = try c.decodeIfPresent([GamepadMapping].self, forKey: .buttonMappings) ?? GamepadMapping.defaultMappings

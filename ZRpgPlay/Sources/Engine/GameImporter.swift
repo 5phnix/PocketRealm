@@ -170,6 +170,40 @@ struct GameImporter {
         return hasRenpyDir && hasGameDir
     }
 
+    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "iso", "cue", "chd"]
+
+    static func importRetroROM(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
+        let accessed = sourceURL.startAccessingSecurityScopedResource()
+        defer {
+            if accessed { sourceURL.stopAccessingSecurityScopedResource() }
+        }
+
+        let fm = FileManager.default
+        try fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
+
+        let id = UUID()
+        let baseName = sourceURL.deletingPathExtension().lastPathComponent
+        let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
+        try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
+
+        let romDest = destFolder.appendingPathComponent(sourceURL.lastPathComponent)
+        try fm.copyItem(at: sourceURL, to: romDest)
+
+        return GameEntry(
+            id: id,
+            title: baseName,
+            engine: .retro,
+            relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
+            coverRelativePath: nil,
+            coverGradientHex: ["#0284C7", "#1D4ED8", "#0F172A"],
+            addedAt: Date(),
+            lastPlayedAt: nil,
+            totalPlaytimeSeconds: 0,
+            useCustomConfig: false,
+            customConfig: nil
+        )
+    }
+
     static func importFlashSWF(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
         let accessed = sourceURL.startAccessingSecurityScopedResource()
         defer {

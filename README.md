@@ -5,6 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/5phnix/PocketRealm?color=38bdf8&style=flat-square)](https://github.com/5phnix/PocketRealm/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-iOS%2016%2B%20(arm64)-6366f1?style=flat-square)](https://github.com/5phnix/PocketRealm)
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/BgtqebFu7q)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20PocketRealm-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/5phnix)
 
 ---
 
@@ -35,16 +36,22 @@
 
 ## Install (Sideload)
 
-1. Download **`ZRpgPlay-unsigned.ipa`** from the [latest GitHub Release](https://github.com/5phnix/PocketRealm/releases/latest).
-2. Install on your iPhone/iPad with **AltStore**, **SideStore**, **Sideloadly**, or **TrollStore**.
-3. Open **PocketRealm → Import** and add your legally owned game `.zip` or folder.
-4. Saves live under **Files → On My iPhone → PocketRealm → Saves**.
+1. **AltStore / SideStore (One-Tap Updates):** Add this source URL:
+   ```
+   https://raw.githubusercontent.com/5phnix/PocketRealm/main/apps.json
+   ```
+2. **Manual IPA:** Download **`ZRpgPlay-unsigned.ipa`** from the [latest GitHub Release](https://github.com/5phnix/PocketRealm/releases/latest) and install with **Sideloadly**, **AltStore**, **SideStore**, or **TrollStore**.
+3. Open **PocketRealm → Import** and add your legally owned game `.zip`, `.swf`, ROM, or folder.
+4. Saves & backups live under **Files → On My iPhone → PocketRealm → Saves / Backups**.
 
 ---
 
 ## Community & Support
 
+- **Ko-fi (Support & Early Access):** https://ko-fi.com/5phnix
 - **Discord:** https://discord.gg/BgtqebFu7q
+- **Compatibility List:** [COMPATIBILITY.md](COMPATIBILITY.md)
+- **Supporter Tiers:** [SUPPORT.md](SUPPORT.md)
 - **Open Source Licenses:** Listed inside **PocketRealm → Settings → About → Open Source Licenses**.
 
 Built with ❤️ by **5phnix**.

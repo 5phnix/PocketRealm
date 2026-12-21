@@ -338,7 +338,9 @@ struct ImportView: View {
     private var pickerModeAllowedTypes: [UTType] {
         switch pickerMode {
         case .game:
-            return [.zip, UTType(filenameExtension: "swf") ?? .data]
+            let exts = ["swf"] + Array(GameImporter.retroExtensions)
+            let customTypes = exts.compactMap { UTType(filenameExtension: $0) }
+            return [.zip, .data] + customTypes
         case .saveRestore:
             return [.zip]
         }

@@ -529,6 +529,8 @@ struct GamePlayerView: View {
         .statusBarHidden(true)
         .onAppear {
             useCustomForThisGame = store.games.first(where: { $0.id == game.id })?.useCustomConfig ?? false
+            isMuted = activeConfig.startMuted
+            speedMultiplier = activeConfig.preferredSpeed
             webController.onLog = { msg in appendLog(msg) }
             hardwareController.onKey = handleKey
             hardwareController.mappingsProvider = { activeConfig.buttonMappings }
@@ -664,6 +666,9 @@ struct GamePlayerView: View {
                         Button {
                             let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                             speedMultiplier = next
+                            var updated = activeConfig
+                            updated.preferredSpeed = next
+                            configBinding.wrappedValue = updated
                             webController.setSpeed(speedMultiplier)
                         } label: {
                             Label("\(Int(speedMultiplier))x", systemImage: "forward.fill")
@@ -688,6 +693,9 @@ struct GamePlayerView: View {
 
                         Button {
                             isMuted.toggle()
+                            var updated = activeConfig
+                            updated.startMuted = isMuted
+                            configBinding.wrappedValue = updated
                             webController.setMuted(isMuted)
                         } label: {
                             Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")

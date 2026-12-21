@@ -1,9 +1,11 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct GamepadMappingView: View {
     @Binding var mappings: [GamepadMapping]
     var autoDetectAction: (() -> DetectedKeyProfile)? = nil
     @State private var detectedBanner: String?
+    @State private var showImportProfile = false
     @Environment(\.dismiss) private var dismiss
 
     private var missingSlots: [GamepadSlot] {
@@ -145,7 +147,27 @@ struct GamepadMappingView: View {
                 }
 
                 // Bottom Action Bar
-                HStack(spacing: 12) {
+                HStack(spacing: 10) {
+                    if let exportURL = exportProfileURL() {
+                        ShareLink(item: exportURL) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(.cyan)
+                                .frame(width: 44, height: 42)
+                                .background(Color.cyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+
+                    Button {
+                        showImportProfile = true
+                    } label: {
+                        Image(systemName: "square.and.arrow.down")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.cyan)
+                            .frame(width: 44, height: 42)
+                            .background(Color.cyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                    }
+
                     Button {
                         mappings = GamepadMapping.defaultMappings
                     } label: {
@@ -175,8 +197,28 @@ struct GamepadMappingView: View {
             .background(Color(red: 0.055, green: 0.055, blue: 0.075).ignoresSafeArea())
             .navigationTitle("Gamepad Mapping")
             .navigationBarTitleDisplayMode(.inline)
+            .fileImporter(isPresented: $showImportProfile, allowedContentTypes: [.json]) { result in
+                guard case .success(let url) = result else { return }
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url),
+                   let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
+                   !decoded.isEmpty {
+                    mappings = decoded
+                    detectedBanner = "Imported \(decoded.count) button mappings from \(url.lastPathComponent)"
+                } else {
+                    detectedBanner = "Invalid mapping profile JSON."
+                }
+            }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private func exportProfileURL() -> URL? {
+        guard let data = try? JSONEncoder().encode(mappings) else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("PocketRealm-Controls.json")
+        try? data.write(to: url, options: .atomic)
+        return url
     }
 
     private func updateBinding(for slot: GamepadSlot, to newBinding: KeyBinding) {

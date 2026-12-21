@@ -281,13 +281,17 @@ final class AppStore: ObservableObject {
         isImporting = true
         importError = nil
         let targetDir = gamesDirectory
-        let isSWF = url.pathExtension.lowercased() == "swf"
+        let ext = url.pathExtension.lowercased()
+        let isSWF = ext == "swf"
+        let isRetroROM = GameImporter.retroExtensions.contains(ext)
 
         Task.detached(priority: .userInitiated) {
             do {
                 let entry: GameEntry
                 if isSWF {
                     entry = try GameImporter.importFlashSWF(from: url, gamesDirectory: targetDir)
+                } else if isRetroROM {
+                    entry = try GameImporter.importRetroROM(from: url, gamesDirectory: targetDir)
                 } else {
                     entry = try GameImporter.importZip(from: url, gamesDirectory: targetDir)
                 }
