@@ -48,6 +48,11 @@ enum NativeEngineBridge {
                 return "EasyRPG Player (arm64-apple-ios) is linked and ready! Tap Launch to run this RPG Maker 2000/2003 game."
             }
             return "RPG Maker 2000/2003 game detected! EasyRPG Player bridge is wired; run build-easyrpg-ios.yml to compile & link the ARM64 static lib."
+        case .psx:
+            if isLibretroLinked {
+                return "PlayStation 1 (PSX) game detected! Put optional scph5501.bin in Files → On My iPhone → PocketRealm → BIOS (built-in HLE fallback works too). PCSX-ReARMed multi-core linking is next."
+            }
+            return "PlayStation 1 (PSX) game detected (.chd/.pbp/.m3u/.cue/.bin/.iso)! Run build-pcsx-ios.yml to compile PCSX-ReARMed (no-JIT ARM64)."
         case .retro:
             if isLibretroLinked {
                 return "libretro frontend is linked and ready!"

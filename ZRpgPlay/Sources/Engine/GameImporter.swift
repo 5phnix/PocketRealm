@@ -170,7 +170,8 @@ struct GameImporter {
         return hasRenpyDir && hasGameDir
     }
 
-    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "iso", "cue", "chd"]
+    static let psxExtensions: Set<String> = ["chd", "pbp", "m3u", "cue", "iso", "bin"]
+    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "chd", "pbp", "m3u", "cue", "iso", "bin"]
 
     static func importRetroROM(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
         let accessed = sourceURL.startAccessingSecurityScopedResource()
@@ -182,6 +183,8 @@ struct GameImporter {
         try fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
 
         let id = UUID()
+        let ext = sourceURL.pathExtension.lowercased()
+        let isPSX = psxExtensions.contains(ext)
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
         let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
         try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
@@ -192,10 +195,10 @@ struct GameImporter {
         return GameEntry(
             id: id,
             title: baseName,
-            engine: .retro,
+            engine: isPSX ? .psx : .retro,
             relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
             coverRelativePath: nil,
-            coverGradientHex: ["#0284C7", "#1D4ED8", "#0F172A"],
+            coverGradientHex: isPSX ? ["#1D4ED8", "#3B82F6", "#0B1120"] : ["#0284C7", "#1D4ED8", "#0F172A"],
             addedAt: Date(),
             lastPlayedAt: nil,
             totalPlaytimeSeconds: 0,
@@ -284,10 +287,13 @@ struct GameImporter {
         if isRenPyFolder(root) {
             return .renpy
         }
-        let retroExts: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "iso", "cue", "chd"]
-        if let files = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil),
-           files.contains(where: { retroExts.contains($0.pathExtension.lowercased()) }) {
-            return .retro
+        if let files = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) {
+            if files.contains(where: { psxExtensions.contains($0.pathExtension.lowercased()) }) {
+                return .psx
+            }
+            if files.contains(where: { retroExtensions.contains($0.pathExtension.lowercased()) }) {
+                return .retro
+            }
         }
         if fm.fileExists(atPath: root.appendingPathComponent("game.swf").path) {
             return .flash

@@ -1,0 +1,48 @@
+name: Build PCSX-ReARMed (PS1) iOS ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-pcsx-ios.yml"
+      - "engines/libretro-ios/**"
+
+jobs:
+  build-pcsx-arm64:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cross-compile PCSX-ReARMed static core (no-JIT, arm64-apple-ios)
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          OUT="$RUNNER_TEMP/pcsx-ios-arm64"
+          mkdir -p "$OUT"
+
+          git clone --depth 1 https://github.com/libretro/pcsx_rearmed.git "$RUNNER_TEMP/pcsx_rearmed"
+          cd "$RUNNER_TEMP/pcsx_rearmed"
+
+          # Build without dynarec (HAVE_DYNAREC=0) so it runs on standard sideloaded iOS with zero JIT needed!
+          make -f Makefile.libretro \
+            platform=ios-arm64 \
+            STATIC_LINKING=1 \
+            HAVE_DYNAREC=0 \
+            NO_DYNA_REC=1 \
+            DYNAREC=0 \
+            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
+            CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
+            AR="xcrun --sdk iphoneos ar" \
+            -j$(sysctl -n hw.ncpu)
+
+          cp -v *.a "$OUT/" || find . -maxdepth 2 -name "*.a" -exec cp -v {} "$OUT/" \;
+          ls -lh "$OUT"
+
+      - name: Upload PCSX-ReARMed iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pcsx-ios-deps-arm64
+          path: ${{ runner.temp }}/pcsx-ios-arm64
+          retention-days: 14

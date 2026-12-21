@@ -46,6 +46,10 @@ final class AppStore: ObservableObject {
         documentsDirectory.appendingPathComponent("Backups", isDirectory: true)
     }
 
+    var biosDirectory: URL {
+        documentsDirectory.appendingPathComponent("BIOS", isDirectory: true)
+    }
+
     init() {
         ensureDirectories()
         loadState()
@@ -58,6 +62,7 @@ final class AppStore: ObservableObject {
         try? fm.createDirectory(at: savesDirectory, withIntermediateDirectories: true)
         try? fm.createDirectory(at: coversDirectory, withIntermediateDirectories: true)
         try? fm.createDirectory(at: backupsDirectory, withIntermediateDirectories: true)
+        try? fm.createDirectory(at: biosDirectory, withIntermediateDirectories: true)
     }
 
     func gameRootURL(for game: GameEntry) -> URL {

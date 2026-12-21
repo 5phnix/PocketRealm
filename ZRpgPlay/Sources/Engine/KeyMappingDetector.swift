@@ -19,6 +19,21 @@ enum KeyMappingDetector {
                 reason: "EasyRPG defaults (Enter/Esc/Shift/Z/X)",
                 mappings: GamepadMapping.rpgMakerPreset
             )
+        case .psx:
+            return DetectedKeyProfile(
+                profileName: "PlayStation 1 (PSX)",
+                reason: "Cross/Circle/Square/Triangle/L1/R1/Start/Select",
+                mappings: [
+                    GamepadMapping(slot: .l1, binding: .q),
+                    GamepadMapping(slot: .r1, binding: .w),
+                    GamepadMapping(slot: .x, binding: .a),   // Square
+                    GamepadMapping(slot: .y, binding: .s),   // Triangle
+                    GamepadMapping(slot: .a, binding: .z),   // Circle / Cross
+                    GamepadMapping(slot: .b, binding: .x),
+                    GamepadMapping(slot: .start, binding: .enter),
+                    GamepadMapping(slot: .select, binding: .shiftLeft)
+                ]
+            )
         case .retro:
             return DetectedKeyProfile(
                 profileName: "Retro Handheld",
