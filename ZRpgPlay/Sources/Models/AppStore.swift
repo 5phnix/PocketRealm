@@ -129,6 +129,12 @@ final class AppStore: ObservableObject {
         }
     }
 
+    func toggleFavorite(for game: GameEntry) {
+        guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        games[idx].isFavorite.toggle()
+        saveGames()
+    }
+
     func setUseCustomConfig(_ enabled: Bool, for game: GameEntry) {
         guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
         games[idx].useCustomConfig = enabled

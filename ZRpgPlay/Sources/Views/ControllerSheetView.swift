@@ -49,6 +49,12 @@ struct ControllerSheetView: View {
                             .foregroundStyle(.white.opacity(0.55))
                             .textCase(.uppercase)
 
+                        LayoutPreviewCard(
+                            style: store.controlConfig.style,
+                            directional: store.controlConfig.directionalStyle,
+                            accent: store.themeConfig.accent.startColor
+                        )
+
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
                                 ForEach(ControlStyle.allCases) { style in

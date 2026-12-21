@@ -50,6 +50,51 @@ struct GameEntry: Identifiable, Codable, Equatable {
     var totalPlaytimeSeconds: TimeInterval = 0
     var useCustomConfig: Bool = false
     var customConfig: ControlConfig?
+    var isFavorite: Bool = false
+
+    init(
+        id: UUID,
+        title: String,
+        engine: GameEngine,
+        relativeFolderPath: String,
+        coverRelativePath: String? = nil,
+        coverGradientHex: [String],
+        addedAt: Date,
+        lastPlayedAt: Date? = nil,
+        totalPlaytimeSeconds: TimeInterval = 0,
+        useCustomConfig: Bool = false,
+        customConfig: ControlConfig? = nil,
+        isFavorite: Bool = false
+    ) {
+        self.id = id
+        self.title = title
+        self.engine = engine
+        self.relativeFolderPath = relativeFolderPath
+        self.coverRelativePath = coverRelativePath
+        self.coverGradientHex = coverGradientHex
+        self.addedAt = addedAt
+        self.lastPlayedAt = lastPlayedAt
+        self.totalPlaytimeSeconds = totalPlaytimeSeconds
+        self.useCustomConfig = useCustomConfig
+        self.customConfig = customConfig
+        self.isFavorite = isFavorite
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        engine = try c.decode(GameEngine.self, forKey: .engine)
+        relativeFolderPath = try c.decode(String.self, forKey: .relativeFolderPath)
+        coverRelativePath = try c.decodeIfPresent(String.self, forKey: .coverRelativePath)
+        coverGradientHex = try c.decode([String].self, forKey: .coverGradientHex)
+        addedAt = try c.decode(Date.self, forKey: .addedAt)
+        lastPlayedAt = try c.decodeIfPresent(Date.self, forKey: .lastPlayedAt)
+        totalPlaytimeSeconds = try c.decodeIfPresent(TimeInterval.self, forKey: .totalPlaytimeSeconds) ?? 0
+        useCustomConfig = try c.decodeIfPresent(Bool.self, forKey: .useCustomConfig) ?? false
+        customConfig = try c.decodeIfPresent(ControlConfig.self, forKey: .customConfig)
+        isFavorite = try c.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+    }
 
     var gradientColors: [Color] {
         coverGradientHex.compactMap { Color(hex: $0) }

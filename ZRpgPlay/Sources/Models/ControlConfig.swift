@@ -45,6 +45,15 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+enum ScreenFilter: String, Codable, CaseIterable, Identifiable {
+    case none = "Off"
+    case crisp = "Crisp"
+    case smooth = "Smooth"
+    case warmCRT = "CRT"
+
+    var id: String { rawValue }
+}
+
 enum DirectionalStyle: String, Codable, CaseIterable, Identifiable {
     case dpad = "D-Pad"
     case joystick = "Analog Stick"
@@ -103,6 +112,7 @@ struct ControlConfig: Codable, Equatable {
     var autoFadeControls: Bool = false
     var hideOnController: Bool = true
     var autoLayoutByEngine: Bool = true
+    var screenFilter: ScreenFilter = .none
     var buttonMappings: [GamepadMapping] = GamepadMapping.defaultMappings
 
     // Saved independently so rotating keeps each layout clean
@@ -123,6 +133,7 @@ struct ControlConfig: Codable, Equatable {
         autoFadeControls = try c.decodeIfPresent(Bool.self, forKey: .autoFadeControls) ?? false
         hideOnController = try c.decodeIfPresent(Bool.self, forKey: .hideOnController) ?? true
         autoLayoutByEngine = try c.decodeIfPresent(Bool.self, forKey: .autoLayoutByEngine) ?? true
+        screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
         buttonMappings = try c.decodeIfPresent([GamepadMapping].self, forKey: .buttonMappings) ?? GamepadMapping.defaultMappings
         portraitOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .portraitOffsets) ?? ControlOffsets()
         landscapeOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .landscapeOffsets) ?? ControlOffsets()

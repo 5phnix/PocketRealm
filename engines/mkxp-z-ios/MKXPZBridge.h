@@ -16,6 +16,10 @@ void zrpg_mkxpz_stop(void);
 /// `code` matches Web KeyboardEvent.code (e.g. "ArrowUp", "Enter", "Escape", "KeyZ", "ShiftLeft").
 void zrpg_mkxpz_send_key(int down, const char *code);
 
+/// Forwards a direct normalized touch (0.0...1.0) event into mkxp-z via SDL_FINGER* / SDL_MOUSEBUTTONDOWN.
+/// `phase`: 0 = down, 1 = move, 2 = up.
+void zrpg_mkxpz_send_touch(int phase, float x, float y);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,0 +1,155 @@
+import SwiftUI
+
+struct GameDetailsSheet: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    let game: GameEntry
+
+    @State private var showGallery = false
+    @State private var smoothScaling = true
+    @State private var frameSkip = false
+    @State private var fixedFramerate = 60
+
+    private var liveGame: GameEntry {
+        store.games.first(where: { $0.id == game.id }) ?? game
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    // Header Card
+                    HStack(spacing: 14) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 16)
+                                .fill(
+                                    LinearGradient(
+                                        colors: liveGame.gradientColors.isEmpty ? [.indigo, .purple] : liveGame.gradientColors,
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .frame(width: 72, height: 72)
+                            Image(systemName: liveGame.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
+                                .font(.title2)
+                                .foregroundStyle(.white)
+                        }
+
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(liveGame.title)
+                                .font(.headline.weight(.bold))
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                                .lineLimit(2)
+                            HStack(spacing: 6) {
+                                Text(liveGame.engine.displayName)
+                                    .font(.caption2.weight(.bold))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(liveGame.engine.badgeColor.opacity(0.2), in: Capsule())
+                                    .foregroundStyle(liveGame.engine.badgeColor)
+                                Text(liveGame.formattedPlaytime)
+                                    .font(.caption2)
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            }
+                        }
+                        Spacer()
+                        Button {
+                            store.toggleFavorite(for: liveGame)
+                        } label: {
+                            Image(systemName: liveGame.isFavorite ? "star.fill" : "star")
+                                .font(.title3)
+                                .foregroundStyle(liveGame.isFavorite ? .yellow : AppColors.secondaryText(colorScheme))
+                                .padding(8)
+                        }
+                        .buttonStyle(TactilePressStyle(scale: 0.85))
+                    }
+                    .padding(16)
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
+                    // Primary Actions
+                    HStack(spacing: 10) {
+                        Button {
+                            dismiss()
+                            store.launch(liveGame)
+                        } label: {
+                            Label("Play Now", systemImage: "play.fill")
+                                .font(.subheadline.weight(.bold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 14))
+                                .foregroundStyle(.white)
+                        }
+                        .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
+
+                        Button {
+                            showGallery = true
+                        } label: {
+                            Label("Gallery", systemImage: "photo.on.rectangle")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 14))
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                        }
+                        .buttonStyle(TactilePressStyle(scale: 0.95))
+                    }
+
+                    // Per-game mkxp.json Quick Settings (RPG Maker XP / VX / VX Ace)
+                    if liveGame.engine == .rpgMakerXP {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("mkxp-z Engine Settings")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            Toggle("Smooth Scaling", isOn: $smoothScaling)
+                            Toggle("Frame Skip", isOn: $frameSkip)
+                            Picker("Target FPS", selection: $fixedFramerate) {
+                                Text("30 FPS").tag(30)
+                                Text("60 FPS").tag(60)
+                            }
+                            .pickerStyle(.segmented)
+                            Button("Save mkxp.json") {
+                                let root = store.gameRootURL(for: liveGame)
+                                NativeEngineBridge.updateMKXPSettings(
+                                    in: root,
+                                    smoothScaling: smoothScaling,
+                                    frameSkip: frameSkip,
+                                    fixedFramerate: fixedFramerate
+                                )
+                            }
+                            .font(.caption.weight(.bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .background(Color.cyan.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.cyan)
+                        }
+                        .padding(16)
+                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                    }
+                }
+                .padding(16)
+            }
+            .background(AppColors.canvas(colorScheme).ignoresSafeArea())
+            .navigationTitle("Game Details")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showGallery) {
+                ScreenshotGalleryView(game: liveGame)
+            }
+            .onAppear {
+                if liveGame.engine == .rpgMakerXP {
+                    let s = NativeEngineBridge.readMKXPSettings(in: store.gameRootURL(for: liveGame))
+                    smoothScaling = s.smoothScaling
+                    frameSkip = s.frameSkip
+                    fixedFramerate = s.fixedFramerate
+                }
+            }
+        }
+    }
+}

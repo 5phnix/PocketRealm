@@ -118,4 +118,44 @@ enum NativeEngineBridge {
             zrpg_renpy_send_key(down ? 1 : 0, ptr)
         }
     }
+
+    static func sendTouch(engine: GameEngine, phase: Int32, x: Float, y: Float) {
+        switch engine {
+        case .rpgMakerXP:
+            zrpg_mkxpz_send_touch(phase, x, y)
+        case .renpy:
+            zrpg_renpy_send_touch(phase, x, y)
+        default:
+            break
+        }
+    }
+
+    /// Reads an existing `mkxp.json` config (or defaults) for quick in-app editing.
+    static func readMKXPSettings(in gameURL: URL) -> (smoothScaling: Bool, frameSkip: Bool, fixedFramerate: Int) {
+        let configURL = gameURL.appendingPathComponent("mkxp.json")
+        guard let data = try? Data(contentsOf: configURL),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return (true, false, 60)
+        }
+        let smooth = (json["smoothScaling"] as? Int ?? 1) != 0
+        let skip = (json["frameSkip"] as? Bool) ?? false
+        let fps = (json["fixedFramerate"] as? Int) ?? 60
+        return (smooth, skip, fps)
+    }
+
+    static func updateMKXPSettings(in gameURL: URL, smoothScaling: Bool, frameSkip: Bool, fixedFramerate: Int) {
+        ensureMKXPConfig(in: gameURL)
+        let configURL = gameURL.appendingPathComponent("mkxp.json")
+        var json: [String: Any] = [:]
+        if let data = try? Data(contentsOf: configURL),
+           let existing = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            json = existing
+        }
+        json["smoothScaling"] = smoothScaling ? 1 : 0
+        json["frameSkip"] = frameSkip
+        json["fixedFramerate"] = fixedFramerate
+        if let out = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]) {
+            try? out.write(to: configURL, options: .atomic)
+        }
+    }
 }

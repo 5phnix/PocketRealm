@@ -2,6 +2,13 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.4.0 (2026-12-21)
+- **Direct Touch Forwarding for Native Engines**: Added `zrpg_mkxpz_send_touch` & `zrpg_renpy_send_touch` (`SDL_FINGER*`) in `MKXPZBridge.mm` & `RenPyBridge.mm`.
+- **Live Controller Layout Preview Card** (`LayoutPreviewCard.swift`): Miniature live visual preview of all 9 layouts right inside **Controllers** (updates instantly with D-Pad / Analog Stick & accent theme).
+- **Favorites, `GameDetailsSheet`, & `mkxp.json` Quick Editor**: Star favorite games, open detailed game info + Screenshot Gallery, and tweak `smoothScaling` / `frameSkip` / `30/60 FPS` per XP/VX/VXA game.
+- **Screen Filter Toggle**: Added `Off / Crisp / Smooth / CRT` screen filter inside the in-game **Pause Menu**.
+- **Polished `README.md`**: Added release/platform/Discord badges, supported engines table, highlights, and install guide.
+
 ## v2.3.0 (2026-12-21)
 - **Native Ren'Py 8 Visual Novel Engine Linked (`ZRPG_HAS_RENPY=1`)**:
   - Cross-compiled official PEP 730 **`Python.framework` (CPython `3.13.1`)**, **`libpygame_sdl2_core.a` (25/28 modules incl. `surface.c`)**, and **`librenpy_core.a`** (`renpysound_core.c`, `core.c`, `ttgsubtable.c`, `ftsupport.c`, `IMG_savepng.c`) for `arm64-apple-ios`.

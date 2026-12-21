@@ -99,3 +99,21 @@ void zrpg_mkxpz_send_key(int down, const char *code) {
     (void)code;
 #endif
 }
+
+void zrpg_mkxpz_send_touch(int phase, float x, float y) {
+#if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
+    SDL_Event ev;
+    memset(&ev, 0, sizeof(ev));
+    if (phase == 0) ev.type = SDL_FINGERDOWN;
+    else if (phase == 1) ev.type = SDL_FINGERMOTION;
+    else ev.type = SDL_FINGERUP;
+    ev.tfinger.touchId = 0;
+    ev.tfinger.fingerId = 0;
+    ev.tfinger.x = x;
+    ev.tfinger.y = y;
+    ev.tfinger.pressure = (phase == 2) ? 0.0f : 1.0f;
+    SDL_PushEvent(&ev);
+#else
+    (void)phase; (void)x; (void)y;
+#endif
+}

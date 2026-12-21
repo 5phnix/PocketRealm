@@ -195,6 +195,19 @@ struct GamePlayerView: View {
                     }
                 }
 
+                // Optional Screen Filter tint/scanline overlay (zero performance hit)
+                if activeConfig.screenFilter == .warmCRT {
+                    Rectangle()
+                        .fill(Color.orange.opacity(0.06))
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                } else if activeConfig.screenFilter == .crisp {
+                    Rectangle()
+                        .strokeBorder(Color.white.opacity(0.04), lineWidth: 1)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                }
+
                 // Crystal Edge / Dual Pill Pro / Neon Frame: sleek frosted corner pill toolbars
                 if (activeConfig.style == .crystalEdge || activeConfig.style == .dualPillPro || activeConfig.style == .neonFrame) && !showPauseMenu && !isEditingLayout {
                     VStack {
@@ -741,6 +754,17 @@ struct GamePlayerView: View {
                         .font(.subheadline).foregroundStyle(.white)
                     Toggle("Auto Layout Per Engine", isOn: configBinding.autoLayoutByEngine)
                         .font(.subheadline).foregroundStyle(.white)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Screen Filter")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.7))
+                        Picker("Filter", selection: configBinding.screenFilter) {
+                            ForEach(ScreenFilter.allCases) { f in
+                                Text(f.rawValue).tag(f)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
                     Button {
                         showGallerySheet = true
                         showPauseMenu = false

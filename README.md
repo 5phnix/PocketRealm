@@ -1,44 +1,50 @@
 # PocketRealm (iOS)
 
-Formerly **ZRpg Play**. Join our Discord community: https://discord.gg/BgtqebFu7q
+> A sleek, Liquid Glass multi-engine RPG & visual novel runner for iPhone & iPad — formerly **ZRpg Play**.
 
-A JoiPlay-inspired **RPG Maker MV / MZ & HTML5** game runner for iOS with a **Liquid Glass** UI, **full Portrait & Landscape rotation**, and **live customizable controls**.
+[![Release](https://img.shields.io/github/v/release/5phnix/PocketRealm?color=38bdf8&style=flat-square)](https://github.com/5phnix/PocketRealm/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-iOS%2016%2B%20(arm64)-6366f1?style=flat-square)](https://github.com/5phnix/PocketRealm)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/BgtqebFu7q)
 
-## Features
-- **Liquid Glass UI (Concept 2)**: Deep obsidian canvas with dynamic ambient hero tint, featured hero card, horizontal **Recently Played** shelf, and floating frosted-glass pill tab bar (`Library` / `Saves` / `Settings`).
-- **Rotation Support**: Play in **Portrait**, **Landscape Left**, or **Landscape Right** — switch between `Auto Rotate`, `Portrait`, and `Landscape` right inside Settings or the in-game Pause menu (`⏸`).
-- **Customizable Controls**:
-  - **Control Styles**: `Glass Float` (translucent overlay), `Docked Deck` (solid gamepad below game in portrait / side edges in landscape), or `Touch Only`.
-  - **Directional Input**: Switch between tactile **D-Pad** and **Analog Stick**.
-  - **Live Drag Editor**: Pause any game → tap **Move Controls** → drag D-Pad and A/B buttons anywhere. **Portrait and Landscape positions are saved separately.**
-  - **Adjustments**: Opacity slider (`20%–100%`), Size slider (`0.7x–1.4x`), Haptic Feedback toggle, Extra Keys (`MENU` / `SHIFT` / `F5`).
-- **Local HTTP Server + NW.js Shim**:
-  - Built-in `Network.framework` server serving games on `http://127.0.0.1:<port>/` with range-request support and automatic `.ogg → .m4a` fallback for iOS WebKit.
-  - Synchronous `fs` / `path` bridge (`/__fs/*`) so RPG Maker MV/MZ plugins work without crashing.
-- **Game & Save Management**: Import `.zip` archives directly from the iOS Files app (`ZIPFoundation`). Saves are stored under **Files → On My iPhone → ZRpg Play → Saves**.
+---
 
-## How to Build the `.ipa`
+## Supported Engines
 
-Since iOS apps require Xcode on macOS to compile, you have two easy options:
+| Engine | Runtime | Status |
+|---|---|---|
+| **RPG Maker MZ / MV** | `WKWebView` + `LocalGameServer` + `stb_vorbis` (`.ogg`/`.rpgmvo`/`.rpgmvm` decryption) | ✅ Ready |
+| **RPG Maker XP / VX / VX Ace** | Native **`mkxp-z`** (`MRI Ruby 3.3` + `OpenAL Soft` + `SDL2` + `FluidSynth` + `Theora`) | ✅ Linked |
+| **Ren'Py 8** | Native **`Python.framework`** (PEP 730 CPython `3.13.1`) + `pygame_sdl2` + `librenpy_core` | ✅ Linked |
+| **HTML5 Games** | `WKWebView` + local HTTP server | ✅ Ready |
+| **Flash (`.swf`)** | Offline bundled **Ruffle** WebAssembly (`0.8.0`) | ✅ Ready |
 
-### Option 1: Build Automatically via GitHub Actions (No Mac Needed)
-1. Upload this entire `D:\ZRpg play` folder to a GitHub repository.
-2. Go to the **Actions** tab → run **Build ZRpg Play IPA**.
-3. Download the `ZRpgPlay-unsigned.ipa` artifact.
-4. Sideload it to your iPhone using **AltStore**, **SideStore**, or **TrollStore**.
+---
 
-### Option 2: Build Locally on macOS
-1. Install [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
-2. In this folder, run:
-   ```bash
-   xcodegen generate
-   open ZRpgPlay.xcodeproj
-   ```
-3. Select your signing team and iPhone in Xcode, then press **Run**.
+## Highlights
 
-## Adding Games
-1. Zip an RPG Maker MZ, RPG Maker MV (containing `www/index.html`), or HTML5 game folder.
-2. Open **ZRpg Play** → tap **`+`** → pick the `.zip` file.
-3. Tap **Play**. Rotate your phone anytime or tap the top-right **`⏸`** pill to customize controls.
+- **9 Customizable Controller Layouts** — `Crystal Edge` (`Arc Halo`), `Dual Pill Pro`, `Neon Frame`, `Handheld Wings`, `Zen Glass`, `Glass Float`, `JoiPlay Pad`, `Docked Deck`, and `Touch Only`
+- **Universal D-Pad / Analog Stick Toggle** — works inside *every* layout, globally or per game
+- **Live Layout Preview** inside **Controllers** + drag-to-reposition + custom key mapping + Bluetooth/MFi `GCController` support
+- **Liquid Glass UI & Animations** — animated launch splash, sliding floating dock pill, tactile spring presses, Dark/Light mode, 5 accent themes
+- **Built-In RPG Maker MV/MZ Cheat Tool** — Visual Item/Weapon/Armor giver, favorite JS cheats with search, Full Heal, Lv 99, TP Max, All Switches ON, No-Clip, God Mode, Gold & Switch/Variable editors
+- **Screenshot Gallery** — snapshots saved inside `PocketRealm/Screenshots/` with one-tap share & delete
+- **Easy Game Importing** — Files app `.zip`, unzipped `Games/` folder auto-scan, Wi-Fi browser upload, and direct `.zip` URL import
+- **Save Backups** — one-tap `.zip` export & restore so you never lose progress when re-signing
 
-> **Note:** This project does not compile on Windows directly because Apple requires Xcode/iOS SDK on macOS.
+---
+
+## Install (Sideload)
+
+1. Download **`ZRpgPlay-unsigned.ipa`** from the [latest GitHub Release](https://github.com/5phnix/PocketRealm/releases/latest).
+2. Install on your iPhone/iPad with **AltStore**, **SideStore**, **Sideloadly**, or **TrollStore**.
+3. Open **PocketRealm → Import** and add your legally owned game `.zip` or folder.
+4. Saves live under **Files → On My iPhone → PocketRealm → Saves**.
+
+---
+
+## Community & Support
+
+- **Discord:** https://discord.gg/BgtqebFu7q
+- **Open Source Licenses:** Listed inside **PocketRealm → Settings → About → Open Source Licenses**.
+
+Built with ❤️ by **5phnix**.

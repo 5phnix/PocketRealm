@@ -15,6 +15,10 @@ void zrpg_renpy_stop(void);
 /// Forwards a virtual gamepad or GCController key event into Ren'Py via SDL_PushEvent.
 void zrpg_renpy_send_key(int down, const char *code);
 
+/// Forwards a direct normalized touch (0.0...1.0) event into Ren'Py via SDL_FINGER*.
+/// `phase`: 0 = down, 1 = move, 2 = up.
+void zrpg_renpy_send_touch(int phase, float x, float y);
+
 #ifdef __cplusplus
 }
 #endif
