@@ -2,6 +2,7 @@
 
 **PocketRealm** is free, ad-free, and open-source. Because it is distributed via sideloading (AltStore / SideStore / TrollStore) rather than the App Store, App Store IAPs don't work — instead, you can support development directly with zero Apple cut!
 
+- **Ko-fi (Support / Early Access):** https://ko-fi.com/5phnix
 - **Discord Community:** https://discord.gg/BgtqebFu7q
 - **GitHub Sponsors:** https://github.com/sponsors/5phnix
 - **AltStore / SideStore Public Feed:** `https://raw.githubusercontent.com/5phnix/PocketRealm/main/apps.json`

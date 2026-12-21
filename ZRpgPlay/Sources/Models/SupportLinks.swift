@@ -9,7 +9,7 @@ enum SupportLinks {
     static let altStoreSourceString = "https://raw.githubusercontent.com/5phnix/PocketRealm/main/apps.json"
 
     // Paste your personal URLs here once created (nil hides or marks them as coming soon):
-    static let kofiURL: URL? = nil
+    static let kofiURL: URL? = URL(string: "https://ko-fi.com/5phnix")
     static let patreonURL: URL? = nil
     static let buyMeACoffeeURL: URL? = nil
 }
