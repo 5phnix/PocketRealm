@@ -19,12 +19,22 @@ jobs:
       - name: Install build tools
         run: brew install cmake ninja pkg-config
 
-      - name: Cross-compile liblcf for arm64-apple-ios
+      - name: Build inih + liblcf for arm64-apple-ios
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          CC_IOS="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0"
           IOS_PREFIX="$RUNNER_TEMP/easyrpg-ios-arm64"
-          mkdir -p "$IOS_PREFIX"
+          mkdir -p "$IOS_PREFIX/include" "$IOS_PREFIX/lib"
 
+          # 1. Tiny static libinih (2 C/C++ files) required by liblcf
+          git clone --depth 1 https://github.com/benhoyt/inih.git "$RUNNER_TEMP/inih"
+          $CC_IOS -O2 -c "$RUNNER_TEMP/inih/ini.c" -o "$RUNNER_TEMP/inih/ini.o"
+          $CC_IOS -O2 -x c++ -std=c++17 -c "$RUNNER_TEMP/inih/cpp/INIReader.cpp" -I"$RUNNER_TEMP/inih" -o "$RUNNER_TEMP/inih/INIReader.o"
+          ar rcs "$IOS_PREFIX/lib/libinih.a" "$RUNNER_TEMP/inih/ini.o" "$RUNNER_TEMP/inih/INIReader.o"
+          cp "$RUNNER_TEMP/inih/ini.h" "$IOS_PREFIX/include/"
+          cp "$RUNNER_TEMP/inih/cpp/INIReader.h" "$IOS_PREFIX/include/"
+
+          # 2. Cross-compile liblcf (RPG Maker 2000 / 2003 database/map reader)
           git clone --depth 1 https://github.com/EasyRPG/liblcf.git "$RUNNER_TEMP/liblcf"
           cmake -S "$RUNNER_TEMP/liblcf" -B "$RUNNER_TEMP/liblcf/build-ios" -G Ninja \
             -DCMAKE_SYSTEM_NAME=iOS \
@@ -35,7 +45,9 @@ jobs:
             -DBUILD_SHARED_LIBS=OFF \
             -DLIBLCF_ENABLE_TOOLS=OFF \
             -DLIBLCF_WITH_XML=OFF \
-            -DLIBLCF_WITH_ICU=OFF
+            -DLIBLCF_WITH_ICU=OFF \
+            -DINIH_INCLUDE_DIR="$IOS_PREFIX/include" \
+            -DINIH_LIBRARY="$IOS_PREFIX/lib/libinih.a"
           cmake --build "$RUNNER_TEMP/liblcf/build-ios" --parallel
           cmake --install "$RUNNER_TEMP/liblcf/build-ios"
           ls -lh "$IOS_PREFIX/lib"

@@ -1,0 +1,44 @@
+{
+  "name": "PocketRealm",
+  "identifier": "com.pocketrealm.source",
+  "subtitle": "Multi-engine RPG & Visual Novel runner for iOS",
+  "sourceURL": "https://raw.githubusercontent.com/5phnix/PocketRealm/main/apps.json",
+  "apps": [
+    {
+      "name": "PocketRealm",
+      "bundleIdentifier": "com.pocketrealm.app",
+      "developerName": "5phnix",
+      "subtitle": "RPG Maker MV/MZ/XP/VX/VXA, Ren'Py 8, HTML5 & Flash",
+      "localizedDescription": "Play RPG Maker MV/MZ (including encrypted assets & OGG audio), native RPG Maker XP/VX/VX Ace via mkxp-z, native Ren'Py 8 visual novels, HTML5 web games, and Flash (.swf) games on iPhone and iPad with 9 customizable controller layouts and automatic per-game key detection.",
+      "iconURL": "https://raw.githubusercontent.com/5phnix/PocketRealm/main/ZRpgPlay/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "tintColor": "7C3AED",
+      "category": "games",
+      "versions": [
+        {
+          "version": "2.7.0",
+          "date": "2026-12-21",
+          "localizedDescription": "EasyRPG & libretro scaffolding, one-tap Diagnostic Report export, interactive iPhone Smoke-Test Guide, Quick Save/Load, auto-backups, CRT scanlines, and automatic per-game key mapping detection.",
+          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v2.7.0/ZRpgPlay-unsigned.ipa",
+          "size": 20100000
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSPhotoLibraryAddUsageDescription": "Save gameplay screenshots to your Photos library."
+        }
+      }
+    }
+  ],
+  "news": [
+    {
+      "title": "PocketRealm v2.7.0 Released!",
+      "identifier": "pocketrealm-v2.7.0",
+      "caption": "Diagnostic Report export, iPhone Smoke-Test Guide, and EasyRPG / libretro scaffolding.",
+      "date": "2026-12-21",
+      "tintColor": "06B6D4",
+      "notify": true,
+      "url": "https://github.com/5phnix/PocketRealm/releases/tag/v2.7.0"
+    }
+  ]
+}
