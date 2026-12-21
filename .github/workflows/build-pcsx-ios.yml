@@ -37,7 +37,11 @@ jobs:
             AR="xcrun --sdk iphoneos ar" \
             -j$(sysctl -n hw.ncpu)
 
-          cp -v *.a "$OUT/" || find . -maxdepth 2 -name "*.a" -exec cp -v {} "$OUT/" \;
+          find . -maxdepth 3 -name "*.a" -exec cp -v {} "$OUT/" \;
+          if [ -z "$(ls -A "$OUT"/*.a 2>/dev/null)" ]; then
+            echo "Archiving compiled .o files into libpcsx_rearmed_ios.a"
+            find obj -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libpcsx_rearmed_ios.a"
+          fi
           ls -lh "$OUT"
 
       - name: Upload PCSX-ReARMed iOS artifact
