@@ -1,0 +1,37 @@
+name: Build libretro Cores iOS ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-libretro-ios.yml"
+      - "engines/libretro-ios/**"
+
+jobs:
+  build-mgba-arm64:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build mGBA libretro static core (arm64-apple-ios)
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          OUT="$RUNNER_TEMP/libretro-ios-arm64"
+          mkdir -p "$OUT"
+
+          git clone --depth 1 https://github.com/libretro/mgba.git "$RUNNER_TEMP/mgba"
+          cd "$RUNNER_TEMP/mgba"
+          make -f Makefile.libretro platform=ios-arm64 -j$(sysctl -n hw.ncpu) STATIC_LINKING=1 \
+            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
+            CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0"
+          cp -v mgba_libretro_ios.a "$OUT/" || ls -la "$RUNNER_TEMP/mgba"/*.a
+
+      - name: Upload libretro iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libretro-ios-deps-arm64
+          path: ${{ runner.temp }}/libretro-ios-arm64
+          retention-days: 14

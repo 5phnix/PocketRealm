@@ -38,7 +38,8 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     static func recommended(for engine: GameEngine) -> ControlStyle {
         switch engine {
         case .renpy: return .zenGlass
-        case .rpgMakerMZ, .rpgMakerMV, .rpgMakerXP: return .crystalEdge
+        case .rpgMakerMZ, .rpgMakerMV, .rpgMakerXP, .retro: return .crystalEdge
+        case .rpgMaker2k: return .handheldWings
         case .flash: return .glassFloat
         case .html5: return .glassFloat
         }

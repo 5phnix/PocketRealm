@@ -1,0 +1,48 @@
+name: Build EasyRPG Player iOS ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-easyrpg-ios.yml"
+      - "engines/easyrpg-ios/**"
+
+jobs:
+  build-easyrpg-arm64:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: brew install cmake ninja pkg-config
+
+      - name: Cross-compile liblcf for arm64-apple-ios
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          IOS_PREFIX="$RUNNER_TEMP/easyrpg-ios-arm64"
+          mkdir -p "$IOS_PREFIX"
+
+          git clone --depth 1 https://github.com/EasyRPG/liblcf.git "$RUNNER_TEMP/liblcf"
+          cmake -S "$RUNNER_TEMP/liblcf" -B "$RUNNER_TEMP/liblcf/build-ios" -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT="$SDK_PATH" \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DLIBLCF_ENABLE_TOOLS=OFF \
+            -DLIBLCF_WITH_XML=OFF \
+            -DLIBLCF_WITH_ICU=OFF
+          cmake --build "$RUNNER_TEMP/liblcf/build-ios" --parallel
+          cmake --install "$RUNNER_TEMP/liblcf/build-ios"
+          ls -lh "$IOS_PREFIX/lib"
+
+      - name: Upload EasyRPG iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: easyrpg-ios-deps-arm64
+          path: ${{ runner.temp }}/easyrpg-ios-arm64
+          retention-days: 14

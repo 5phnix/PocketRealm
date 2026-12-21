@@ -1,0 +1,101 @@
+import SwiftUI
+
+struct SmokeTestItem: Identifiable {
+    let id: String
+    let title: String
+    let detail: String
+    let category: String
+}
+
+struct SmokeTestGuideView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("zrpg.smokeTest.checked.v1") private var checkedRaw: String = ""
+
+    private let items: [SmokeTestItem] = [
+        SmokeTestItem(id: "mv_encrypt", title: "Encrypted RPG Maker MV/MZ Game", detail: "Confirm title screen loads, no 'Header is wrong' error, and .rpgmvo/.rpgmvm audio plays cleanly.", category: "Core Engines"),
+        SmokeTestItem(id: "automap", title: "Auto-Detected Key Mapping", detail: "Check launch toast shows 'Keys: …' and A = OK / B = ESC / X = RUN / Y = SKIP work in menus.", category: "Controls"),
+        SmokeTestItem(id: "layouts", title: "Controller Layouts & Analog Stick", detail: "Switch layouts in Pause Menu & verify D-Pad / Analog Stick works in every layout.", category: "Controls"),
+        SmokeTestItem(id: "quicksave", title: "Quick Save & Quick Load", detail: "Use Quick Save & Quick Load in Pause Menu and confirm Slot 1 restores cleanly.", category: "Saves"),
+        SmokeTestItem(id: "autobackup", title: "Auto-Backup Saves on Exit", detail: "Exit a game with saves and verify a timestamped .zip appears under Files → On My iPhone → PocketRealm → Backups.", category: "Saves"),
+        SmokeTestItem(id: "mkxpz", title: "RPG Maker XP / VX / VX Ace (mkxp-z)", detail: "Launch an XP/VX/VXA game, confirm mkxp.json generates, and test virtual pad + direct touch.", category: "Native Engines"),
+        SmokeTestItem(id: "renpy", title: "Ren'Py 8 Visual Novel", detail: "Launch a Ren'Py 8 game with Zen Glass layout and test tap-to-advance + Skip.", category: "Native Engines"),
+        SmokeTestItem(id: "diag", title: "Diagnostic Report Export", detail: "Open Debug Log inside a game and tap 'Report' to copy/share a Discord-ready diagnostic log.", category: "Support")
+    ]
+
+    private var checkedSet: Set<String> {
+        Set(checkedRaw.split(separator: ",").map(String.init))
+    }
+
+    private func toggle(_ id: String) {
+        var set = checkedSet
+        if set.contains(id) { set.remove(id) } else { set.insert(id) }
+        checkedRaw = set.sorted().joined(separator: ",")
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Progress")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                            Text("\(checkedSet.count) / \(items.count) verified on device")
+                                .font(.headline.weight(.bold))
+                        }
+                        Spacer()
+                        ProgressView(value: Double(checkedSet.count), total: Double(items.count))
+                            .frame(width: 90)
+                            .tint(.cyan)
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                Section("Real-Device Checklist (v2.7.0)") {
+                    ForEach(items) { item in
+                        let isDone = checkedSet.contains(item.id)
+                        Button {
+                            withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                toggle(item.id)
+                            }
+                        } label: {
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                                    .font(.title3)
+                                    .foregroundStyle(isDone ? .green : .secondary)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(item.title)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                    Text(item.detail)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    Text(item.category)
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(.cyan)
+                                        .padding(.top, 2)
+                                }
+                            }
+                            .padding(.vertical, 2)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                Section {
+                    Button("Reset Checklist", role: .destructive) {
+                        checkedRaw = ""
+                    }
+                }
+            }
+            .navigationTitle("Smoke-Test Guide")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}

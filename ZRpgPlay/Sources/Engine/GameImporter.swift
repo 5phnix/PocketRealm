@@ -110,6 +110,9 @@ struct GameImporter {
         // Native RPG Maker XP/VX/VX Ace check
         if isRPGMakerXPFolder(folder) { return folder }
 
+        // Native RPG Maker 2000/2003 (EasyRPG) check
+        if isRPGMaker2kFolder(folder) { return folder }
+
         // Native Ren'Py check
         if isRenPyFolder(folder) { return folder }
 
@@ -152,6 +155,12 @@ struct GameImporter {
             return true
         }
         return false
+    }
+
+    static func isRPGMaker2kFolder(_ url: URL) -> Bool {
+        let fm = FileManager.default
+        return fm.fileExists(atPath: url.appendingPathComponent("RPG_RT.ldb").path) ||
+               fm.fileExists(atPath: url.appendingPathComponent("RPG_RT.lmt").path)
     }
 
     static func isRenPyFolder(_ url: URL) -> Bool {
@@ -235,8 +244,16 @@ struct GameImporter {
         if isRPGMakerXPFolder(root) {
             return .rpgMakerXP
         }
+        if isRPGMaker2kFolder(root) {
+            return .rpgMaker2k
+        }
         if isRenPyFolder(root) {
             return .renpy
+        }
+        let retroExts: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "iso", "cue", "chd"]
+        if let files = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil),
+           files.contains(where: { retroExts.contains($0.pathExtension.lowercased()) }) {
+            return .retro
         }
         if fm.fileExists(atPath: root.appendingPathComponent("game.swf").path) {
             return .flash

@@ -1,0 +1,22 @@
+#ifndef LibretroBridge_h
+#define LibretroBridge_h
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/// Loads a libretro ROM (GBA / GBC / GB / SNES / NES / PS1 / NDS) using the linked core.
+/// Returns 0 on clean exit, non-zero if not linked or ROM load failed.
+int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const char *coreHint);
+
+/// Stops the running libretro emulation loop.
+void zrpg_libretro_stop(void);
+
+/// Forwards a virtual gamepad or GCController button event to the active libretro core.
+void zrpg_libretro_send_button(int down, const char *code);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* LibretroBridge_h */

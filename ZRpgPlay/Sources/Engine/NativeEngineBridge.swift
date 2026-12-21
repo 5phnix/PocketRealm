@@ -20,6 +20,22 @@ enum NativeEngineBridge {
         #endif
     }
 
+    static var isEasyRPGLinked: Bool {
+        #if ZRPG_HAS_EASYRPG
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    static var isLibretroLinked: Bool {
+        #if ZRPG_HAS_LIBRETRO
+        return true
+        #else
+        return false
+        #endif
+    }
+
     static func statusMessage(for engine: GameEngine) -> String {
         switch engine {
         case .rpgMakerXP:
@@ -27,6 +43,16 @@ enum NativeEngineBridge {
                 return "mkxp-z native engine (arm64-apple-ios) is linked and ready! Tap Launch to run this RPG Maker XP / VX / VX Ace game natively."
             }
             return "RPG Maker XP/VX/VX Ace game detected! Native mkxp-z is linked on iPhone device builds (arm64-apple-ios)."
+        case .rpgMaker2k:
+            if isEasyRPGLinked {
+                return "EasyRPG Player (arm64-apple-ios) is linked and ready! Tap Launch to run this RPG Maker 2000/2003 game."
+            }
+            return "RPG Maker 2000/2003 game detected! EasyRPG Player bridge is wired; run build-easyrpg-ios.yml to compile & link the ARM64 static lib."
+        case .retro:
+            if isLibretroLinked {
+                return "libretro frontend is linked and ready!"
+            }
+            return "Retro console ROM detected (GBA/SNES/NES/PS1/NDS)! libretro bridge is wired; run build-libretro-ios.yml to compile & link cores (mGBA first)."
         case .renpy:
             if isRenPyLinked {
                 return "Ren'Py 8 native engine is linked and ready!"

@@ -13,6 +13,27 @@ enum KeyMappingDetector {
             return detectRPGMakerWeb(engine: engine, at: gameRoot)
         case .rpgMakerXP:
             return detectRPGMakerNative(at: gameRoot)
+        case .rpgMaker2k:
+            return DetectedKeyProfile(
+                profileName: "RPG Maker 2000/2003",
+                reason: "EasyRPG defaults (Enter/Esc/Shift/Z/X)",
+                mappings: GamepadMapping.rpgMakerPreset
+            )
+        case .retro:
+            return DetectedKeyProfile(
+                profileName: "Retro Handheld",
+                reason: "A/B/X/Y/L/R console layout",
+                mappings: [
+                    GamepadMapping(slot: .l1, binding: .q),
+                    GamepadMapping(slot: .r1, binding: .w),
+                    GamepadMapping(slot: .x, binding: .a),
+                    GamepadMapping(slot: .y, binding: .s),
+                    GamepadMapping(slot: .a, binding: .z),
+                    GamepadMapping(slot: .b, binding: .x),
+                    GamepadMapping(slot: .start, binding: .enter),
+                    GamepadMapping(slot: .select, binding: .shiftLeft)
+                ]
+            )
         case .renpy:
             return DetectedKeyProfile(
                 profileName: "Ren'Py Visual Novel",

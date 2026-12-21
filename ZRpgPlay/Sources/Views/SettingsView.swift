@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State private var showLicensesSheet = false
     @State private var showPrivacySheet = false
     @State private var showTipJarSheet = false
+    @State private var showSmokeTestSheet = false
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
 
@@ -156,7 +157,7 @@ struct SettingsView: View {
                     Button {
                         showAboutSheet = true
                     } label: {
-                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v2.6.0")
+                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v2.7.0")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -184,6 +185,15 @@ struct SettingsView: View {
                         showTipJarSheet = true
                     } label: {
                         settingsRow(icon: "cup.and.saucer.fill", iconColor: .orange, title: "Support PocketRealm", subtitle: "Optional tip jar")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        showSmokeTestSheet = true
+                    } label: {
+                        settingsRow(icon: "checklist", iconColor: .mint, title: "iPhone Smoke-Test Guide", subtitle: "Verify engines, keys, saves & audio")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -241,6 +251,9 @@ struct SettingsView: View {
         .sheet(isPresented: $showTipJarSheet) {
             TipJarView()
                 .environmentObject(store)
+        }
+        .sheet(isPresented: $showSmokeTestSheet) {
+            SmokeTestGuideView()
         }
         .alert("Backup All", isPresented: Binding(
             get: { backupAlertMessage != nil },

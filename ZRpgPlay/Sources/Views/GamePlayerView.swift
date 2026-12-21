@@ -430,15 +430,21 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.yellow)
                             Spacer()
                             Button {
-                                UIPasteboard.general.string = debugLogs.joined(separator: "\n")
+                                UIPasteboard.general.string = diagnosticReportText()
                                 logCopiedToast = true
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                                     logCopiedToast = false
                                 }
                             } label: {
-                                Text(logCopiedToast ? "Copied!" : "Copy")
+                                Text(logCopiedToast ? "Copied!" : "Report")
                                     .font(.caption2.weight(.semibold))
                                     .foregroundStyle(logCopiedToast ? Color.green : Color.cyan)
+                            }
+                            .padding(.trailing, 4)
+                            ShareLink(item: diagnosticReportText()) {
+                                Image(systemName: "square.and.arrow.up")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.cyan)
                             }
                             .padding(.trailing, 6)
                             Button("Clear") { debugLogs.removeAll() }
@@ -569,6 +575,26 @@ struct GamePlayerView: View {
             hardwareController.stop()
             stopServer()
         }
+    }
+
+    private func diagnosticReportText() -> String {
+        let profile = store.detectKeyProfile(for: game)
+        let mappings = activeConfig.buttonMappings.map { "\($0.slot.rawValue)=\($0.binding.label)" }.joined(separator: ", ")
+        let ios = UIDevice.current.systemVersion
+        let model = UIDevice.current.model
+        let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "2.7.0"
+        let header = """
+        === PocketRealm Diagnostic Report ===
+        App: v\(ver) | Device: \(model) | iOS: \(ios)
+        Game: \(game.title)
+        Engine: \(game.engine.displayName) (\(game.engine.rawValue))
+        Layout: \(activeConfig.style.rawValue) | Dir: \(activeConfig.directionalStyle.rawValue) | Filter: \(activeConfig.screenFilter.rawValue)
+        Key Profile: \(profile.profileName) (\(profile.reason))
+        Mappings: \(mappings)
+        === Recent Log (\(debugLogs.count) lines) ===
+        """
+        let body = debugLogs.isEmpty ? "(no errors or 404s captured)" : debugLogs.joined(separator: "\n")
+        return header + "\n" + body
     }
 
     private func appendLog(_ msg: String) {

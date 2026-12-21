@@ -2,6 +2,16 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.7.0 (2026-12-21)
+- **EasyRPG Player (RPG Maker 2000 / 2003) Scaffolding**:
+  - Added `.rpgMaker2k` engine detection (`RPG_RT.ldb` / `RPG_RT.lmt`), `KeyMappingDetector` profile, `engines/easyrpg-ios/EasyRPGBridge.h` & `.mm`, and `.github/workflows/build-easyrpg-ios.yml` (`liblcf` ARM64 cross-compile).
+- **Retro Consoles (libretro) Scaffolding**:
+  - Added `.retro` engine detection (`.gba`, `.gbc`, `.gb`, `.sfc`, `.smc`, `.nes`, `.nds`, `.iso`, `.cue`, `.chd`), `KeyMappingDetector` console profile, `engines/libretro-ios/LibretroBridge.h` & `.mm`, and `.github/workflows/build-libretro-ios.yml` (`mGBA` ARM64 static core).
+- **Export Diagnostic Report (Debug Log)**:
+  - Replaced plain log copy with one-tap **Report** copy + **Share Sheet** button containing app version, iOS/device info, game engine, layout, detected key profile, active bindings, and recent error/404 logs (ready to send on Discord).
+- **Interactive iPhone Smoke-Test Guide** (`SmokeTestGuideView.swift`):
+  - Built-in persistent checklist under **Settings → About → iPhone Smoke-Test Guide** to verify encrypted MV/MZ, auto-mapped keys, layouts, Quick Save/Load, auto-backups, `mkxp-z`, `Ren'Py 8`, and Diagnostic Reports.
+
 ## v2.6.0 (2026-12-21)
 - **Quick Save & Quick Load (Pause Menu)**: One-tap **Quick Save** & **Quick Load** (Slot 1) for RPG Maker MV / MZ web games with toast feedback.
 - **Auto-Backup Saves on Exit**: Automatically writes timestamped `.zip` backups into `Documents/PocketRealm/Backups/<game>/` (keeps newest 5 per game); toggleable in **Settings → General**.
