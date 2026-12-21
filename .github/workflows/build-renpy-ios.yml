@@ -181,7 +181,7 @@ jobs:
           # 1. Compile pygame_sdl2 core C + Cython sources into libpygame_sdl2_core.a
           mkdir -p /tmp/pg-obj /tmp/renpy-obj "$IOS_PREFIX/lib"
           CC="xcrun --sdk iphoneos clang -target arm64-apple-ios16.0"
-          CFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -O2 -I$PY_INC -I$IOS_PREFIX/include -I$IOS_PREFIX/include/SDL2 -I$IOS_PREFIX/include/freetype2 -I/tmp/pygame_sdl2/src -I/tmp/pygame_sdl2/src/pygame_sdl2 -I/tmp/pg-gen"
+          CFLAGS="-arch arm64 -miphoneos-version-min=16.0 -isysroot $IOS_SYSROOT -O2 -I$PY_INC -I$IOS_PREFIX/include -I$IOS_PREFIX/include/SDL2 -I$IOS_PREFIX/include/freetype2 -I/tmp/pygame_sdl2 -I/tmp/pygame_sdl2/src -I/tmp/pygame_sdl2/src/pygame_sdl2 -I/tmp/pg-gen"
           PG_OK=0
           for f in /tmp/pygame_sdl2/src/*.c /tmp/pg-gen/*.c; do
             [ -f "$f" ] || continue
