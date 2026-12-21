@@ -31,6 +31,81 @@ final class GameWebController: ObservableObject {
         }
     }
 
+    func applyScreenFilter(_ filter: ScreenFilter) {
+        let css: String
+        switch filter {
+        case .none:
+            css = "canvas { image-rendering: auto !important; filter: none !important; }"
+        case .crisp:
+            css = "canvas { image-rendering: pixelated !important; image-rendering: crisp-edges !important; filter: contrast(1.04) !important; }"
+        case .smooth:
+            css = "canvas { image-rendering: auto !important; filter: saturate(1.06) brightness(1.02) !important; }"
+        case .warmCRT:
+            css = "canvas { image-rendering: pixelated !important; filter: contrast(1.08) saturate(1.08) !important; }"
+        }
+        let js = """
+        (function(){
+          var el = document.getElementById('__zrpg_filter_style');
+          if (!el) {
+            el = document.createElement('style');
+            el.id = '__zrpg_filter_style';
+            document.head.appendChild(el);
+          }
+          el.textContent = "\(css)";
+        })();
+        """
+        DispatchQueue.main.async { [weak self] in
+            self?.webView?.evaluateJavaScript(js, completionHandler: nil)
+        }
+    }
+
+    func quickSave(completion: @escaping (String) -> Void) {
+        let js = """
+        if (window.DataManager && window.DataManager.saveGame && window.$gameSystem) {
+          try {
+            $gameSystem.onBeforeSave();
+            var res = DataManager.saveGame(1);
+            if (res && typeof res.then === 'function') {
+              return 'Quick Saved (Slot 1)';
+            }
+            return res === false ? 'ERR: Could not save' : 'Quick Saved (Slot 1)';
+          } catch (e) {
+            return 'ERR: ' + (e && e.message ? e.message : String(e));
+          }
+        }
+        return 'ERR: Load a save/map first';
+        """
+        evalCheat(js, completion: completion)
+    }
+
+    func quickLoad(completion: @escaping (String) -> Void) {
+        let js = """
+        if (window.DataManager && window.DataManager.loadGame && window.SceneManager && window.Scene_Map) {
+          try {
+            if (DataManager.isAnySavefileExists && !DataManager.isAnySavefileExists()) {
+              return 'ERR: No save in Slot 1';
+            }
+            var res = DataManager.loadGame(1);
+            if (res && typeof res.then === 'function') {
+              res.then(function() {
+                if (SceneManager.goto) SceneManager.goto(Scene_Map);
+              });
+              return 'Quick Loaded (Slot 1)';
+            }
+            if (res) {
+              if (SceneManager.goto) SceneManager.goto(Scene_Map);
+              return 'Quick Loaded (Slot 1)';
+            }
+            return 'ERR: Slot 1 empty';
+          } catch (e) {
+            return 'ERR: ' + (e && e.message ? e.message : String(e));
+          }
+        }
+        return 'ERR: Unavailable here';
+        """
+        evalCheat(js, completion: completion)
+    }
+
     func takeSnapshot(completion: @escaping (UIImage?) -> Void) {
         DispatchQueue.main.async { [weak self] in
             guard let webView = self?.webView else { completion(nil); return }

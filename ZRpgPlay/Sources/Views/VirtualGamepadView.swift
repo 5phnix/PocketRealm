@@ -105,12 +105,12 @@ struct VirtualGamepadView: View {
 
                         VStack(spacing: 10) {
                             HStack(spacing: 10) {
-                                if let by { DualPillSquareButton(label: by.shortLabel, tint: .white, binding: by, haptics: config.hapticsEnabled, onKey: onKey) }
-                                if let bx { DualPillSquareButton(label: bx.shortLabel, tint: .white, binding: bx, haptics: config.hapticsEnabled, onKey: onKey) }
+                                if let by { DualPillSquareButton(label: by.displayLabel(showActionNames: config.showActionLabels), tint: .white, binding: by, haptics: config.hapticsEnabled, onKey: onKey) }
+                                if let bx { DualPillSquareButton(label: bx.displayLabel(showActionNames: config.showActionLabels), tint: .white, binding: bx, haptics: config.hapticsEnabled, onKey: onKey) }
                             }
                             HStack(spacing: 10) {
-                                if let bb { DualPillSquareButton(label: bb.shortLabel, tint: .white, binding: bb, haptics: config.hapticsEnabled, onKey: onKey) }
-                                if let ba { DualPillSquareButton(label: ba.shortLabel, tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey) }
+                                if let bb { DualPillSquareButton(label: bb.displayLabel(showActionNames: config.showActionLabels), tint: .white, binding: bb, haptics: config.hapticsEnabled, onKey: onKey) }
+                                if let ba { DualPillSquareButton(label: ba.displayLabel(showActionNames: config.showActionLabels), tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey) }
                             }
                         }
                         .rotationEffect(.degrees(-8))
@@ -178,19 +178,19 @@ struct VirtualGamepadView: View {
                         }
                         ZStack {
                             if let by {
-                                CrystalArcButton(label: by.shortLabel, size: 44, tint: Color(red: 0.65, green: 0.55, blue: 0.98), binding: by, haptics: config.hapticsEnabled, onKey: onKey)
+                                CrystalArcButton(label: by.displayLabel(showActionNames: config.showActionLabels), size: 44, tint: Color(red: 0.65, green: 0.55, blue: 0.98), binding: by, haptics: config.hapticsEnabled, onKey: onKey)
                                     .offset(x: 0, y: -44)
                             }
                             if let bb {
-                                CrystalArcButton(label: bb.shortLabel, size: 44, tint: Color(red: 0.96, green: 0.62, blue: 0.04), binding: bb, haptics: config.hapticsEnabled, onKey: onKey)
+                                CrystalArcButton(label: bb.displayLabel(showActionNames: config.showActionLabels), size: 44, tint: Color(red: 0.96, green: 0.62, blue: 0.04), binding: bb, haptics: config.hapticsEnabled, onKey: onKey)
                                     .offset(x: -44, y: 0)
                             }
                             if let bx {
-                                CrystalArcButton(label: bx.shortLabel, size: 44, tint: Color(red: 0.98, green: 0.44, blue: 0.52), binding: bx, haptics: config.hapticsEnabled, onKey: onKey)
+                                CrystalArcButton(label: bx.displayLabel(showActionNames: config.showActionLabels), size: 44, tint: Color(red: 0.98, green: 0.44, blue: 0.52), binding: bx, haptics: config.hapticsEnabled, onKey: onKey)
                                     .offset(x: 44, y: 0)
                             }
                             if let ba {
-                                CrystalArcButton(label: ba.shortLabel, size: 44, tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey)
+                                CrystalArcButton(label: ba.displayLabel(showActionNames: config.showActionLabels), size: 44, tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey)
                                     .offset(x: 0, y: 44)
                             }
                         }
@@ -263,10 +263,10 @@ struct VirtualGamepadView: View {
             }
             Spacer(minLength: 4)
             ZStack {
-                if let by { CrystalArcButton(label: by.shortLabel, size: 40, tint: .white, binding: by, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 0, y: -38) }
-                if let bx { CrystalArcButton(label: bx.shortLabel, size: 40, tint: .white, binding: bx, haptics: config.hapticsEnabled, onKey: onKey).offset(x: -38, y: 0) }
-                if let bb { CrystalArcButton(label: bb.shortLabel, size: 40, tint: .white, binding: bb, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 38, y: 0) }
-                if let ba { CrystalArcButton(label: ba.shortLabel, size: 42, tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 0, y: 38) }
+                if let by { CrystalArcButton(label: by.displayLabel(showActionNames: config.showActionLabels), size: 40, tint: .white, binding: by, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 0, y: -38) }
+                if let bx { CrystalArcButton(label: bx.displayLabel(showActionNames: config.showActionLabels), size: 40, tint: .white, binding: bx, haptics: config.hapticsEnabled, onKey: onKey).offset(x: -38, y: 0) }
+                if let bb { CrystalArcButton(label: bb.displayLabel(showActionNames: config.showActionLabels), size: 40, tint: .white, binding: bb, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 38, y: 0) }
+                if let ba { CrystalArcButton(label: ba.displayLabel(showActionNames: config.showActionLabels), size: 42, tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey).offset(x: 0, y: 38) }
             }
             .frame(width: 120, height: 120)
             Spacer(minLength: 4)
@@ -327,10 +327,10 @@ struct VirtualGamepadView: View {
                         }
                         HStack(alignment: .bottom, spacing: 12) {
                             if let bx {
-                                CrystalArcButton(label: bx.shortLabel, size: 42, tint: .white, binding: bx, haptics: config.hapticsEnabled, onKey: onKey)
+                                CrystalArcButton(label: bx.displayLabel(showActionNames: config.showActionLabels), size: 42, tint: .white, binding: bx, haptics: config.hapticsEnabled, onKey: onKey)
                             }
                             if let ba {
-                                CrystalArcButton(label: ba.shortLabel, size: 58, tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey)
+                                CrystalArcButton(label: ba.displayLabel(showActionNames: config.showActionLabels), size: 58, tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: ba, haptics: config.hapticsEnabled, onKey: onKey)
                             }
                         }
                     }
@@ -414,7 +414,7 @@ struct VirtualGamepadView: View {
                         ZStack(alignment: .bottomTrailing) {
                             if let bStart {
                                 CrystalArcButton(
-                                    label: bStart.shortLabel,
+                                    label: bStart.displayLabel(showActionNames: config.showActionLabels),
                                     size: 40,
                                     tint: Color(red: 0.65, green: 0.55, blue: 0.98),
                                     binding: bStart,
@@ -425,7 +425,7 @@ struct VirtualGamepadView: View {
                             }
                             if let by {
                                 CrystalArcButton(
-                                    label: by.shortLabel,
+                                    label: by.displayLabel(showActionNames: config.showActionLabels),
                                     size: 42,
                                     tint: Color(red: 0.96, green: 0.62, blue: 0.04),
                                     binding: by,
@@ -436,7 +436,7 @@ struct VirtualGamepadView: View {
                             }
                             if let bx {
                                 CrystalArcButton(
-                                    label: bx.shortLabel,
+                                    label: bx.displayLabel(showActionNames: config.showActionLabels),
                                     size: 46,
                                     tint: Color(red: 0.98, green: 0.44, blue: 0.52),
                                     binding: bx,
@@ -447,7 +447,7 @@ struct VirtualGamepadView: View {
                             }
                             if let ba {
                                 CrystalArcButton(
-                                    label: ba.shortLabel,
+                                    label: ba.displayLabel(showActionNames: config.showActionLabels),
                                     size: 56,
                                     tint: Color(red: 0.22, green: 0.74, blue: 0.97),
                                     binding: ba,
@@ -456,7 +456,7 @@ struct VirtualGamepadView: View {
                                 )
                             } else if let bb {
                                 CrystalArcButton(
-                                    label: bb.shortLabel,
+                                    label: bb.displayLabel(showActionNames: config.showActionLabels),
                                     size: 56,
                                     tint: Color(red: 0.22, green: 0.74, blue: 0.97),
                                     binding: bb,
@@ -466,7 +466,7 @@ struct VirtualGamepadView: View {
                             }
                             if let bSelect {
                                 CrystalMicroPill(
-                                    label: bSelect.shortLabel,
+                                    label: bSelect.displayLabel(showActionNames: config.showActionLabels),
                                     keyCode: bSelect.keyCode,
                                     key: bSelect.key,
                                     code: bSelect.code,

@@ -38,6 +38,10 @@ final class AppStore: ObservableObject {
         documentsDirectory.appendingPathComponent("Covers", isDirectory: true)
     }
 
+    var backupsDirectory: URL {
+        documentsDirectory.appendingPathComponent("Backups", isDirectory: true)
+    }
+
     init() {
         ensureDirectories()
         loadState()
@@ -49,6 +53,7 @@ final class AppStore: ObservableObject {
         try? fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
         try? fm.createDirectory(at: savesDirectory, withIntermediateDirectories: true)
         try? fm.createDirectory(at: coversDirectory, withIntermediateDirectories: true)
+        try? fm.createDirectory(at: backupsDirectory, withIntermediateDirectories: true)
     }
 
     func gameRootURL(for game: GameEntry) -> URL {
@@ -222,10 +227,42 @@ final class AppStore: ObservableObject {
                 games[idx].totalPlaytimeSeconds += elapsed
                 saveGames()
             }
+            if controlConfig.autoBackupSaves {
+                autoBackupSaves(for: active)
+            }
         }
         sessionStartDate = nil
         activeGame = nil
         AppDelegate.applyOrientation(.auto)
+    }
+
+    private func autoBackupSaves(for game: GameEntry) {
+        let fm = FileManager.default
+        let saveDir = saveRootURL(for: game)
+        guard let files = try? fm.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil),
+              !files.isEmpty else { return }
+        let gameBackupDir = backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
+        try? fm.createDirectory(at: gameBackupDir, withIntermediateDirectories: true)
+        let df = DateFormatter()
+        df.dateFormat = "yyyyMMdd-HHmmss"
+        let zipURL = gameBackupDir.appendingPathComponent("backup-\(df.string(from: Date())).zip")
+        if let tempZip = try? GameImporter.exportSavesZip(for: game, saveDir: saveDir) {
+            try? fm.removeItem(at: zipURL)
+            try? fm.copyItem(at: tempZip, to: zipURL)
+            try? fm.removeItem(at: tempZip)
+        }
+        // Keep only the 5 newest backups per game
+        if let existing = try? fm.contentsOfDirectory(at: gameBackupDir, includingPropertiesForKeys: [.creationDateKey]),
+           existing.count > 5 {
+            let sorted = existing.sorted {
+                let d0 = (try? $0.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+                let d1 = (try? $1.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+                return d0 < d1
+            }
+            for old in sorted.prefix(existing.count - 5) {
+                try? fm.removeItem(at: old)
+            }
+        }
     }
 
     func scanGamesFolder() {

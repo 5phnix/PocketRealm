@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 struct GameDetailsSheet: View {
     @EnvironmentObject private var store: AppStore
@@ -7,6 +8,9 @@ struct GameDetailsSheet: View {
     let game: GameEntry
 
     @State private var showGallery = false
+    @State private var showRenameAlert = false
+    @State private var draftTitle = ""
+    @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var smoothScaling = true
     @State private var frameSkip = false
     @State private var fixedFramerate = 60
@@ -22,18 +26,26 @@ struct GameDetailsSheet: View {
                     // Header Card
                     HStack(spacing: 14) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(
-                                    LinearGradient(
-                                        colors: liveGame.gradientColors.isEmpty ? [.indigo, .purple] : liveGame.gradientColors,
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
+                            if let cover = store.coverImage(for: liveGame) {
+                                Image(uiImage: cover)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 72, height: 72)
+                                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                            } else {
+                                RoundedRectangle(cornerRadius: 16)
+                                    .fill(
+                                        LinearGradient(
+                                            colors: liveGame.gradientColors.isEmpty ? [.indigo, .purple] : liveGame.gradientColors,
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
                                     )
-                                )
-                                .frame(width: 72, height: 72)
-                            Image(systemName: liveGame.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
-                                .font(.title2)
-                                .foregroundStyle(.white)
+                                    .frame(width: 72, height: 72)
+                                Image(systemName: liveGame.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(.white)
+                            }
                         }
 
                         VStack(alignment: .leading, spacing: 5) {
@@ -96,6 +108,33 @@ struct GameDetailsSheet: View {
                         .buttonStyle(TactilePressStyle(scale: 0.95))
                     }
 
+                    // Rename & Custom Cover Art Row
+                    HStack(spacing: 10) {
+                        PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                            Label("Change Cover", systemImage: "photo.badge.plus")
+                                .font(.caption.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
+                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                        }
+
+                        Button {
+                            draftTitle = liveGame.title
+                            showRenameAlert = true
+                        } label: {
+                            Label("Rename", systemImage: "pencil")
+                                .font(.caption.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
+                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                        }
+                        .buttonStyle(TactilePressStyle(scale: 0.95))
+                    }
+
                     // Per-game mkxp.json Quick Settings (RPG Maker XP / VX / VX Ace)
                     if liveGame.engine == .rpgMakerXP {
                         VStack(alignment: .leading, spacing: 10) {
@@ -141,6 +180,23 @@ struct GameDetailsSheet: View {
             }
             .sheet(isPresented: $showGallery) {
                 ScreenshotGalleryView(game: liveGame)
+            }
+            .alert("Rename Game", isPresented: $showRenameAlert) {
+                TextField("Game Title", text: $draftTitle)
+                Button("Save") {
+                    store.renameGame(liveGame, to: draftTitle)
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .onChange(of: selectedPhotoItem) { newItem in
+                guard let newItem else { return }
+                Task {
+                    if let data = try? await newItem.loadTransferable(type: Data.self) {
+                        await MainActor.run {
+                            store.setCustomCover(data, for: liveGame)
+                        }
+                    }
+                }
             }
             .onAppear {
                 if liveGame.engine == .rpgMakerXP {

@@ -138,6 +138,8 @@ struct SettingsView: View {
                         .tint(store.themeConfig.accent.startColor)
                     Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
                         .tint(store.themeConfig.accent.startColor)
+                    Toggle("Auto-Backup Saves on Exit", isOn: $store.controlConfig.autoBackupSaves)
+                        .tint(store.themeConfig.accent.startColor)
                 }
 
                 // About Section
@@ -154,7 +156,7 @@ struct SettingsView: View {
                     Button {
                         showAboutSheet = true
                     } label: {
-                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v2.5.0")
+                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v2.6.0")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 

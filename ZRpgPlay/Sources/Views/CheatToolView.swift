@@ -4,6 +4,8 @@ struct SavedCheat: Codable, Identifiable, Equatable {
     var id: UUID = UUID()
     var name: String
     var script: String
+    var gameId: UUID? = nil
+    var gameTitle: String? = nil
 }
 
 struct CheatCatalogItem: Codable, Identifiable {
@@ -29,6 +31,8 @@ enum ItemCategory: String, CaseIterable, Identifiable {
 
 struct CheatToolView: View {
     @ObservedObject var webController: GameWebController
+    var gameId: UUID? = nil
+    var gameTitle: String? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var noClipEnabled = false
@@ -43,6 +47,7 @@ struct CheatToolView: View {
     @State private var customNameInput: String = ""
     @State private var savedCheats: [SavedCheat] = []
     @State private var savedSearch: String = ""
+    @State private var showAllGameCheats: Bool = false
 
     // Visual Item / Weapon / Armor Giver state
     @State private var selectedCategory: ItemCategory = .items
@@ -53,9 +58,12 @@ struct CheatToolView: View {
     private let savedCheatsKey = "zrpg.savedCheats.v1"
 
     private var filteredSavedCheats: [SavedCheat] {
+        let scoped = (showAllGameCheats || gameId == nil)
+            ? savedCheats
+            : savedCheats.filter { $0.gameId == nil || $0.gameId == gameId }
         let q = savedSearch.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty else { return savedCheats }
-        return savedCheats.filter {
+        guard !q.isEmpty else { return scoped }
+        return scoped.filter {
             $0.name.localizedCaseInsensitiveContains(q) || $0.script.localizedCaseInsensitiveContains(q)
         }
     }
@@ -81,6 +89,13 @@ struct CheatToolView: View {
                     // Saved Favorite Cheats
                     if !savedCheats.isEmpty {
                         card(title: "Saved Favorite Cheats") {
+                            if gameId != nil {
+                                Picker("Scope", selection: $showAllGameCheats) {
+                                    Text("This Game").tag(false)
+                                    Text("All Games").tag(true)
+                                }
+                                .pickerStyle(.segmented)
+                            }
                             if savedCheats.count > 2 {
                                 TextField("Search favorite cheats…", text: $savedSearch)
                                     .font(.caption)
@@ -389,7 +404,7 @@ struct CheatToolView: View {
                                 let cmd = customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
                                 guard !cmd.isEmpty else { return }
                                 let title = customNameInput.trimmingCharacters(in: .whitespacesAndNewlines)
-                                savedCheats.append(SavedCheat(name: title.isEmpty ? "Custom Cheat" : title, script: cmd))
+                                savedCheats.append(SavedCheat(name: title.isEmpty ? "Custom Cheat" : title, script: cmd, gameId: gameId, gameTitle: gameTitle))
                                 persistSavedCheats()
                                 customNameInput = ""
                                 statusMessage = "Saved to Favorites!"

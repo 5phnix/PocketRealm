@@ -2,6 +2,14 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v2.6.0 (2026-12-21)
+- **Quick Save & Quick Load (Pause Menu)**: One-tap **Quick Save** & **Quick Load** (Slot 1) for RPG Maker MV / MZ web games with toast feedback.
+- **Auto-Backup Saves on Exit**: Automatically writes timestamped `.zip` backups into `Documents/PocketRealm/Backups/<game>/` (keeps newest 5 per game); toggleable in **Settings → General**.
+- **Custom Cover Picker & Game Renaming**: Pick any photo from Photos via `PhotosPicker` or rename any game right inside `GameDetailsSheet`.
+- **Action Button Labels (`OK / ESC / RUN / SKIP`)**: Added `showActionLabels` toggle in the Pause Menu and wired `displayLabel(showActionNames:)` across all controller layouts.
+- **True CRT Scanlines & Retro Pixel Scaling**: Upgraded `ScreenFilter` with real horizontal CRT scanlines (`Canvas`) and injected CSS `image-rendering: pixelated` / `contrast` / `saturate` into `WKWebView`.
+- **Per-Game Favorite Cheats**: Scoped saved JS cheats by `gameId` with a **`This Game` / `All Games`** switcher (backward-compatible with existing global favorites).
+
 ## v2.5.1 (2026-12-21)
 - **Fixed Default RPG Maker Key Mapping**: Corrected `rpgMakerPreset` so **A = `ENTER`**, **B = `ESCAPE`**, **X = `SHIFT`**, **Y = `CTRL`**, **L1 = `PAGE_UP`**, **R1 = `PAGE_DOWN`**, **START = `SPACE`**, **SELECT = `F5`** (previously `A` was `CTRL` and `B` was `SHIFT`, which didn't work in menus or dialogue).
 - **Automatic Per-Game Key Mapping Detection (`KeyMappingDetector.swift`)**:

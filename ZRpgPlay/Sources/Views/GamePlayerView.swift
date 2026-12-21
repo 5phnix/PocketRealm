@@ -217,12 +217,20 @@ struct GamePlayerView: View {
                     }
                 }
 
-                // Optional Screen Filter tint/scanline overlay (zero performance hit)
+                // Optional Screen Filter tint + true CRT horizontal scanlines overlay
                 if activeConfig.screenFilter == .warmCRT {
-                    Rectangle()
-                        .fill(Color.orange.opacity(0.06))
-                        .ignoresSafeArea()
-                        .allowsHitTesting(false)
+                    ZStack {
+                        Color.orange.opacity(0.05)
+                        Canvas { context, size in
+                            var y: CGFloat = 0
+                            while y < size.height {
+                                context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.18)))
+                                y += 3
+                            }
+                        }
+                    }
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
                 } else if activeConfig.screenFilter == .crisp {
                     Rectangle()
                         .strokeBorder(Color.white.opacity(0.04), lineWidth: 1)
@@ -551,7 +559,7 @@ struct GamePlayerView: View {
             )
         }
         .sheet(isPresented: $showCheatsSheet) {
-            CheatToolView(webController: webController)
+            CheatToolView(webController: webController, gameId: game.id, gameTitle: game.title)
         }
         .sheet(isPresented: $showGallerySheet) {
             ScreenshotGalleryView(game: game)
@@ -817,6 +825,8 @@ struct GamePlayerView: View {
                         .font(.subheadline).foregroundStyle(.white)
                     Toggle("Auto-Detect Game Keys", isOn: configBinding.autoDetectMappings)
                         .font(.subheadline).foregroundStyle(.white)
+                    Toggle("Action Labels (OK / RUN / SKIP)", isOn: configBinding.showActionLabels)
+                        .font(.subheadline).foregroundStyle(.white)
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Screen Filter")
                             .font(.caption.weight(.semibold))
@@ -827,6 +837,52 @@ struct GamePlayerView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                        .onChange(of: configBinding.wrappedValue.screenFilter) { newFilter in
+                            webController.applyScreenFilter(newFilter)
+                        }
+                    }
+
+                    // Quick Save / Quick Load for RPG Maker MV / MZ web games
+                    if !game.engine.isNativeEngine {
+                        HStack(spacing: 10) {
+                            Button {
+                                showPauseMenu = false
+                                webController.quickSave { msg in
+                                    withAnimation { autoMapToast = msg }
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                        withAnimation { autoMapToast = nil }
+                                    }
+                                }
+                            } label: {
+                                Label("Quick Save", systemImage: "square.and.arrow.down.fill")
+                                    .font(.caption.weight(.semibold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 10)
+                                    .background(Color.green.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.55), lineWidth: 0.8))
+                                    .foregroundStyle(.white)
+                            }
+                            .buttonStyle(TactilePressStyle(scale: 0.95))
+
+                            Button {
+                                showPauseMenu = false
+                                webController.quickLoad { msg in
+                                    withAnimation { autoMapToast = msg }
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                        withAnimation { autoMapToast = nil }
+                                    }
+                                }
+                            } label: {
+                                Label("Quick Load", systemImage: "arrow.counterclockwise.circle.fill")
+                                    .font(.caption.weight(.semibold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 10)
+                                    .background(Color.blue.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.blue.opacity(0.55), lineWidth: 0.8))
+                                    .foregroundStyle(.white)
+                            }
+                            .buttonStyle(TactilePressStyle(scale: 0.95))
+                        }
                     }
                     Button {
                         showGallerySheet = true

@@ -12,12 +12,16 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
         case "ENTER": return "OK"
         case "ESCAPE": return "ESC"
         case "SPACE": return "SP"
-        case "SHIFT_LEFT": return "SHF"
-        case "CTRL_LEFT": return "CTL"
+        case "SHIFT_LEFT": return "RUN"
+        case "CTRL_LEFT": return "SKIP"
         case "PAGE_UP": return "PGU"
         case "PAGE_DOWN": return "PGD"
         default: return label.count > 4 ? String(label.prefix(3)) : label
         }
+    }
+
+    func displayLabel(showActionNames: Bool) -> String {
+        showActionNames ? shortLabel : (label.count > 5 ? String(label.prefix(3)) : label)
     }
 
     static let enter = KeyBinding(label: "ENTER", keyCode: 13, key: "Enter", code: "Enter")
