@@ -15,11 +15,11 @@
       "category": "games",
       "versions": [
         {
-          "version": "2.8.0",
-          "date": "2026-12-21",
-          "localizedDescription": "Latest verified build with Assign Skin, Collections, Badges & mGBA libretro linking.",
-          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v2.8.0/ZRpgPlay-unsigned.ipa",
-          "size": 20244911
+          "version": "3.0.0",
+          "date": "2026-12-22",
+          "localizedDescription": "PS1 Edition with no-JIT PCSX-ReARMed linked alongside mkxp-z and Ren'Py 8.",
+          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v3.0.0/ZRpgPlay-unsigned.ipa",
+          "size": 20600000
         }
       ],
       "appPermissions": {

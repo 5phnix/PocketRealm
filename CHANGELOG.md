@@ -2,6 +2,16 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v3.0.0 (2026-12-22)
+- **PlayStation 1 (PSX) Engine Live (`PCSX-ReARMed`, no-JIT `arm64-apple-ios`)**:
+  - Cross-compiled `libpcsx_rearmed_ios.a` (1.8 MB, `HAVE_DYNAREC=0`, `DRC_DISABLE`, `GPU_NEON`, `libchdr` for `.chd`, `LzmaDecOpt.S`, `zstd`) — runs on standard sideloaded iPhones with zero JIT required.
+  - Statically linked into the device IPA via `-force_load libpcsx_rearmed_ios.a` (`ZRPG_HAS_LIBRETRO=1`) alongside **`mkxp-z`** and **`Ren'Py 8`**.
+  - Added `extern "C"` C ABI bindings, `CGImage` → `CALayer` nearest-neighbor video rendering, `AVAudioEngine` stereo PCM audio playback, and **`Launch Game (PS1)`**.
+- **Final Fantasy VII & Multi-Disc Ready**:
+  - Dedicated **`.psx`** engine category (`Dual Pill Pro` default skin) supporting `.chd`, `.pbp`, `.m3u` multi-disc playlists, `.cue`, `.bin`, and `.iso`.
+  - Auto-created **`Files → On My iPhone → PocketRealm → BIOS/`** folder for optional `scph5501.bin` / `scph1001.bin`.
+  - Added **`L2` / `R2`** shoulder button slots to `GamepadSlot` and the PS1 button profile.
+
 ## v2.8.0 (2026-12-21)
 - **Settings UI Polish & `Assign Skin` Screen**:
   - Updated **Adventurer Card** with gold vertical stat bars & unlockable **Milestones & Badges** (*First Quest*, *Collector 5+*, *Multi-Engine*, *Curator*, *1h+ Played*).

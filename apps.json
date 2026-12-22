@@ -15,11 +15,11 @@
       "category": "games",
       "versions": [
         {
-          "version": "2.8.0",
-          "date": "2026-12-21",
-          "localizedDescription": "New Settings UI with icon logos & Assign Skin screen, Custom Game Collections, Adventurer Card badges, Discord welcome pop-up, live Ko-fi support link, per-game speed/mute memory, direct Retro ROM import, shareable .json mapping profiles, and mGBA libretro linking.",
-          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v2.8.0/ZRpgPlay-unsigned.ipa",
-          "size": 20244911
+          "version": "3.0.0",
+          "date": "2026-12-22",
+          "localizedDescription": "PlayStation 1 (PSX) Edition! Adds no-JIT PCSX-ReARMed linked directly into the IPA alongside mkxp-z (XP/VX/VXA) and Ren'Py 8, .pbp/.m3u multi-disc support, L2/R2 slots, BIOS folder, plus everything from v2.8.0.",
+          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v3.0.0/ZRpgPlay-unsigned.ipa",
+          "size": 20600000
         }
       ],
       "appPermissions": {
@@ -32,13 +32,13 @@
   ],
   "news": [
     {
-      "title": "PocketRealm v2.8.0 Released!",
-      "identifier": "pocketrealm-v2.8.0",
-      "caption": "Assign Skin screen, Settings polish, Custom Collections, Adventurer badges & Discord pop-up.",
-      "date": "2026-12-21",
-      "tintColor": "06B6D4",
+      "title": "PocketRealm v3.0.0 — PS1 Edition!",
+      "identifier": "pocketrealm-v3.0.0",
+      "caption": "PlayStation 1 (PCSX-ReARMed, no-JIT), .pbp/.m3u multi-disc, L2/R2 & BIOS folder are now live!",
+      "date": "2026-12-22",
+      "tintColor": "3B82F6",
       "notify": true,
-      "url": "https://github.com/5phnix/PocketRealm/releases/tag/v2.8.0"
+      "url": "https://github.com/5phnix/PocketRealm/releases/tag/v3.0.0"
     }
   ]
 }
