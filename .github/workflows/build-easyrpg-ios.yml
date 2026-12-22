@@ -82,6 +82,7 @@ jobs:
             -DSDL2_LIBRARY="$DEPS/lib/libSDL2.a" \
             -DSDL2_SDLMAIN_LIBRARY="$DEPS/lib/libSDL2.a" \
             -DSDL2_NO_SDLMAIN=ON \
+            -DCOCOA_LIBRARY="-framework UIKit" \
             -DPIXMAN_INCLUDE_DIR="$DEPS/include/pixman-1" \
             -DPIXMAN_LIBRARY="$DEPS/lib/libpixman-1.a" \
             -DFREETYPE_INCLUDE_DIRS="$DEPS/include/freetype2" \
