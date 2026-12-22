@@ -16,6 +16,12 @@ struct OpenSourceLicensesView: View {
 
     private let libraries: [OpenSourceLibrary] = [
         .init(name: "mkxp-z", license: "GPLv2+", role: "RPG Maker XP / VX / VX Ace native engine", copyright: "Copyright (C) mkxp-z contributors & Ancurio", url: "https://github.com/mkxp-z/mkxp-z"),
+        .init(name: "PCSX-ReARMed", license: "GPLv2+", role: "PlayStation 1 (PSX) no-JIT libretro core", copyright: "Copyright (C) notaz & libretro contributors", url: "https://github.com/libretro/pcsx_rearmed"),
+        .init(name: "Ren'Py 8", license: "MIT", role: "Visual novel engine runtime", copyright: "Copyright (C) Tom Rothamel", url: "https://www.renpy.org"),
+        .init(name: "CPython 3.13", license: "PSF-2.0", role: "Embedded Python framework (PEP 730 iOS)", copyright: "Copyright (C) Python Software Foundation", url: "https://www.python.org"),
+        .init(name: "pygame_sdl2", license: "LGPLv2.1+ / zlib", role: "Ren'Py SDL2 graphics & input bindings", copyright: "Copyright (C) Tom Rothamel", url: "https://github.com/renpy/pygame_sdl2"),
+        .init(name: "mGBA", license: "MPL-2.0", role: "Game Boy / GBC / GBA emulator core", copyright: "Copyright (C) Jeffrey Pfau", url: "https://mgba.io"),
+        .init(name: "liblcf", license: "MIT", role: "RPG Maker 2000/2003 reader for EasyRPG", copyright: "Copyright (C) EasyRPG authors", url: "https://github.com/EasyRPG/liblcf"),
         .init(name: "Ruby (MRI 3.3)", license: "Ruby / BSD-2-Clause", role: "RGSS scripting runtime for mkxp-z", copyright: "Copyright (C) Yukihiro Matsumoto", url: "https://www.ruby-lang.org"),
         .init(name: "SDL2", license: "zlib", role: "Windowing, input, and event forwarding", copyright: "Copyright (C) Sam Lantinga", url: "https://www.libsdl.org"),
         .init(name: "SDL2_image", license: "zlib", role: "Image decoding for mkxp-z", copyright: "Copyright (C) Sam Lantinga", url: "https://github.com/libsdl-org/SDL_image"),

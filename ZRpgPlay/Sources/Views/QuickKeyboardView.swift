@@ -20,6 +20,10 @@ struct QuickKeyboardBar: View {
             .init(label: "TAB", keyCode: 9, key: "Tab", code: "Tab"),
             .init(label: "Q", keyCode: 81, key: "q", code: "KeyQ"),
             .init(label: "W", keyCode: 87, key: "w", code: "KeyW"),
+            .init(label: "E", keyCode: 69, key: "e", code: "KeyE"),
+            .init(label: "R", keyCode: 82, key: "r", code: "KeyR"),
+            .init(label: "PGU", keyCode: 33, key: "PageUp", code: "PageUp"),
+            .init(label: "PGD", keyCode: 34, key: "PageDown", code: "PageDown"),
             .init(label: "F5", keyCode: 116, key: "F5", code: "F5"),
             .init(label: "F9", keyCode: 120, key: "F9", code: "F9"),
             .init(label: "F12", keyCode: 123, key: "F12", code: "F12")
@@ -27,8 +31,12 @@ struct QuickKeyboardBar: View {
         [
             .init(label: "CTRL", keyCode: 17, key: "Control", code: "ControlLeft"),
             .init(label: "SHIFT", keyCode: 16, key: "Shift", code: "ShiftLeft"),
+            .init(label: "A", keyCode: 65, key: "a", code: "KeyA"),
+            .init(label: "S", keyCode: 83, key: "s", code: "KeyS"),
+            .init(label: "D", keyCode: 68, key: "d", code: "KeyD"),
             .init(label: "Z", keyCode: 90, key: "z", code: "KeyZ"),
             .init(label: "X", keyCode: 88, key: "x", code: "KeyX"),
+            .init(label: "C", keyCode: 67, key: "c", code: "KeyC"),
             .init(label: "SPACE", keyCode: 32, key: " ", code: "Space"),
             .init(label: "ENTER", keyCode: 13, key: "Enter", code: "Enter")
         ]
@@ -69,7 +77,7 @@ struct QuickKeyboardBar: View {
                                     .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                                     .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Color.white.opacity(0.22), lineWidth: 0.7))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(TactilePressStyle(scale: 0.92))
                         }
                     }
                 }

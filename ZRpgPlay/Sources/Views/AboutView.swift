@@ -91,6 +91,23 @@ struct AboutView: View {
                             }
                             .buttonStyle(GlowPressStyle(tint: Color(red: 0.345, green: 0.396, blue: 0.949)))
                         }
+
+                        if let kofiURL = SupportLinks.kofiURL {
+                            Link(destination: kofiURL) {
+                                HStack {
+                                    Image(systemName: "cup.and.saucer.fill")
+                                    Text("Support on Ko-fi")
+                                    Spacer()
+                                    Image(systemName: "arrow.up.right")
+                                }
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(Color(red: 1.0, green: 0.37, blue: 0.36), in: RoundedRectangle(cornerRadius: 12))
+                            }
+                            .buttonStyle(GlowPressStyle(tint: Color(red: 1.0, green: 0.37, blue: 0.36)))
+                        }
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)

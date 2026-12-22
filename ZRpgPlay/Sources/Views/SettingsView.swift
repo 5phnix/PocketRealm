@@ -194,7 +194,7 @@ struct SettingsView: View {
                     Button {
                         showLicensesSheet = true
                     } label: {
-                        settingsRow(icon: "doc.text.fill", iconColor: .teal, title: "Open Source Licenses", subtitle: "18 bundled libraries & notices")
+                        settingsRow(icon: "doc.text.fill", iconColor: .teal, title: "Open Source Licenses", subtitle: "24 bundled libraries & notices")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
