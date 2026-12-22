@@ -21,6 +21,7 @@ struct LibraryView: View {
     @State private var selectedCollection: String? = nil
     @State private var showNewCollectionAlert: Bool = false
     @State private var newCollectionName: String = ""
+    @StateObject private var updateChecker = UpdateChecker.shared
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -47,6 +48,36 @@ struct LibraryView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 18) {
                 topBar
+
+                if let update = updateChecker.availableUpdate, !updateChecker.dismissed {
+                    HStack(spacing: 10) {
+                        Image(systemName: "arrow.down.circle.fill")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.cyan)
+                        Text("PocketRealm v\(update.version) is available!")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                        Spacer()
+                        Link("Update", destination: update.releaseURL)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Color.cyan, in: Capsule())
+                        Button {
+                            withAnimation { updateChecker.dismissed = true }
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(Color.cyan.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.cyan.opacity(0.35), lineWidth: 0.8))
+                }
+
                 searchBar
 
                 if !store.games.isEmpty {
@@ -76,6 +107,10 @@ struct LibraryView: View {
         }
         .refreshable {
             store.scanGamesFolder()
+            updateChecker.checkIfNeeded(force: true)
+        }
+        .onAppear {
+            updateChecker.checkIfNeeded()
         }
         .alert("Library Scan", isPresented: Binding(
             get: { store.scanMessage != nil },
@@ -261,32 +296,33 @@ struct LibraryView: View {
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 ZStack(alignment: .topLeading) {
-                    Group {
-                        if let cover = store.coverImage(for: game) {
-                            Image(uiImage: cover)
-                                .resizable()
-                                .scaledToFill()
-                        } else {
-                            LinearGradient(
-                                colors: game.gradientColors,
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                            .overlay(
-                                Image(systemName: "gamecontroller.fill")
-                                    .font(.system(size: 22))
-                                    .foregroundStyle(.white.opacity(0.35))
-                            )
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(Color.black.opacity(0.25))
+                        .aspectRatio(1.0, contentMode: .fit)
+                        .frame(maxWidth: .infinity)
+                        .overlay {
+                            if let cover = store.coverImage(for: game) {
+                                Image(uiImage: cover)
+                                    .resizable()
+                                    .scaledToFill()
+                            } else {
+                                LinearGradient(
+                                    colors: game.gradientColors,
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                                .overlay(
+                                    Image(systemName: "gamecontroller.fill")
+                                        .font(.system(size: 22))
+                                        .foregroundStyle(.white.opacity(0.35))
+                                )
+                            }
                         }
-                    }
-                    .aspectRatio(1.0, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
-                    .clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: radius, style: .continuous)
-                            .stroke(Color.white.opacity(0.14), lineWidth: 0.7)
-                    )
+                        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                                .stroke(Color.white.opacity(0.14), lineWidth: 0.7)
+                        )
 
                     if !store.themeConfig.hideEngineBadge {
                         Text(game.engine.rawValue)

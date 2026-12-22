@@ -31,37 +31,42 @@ struct ImportView: View {
     )
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 18) {
-                // Header
-                HStack {
-                    Button {
-                        pickerMode = .game
-                        showPicker = true
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 38, height: 38)
-                            .background(Color(red: 0.13, green: 0.13, blue: 0.16), in: Circle())
-                            .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.8))
-                    }
-                    Spacer()
-                    Text("Import")
-                        .font(.system(size: 18, weight: .bold))
+        VStack(spacing: 0) {
+            // Pinned header safely below Dynamic Island / notch
+            HStack {
+                Button {
+                    pickerMode = .game
+                    showPicker = true
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
-                    Spacer()
-                    Button {
-                        store.scanGamesFolder()
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 38, height: 38)
-                            .background(Color(red: 0.13, green: 0.13, blue: 0.16), in: Circle())
-                            .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.8))
-                    }
+                        .frame(width: 38, height: 38)
+                        .background(Color(red: 0.13, green: 0.13, blue: 0.16), in: Circle())
+                        .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.8))
                 }
+                Spacer()
+                Text("Import")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(.white)
+                Spacer()
+                Button {
+                    store.scanGamesFolder()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 38, height: 38)
+                        .background(Color(red: 0.13, green: 0.13, blue: 0.16), in: Circle())
+                        .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.8))
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 10)
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 18) {
 
                 // Hero greeting icon
                 VStack(spacing: 10) {
@@ -257,8 +262,9 @@ struct ImportView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .padding(.top, 6)
             .padding(.bottom, 110)
+        }
         }
         .fileImporter(
             isPresented: $showPicker,

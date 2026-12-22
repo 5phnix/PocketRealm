@@ -25,12 +25,17 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Settings")
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .foregroundStyle(AppColors.primaryText(colorScheme))
-                    .frame(maxWidth: .infinity, alignment: .center)
+        VStack(spacing: 0) {
+            // Pinned Settings header safely below Dynamic Island / notch
+            Text("Settings")
+                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .foregroundStyle(AppColors.primaryText(colorScheme))
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, 10)
+                .padding(.bottom, 10)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 20) {
 
                 // Adventurer Card (Manic EMU style with gold left bars)
                 VStack(alignment: .leading, spacing: 10) {
@@ -258,8 +263,9 @@ struct SettingsView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .padding(.top, 6)
             .padding(.bottom, 110)
+        }
         }
         .sheet(isPresented: $showAboutSheet) {
             AboutView()
