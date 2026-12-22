@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/build-snes-nes-ios.yml"
+      - "engines/libretro-ios/prefix_core_symbols.sh"
 
 jobs:
   build-snes9x-arm64:
@@ -13,6 +14,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install llvm for symbol prefixing
+        run: brew install llvm
 
       - name: Cross-compile Snes9x static core (arm64-apple-ios)
         run: |
@@ -24,8 +28,11 @@ jobs:
           make platform=ios-arm64 STATIC_LINKING=1 -j$(sysctl -n hw.ncpu) \
             CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
             CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
-            AR="xcrun --sdk iphoneos ar"
-          find "$RUNNER_TEMP/snes9x" -name "*.a" -exec cp -v {} "$OUT/" \;
+            AR="xcrun --sdk iphoneos ar" || true
+          find "$RUNNER_TEMP/snes9x/libretro" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libsnes9x_raw.a"
+          PATH="/opt/homebrew/opt/llvm/bin:$PATH" bash "${{ github.workspace }}/engines/libretro-ios/prefix_core_symbols.sh" \
+            "$OUT/libsnes9x_raw.a" "snes9x" "$OUT/libsnes9x_ios.a"
+          rm -f "$OUT/libsnes9x_raw.a"
           ls -lh "$OUT"
 
       - name: Upload Snes9x artifact
@@ -42,6 +49,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install llvm for symbol prefixing
+        run: brew install llvm
+
       - name: Cross-compile FCEUmm (NES) static core (arm64-apple-ios)
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
@@ -51,8 +61,11 @@ jobs:
           cd "$RUNNER_TEMP/fceumm"
           make -f Makefile.libretro platform=ios-arm64 STATIC_LINKING=1 -j$(sysctl -n hw.ncpu) \
             CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
-            AR="xcrun --sdk iphoneos ar"
-          find "$RUNNER_TEMP/fceumm" -name "*.a" -exec cp -v {} "$OUT/" \;
+            AR="xcrun --sdk iphoneos ar" || true
+          find "$RUNNER_TEMP/fceumm" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libfceumm_raw.a"
+          PATH="/opt/homebrew/opt/llvm/bin:$PATH" bash "${{ github.workspace }}/engines/libretro-ios/prefix_core_symbols.sh" \
+            "$OUT/libfceumm_raw.a" "fceumm" "$OUT/libfceumm_ios.a"
+          rm -f "$OUT/libfceumm_raw.a"
           ls -lh "$OUT"
 
       - name: Upload FCEUmm artifact

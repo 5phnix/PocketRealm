@@ -81,9 +81,78 @@ extern bool retro_load_game(const struct retro_game_info *game);
 extern void retro_unload_game(void);
 extern void retro_get_system_av_info(struct retro_system_av_info *info);
 extern void retro_run(void);
+#if defined(ZRPG_HAS_SNES9X) && ZRPG_HAS_SNES9X
+extern void snes9x_retro_set_environment(retro_environment_t);
+extern void snes9x_retro_set_video_refresh(retro_video_refresh_t);
+extern void snes9x_retro_set_audio_sample(retro_audio_sample_t);
+extern void snes9x_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void snes9x_retro_set_input_poll(retro_input_poll_t);
+extern void snes9x_retro_set_input_state(retro_input_state_t);
+extern void snes9x_retro_init(void);
+extern void snes9x_retro_deinit(void);
+extern bool snes9x_retro_load_game(const struct retro_game_info *game);
+extern void snes9x_retro_unload_game(void);
+extern void snes9x_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void snes9x_retro_run(void);
+#endif
+#if defined(ZRPG_HAS_FCEUMM) && ZRPG_HAS_FCEUMM
+extern void fceumm_retro_set_environment(retro_environment_t);
+extern void fceumm_retro_set_video_refresh(retro_video_refresh_t);
+extern void fceumm_retro_set_audio_sample(retro_audio_sample_t);
+extern void fceumm_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void fceumm_retro_set_input_poll(retro_input_poll_t);
+extern void fceumm_retro_set_input_state(retro_input_state_t);
+extern void fceumm_retro_init(void);
+extern void fceumm_retro_deinit(void);
+extern bool fceumm_retro_load_game(const struct retro_game_info *game);
+extern void fceumm_retro_unload_game(void);
+extern void fceumm_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void fceumm_retro_run(void);
+#endif
 #ifdef __cplusplus
 }
 #endif
+
+static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
+    NSString *hint = coreHint ? [NSString stringWithUTF8String:coreHint].lowercaseString : @"";
+    NSString *ext = romPath ? [NSString stringWithUTF8String:romPath].pathExtension.lowercaseString : @"";
+#if defined(ZRPG_HAS_SNES9X) && ZRPG_HAS_SNES9X
+    if ([hint isEqualToString:@"snes9x"] || [ext isEqualToString:@"sfc"] || [ext isEqualToString:@"smc"]) {
+        return (LibretroCoreAPI){
+            "snes9x", "Snes9x (SNES)",
+            snes9x_retro_set_environment, snes9x_retro_set_video_refresh,
+            snes9x_retro_set_audio_sample, snes9x_retro_set_audio_sample_batch,
+            snes9x_retro_set_input_poll, snes9x_retro_set_input_state,
+            snes9x_retro_init, snes9x_retro_deinit,
+            (bool (*)(const void *))snes9x_retro_load_game, snes9x_retro_unload_game,
+            (void (*)(void *))snes9x_retro_get_system_av_info, snes9x_retro_run
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_FCEUMM) && ZRPG_HAS_FCEUMM
+    if ([hint isEqualToString:@"fceumm"] || [ext isEqualToString:@"nes"]) {
+        return (LibretroCoreAPI){
+            "fceumm", "FCEUmm (NES)",
+            fceumm_retro_set_environment, fceumm_retro_set_video_refresh,
+            fceumm_retro_set_audio_sample, fceumm_retro_set_audio_sample_batch,
+            fceumm_retro_set_input_poll, fceumm_retro_set_input_state,
+            fceumm_retro_init, fceumm_retro_deinit,
+            (bool (*)(const void *))fceumm_retro_load_game, fceumm_retro_unload_game,
+            (void (*)(void *))fceumm_retro_get_system_av_info, fceumm_retro_run
+        };
+    }
+#endif
+    (void)hint; (void)ext;
+    return (LibretroCoreAPI){
+        "pcsx_rearmed", "PCSX-ReARMed (PS1)",
+        retro_set_environment, retro_set_video_refresh,
+        retro_set_audio_sample, retro_set_audio_sample_batch,
+        retro_set_input_poll, retro_set_input_state,
+        retro_init, retro_deinit,
+        (bool (*)(const void *))retro_load_game, retro_unload_game,
+        (void (*)(void *))retro_get_system_av_info, retro_run
+    };
+}
 
 static bool g_libretro_running = false;
 static int16_t g_joypad_state[16] = {0};
@@ -294,39 +363,42 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
           saveFolderPath ? saveFolderPath : "(default)");
 
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    LibretroCoreAPI core = select_core(coreHint, romPath);
+    NSLog(@"[PocketRealm / libretro] Using core: %s", core.displayName);
+
     g_save_dir = saveFolderPath ? [NSString stringWithUTF8String:saveFolderPath] : NSTemporaryDirectory();
-    retro_set_environment(lr_environment);
-    retro_set_video_refresh(lr_video_refresh);
-    retro_set_audio_sample(lr_audio_sample);
-    retro_set_audio_sample_batch(lr_audio_batch);
-    retro_set_input_poll(lr_input_poll);
-    retro_set_input_state(lr_input_state);
-    retro_init();
+    core.set_environment(lr_environment);
+    core.set_video_refresh(lr_video_refresh);
+    core.set_audio_sample(lr_audio_sample);
+    core.set_audio_sample_batch(lr_audio_batch);
+    core.set_input_poll(lr_input_poll);
+    core.set_input_state(lr_input_state);
+    core.init();
 
     struct retro_game_info info;
     memset(&info, 0, sizeof(info));
     info.path = romPath;
-    if (!retro_load_game(&info)) {
-        NSLog(@"[PocketRealm / libretro] retro_load_game failed for %s", romPath);
-        retro_deinit();
+    if (!core.load_game(&info)) {
+        NSLog(@"[PocketRealm / libretro] load_game failed for %s", romPath);
+        core.deinit();
         return -2;
     }
 
     struct retro_system_av_info av;
     memset(&av, 0, sizeof(av));
-    retro_get_system_av_info(&av);
+    core.get_system_av_info(&av);
     lr_setup_audio(av.timing.sample_rate);
     double targetUs = (av.timing.fps > 10.0) ? (1000000.0 / av.timing.fps) : 16666.0;
 
     g_libretro_running = true;
     while (g_libretro_running) {
-        retro_run();
+        core.run();
         usleep((useconds_t)targetUs);
     }
 
     lr_teardown_audio();
-    retro_unload_game();
-    retro_deinit();
+    core.unload_game();
+    core.deinit();
     if (g_rgba_scratch) {
         free(g_rgba_scratch);
         g_rgba_scratch = NULL;

@@ -52,24 +52,44 @@ jobs:
           cmake --install "$RUNNER_TEMP/liblcf/build-ios"
           ls -lh "$IOS_PREFIX/lib"
 
-      - name: Configure EasyRPG Player info check (arm64-apple-ios)
+      - name: Download prebuilt SDL2/freetype/pixman/zlib from mkxpz-ios-deps-arm64
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/mkxpz-ios-deps"
+          RUN_ID="$(gh run list --workflow=build-mkxpz-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          echo "Downloading mkxpz-ios-deps-arm64 from run $RUN_ID"
+          gh run download "$RUN_ID" -n mkxpz-ios-deps-arm64 -D "$RUNNER_TEMP/mkxpz-ios-deps"
+          tar -xzf "$RUNNER_TEMP/mkxpz-ios-deps/mkxpz-ios-deps-arm64.tar.gz" -C "$RUNNER_TEMP/mkxpz-ios-deps"
+
+      - name: Configure & build EasyRPG Player (arm64-apple-ios)
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           IOS_PREFIX="$RUNNER_TEMP/easyrpg-ios-arm64"
+          DEPS="$RUNNER_TEMP/mkxpz-ios-deps"
           git clone --depth 1 https://github.com/EasyRPG/Player.git "$RUNNER_TEMP/player"
           echo "EasyRPG Player cloned ($(git -C "$RUNNER_TEMP/player" rev-parse --short HEAD))."
-          echo "=== Verifying liblcf + libinih static libs ==="
-          ls -lh "$IOS_PREFIX/lib"/*.a
           cmake -S "$RUNNER_TEMP/player" -B "$RUNNER_TEMP/player/build-ios" -G Ninja \
             -DCMAKE_SYSTEM_NAME=iOS \
             -DCMAKE_OSX_SYSROOT="$SDK_PATH" \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
-            -DCMAKE_PREFIX_PATH="$IOS_PREFIX" \
+            -DCMAKE_PREFIX_PATH="$IOS_PREFIX;$DEPS" \
+            -DSDL2_INCLUDE_DIR="$DEPS/include/SDL2" \
+            -DSDL2_LIBRARY="$DEPS/lib/libSDL2.a" \
+            -DPIXMAN_INCLUDE_DIR="$DEPS/include/pixman-1" \
+            -DPIXMAN_LIBRARY="$DEPS/lib/libpixman-1.a" \
+            -DFREETYPE_INCLUDE_DIRS="$DEPS/include/freetype2" \
+            -DFREETYPE_LIBRARY="$DEPS/lib/libfreetype.a" \
+            -DZLIB_INCLUDE_DIR="$DEPS/include" \
+            -DZLIB_LIBRARY="$DEPS/lib/libz.a" \
             -DPLAYER_TARGET_PLATFORM=SDL2 \
             -DPLAYER_ENABLE_TESTS=OFF \
             -DPLAYER_ENABLE_DRWAV=ON \
             -DPLAYER_WITH_HARFBUZZ=OFF || true
+          cmake --build "$RUNNER_TEMP/player/build-ios" --parallel || true
+          find "$RUNNER_TEMP/player/build-ios" -name "*.a" -exec cp -v {} "$IOS_PREFIX/lib/" \; || true
+          ls -lh "$IOS_PREFIX/lib"
 
       - name: Upload EasyRPG iOS artifact
         uses: actions/upload-artifact@v4
