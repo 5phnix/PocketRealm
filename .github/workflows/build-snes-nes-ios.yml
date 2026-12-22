@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-snes9x-arm64:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -30,7 +30,7 @@ jobs:
             CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
             AR="xcrun --sdk iphoneos ar" || true
           find "$RUNNER_TEMP/snes9x/libretro" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libsnes9x_raw.a"
-          PATH="/opt/homebrew/opt/llvm/bin:$PATH" bash "${{ github.workspace }}/engines/libretro-ios/prefix_core_symbols.sh" \
+          PATH="$(brew --prefix llvm)/bin:$PATH" bash "${{ github.workspace }}/engines/libretro-ios/prefix_core_symbols.sh" \
             "$OUT/libsnes9x_raw.a" "snes9x" "$OUT/libsnes9x_ios.a"
           rm -f "$OUT/libsnes9x_raw.a"
           ls -lh "$OUT"
@@ -43,7 +43,7 @@ jobs:
           retention-days: 14
 
   build-fceumm-arm64:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -63,7 +63,7 @@ jobs:
             CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
             AR="xcrun --sdk iphoneos ar" || true
           find "$RUNNER_TEMP/fceumm" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libfceumm_raw.a"
-          PATH="/opt/homebrew/opt/llvm/bin:$PATH" bash "${{ github.workspace }}/engines/libretro-ios/prefix_core_symbols.sh" \
+          PATH="$(brew --prefix llvm)/bin:$PATH" bash "${{ github.workspace }}/engines/libretro-ios/prefix_core_symbols.sh" \
             "$OUT/libfceumm_raw.a" "fceumm" "$OUT/libfceumm_ios.a"
           rm -f "$OUT/libfceumm_raw.a"
           ls -lh "$OUT"
