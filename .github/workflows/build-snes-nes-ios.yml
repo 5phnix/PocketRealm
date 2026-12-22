@@ -28,7 +28,9 @@ jobs:
                      retro_get_system_av_info retro_set_controller_port_device retro_reset \
                      retro_run retro_serialize_size retro_serialize retro_unserialize \
                      retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
-                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size; do
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size \
+                     option_cats_tr option_cats_us option_defs_tr option_defs_us \
+                     options_intl options_tr options_us; do
             echo "#define ${sym} snes9x_${sym}" >> "$PREFIX_HDR"
           done
           git clone --depth 1 https://github.com/libretro/snes9x.git "$RUNNER_TEMP/snes9x"
@@ -67,7 +69,9 @@ jobs:
                      retro_get_system_av_info retro_set_controller_port_device retro_reset \
                      retro_run retro_serialize_size retro_serialize retro_unserialize \
                      retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
-                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size; do
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size \
+                     option_cats_tr option_cats_us option_defs_tr option_defs_us \
+                     options_intl options_tr options_us; do
             echo "#define ${sym} fceumm_${sym}" >> "$PREFIX_HDR"
           done
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git "$RUNNER_TEMP/fceumm"
