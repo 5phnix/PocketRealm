@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketRealm — Multi-Engine iOS Game Runner</title>
+  <meta name="description" content="Free, ad-free Liquid Glass game runner for iPhone & iPad. Play RPG Maker MV/MZ/XP/VX/VXA, Ren'Py 8, PlayStation 1 (no-JIT), HTML5 & Flash with 1-tap AltStore / SideStore install." />
+  <style>
+    :root {
+      --bg: #08080c;
+      --card: rgba(255,255,255,0.045);
+      --border: rgba(255,255,255,0.1);
+      --text: #f5f5f9;
+      --muted: #a1a1b5;
+      --purple: #7c3aed;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+      --kofi: #ff5e5b;
+      --discord: #5865f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(124,58,237,0.22), transparent 40%),
+                  radial-gradient(circle at 80% 10%, rgba(6,182,212,0.18), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 48px 20px 80px; }
+    header { text-align: center; margin-bottom: 42px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 99px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 700; color: var(--cyan);
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(36px, 6vw, 56px);
+      font-weight: 900; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff, #c4b5fd, #67e8f9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .lead {
+      max-width: 680px; margin: 0 auto 28px;
+      font-size: clamp(16px, 2.2vw, 19px); color: var(--muted);
+    }
+    .cta-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-radius: 14px;
+      font-weight: 700; font-size: 14px; text-decoration: none;
+      color: #fff; border: 1px solid var(--border);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); opacity: 0.94; }
+    .btn-alt { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; }
+    .btn-side { background: linear-gradient(135deg, #7c3aed, #ec4899); border: none; }
+    .btn-ipa { background: var(--card); }
+    .btn-discord { background: var(--discord); border: none; }
+    .btn-kofi { background: var(--kofi); border: none; }
+    .source-box {
+      max-width: 640px; margin: 14px auto 0;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(0,0,0,0.45); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: #67e8f9; word-break: break-all;
+    }
+    h2 { font-size: 24px; margin: 48px 0 18px; letter-spacing: -0.02em; }
+    .shots {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+    }
+    .shot {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 10px; text-align: center;
+    }
+    .shot img {
+      width: 100%; border-radius: 14px; display: block;
+    }
+    .shot span { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 800;
+      padding: 3px 8px; border-radius: 99px; margin-bottom: 8px;
+      background: rgba(6,182,212,0.16); color: #67e8f9;
+    }
+    footer {
+      text-align: center; margin-top: 56px; padding-top: 24px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 13px;
+    }
+    footer a { color: #c4b5fd; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="pill">v3.0.0 — PlayStation 1 (no-JIT) Edition</div>
+      <h1>PocketRealm</h1>
+      <p class="lead">
+        A free, ad-free Liquid Glass game runner for iPhone &amp; iPad. Play
+        <strong>RPG Maker MV/MZ/XP/VX/VXA</strong>, <strong>Ren'Py 8</strong>,
+        <strong>PlayStation 1 (PSX)</strong>, <strong>HTML5</strong>, and <strong>Flash</strong>
+        with 9 customizable controller skins.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-alt" href="altstore://source?url=https://raw.githubusercontent.com/5phnix/PocketRealm/main/apps.json">＋ Add to AltStore</a>
+        <a class="btn btn-side" href="sidestore://source?url=https://raw.githubusercontent.com/5phnix/PocketRealm/main/apps.json">＋ Add to SideStore</a>
+        <a class="btn btn-ipa" href="https://github.com/5phnix/PocketRealm/releases/latest">⬇ Download IPA</a>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-discord" href="https://discord.gg/BgtqebFu7q" target="_blank" rel="noopener">Join Discord</a>
+        <a class="btn btn-kofi" href="https://ko-fi.com/5phnix" target="_blank" rel="noopener">☕ Support on Ko-fi</a>
+        <a class="btn btn-ipa" href="https://github.com/5phnix/PocketRealm" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+
+      <div class="source-box">
+        https://raw.githubusercontent.com/5phnix/PocketRealm/main/apps.json
+      </div>
+    </header>
+
+    <h2>Real iPhone Screenshots</h2>
+    <div class="shots">
+      <div class="shot"><img src="screenshots/library.jpg" alt="PocketRealm Library" /><span>Library &amp; Collections</span></div>
+      <div class="shot"><img src="screenshots/import.jpg" alt="PocketRealm Import" /><span>Easy Import</span></div>
+      <div class="shot"><img src="screenshots/settings.jpg" alt="PocketRealm Settings" /><span>Settings &amp; Badges</span></div>
+      <div class="shot"><img src="screenshots/gameplay.jpg" alt="Married in Red Gameplay" /><span>Live Gameplay</span></div>
+    </div>
+
+    <h2>Supported Engines</h2>
+    <div class="grid">
+      <div class="card"><div class="badge">LIVE</div><h3>RPG Maker MV / MZ</h3><p>WKWebView + LocalGameServer + encrypted asset XOR decryption + stb_vorbis .ogg audio.</p></div>
+      <div class="card"><div class="badge">LINKED</div><h3>RPG Maker XP / VX / VXA</h3><p>Native mkxp-z (MRI Ruby 3.3 + OpenAL Soft + SDL2) with auto-tuned mkxp.json.</p></div>
+      <div class="card"><div class="badge">LINKED</div><h3>Ren'Py 8</h3><p>Native CPython 3.13.1 + pygame_sdl2 visual novel engine paired with Zen Glass layout.</p></div>
+      <div class="card"><div class="badge">LINKED · NO-JIT</div><h3>PlayStation 1 (PSX)</h3><p>Native PCSX-ReARMed with .chd/.pbp/.m3u multi-disc support, L2/R2 &amp; BIOS folder.</p></div>
+      <div class="card"><div class="badge">LIVE</div><h3>HTML5 &amp; Flash (.swf)</h3><p>Local HTTP server for HTML5 games &amp; offline bundled Ruffle WebAssembly for Flash.</p></div>
+      <div class="card"><div class="badge">CUSTOM</div><h3>9 Controller Skins</h3><p>Assign Skin per engine, D-Pad or Analog Stick everywhere, auto key detection &amp; Bluetooth pads.</p></div>
+    </div>
+
+    <footer>
+      Built with ❤️ by <strong>5phnix</strong> ·
+      <a href="https://github.com/5phnix/PocketRealm/blob/main/COMPATIBILITY.md">Compatibility List</a> ·
+      <a href="https://github.com/5phnix/PocketRealm/blob/main/SUPPORT.md">Supporter Tiers</a> ·
+      <a href="https://github.com/5phnix/PocketRealm/releases/latest">Releases</a>
+    </footer>
+  </div>
+</body>
+</html>

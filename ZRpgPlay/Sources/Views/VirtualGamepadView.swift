@@ -56,7 +56,9 @@ struct VirtualGamepadView: View {
     // Dual Pill Pro: directionalControl (D-Pad or Analog Stick) + tilted 2x2 frosted action cluster.
     private var dualPillProOverlay: some View {
         let l1 = config.binding(for: .l1)
+        let l2 = config.binding(for: .l2)
         let r1 = config.binding(for: .r1)
+        let r2 = config.binding(for: .r2)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
@@ -70,6 +72,9 @@ struct VirtualGamepadView: View {
                         HStack(spacing: 6) {
                             if let l1 {
                                 CrystalMicroPill(label: "L1", keyCode: l1.keyCode, key: l1.key, code: l1.code, haptics: config.hapticsEnabled, onKey: onKey)
+                            }
+                            if let l2 {
+                                CrystalMicroPill(label: "L2", keyCode: l2.keyCode, key: l2.key, code: l2.code, haptics: config.hapticsEnabled, onKey: onKey)
                             }
                             if config.showExtraKeys {
                                 CrystalMicroPill(label: "CTRL", keyCode: 17, key: "Control", code: "ControlLeft", haptics: config.hapticsEnabled, onKey: onKey)
@@ -94,6 +99,9 @@ struct VirtualGamepadView: View {
                     Spacer()
                     VStack(alignment: .trailing, spacing: 10) {
                         HStack(spacing: 6) {
+                            if let r2 {
+                                CrystalMicroPill(label: "R2", keyCode: r2.keyCode, key: r2.key, code: r2.code, haptics: config.hapticsEnabled, onKey: onKey)
+                            }
                             if let r1 {
                                 CrystalMicroPill(label: "R1", keyCode: r1.keyCode, key: r1.key, code: r1.code, haptics: config.hapticsEnabled, onKey: onKey)
                             }
