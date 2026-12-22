@@ -86,6 +86,17 @@ jobs:
             -DPNG_HARDWARE_OPTIMIZATIONS=OFF
           cmake --build "$RUNNER_TEMP/libpng/build-ios" --parallel
           cmake --install "$RUNNER_TEMP/libpng/build-ios"
+          git clone --depth 1 --branch 11.0.2 https://github.com/fmtlib/fmt.git "$RUNNER_TEMP/fmt"
+          cmake -S "$RUNNER_TEMP/fmt" -B "$RUNNER_TEMP/fmt/build-ios" -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT="$SDK_PATH" \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DFMT_TEST=OFF \
+            -DFMT_DOC=OFF
+          cmake --build "$RUNNER_TEMP/fmt/build-ios" --parallel
+          cmake --install "$RUNNER_TEMP/fmt/build-ios"
           git clone --depth 1 https://github.com/EasyRPG/Player.git "$RUNNER_TEMP/player"
           echo "EasyRPG Player cloned ($(git -C "$RUNNER_TEMP/player" rev-parse --short HEAD))."
           cmake -S "$RUNNER_TEMP/player" -B "$RUNNER_TEMP/player/build-ios" -G Ninja \
