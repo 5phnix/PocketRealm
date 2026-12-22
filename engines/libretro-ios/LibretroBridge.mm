@@ -1,5 +1,6 @@
 #import "LibretroBridge.h"
 #import "CoreRegistry.h"
+#import "LibretroMetalRenderer.h"
 #import <Foundation/Foundation.h>
 #import <AVFoundation/AVFoundation.h>
 #import <CoreGraphics/CoreGraphics.h>
@@ -11,13 +12,24 @@
 #import <unistd.h>
 
 static __weak CALayer *g_video_layer = nil;
+static bool g_use_metal = false;
+static unsigned g_shader_mode = 0;
+
+void zrpg_libretro_set_shader_mode(unsigned mode) {
+    g_shader_mode = mode;
+}
 
 void zrpg_libretro_set_video_layer(void *caLayerPtr) {
     if (!caLayerPtr) {
+        if (g_use_metal) {
+            zrpg_metal_detach();
+            g_use_metal = false;
+        }
         g_video_layer = nil;
         return;
     }
     g_video_layer = (__bridge CALayer *)caLayerPtr;
+    g_use_metal = (zrpg_metal_attach_layer(caLayerPtr) == 0);
 }
 
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
@@ -204,6 +216,11 @@ static void lr_video_refresh(const void *data, unsigned width, unsigned height, 
                 dst[x] = (uint32_t)r | ((uint32_t)g << 8) | ((uint32_t)b << 16) | 0xFF000000u;
             }
         }
+    }
+
+    if (g_use_metal) {
+        zrpg_metal_draw_rgba(g_rgba_scratch, width, height, g_shader_mode);
+        return;
     }
 
     NSData *frameBytes = [NSData dataWithBytes:g_rgba_scratch length:pixelCount * 4];

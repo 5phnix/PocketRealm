@@ -133,6 +133,27 @@ struct GameDetailsSheet: View {
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
+
+                        if liveGame.engine == .psx || liveGame.engine == .retro {
+                            Button {
+                                Task {
+                                    if let art = await CoverScraper.fetchBoxart(title: liveGame.title, engine: liveGame.engine) {
+                                        await MainActor.run {
+                                            store.setCustomCover(art, for: liveGame)
+                                        }
+                                    }
+                                }
+                            } label: {
+                                Label("Boxart", systemImage: "sparkles")
+                                    .font(.caption.weight(.semibold))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 10)
+                                    .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.45), lineWidth: 0.8))
+                                    .foregroundStyle(.cyan)
+                            }
+                            .buttonStyle(TactilePressStyle(scale: 0.95))
+                        }
                     }
 
                     // Detected Key Mapping & Collections Info Card

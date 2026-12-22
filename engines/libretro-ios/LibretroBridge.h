@@ -15,8 +15,11 @@ void zrpg_libretro_stop(void);
 /// Forwards a virtual gamepad or GCController button event to the active libretro core.
 void zrpg_libretro_send_button(int down, const char *code);
 
-/// Registers the UIView host whose layer receives live rendered libretro video frames.
+/// Registers the CAMetalLayer (or CALayer fallback) host that receives rendered libretro video frames.
 void zrpg_libretro_set_video_layer(void *caLayerPtr);
+
+/// Sets GPU shader mode: 0 = Crisp Nearest, 1 = Smooth, 2 = CRT Scanlines, 3 = LCD Grid.
+void zrpg_libretro_set_shader_mode(unsigned mode);
 
 #ifdef __cplusplus
 }

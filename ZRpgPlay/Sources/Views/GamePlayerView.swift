@@ -926,6 +926,7 @@ struct GamePlayerView: View {
                         .pickerStyle(.segmented)
                         .onChange(of: configBinding.wrappedValue.screenFilter) { newFilter in
                             webController.applyScreenFilter(newFilter)
+                            NativeEngineBridge.setLibretroShaderMode(newFilter)
                         }
                     }
 
@@ -945,10 +946,51 @@ struct GamePlayerView: View {
                                 .pickerStyle(.segmented)
                                 .frame(maxWidth: 190)
                             }
+                            HStack(spacing: 8) {
+                                ForEach(1...3, id: \.self) { slot in
+                                    let thumb = SaveThumbnailStore.load(for: game.id, slot: slot)
+                                    let isSelected = selectedSaveSlot == slot
+                                    Button {
+                                        selectedSaveSlot = slot
+                                    } label: {
+                                        VStack(spacing: 4) {
+                                            RoundedRectangle(cornerRadius: 8)
+                                                .fill(Color.white.opacity(0.08))
+                                                .frame(height: 44)
+                                                .overlay {
+                                                    if let thumb {
+                                                        Image(uiImage: thumb)
+                                                            .resizable()
+                                                            .scaledToFill()
+                                                    } else {
+                                                        Image(systemName: "photo")
+                                                            .font(.caption2)
+                                                            .foregroundStyle(.white.opacity(0.35))
+                                                    }
+                                                }
+                                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: 8)
+                                                        .strokeBorder(isSelected ? Color.cyan : Color.white.opacity(0.14), lineWidth: isSelected ? 1.8 : 0.7)
+                                                )
+                                            Text("Slot \(slot)")
+                                                .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                                                .foregroundStyle(isSelected ? .cyan : .white.opacity(0.7))
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
                             HStack(spacing: 10) {
                                 Button {
+                                    let slotToSave = selectedSaveSlot
+                                    webController.takeSnapshot { snap in
+                                        if let snap {
+                                            SaveThumbnailStore.save(snap, for: game.id, slot: slotToSave)
+                                        }
+                                    }
                                     showPauseMenu = false
-                                    webController.quickSave(slot: selectedSaveSlot) { msg in
+                                    webController.quickSave(slot: slotToSave) { msg in
                                         withAnimation { autoMapToast = msg }
                                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                                             withAnimation { autoMapToast = nil }
@@ -1183,9 +1225,13 @@ struct GamePlayerView: View {
     }
 }
 
+private final class MetalLayerHostView: UIView {
+    override class var layerClass: AnyClass { CAMetalLayer.self }
+}
+
 private struct LibretroVideoHost: UIViewRepresentable {
     func makeUIView(context: Context) -> UIView {
-        let view = UIView()
+        let view = MetalLayerHostView()
         view.backgroundColor = .black
         NativeEngineBridge.setLibretroVideoLayer(view.layer)
         return view
@@ -1197,5 +1243,26 @@ private struct LibretroVideoHost: UIViewRepresentable {
 
     static func dismantleUIView(_ uiView: UIView, coordinator: ()) {
         NativeEngineBridge.setLibretroVideoLayer(nil)
+    }
+}
+
+private enum SaveThumbnailStore {
+    static func fileURL(for gameID: UUID, slot: Int) -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let dir = docs
+            .appendingPathComponent("PocketRealm", isDirectory: true)
+            .appendingPathComponent("SaveThumbnails", isDirectory: true)
+            .appendingPathComponent(gameID.uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("slot_\(slot).png")
+    }
+
+    static func save(_ image: UIImage, for gameID: UUID, slot: Int) {
+        guard let data = image.jpegData(compressionQuality: 0.6) else { return }
+        try? data.write(to: fileURL(for: gameID, slot: slot), options: .atomic)
+    }
+
+    static func load(for gameID: UUID, slot: Int) -> UIImage? {
+        UIImage(contentsOfFile: fileURL(for: gameID, slot: slot).path)
     }
 }

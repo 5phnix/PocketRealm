@@ -120,6 +120,14 @@ final class AppStore: ObservableObject {
                     self.saveGames()
                     self.isImporting = false
                 }
+                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .retro) {
+                    let romName = url.lastPathComponent
+                    if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
+                        await MainActor.run {
+                            self.setCustomCover(artData, for: entry)
+                        }
+                    }
+                }
             } catch {
                 await MainActor.run {
                     self.importError = "Download failed: \(error.localizedDescription)"
@@ -358,6 +366,14 @@ final class AppStore: ObservableObject {
                     self.games.insert(entry, at: 0)
                     self.saveGames()
                     self.isImporting = false
+                }
+                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .retro) {
+                    let romName = url.lastPathComponent
+                    if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
+                        await MainActor.run {
+                            self.setCustomCover(artData, for: entry)
+                        }
+                    }
                 }
             } catch {
                 await MainActor.run {

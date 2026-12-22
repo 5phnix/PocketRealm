@@ -195,6 +195,16 @@ enum NativeEngineBridge {
         }
     }
 
+    static func setLibretroShaderMode(_ filter: ScreenFilter) {
+        let mode: UInt32
+        switch filter {
+        case .none, .crisp: mode = 0
+        case .smooth: mode = 1
+        case .warmCRT: mode = 2
+        }
+        zrpg_libretro_set_shader_mode(mode)
+    }
+
     /// Reads an existing `mkxp.json` config (or defaults) for quick in-app editing.
     static func readMKXPSettings(in gameURL: URL) -> (smoothScaling: Bool, frameSkip: Bool, fixedFramerate: Int) {
         let configURL = gameURL.appendingPathComponent("mkxp.json")
