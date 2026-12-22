@@ -21,6 +21,7 @@ targets:
       - path: engines/renpy-ios/RenPyBridge.mm
       - path: engines/easyrpg-ios/EasyRPGBridge.mm
       - path: engines/libretro-ios/LibretroBridge.mm
+      - path: engines/libretro-ios/LibretroMetalRenderer.mm
       - path: ZRpgPlay/Resources
         excludes:
           - "**/*.md"

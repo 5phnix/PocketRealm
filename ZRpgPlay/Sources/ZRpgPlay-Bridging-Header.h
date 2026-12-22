@@ -3,3 +3,4 @@
 #import "../../engines/renpy-ios/RenPyBridge.h"
 #import "../../engines/easyrpg-ios/EasyRPGBridge.h"
 #import "../../engines/libretro-ios/LibretroBridge.h"
+#import "../../engines/libretro-ios/LibretroMetalRenderer.h"
