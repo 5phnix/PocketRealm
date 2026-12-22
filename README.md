@@ -1,6 +1,6 @@
 # PocketRealm (iOS)
 
-> A sleek, Liquid Glass multi-engine RPG & visual novel runner for iPhone & iPad — formerly **ZRpg Play**.
+> A free, ad-free Liquid Glass multi-engine game runner for iPhone & iPad — play **RPG Maker MV/MZ/XP/VX/VXA**, **Ren'Py 8**, **PlayStation 1 (PSX, no-JIT)**, **HTML5**, and **Flash (`.swf`)** with 9 customizable controller skins.
 
 [![Release](https://img.shields.io/github/v/release/5phnix/PocketRealm?color=38bdf8&style=flat-square)](https://github.com/5phnix/PocketRealm/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-iOS%2016%2B%20(arm64)-6366f1?style=flat-square)](https://github.com/5phnix/PocketRealm)
@@ -9,49 +9,59 @@
 
 ---
 
-## Supported Engines
+## Screenshots (Real iPhone)
+
+| Library & Collections | Easy Import | Settings & Badges | Live Gameplay |
+| :---: | :---: | :---: | :---: |
+| ![Library](docs/screenshots/library.jpg) | ![Import](docs/screenshots/import.jpg) | ![Settings](docs/screenshots/settings.jpg) | ![Gameplay](docs/screenshots/gameplay.jpg) |
+
+---
+
+## Supported Engines (`v3.0.0`)
 
 | Engine | Runtime | Status |
 |---|---|---|
-| **RPG Maker MZ / MV** | `WKWebView` + `LocalGameServer` + `stb_vorbis` (`.ogg`/`.rpgmvo`/`.rpgmvm` decryption) | ✅ Ready |
+| **RPG Maker MZ / MV** | `WKWebView` + `LocalGameServer` + `stb_vorbis` (encrypted `.rpgmvp`/`.rpgmvo`/`.rpgmvm` + `.ogg`) | ✅ Ready |
 | **RPG Maker XP / VX / VX Ace** | Native **`mkxp-z`** (`MRI Ruby 3.3` + `OpenAL Soft` + `SDL2` + `FluidSynth` + `Theora`) | ✅ Linked |
-| **Ren'Py 8** | Native **`Python.framework`** (PEP 730 CPython `3.13.1`) + `pygame_sdl2` + `librenpy_core` | ✅ Linked |
+| **Ren'Py 8** | Native **`Python.framework`** (CPython `3.13.1`) + `pygame_sdl2` + `librenpy_core` | ✅ Linked |
+| **PlayStation 1 (PSX)** | Native **`PCSX-ReARMed`** (no-JIT `arm64-apple-ios`, `.chd`/`.pbp`/`.m3u`/`.cue`/`.bin`/`.iso` + optional `BIOS/`) | ✅ Linked |
 | **HTML5 Games** | `WKWebView` + local HTTP server | ✅ Ready |
-| **Flash (`.swf`)** | Offline bundled **Ruffle** WebAssembly (`0.8.0`) | ✅ Ready |
+| **Flash (`.swf`)** | Offline bundled **Ruffle** WebAssembly | ✅ Ready |
+| **RPG Maker 2000 / 2003** | **EasyRPG Player** (`inih` + `liblcf` ARM64 CI green) | 🚧 In Progress |
 
 ---
 
 ## Highlights
 
-- **9 Customizable Controller Layouts** — `Crystal Edge` (`Arc Halo`), `Dual Pill Pro`, `Neon Frame`, `Handheld Wings`, `Zen Glass`, `Glass Float`, `JoiPlay Pad`, `Docked Deck`, and `Touch Only`
-- **Universal D-Pad / Analog Stick Toggle** — works inside *every* layout, globally or per game
-- **Live Layout Preview** inside **Controllers** + drag-to-reposition + custom key mapping + Bluetooth/MFi `GCController` support
-- **Liquid Glass UI & Animations** — animated launch splash, sliding floating dock pill, tactile spring presses, Dark/Light mode, 5 accent themes
-- **Built-In RPG Maker MV/MZ Cheat Tool** — Visual Item/Weapon/Armor giver, favorite JS cheats with search, Full Heal, Lv 99, TP Max, All Switches ON, No-Clip, God Mode, Gold & Switch/Variable editors
-- **Screenshot Gallery** — snapshots saved inside `PocketRealm/Screenshots/` with one-tap share & delete
-- **Easy Game Importing** — Files app `.zip`, unzipped `Games/` folder auto-scan, Wi-Fi browser upload, and direct `.zip` URL import
-- **Save Backups** — one-tap `.zip` export & restore so you never lose progress when re-signing
+- **9 Customizable Controller Skins** (`Crystal Edge`, `Dual Pill Pro`, `Neon Frame`, `Handheld Wings`, `Zen Glass`, `Glass Float`, `JoiPlay Pad`, `Docked Deck`, `Touch Only`) + **Assign Skin** screen per engine
+- **Universal D-Pad / Analog Stick Toggle** + **`L1 / R1 / L2 / R2`** + **Automatic Per-Game Key Detection** + Bluetooth/MFi `GCController` support
+- **Shareable `.json` Controller Profiles** — export & import button layouts with the Discord community
+- **Custom Game Collections & Adventurer Card Badges** — organize into folders (*Horror RPGs*, *Visual Novels*, *GBA Classics*) & unlock milestones
+- **Built-In RPG Maker MV/MZ Cheat Tool** — Visual Item/Weapon/Armor giver, per-game favorite cheats, Full Heal, Lv 99, TP Max, No-Clip, God Mode, Gold & Switch/Variable editors
+- **Quick Save/Load, Auto-Backups & CRT Scanlines** — timestamped `.zip` save backups + true horizontal scanlines & pixel scaling
+- **One-Tap Diagnostic Report** — share exact plugin/404/mapping logs straight to Discord for fast fixes
 
 ---
 
 ## Install (Sideload)
 
-1. **AltStore / SideStore (One-Tap Updates):** Add this source URL:
+1. **AltStore / SideStore (Recommended — 1-Tap Updates):**
+   Add this source URL inside **Browse → Sources → `+`**:
    ```
    https://raw.githubusercontent.com/5phnix/PocketRealm/main/apps.json
    ```
 2. **Manual IPA:** Download **`ZRpgPlay-unsigned.ipa`** from the [latest GitHub Release](https://github.com/5phnix/PocketRealm/releases/latest) and install with **Sideloadly**, **AltStore**, **SideStore**, or **TrollStore**.
-3. Open **PocketRealm → Import** and add your legally owned game `.zip`, `.swf`, ROM, or folder.
-4. Saves & backups live under **Files → On My iPhone → PocketRealm → Saves / Backups**.
+3. Open **PocketRealm → Import** and add your legally owned game `.zip`, `.swf`, ROM/disc image, or folder.
+4. Saves, backups & optional PS1 BIOS live under **Files → On My iPhone → PocketRealm → Saves / Backups / BIOS**.
 
 ---
 
 ## Community & Support
 
-- **Ko-fi (Support & Early Access):** https://ko-fi.com/5phnix
 - **Discord:** https://discord.gg/BgtqebFu7q
+- **Ko-fi (Support & Early Access):** https://ko-fi.com/5phnix
 - **Compatibility List:** [COMPATIBILITY.md](COMPATIBILITY.md)
 - **Supporter Tiers:** [SUPPORT.md](SUPPORT.md)
-- **Open Source Licenses:** Listed inside **PocketRealm → Settings → About → Open Source Licenses**.
+- **Open Source Licenses:** Inside **PocketRealm → Settings → About → Open Source Licenses**.
 
 Built with ❤️ by **5phnix**.
