@@ -78,6 +78,8 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
             -DCMAKE_PREFIX_PATH="$IOS_PREFIX;$DEPS" \
+            -DCMAKE_FIND_ROOT_PATH="$IOS_PREFIX;$DEPS" \
+            -Dliblcf_DIR="$IOS_PREFIX/lib/cmake/liblcf" \
             -DSDL2_INCLUDE_DIR="$DEPS/include/SDL2" \
             -DSDL2_LIBRARY="$DEPS/lib/libSDL2.a" \
             -DSDL2_SDLMAIN_LIBRARY="$DEPS/lib/libSDL2.a" \
