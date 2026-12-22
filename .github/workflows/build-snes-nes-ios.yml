@@ -37,7 +37,7 @@ jobs:
             CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
             CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
             AR="xcrun --sdk iphoneos ar" || true
-          find "$RUNNER_TEMP/snes9x/libretro" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libsnes9x_ios.a"
+          find "$RUNNER_TEMP/snes9x" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libsnes9x_ios.a"
           ls -lh "$OUT"
 
       - name: Upload Snes9x artifact
