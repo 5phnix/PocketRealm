@@ -2,12 +2,14 @@ import SwiftUI
 
 enum MainTab: String, CaseIterable {
     case games = "Games"
+    case discover = "Discover"
     case `import` = "Import"
     case settings = "Settings"
 
     var icon: String {
         switch self {
         case .games: return "gamecontroller.fill"
+        case .discover: return "sparkles"
         case .import: return "tray.and.arrow.down.fill"
         case .settings: return "gearshape.fill"
         }
@@ -43,6 +45,8 @@ struct RootTabView: View {
                         openControllers: { showControllerSheet = true },
                         openImport: { selectedTab = .import }
                     )
+                case .discover:
+                    DiscoverView(openImport: { selectedTab = .import })
                 case .import:
                     ImportView()
                 case .settings:

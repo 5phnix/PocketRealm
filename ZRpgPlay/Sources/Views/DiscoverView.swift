@@ -1,0 +1,218 @@
+import SwiftUI
+
+struct CatalogGame: Codable, Identifiable, Equatable {
+    let id: String
+    let title: String
+    let engine: String
+    let author: String
+    let genre: String
+    let description: String
+    let officialURL: String
+    let directZipURL: String?
+    let accentHex: String
+}
+
+private struct CatalogEnvelope: Codable {
+    let updatedAt: String
+    let games: [CatalogGame]
+}
+
+struct DiscoverView: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.colorScheme) private var colorScheme
+    var openImport: () -> Void
+
+    @State private var items: [CatalogGame] = Self.bundledFallback
+    @State private var selectedGenre: String = "All"
+    @State private var searchText: String = ""
+    @State private var isLoading = false
+
+    private let catalogURL = URL(string: "https://raw.githubusercontent.com/5phnix/PocketRealm/main/games-catalog.json")!
+
+    private var genres: [String] {
+        ["All"] + Array(Set(items.map(\.genre))).sorted()
+    }
+
+    private var filtered: [CatalogGame] {
+        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return items.filter { item in
+            let matchGenre = selectedGenre == "All" || item.genre == selectedGenre
+            let matchQuery = q.isEmpty ||
+                item.title.localizedCaseInsensitiveContains(q) ||
+                item.author.localizedCaseInsensitiveContains(q) ||
+                item.engine.localizedCaseInsensitiveContains(q)
+            return matchGenre && matchQuery
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Pinned header safely below Dynamic Island
+            HStack {
+                Text("Discover")
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .foregroundStyle(AppColors.primaryText(colorScheme))
+                Spacer()
+                if isLoading {
+                    ProgressView().tint(.cyan)
+                } else {
+                    Button {
+                        fetchCatalog()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                            .frame(width: 36, height: 36)
+                            .background(AppColors.surface(colorScheme), in: Circle())
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("100% legal free indie games & demos from official creator pages. Download the game archive, then add it in Import.")
+                        .font(.caption)
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
+
+                    // Search bar
+                    HStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        TextField("Search free indie games…", text: $searchText)
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
+                    // Genre pills
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(genres, id: \.self) { g in
+                                let active = selectedGenre == g
+                                Button {
+                                    withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                        selectedGenre = g
+                                    }
+                                } label: {
+                                    Text(g)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(active ? .white : AppColors.secondaryText(colorScheme))
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 7)
+                                        .background(active ? AnyShapeStyle(store.themeConfig.accent.gradient) : AnyShapeStyle(AppColors.card(colorScheme)), in: Capsule())
+                                        .overlay(Capsule().stroke(AppColors.border(colorScheme), lineWidth: 0.7))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+
+                    // Cards
+                    ForEach(filtered) { item in
+                        catalogCard(item)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 110)
+            }
+        }
+        .onAppear { fetchCatalog() }
+    }
+
+    private func catalogCard(_ item: CatalogGame) -> some View {
+        let tint = Color(hex: item.accentHex) ?? .purple
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(tint.opacity(0.28))
+                    .frame(width: 52, height: 52)
+                    .overlay(
+                        Text(item.engine)
+                            .font(.system(size: 11, weight: .black))
+                            .foregroundStyle(tint)
+                    )
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(tint.opacity(0.45), lineWidth: 0.8))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(item.title)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
+                    Text("\(item.author) • \(item.genre)")
+                        .font(.caption2)
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
+                }
+                Spacer()
+            }
+
+            Text(item.description)
+                .font(.caption)
+                .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.8))
+
+            HStack(spacing: 10) {
+                if let zipStr = item.directZipURL, !zipStr.isEmpty {
+                    Button {
+                        store.downloadAndImportZip(from: zipStr)
+                        openImport()
+                    } label: {
+                        Label("Install", systemImage: "arrow.down.circle.fill")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.95))
+                } else if let url = URL(string: item.officialURL) {
+                    Link(destination: url) {
+                        Label("Get on Official Page", systemImage: "arrow.up.right.circle.fill")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .background(tint.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.95))
+                }
+
+                Button("Import") {
+                    openImport()
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppColors.primaryText(colorScheme))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
+            }
+        }
+        .padding(14)
+        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+    }
+
+    private func fetchCatalog() {
+        isLoading = true
+        Task.detached(priority: .utility) {
+            defer { Task { @MainActor in self.isLoading = false } }
+            guard let (data, resp) = try? await URLSession.shared.data(from: catalogURL),
+                  let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                  let decoded = try? JSONDecoder().decode(CatalogEnvelope.self, from: data),
+                  !decoded.games.isEmpty else { return }
+            await MainActor.run {
+                self.items = decoded.games
+            }
+        }
+    }
+
+    static let bundledFallback: [CatalogGame] = [
+        .init(id: "married-in-red", title: "Married in Red", engine: "MV", author: "Studio Investigrave", genre: "Horror RPG", description: "Gothic horror RPG Maker MV classic with striking crimson art.", officialURL: "https://racheldrawsthis.itch.io/married-in-red", directZipURL: nil, accentHex: "#BE123C"),
+        .init(id: "dead-plate", title: "Dead Plate", engine: "MV", author: "Studio Investigrave", genre: "Horror RPG", description: "Viral indie restaurant horror RPG set in 1960s France.", officialURL: "https://racheldrawsthis.itch.io/dead-plate", directZipURL: nil, accentHex: "#E11D48"),
+        .init(id: "ddlc", title: "Doki Doki Literature Club!", engine: "RENPY", author: "Team Salvato", genre: "Horror VN", description: "Legendary psychological horror visual novel — pairs best with Zen Glass.", officialURL: "https://teamsalvato.itch.io/ddlc", directZipURL: nil, accentHex: "#EC4899"),
+        .init(id: "ao-oni", title: "Ao Oni (Classic)", engine: "XP", author: "noprops", genre: "Classic Horror", description: "Iconic RPG Maker XP haunted-mansion chase horror (via mkxp-z).", officialURL: "https://vgperson.com/games/aooni.htm", directZipURL: nil, accentHex: "#6366F1")
+    ]
+}

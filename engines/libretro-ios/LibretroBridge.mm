@@ -1,11 +1,14 @@
 #import "LibretroBridge.h"
+#import "CoreRegistry.h"
 #import <Foundation/Foundation.h>
 #import <AVFoundation/AVFoundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/QuartzCore.h>
 #import <stdbool.h>
 #import <stdint.h>
+#import <stdlib.h>
 #import <string.h>
+#import <unistd.h>
 
 static __weak CALayer *g_video_layer = nil;
 
@@ -18,7 +21,7 @@ void zrpg_libretro_set_video_layer(void *caLayerPtr) {
 }
 
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
-// Minimal libretro C ABI declarations for static iOS core linking (mGBA / Snes9x / PCSX-ReARMed)
+// Minimal libretro C ABI declarations for static iOS core linking
 struct retro_game_info {
     const char *path;
     const void *data;
@@ -75,43 +78,76 @@ static int16_t g_joypad_state[16] = {0};
 static NSString *g_save_dir = nil;
 static unsigned g_pixel_format = 2; // 0=0RGB1555, 1=XRGB8888, 2=RGB565
 
+// Lock-free stereo float ring buffer for smooth, zero-crackle PS1 / Retro audio
+#define LR_RING_FRAMES 16384
+static float g_ring_left[LR_RING_FRAMES];
+static float g_ring_right[LR_RING_FRAMES];
+static _Atomic uint32_t g_ring_write = 0;
+static _Atomic uint32_t g_ring_read = 0;
+
 static AVAudioEngine *g_audio_engine = nil;
-static AVAudioPlayerNode *g_audio_player = nil;
-static AVAudioFormat *g_audio_format = nil;
+static AVAudioSourceNode *g_audio_source = nil;
 static uint32_t *g_rgba_scratch = NULL;
 static size_t g_rgba_scratch_pixels = 0;
 
 static void lr_setup_audio(double sampleRate) {
-    if (sampleRate < 8000 || sampleRate > 96000) sampleRate = 32768.0;
+    if (sampleRate < 8000 || sampleRate > 96000) sampleRate = 44100.0;
+    g_ring_write = 0;
+    g_ring_read = 0;
     @autoreleasepool {
         AVAudioSession *session = [AVAudioSession sharedInstance];
         [session setCategory:AVAudioSessionCategoryPlayback error:nil];
         [session setActive:YES error:nil];
 
         g_audio_engine = [[AVAudioEngine alloc] init];
-        g_audio_player = [[AVAudioPlayerNode alloc] init];
-        g_audio_format = [[AVAudioFormat alloc] initStandardFormatWithSampleRate:sampleRate channels:2];
-        [g_audio_engine attachNode:g_audio_player];
-        [g_audio_engine connect:g_audio_player to:g_audio_engine.mainMixerNode format:g_audio_format];
+        AVAudioFormat *format = [[AVAudioFormat alloc] initStandardFormatWithSampleRate:sampleRate channels:2];
+        g_audio_source = [[AVAudioSourceNode alloc] initWithFormat:format renderBlock:^OSStatus(BOOL *isSilence, const AudioTimeStamp *timestamp, AVAudioFrameCount frameCount, AudioBufferList *outputData) {
+            (void)timestamp;
+            float *outL = (float *)outputData->mBuffers[0].mData;
+            float *outR = outputData->mNumberBuffers > 1 ? (float *)outputData->mBuffers[1].mData : NULL;
+            uint32_t r = g_ring_read;
+            uint32_t w = g_ring_write;
+            uint32_t avail = w - r;
+            if (avail == 0) {
+                *isSilence = YES;
+                memset(outL, 0, frameCount * sizeof(float));
+                if (outR) memset(outR, 0, frameCount * sizeof(float));
+                return noErr;
+            }
+            *isSilence = NO;
+            for (AVAudioFrameCount i = 0; i < frameCount; i++) {
+                if (avail > 0) {
+                    uint32_t idx = r & (LR_RING_FRAMES - 1);
+                    outL[i] = g_ring_left[idx];
+                    if (outR) outR[i] = g_ring_right[idx];
+                    r++;
+                    avail--;
+                } else {
+                    outL[i] = 0.0f;
+                    if (outR) outR[i] = 0.0f;
+                }
+            }
+            g_ring_read = r;
+            return noErr;
+        }];
+
+        [g_audio_engine attachNode:g_audio_source];
+        [g_audio_engine connect:g_audio_source to:g_audio_engine.mainMixerNode format:format];
         NSError *err = nil;
-        if ([g_audio_engine startAndReturnError:&err]) {
-            [g_audio_player play];
-        } else {
+        if (![g_audio_engine startAndReturnError:&err]) {
             NSLog(@"[PocketRealm / libretro] AVAudioEngine failed: %@", err.localizedDescription);
         }
     }
 }
 
 static void lr_teardown_audio(void) {
-    if (g_audio_player) {
-        [g_audio_player stop];
-        g_audio_player = nil;
-    }
     if (g_audio_engine) {
         [g_audio_engine stop];
         g_audio_engine = nil;
     }
-    g_audio_format = nil;
+    g_audio_source = nil;
+    g_ring_write = 0;
+    g_ring_read = 0;
 }
 
 static bool lr_environment(unsigned cmd, void *data) {
@@ -145,7 +181,6 @@ static void lr_video_refresh(const void *data, unsigned width, unsigned height, 
 
     const uint8_t *srcBase = (const uint8_t *)data;
     if (g_pixel_format == 1) {
-        // XRGB8888 -> RGBA8888
         for (unsigned y = 0; y < height; y++) {
             const uint32_t *row = (const uint32_t *)(srcBase + y * pitch);
             uint32_t *dst = g_rgba_scratch + (size_t)y * width;
@@ -158,7 +193,6 @@ static void lr_video_refresh(const void *data, unsigned width, unsigned height, 
             }
         }
     } else {
-        // RGB565 (mGBA default) -> RGBA8888
         for (unsigned y = 0; y < height; y++) {
             const uint16_t *row = (const uint16_t *)(srcBase + y * pitch);
             uint32_t *dst = g_rgba_scratch + (size_t)y * width;
@@ -193,22 +227,30 @@ static void lr_video_refresh(const void *data, unsigned width, unsigned height, 
 }
 
 static void lr_audio_sample(int16_t left, int16_t right) {
-    (void)left; (void)right;
+    uint32_t w = g_ring_write;
+    uint32_t r = g_ring_read;
+    if ((w - r) < LR_RING_FRAMES) {
+        uint32_t idx = w & (LR_RING_FRAMES - 1);
+        const float inv = 1.0f / 32768.0f;
+        g_ring_left[idx] = left * inv;
+        g_ring_right[idx] = right * inv;
+        g_ring_write = w + 1;
+    }
 }
 
 static size_t lr_audio_batch(const int16_t *data, size_t frames) {
-    if (!data || frames == 0 || !g_audio_player || !g_audio_format) return frames;
-    AVAudioPCMBuffer *buf = [[AVAudioPCMBuffer alloc] initWithPCMFormat:g_audio_format frameCapacity:(AVAudioFrameCount)frames];
-    if (!buf) return frames;
-    buf.frameLength = (AVAudioFrameCount)frames;
-    float *left = buf.floatChannelData[0];
-    float *right = buf.floatChannelData[1];
+    if (!data || frames == 0) return frames;
+    uint32_t w = g_ring_write;
+    uint32_t r = g_ring_read;
     const float inv = 1.0f / 32768.0f;
     for (size_t i = 0; i < frames; i++) {
-        left[i] = data[i * 2] * inv;
-        right[i] = data[i * 2 + 1] * inv;
+        if ((w - r) >= LR_RING_FRAMES) break;
+        uint32_t idx = w & (LR_RING_FRAMES - 1);
+        g_ring_left[idx] = data[i * 2] * inv;
+        g_ring_right[idx] = data[i * 2 + 1] * inv;
+        w++;
     }
-    [g_audio_player scheduleBuffer:buf completionHandler:nil];
+    g_ring_write = w;
     return frames;
 }
 
@@ -229,7 +271,7 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
         return -1;
     }
 
-    NSLog(@"[PocketRealm / libretro] Requested ROM: %s (core: %s, saves: %s)",
+    NSLog(@"[PocketRealm / libretro] Launching ROM: %s (core: %s, saves: %s)",
           romPath,
           coreHint ? coreHint : "auto",
           saveFolderPath ? saveFolderPath : "(default)");
@@ -291,18 +333,20 @@ void zrpg_libretro_send_button(int down, const char *code) {
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
     if (!code) return;
     int16_t val = down ? 1 : 0;
-    if (strcmp(code, "KeyZ") == 0)            g_joypad_state[8] = val; // A
-    else if (strcmp(code, "KeyX") == 0)       g_joypad_state[0] = val; // B
-    else if (strcmp(code, "KeyA") == 0)       g_joypad_state[9] = val; // X
-    else if (strcmp(code, "KeyS") == 0)       g_joypad_state[1] = val; // Y
-    else if (strcmp(code, "ShiftLeft") == 0)  g_joypad_state[2] = val; // SELECT
-    else if (strcmp(code, "Enter") == 0)      g_joypad_state[3] = val; // START
-    else if (strcmp(code, "ArrowUp") == 0)    g_joypad_state[4] = val; // UP
-    else if (strcmp(code, "ArrowDown") == 0)  g_joypad_state[5] = val; // DOWN
-    else if (strcmp(code, "ArrowLeft") == 0)  g_joypad_state[6] = val; // LEFT
-    else if (strcmp(code, "ArrowRight") == 0) g_joypad_state[7] = val; // RIGHT
-    else if (strcmp(code, "KeyQ") == 0)       g_joypad_state[10] = val; // L
-    else if (strcmp(code, "KeyW") == 0)       g_joypad_state[11] = val; // R
+    if (strcmp(code, "KeyZ") == 0)            g_joypad_state[8] = val;  // A / Circle
+    else if (strcmp(code, "KeyX") == 0)       g_joypad_state[0] = val;  // B / Cross
+    else if (strcmp(code, "KeyA") == 0)       g_joypad_state[9] = val;  // X / Triangle
+    else if (strcmp(code, "KeyS") == 0)       g_joypad_state[1] = val;  // Y / Square
+    else if (strcmp(code, "ShiftLeft") == 0)  g_joypad_state[2] = val;  // SELECT
+    else if (strcmp(code, "Enter") == 0)      g_joypad_state[3] = val;  // START
+    else if (strcmp(code, "ArrowUp") == 0)    g_joypad_state[4] = val;  // UP
+    else if (strcmp(code, "ArrowDown") == 0)  g_joypad_state[5] = val;  // DOWN
+    else if (strcmp(code, "ArrowLeft") == 0)  g_joypad_state[6] = val;  // LEFT
+    else if (strcmp(code, "ArrowRight") == 0) g_joypad_state[7] = val;  // RIGHT
+    else if (strcmp(code, "KeyQ") == 0)       g_joypad_state[10] = val; // L1
+    else if (strcmp(code, "KeyW") == 0)       g_joypad_state[11] = val; // R1
+    else if (strcmp(code, "KeyE") == 0)       g_joypad_state[12] = val; // L2
+    else if (strcmp(code, "KeyR") == 0)       g_joypad_state[13] = val; // R2
 #else
     (void)down;
     (void)code;

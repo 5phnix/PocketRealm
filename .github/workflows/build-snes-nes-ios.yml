@@ -1,0 +1,63 @@
+name: Build SNES & NES Cores iOS ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-snes-nes-ios.yml"
+
+jobs:
+  build-snes9x-arm64:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cross-compile Snes9x static core (arm64-apple-ios)
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          OUT="$RUNNER_TEMP/snes9x-ios-arm64"
+          mkdir -p "$OUT"
+          git clone --depth 1 https://github.com/libretro/snes9x.git "$RUNNER_TEMP/snes9x"
+          cd "$RUNNER_TEMP/snes9x/libretro"
+          make platform=ios-arm64 STATIC_LINKING=1 -j$(sysctl -n hw.ncpu) \
+            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
+            CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
+            AR="xcrun --sdk iphoneos ar"
+          find "$RUNNER_TEMP/snes9x" -name "*.a" -exec cp -v {} "$OUT/" \;
+          ls -lh "$OUT"
+
+      - name: Upload Snes9x artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: snes9x-ios-deps-arm64
+          path: ${{ runner.temp }}/snes9x-ios-arm64
+          retention-days: 14
+
+  build-fceumm-arm64:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cross-compile FCEUmm (NES) static core (arm64-apple-ios)
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          OUT="$RUNNER_TEMP/fceumm-ios-arm64"
+          mkdir -p "$OUT"
+          git clone --depth 1 https://github.com/libretro/libretro-fceumm.git "$RUNNER_TEMP/fceumm"
+          cd "$RUNNER_TEMP/fceumm"
+          make -f Makefile.libretro platform=ios-arm64 STATIC_LINKING=1 -j$(sysctl -n hw.ncpu) \
+            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
+            AR="xcrun --sdk iphoneos ar"
+          find "$RUNNER_TEMP/fceumm" -name "*.a" -exec cp -v {} "$OUT/" \;
+          ls -lh "$OUT"
+
+      - name: Upload FCEUmm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fceumm-ios-deps-arm64
+          path: ${{ runner.temp }}/fceumm-ios-arm64
+          retention-days: 14

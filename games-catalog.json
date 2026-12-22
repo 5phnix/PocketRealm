@@ -1,0 +1,71 @@
+{
+  "updatedAt": "2026-12-22",
+  "games": [
+    {
+      "id": "married-in-red",
+      "title": "Married in Red",
+      "engine": "MV",
+      "author": "Studio Investigrave",
+      "genre": "Horror RPG",
+      "description": "Gothic horror RPG Maker MV classic with striking crimson art and a gripping mystery.",
+      "officialURL": "https://racheldrawsthis.itch.io/married-in-red",
+      "directZipURL": null,
+      "accentHex": "#BE123C"
+    },
+    {
+      "id": "dead-plate",
+      "title": "Dead Plate",
+      "engine": "MV",
+      "author": "Studio Investigrave",
+      "genre": "Horror RPG",
+      "description": "Viral indie restaurant horror RPG set in 1960s France with iconic characters.",
+      "officialURL": "https://racheldrawsthis.itch.io/dead-plate",
+      "directZipURL": null,
+      "accentHex": "#E11D48"
+    },
+    {
+      "id": "cold-front",
+      "title": "Cold Front",
+      "engine": "MV",
+      "author": "Studio Investigrave",
+      "genre": "Horror RPG",
+      "description": "Atmospheric winter mystery from the creators of Married in Red and Dead Plate.",
+      "officialURL": "https://racheldrawsthis.itch.io/cold-front",
+      "directZipURL": null,
+      "accentHex": "#0284C7"
+    },
+    {
+      "id": "ddlc",
+      "title": "Doki Doki Literature Club!",
+      "engine": "RENPY",
+      "author": "Team Salvato",
+      "genre": "Horror VN",
+      "description": "The legendary psychological horror visual novel — pairs best with Zen Glass layout.",
+      "officialURL": "https://teamsalvato.itch.io/ddlc",
+      "directZipURL": null,
+      "accentHex": "#EC4899"
+    },
+    {
+      "id": "cooking-companions",
+      "title": "Cooking Companions (Demo)",
+      "engine": "RENPY",
+      "author": "Deer Dream Studios",
+      "genre": "Horror VN",
+      "description": "Creepy-cute folklore visual novel demo built with Ren'Py.",
+      "officialURL": "https://deerdreamstudios.itch.io/cooking-companions",
+      "directZipURL": null,
+      "accentHex": "#F59E0B"
+    },
+    {
+      "id": "ao-oni",
+      "title": "Ao Oni (Classic)",
+      "engine": "XP",
+      "author": "noprops",
+      "genre": "Classic Horror",
+      "description": "The iconic RPG Maker XP haunted-mansion chase horror game (runs via mkxp-z).",
+      "officialURL": "https://vgperson.com/games/aooni.htm",
+      "directZipURL": null,
+      "accentHex": "#6366F1"
+    }
+  ]
+}
