@@ -5,34 +5,39 @@ on:
   push:
     paths:
       - ".github/workflows/build-snes-nes-ios.yml"
-      - "engines/libretro-ios/prefix_core_symbols.sh"
+      - "engines/libretro-ios/**"
 
 jobs:
   build-snes9x-arm64:
-    runs-on: macos-14
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Install llvm for symbol prefixing
-        run: brew install llvm
 
       - name: Cross-compile Snes9x static core (arm64-apple-ios)
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           OUT="$RUNNER_TEMP/snes9x-ios-arm64"
           mkdir -p "$OUT"
+          PREFIX_HDR="$RUNNER_TEMP/prefix_snes9x.h"
+          : > "$PREFIX_HDR"
+          for sym in retro_set_environment retro_set_video_refresh retro_set_audio_sample \
+                     retro_set_audio_sample_batch retro_set_input_poll retro_set_input_state \
+                     retro_init retro_deinit retro_api_version retro_get_system_info \
+                     retro_get_system_av_info retro_set_controller_port_device retro_reset \
+                     retro_run retro_serialize_size retro_serialize retro_unserialize \
+                     retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size; do
+            echo "#define ${sym} snes9x_${sym}" >> "$PREFIX_HDR"
+          done
           git clone --depth 1 https://github.com/libretro/snes9x.git "$RUNNER_TEMP/snes9x"
           cd "$RUNNER_TEMP/snes9x/libretro"
           make platform=ios-arm64 STATIC_LINKING=1 -j$(sysctl -n hw.ncpu) \
-            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
-            CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
+            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
+            CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
             AR="xcrun --sdk iphoneos ar" || true
-          find "$RUNNER_TEMP/snes9x/libretro" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libsnes9x_raw.a"
-          PATH="$(brew --prefix llvm)/bin:$PATH" bash "${{ github.workspace }}/engines/libretro-ios/prefix_core_symbols.sh" \
-            "$OUT/libsnes9x_raw.a" "snes9x" "$OUT/libsnes9x_ios.a"
-          rm -f "$OUT/libsnes9x_raw.a"
+          find "$RUNNER_TEMP/snes9x/libretro" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libsnes9x_ios.a"
           ls -lh "$OUT"
 
       - name: Upload Snes9x artifact
@@ -43,29 +48,34 @@ jobs:
           retention-days: 14
 
   build-fceumm-arm64:
-    runs-on: macos-14
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Install llvm for symbol prefixing
-        run: brew install llvm
 
       - name: Cross-compile FCEUmm (NES) static core (arm64-apple-ios)
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           OUT="$RUNNER_TEMP/fceumm-ios-arm64"
           mkdir -p "$OUT"
+          PREFIX_HDR="$RUNNER_TEMP/prefix_fceumm.h"
+          : > "$PREFIX_HDR"
+          for sym in retro_set_environment retro_set_video_refresh retro_set_audio_sample \
+                     retro_set_audio_sample_batch retro_set_input_poll retro_set_input_state \
+                     retro_init retro_deinit retro_api_version retro_get_system_info \
+                     retro_get_system_av_info retro_set_controller_port_device retro_reset \
+                     retro_run retro_serialize_size retro_serialize retro_unserialize \
+                     retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size; do
+            echo "#define ${sym} fceumm_${sym}" >> "$PREFIX_HDR"
+          done
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git "$RUNNER_TEMP/fceumm"
           cd "$RUNNER_TEMP/fceumm"
           make -f Makefile.libretro platform=ios-arm64 STATIC_LINKING=1 -j$(sysctl -n hw.ncpu) \
-            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0" \
+            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
             AR="xcrun --sdk iphoneos ar" || true
-          find "$RUNNER_TEMP/fceumm" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libfceumm_raw.a"
-          PATH="$(brew --prefix llvm)/bin:$PATH" bash "${{ github.workspace }}/engines/libretro-ios/prefix_core_symbols.sh" \
-            "$OUT/libfceumm_raw.a" "fceumm" "$OUT/libfceumm_ios.a"
-          rm -f "$OUT/libfceumm_raw.a"
+          find "$RUNNER_TEMP/fceumm" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libfceumm_ios.a"
           ls -lh "$OUT"
 
       - name: Upload FCEUmm artifact
