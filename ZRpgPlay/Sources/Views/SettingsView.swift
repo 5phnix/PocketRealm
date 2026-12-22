@@ -185,7 +185,7 @@ struct SettingsView: View {
                     Button {
                         showAboutSheet = true
                     } label: {
-                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v3.0.0")
+                        settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.0")")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -213,6 +213,15 @@ struct SettingsView: View {
                         showTipJarSheet = true
                     } label: {
                         settingsRow(icon: "cup.and.saucer.fill", iconColor: .orange, title: "Support PocketRealm", subtitle: "Optional tip jar")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        UpdateChecker.shared.checkIfNeeded(force: true)
+                    } label: {
+                        settingsRow(icon: "arrow.triangle.2.circlepath", iconColor: .cyan, title: "Check for Updates", subtitle: "Checks GitHub Releases for newer IPAs")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 

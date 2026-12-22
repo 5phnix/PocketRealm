@@ -7,7 +7,13 @@ struct AboutView: View {
     @State private var showLicenses = false
     @State private var appeared = false
 
-    private let engines = ["RPG Maker MZ", "RPG Maker MV", "XP / VX / VXA", "HTML5", "Flash (.swf)", "Ren'Py (WIP)"]
+    private let engines = ["RPG Maker MZ", "RPG Maker MV", "XP / VX / VXA", "Ren'Py 8", "PlayStation 1 (PSX)", "HTML5", "Flash (.swf)", "EasyRPG 2K/2K3 (WIP)"]
+
+    private var appVersionLabel: String {
+        let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "35"
+        return "Version \(ver) (Build \(build))"
+    }
 
     var body: some View {
         NavigationStack {
@@ -31,7 +37,7 @@ struct AboutView: View {
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
-                        Text("Version 2.5.0 (Build 30)")
+                        Text(appVersionLabel)
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)

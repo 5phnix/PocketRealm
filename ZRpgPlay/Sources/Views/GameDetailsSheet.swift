@@ -135,6 +135,54 @@ struct GameDetailsSheet: View {
                         .buttonStyle(TactilePressStyle(scale: 0.95))
                     }
 
+                    // Detected Key Mapping & Collections Info Card
+                    let profile = store.detectKeyProfile(for: liveGame)
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Label("Detected Controls", systemImage: "keyboard")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            Spacer()
+                            Button("Re-Detect") {
+                                _ = store.applyAutoDetectedMappings(for: liveGame)
+                            }
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.cyan)
+                        }
+                        Text(profile.profileName)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                        Text(profile.reason)
+                            .font(.caption)
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+
+                        if !liveGame.collections.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 6) {
+                                    ForEach(liveGame.collections, id: \.self) { col in
+                                        Text("📁 \(col)")
+                                            .font(.caption2.weight(.semibold))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(Color.white.opacity(0.08), in: Capsule())
+                                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                                    }
+                                }
+                            }
+                        }
+
+                        if liveGame.engine == .psx {
+                            Divider().background(Color.white.opacity(0.08))
+                            Label("PS1 Tip: Drop optional scph5501.bin in Files → On My iPhone → PocketRealm → BIOS. For multi-disc games like FFVII, use an .m3u playlist!", systemImage: "opticaldisc")
+                                .font(.caption2)
+                                .foregroundStyle(.cyan.opacity(0.9))
+                        }
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
                     // Per-game mkxp.json Quick Settings (RPG Maker XP / VX / VX Ace)
                     if liveGame.engine == .rpgMakerXP {
                         VStack(alignment: .leading, spacing: 10) {

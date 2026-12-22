@@ -103,7 +103,7 @@ struct ImportView: View {
                             Text("Files")
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
-                            Text("Import RPG Maker MZ/MV, HTML5 .zip, or Flash .swf games from Files or iCloud.")
+                            Text("Import RPG Maker, Ren'Py, PS1 (.chd/.pbp/.m3u), GBA/SNES/NES, HTML5 .zip, or Flash .swf.")
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.62))
                                 .multilineTextAlignment(.leading)
