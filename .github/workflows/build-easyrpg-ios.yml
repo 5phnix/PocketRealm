@@ -70,6 +70,22 @@ jobs:
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
           IOS_PREFIX="$RUNNER_TEMP/easyrpg-ios-arm64"
           DEPS="$RUNNER_TEMP/mkxpz-ios-deps"
+          git clone --depth 1 --branch v1.6.44 https://github.com/pnggroup/libpng.git "$RUNNER_TEMP/libpng"
+          cmake -S "$RUNNER_TEMP/libpng" -B "$RUNNER_TEMP/libpng/build-ios" -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT="$SDK_PATH" \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_INSTALL_PREFIX="$IOS_PREFIX" \
+            -DCMAKE_FIND_ROOT_PATH="$DEPS" \
+            -DZLIB_INCLUDE_DIR="$DEPS/include" \
+            -DZLIB_LIBRARY="$DEPS/lib/libz.a" \
+            -DPNG_SHARED=OFF \
+            -DPNG_TESTS=OFF \
+            -DPNG_EXECUTABLES=OFF \
+            -DPNG_HARDWARE_OPTIMIZATIONS=OFF
+          cmake --build "$RUNNER_TEMP/libpng/build-ios" --parallel
+          cmake --install "$RUNNER_TEMP/libpng/build-ios"
           git clone --depth 1 https://github.com/EasyRPG/Player.git "$RUNNER_TEMP/player"
           echo "EasyRPG Player cloned ($(git -C "$RUNNER_TEMP/player" rev-parse --short HEAD))."
           cmake -S "$RUNNER_TEMP/player" -B "$RUNNER_TEMP/player/build-ios" -G Ninja \
@@ -95,6 +111,8 @@ jobs:
             -DFREETYPE_LIBRARY="$DEPS/lib/libfreetype.a" \
             -DZLIB_INCLUDE_DIR="$DEPS/include" \
             -DZLIB_LIBRARY="$DEPS/lib/libz.a" \
+            -DPNG_PNG_INCLUDE_DIR="$IOS_PREFIX/include" \
+            -DPNG_LIBRARY="$IOS_PREFIX/lib/libpng16.a" \
             -DPLAYER_TARGET_PLATFORM=SDL2 \
             -DPLAYER_ENABLE_TESTS=OFF \
             -DPLAYER_ENABLE_DRWAV=ON \
