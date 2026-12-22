@@ -2,6 +2,14 @@
 
 All notable changes to **ZRpg Play** are documented in this file.
 
+## v3.1.0 (2026-12-22)
+- **Built-In `Discover` Tab** (`DiscoverView.swift` + live `games-catalog.json`): Browse 100% legal free indie RPGs, horror games & VNs with search, genre filters, official creator links, and 1-tap `.zip` install support.
+- **Hardware `CAMetalLayer` GPU Shader Renderer** (`LibretroMetalRenderer.mm`): Reusable `MTLTexture` + inline MSL shaders (`Crisp`, `Smooth`, `CRT Scanlines`, `LCD Grid`) + lock-free **`AVAudioSourceNode` ring-buffer audio** for zero-crackle PS1 sound.
+- **Multi-Core Prep & `EasyRPG` RTP Folder**: Added `CoreRegistry.h`, `prefix_core_symbols.sh`, `build-snes-nes-ios.yml` (`Snes9x` + `FCEUmm`), and auto-created `Documents/RTP/` folder.
+- **Real iPhone Safe-Area & Cover Fixes**: Pinned **Import**, **Settings**, and **Saves** headers safely below the Dynamic Island; fixed Library 1:1 cover cropping; added fullscreen screenshot viewer & live Bluetooth controller battery %.
+- **Save State Slots (`1 / 2 / 3`), PS1 Disc Switcher (`.m3u`), & In-App Update Checker**: Pick save slots in the Pause Menu, switch multi-disc PS1 games (e.g. *Final Fantasy VII*), and get automatic update banners via `UpdateChecker.swift`.
+- **Polish Pass**: Dynamic versions in **About** & **Settings**, **Check for Updates** row, **24** OSS licenses, expanded **Quick Keys**, **Ko-fi** button in **About**, **Detected Controls** + PS1 BIOS tips in **Game Details**, **Theme** swatch labels, and **Saves** file sizes/dates.
+
 ## v3.0.0 (2026-12-22)
 - **PlayStation 1 (PSX) Engine Live (`PCSX-ReARMed`, no-JIT `arm64-apple-ios`)**:
   - Cross-compiled `libpcsx_rearmed_ios.a` (1.8 MB, `HAVE_DYNAREC=0`, `DRC_DISABLE`, `GPU_NEON`, `libchdr` for `.chd`, `LzmaDecOpt.S`, `zstd`) — runs on standard sideloaded iPhones with zero JIT required.

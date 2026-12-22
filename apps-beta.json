@@ -15,11 +15,11 @@
       "category": "games",
       "versions": [
         {
-          "version": "3.0.0",
+          "version": "3.1.0",
           "date": "2026-12-22",
-          "localizedDescription": "PS1 Edition with no-JIT PCSX-ReARMed linked alongside mkxp-z and Ren'Py 8.",
-          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v3.0.0/ZRpgPlay-unsigned.ipa",
-          "size": 20583902
+          "localizedDescription": "Discover tab, Metal CRT/LCD shaders, ring-buffer PS1 audio, Save State Slots 1/2/3 & UI fixes.",
+          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v3.1.0/ZRpgPlay-unsigned.ipa",
+          "size": 20600000
         }
       ],
       "appPermissions": {

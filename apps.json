@@ -15,11 +15,11 @@
       "category": "games",
       "versions": [
         {
-          "version": "3.0.0",
+          "version": "3.1.0",
           "date": "2026-12-22",
-          "localizedDescription": "PlayStation 1 (PSX) Edition! Adds no-JIT PCSX-ReARMed linked directly into the IPA alongside mkxp-z (XP/VX/VXA) and Ren'Py 8, .pbp/.m3u multi-disc support, L2/R2 slots, BIOS folder, plus everything from v2.8.0.",
-          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v3.0.0/ZRpgPlay-unsigned.ipa",
-          "size": 20583902
+          "localizedDescription": "Discover tab (free indie catalog), CAMetalLayer GPU shaders + ring-buffer PS1 audio, Save State Slots 1/2/3, PS1 Disc Switcher, Dynamic Island header fixes, Update Checker, fullscreen screenshot viewer, Bluetooth battery %, and 24 OSS licenses.",
+          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v3.1.0/ZRpgPlay-unsigned.ipa",
+          "size": 20600000
         }
       ],
       "appPermissions": {
@@ -32,13 +32,13 @@
   ],
   "news": [
     {
-      "title": "PocketRealm v3.0.0 — PS1 Edition!",
-      "identifier": "pocketrealm-v3.0.0",
-      "caption": "PlayStation 1 (PCSX-ReARMed, no-JIT), .pbp/.m3u multi-disc, L2/R2 & BIOS folder are now live!",
+      "title": "PocketRealm v3.1.0 — Discover & Metal GPU!",
+      "identifier": "pocketrealm-v3.1.0",
+      "caption": "Built-in Discover tab, Metal CRT/LCD shaders, Save State Slots 1/2/3, PS1 Disc Switcher & UI fixes.",
       "date": "2026-12-22",
-      "tintColor": "3B82F6",
+      "tintColor": "06B6D4",
       "notify": true,
-      "url": "https://github.com/5phnix/PocketRealm/releases/tag/v3.0.0"
+      "url": "https://github.com/5phnix/PocketRealm/releases/tag/v3.1.0"
     }
   ]
 }
