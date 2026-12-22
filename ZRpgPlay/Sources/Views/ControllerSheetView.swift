@@ -25,9 +25,15 @@ struct ControllerSheetView: View {
                             Text(controller.vendorName ?? "Controller Connected")
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
-                            Text("Ready for gameplay")
-                                .font(.caption)
-                                .foregroundStyle(.green)
+                            if let battery = controller.battery {
+                                Text("Ready • Battery \(Int(battery.batteryLevel * 100))%")
+                                    .font(.caption)
+                                    .foregroundStyle(.green)
+                            } else {
+                                Text("Ready for gameplay")
+                                    .font(.caption)
+                                    .foregroundStyle(.green)
+                            }
                         } else {
                             Text("Touch Controls Active")
                                 .font(.headline.weight(.bold))

@@ -43,6 +43,7 @@ struct ScreenshotGalleryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var shots: [URL] = []
+    @State private var previewImage: UIImage? = nil
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
@@ -70,12 +71,18 @@ struct ScreenshotGalleryView: View {
                             ForEach(shots, id: \.self) { url in
                                 if let uiImage = UIImage(contentsOfFile: url.path) {
                                     VStack(spacing: 6) {
-                                        Image(uiImage: uiImage)
-                                            .resizable()
-                                            .scaledToFill()
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .fill(Color.black.opacity(0.25))
                                             .frame(height: 118)
-                                            .clipped()
+                                            .overlay {
+                                                Image(uiImage: uiImage)
+                                                    .resizable()
+                                                    .scaledToFill()
+                                            }
                                             .clipShape(RoundedRectangle(cornerRadius: 12))
+                                            .onTapGesture {
+                                                previewImage = uiImage
+                                            }
 
                                         HStack {
                                             ShareLink(item: url) {
@@ -114,6 +121,34 @@ struct ScreenshotGalleryView: View {
             }
             .onAppear {
                 shots = ScreenshotStore.list(for: game.id)
+            }
+            .overlay {
+                if let img = previewImage {
+                    ZStack {
+                        Color.black.opacity(0.92)
+                            .ignoresSafeArea()
+                            .onTapGesture { previewImage = nil }
+                        Image(uiImage: img)
+                            .resizable()
+                            .scaledToFit()
+                            .padding(16)
+                        VStack {
+                            HStack {
+                                Spacer()
+                                Button {
+                                    previewImage = nil
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.title)
+                                        .foregroundStyle(.white.opacity(0.85))
+                                        .padding(20)
+                                }
+                            }
+                            Spacer()
+                        }
+                    }
+                    .transition(.opacity)
+                }
             }
         }
     }
