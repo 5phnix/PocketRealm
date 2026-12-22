@@ -10,24 +10,30 @@ struct ThemeSheetView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     // Accent Color Swatches
                     sectionCard(title: "Theme Colors") {
-                        HStack(spacing: 14) {
+                        HStack(spacing: 12) {
                             ForEach(AccentTheme.allCases) { theme in
                                 let selected = store.themeConfig.accent == theme
                                 Button {
-                                    withAnimation(.spring(response: 0.28, dampingFraction: 0.8)) {
+                                    withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
                                         store.themeConfig.accent = theme
                                     }
                                 } label: {
-                                    Circle()
-                                        .fill(theme.previewGradient)
-                                        .frame(width: 44, height: 44)
-                                        .overlay(
-                                            Circle()
-                                                .stroke(selected ? Color.white : Color.clear, lineWidth: 3)
-                                                .padding(-3)
-                                        )
+                                    VStack(spacing: 5) {
+                                        Circle()
+                                            .fill(theme.previewGradient)
+                                            .frame(width: 42, height: 42)
+                                            .overlay(
+                                                Circle()
+                                                    .stroke(selected ? Color.white : Color.clear, lineWidth: 2.5)
+                                                    .padding(-3)
+                                            )
+                                        Text(theme.rawValue)
+                                            .font(.system(size: 10, weight: selected ? .bold : .medium))
+                                            .foregroundStyle(selected ? .white : .white.opacity(0.55))
+                                            .lineLimit(1)
+                                    }
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(TactilePressStyle(scale: 0.9))
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .center)

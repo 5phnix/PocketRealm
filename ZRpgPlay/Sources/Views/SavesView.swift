@@ -5,11 +5,17 @@ struct SavesView: View {
     @State private var exportedURL: URL?
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Saves")
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
+        VStack(spacing: 0) {
+            Text("Saves")
+                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 20) {
 
                 if store.games.isEmpty {
                     Text("Import a game to manage and back up its save slots here. Saves are also accessible via the Files app under PocketRealm → Saves.")
@@ -53,13 +59,23 @@ struct SavesView: View {
                                     .foregroundStyle(.white.opacity(0.5))
                             } else {
                                 ForEach(files, id: \.path) { file in
+                                    let vals = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+                                    let sizeKB = Double(vals?.fileSize ?? 0) / 1024.0
+                                    let modStr = vals?.contentModificationDate.map {
+                                        RelativeDateTimeFormatter().localizedString(for: $0, relativeTo: Date())
+                                    } ?? ""
                                     HStack {
                                         Image(systemName: "doc.fill")
                                             .foregroundStyle(game.engine.badgeColor)
-                                        Text(file.lastPathComponent)
-                                            .font(.subheadline)
-                                            .foregroundStyle(.white.opacity(0.9))
-                                            .lineLimit(1)
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text(file.lastPathComponent)
+                                                .font(.subheadline)
+                                                .foregroundStyle(.white.opacity(0.9))
+                                                .lineLimit(1)
+                                            Text(String(format: "%.1f KB%@", sizeKB, modStr.isEmpty ? "" : " • \(modStr)"))
+                                                .font(.caption2)
+                                                .foregroundStyle(.white.opacity(0.5))
+                                        }
                                         Spacer()
                                         Button(role: .destructive) {
                                             store.deleteSaveFile(file)
@@ -80,8 +96,9 @@ struct SavesView: View {
                 }
             }
             .padding(.horizontal, 18)
-            .padding(.top, 12)
+            .padding(.top, 6)
             .padding(.bottom, 110)
+        }
         }
     }
 }
