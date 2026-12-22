@@ -19,7 +19,7 @@
           "date": "2026-12-22",
           "localizedDescription": "PlayStation 1 (PSX) Edition! Adds no-JIT PCSX-ReARMed linked directly into the IPA alongside mkxp-z (XP/VX/VXA) and Ren'Py 8, .pbp/.m3u multi-disc support, L2/R2 slots, BIOS folder, plus everything from v2.8.0.",
           "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v3.0.0/ZRpgPlay-unsigned.ipa",
-          "size": 20600000
+          "size": 20583902
         }
       ],
       "appPermissions": {
