@@ -26,6 +26,9 @@ struct GamePlayerView: View {
     @State private var isMuted = false
     @State private var isSkipping = false
     @State private var speedMultiplier: Double = 1.0
+    @State private var selectedSaveSlot: Int = 1
+    @State private var psxDiscs: [URL] = []
+    @State private var activeDiscIndex: Int = 0
     @State private var snapshotToast = false
     @State private var autoMapToast: String?
     @State private var controlsFaded = false
@@ -581,6 +584,9 @@ struct GamePlayerView: View {
             if !game.engine.isNativeEngine {
                 startServer()
             }
+            if game.engine == .psx {
+                loadPSXDiscs()
+            }
             if activeConfig.autoDetectMappings && !useCustomForThisGame {
                 let profile = store.detectKeyProfile(for: game)
                 withAnimation {
@@ -923,46 +929,87 @@ struct GamePlayerView: View {
                         }
                     }
 
-                    // Quick Save / Quick Load for RPG Maker MV / MZ web games
+                    // Quick Save / Quick Load Slots (1 / 2 / 3) for RPG Maker MV / MZ web games
                     if !game.engine.isNativeEngine {
-                        HStack(spacing: 10) {
-                            Button {
-                                showPauseMenu = false
-                                webController.quickSave { msg in
-                                    withAnimation { autoMapToast = msg }
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                        withAnimation { autoMapToast = nil }
-                                    }
-                                }
-                            } label: {
-                                Label("Quick Save", systemImage: "square.and.arrow.down.fill")
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text("Save State Slot")
                                     .font(.caption.weight(.semibold))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 10)
-                                    .background(Color.green.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.55), lineWidth: 0.8))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(.white.opacity(0.7))
+                                Spacer()
+                                Picker("Slot", selection: $selectedSaveSlot) {
+                                    Text("Slot 1").tag(1)
+                                    Text("Slot 2").tag(2)
+                                    Text("Slot 3").tag(3)
+                                }
+                                .pickerStyle(.segmented)
+                                .frame(maxWidth: 190)
                             }
-                            .buttonStyle(TactilePressStyle(scale: 0.95))
+                            HStack(spacing: 10) {
+                                Button {
+                                    showPauseMenu = false
+                                    webController.quickSave(slot: selectedSaveSlot) { msg in
+                                        withAnimation { autoMapToast = msg }
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                            withAnimation { autoMapToast = nil }
+                                        }
+                                    }
+                                } label: {
+                                    Label("Save \(selectedSaveSlot)", systemImage: "square.and.arrow.down.fill")
+                                        .font(.caption.weight(.semibold))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 10)
+                                        .background(Color.green.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
+                                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.55), lineWidth: 0.8))
+                                        .foregroundStyle(.white)
+                                }
+                                .buttonStyle(TactilePressStyle(scale: 0.95))
 
-                            Button {
-                                showPauseMenu = false
-                                webController.quickLoad { msg in
-                                    withAnimation { autoMapToast = msg }
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                        withAnimation { autoMapToast = nil }
+                                Button {
+                                    showPauseMenu = false
+                                    webController.quickLoad(slot: selectedSaveSlot) { msg in
+                                        withAnimation { autoMapToast = msg }
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                            withAnimation { autoMapToast = nil }
+                                        }
+                                    }
+                                } label: {
+                                    Label("Load \(selectedSaveSlot)", systemImage: "arrow.counterclockwise.circle.fill")
+                                        .font(.caption.weight(.semibold))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 10)
+                                        .background(Color.blue.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
+                                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.blue.opacity(0.55), lineWidth: 0.8))
+                                        .foregroundStyle(.white)
+                                }
+                                .buttonStyle(TactilePressStyle(scale: 0.95))
+                            }
+                        }
+                    }
+
+                    // PS1 Multi-Disc Switcher (.m3u playlists like Final Fantasy VII Disc 1 / 2 / 3)
+                    if game.engine == .psx && psxDiscs.count > 1 {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("PS1 Disc Switcher")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.7))
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(Array(psxDiscs.enumerated()), id: \.offset) { idx, discURL in
+                                        let active = idx == activeDiscIndex
+                                        Button {
+                                            switchPSXDisc(to: idx, url: discURL)
+                                        } label: {
+                                            Label("Disc \(idx + 1)", systemImage: active ? "opticaldisc.fill" : "opticaldisc")
+                                                .font(.caption.weight(.bold))
+                                                .padding(.horizontal, 12)
+                                                .padding(.vertical, 7)
+                                                .background(active ? Color.blue.opacity(0.6) : Color.white.opacity(0.1), in: Capsule())
+                                                .foregroundStyle(.white)
+                                        }
                                     }
                                 }
-                            } label: {
-                                Label("Quick Load", systemImage: "arrow.counterclockwise.circle.fill")
-                                    .font(.caption.weight(.semibold))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 10)
-                                    .background(Color.blue.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.blue.opacity(0.55), lineWidth: 0.8))
-                                    .foregroundStyle(.white)
                             }
-                            .buttonStyle(TactilePressStyle(scale: 0.95))
                         }
                     }
                     Button {
@@ -1090,6 +1137,41 @@ struct GamePlayerView: View {
                 self.gameURL = URL(string: "http://127.0.0.1:\(port)/index.html")
             case .failure(let error):
                 self.serverError = error.localizedDescription
+            }
+        }
+    }
+
+    private func loadPSXDiscs() {
+        let root = store.gameRootURL(for: game)
+        let files = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+        if let m3u = files.first(where: { $0.pathExtension.lowercased() == "m3u" }),
+           let content = try? String(contentsOf: m3u, encoding: .utf8) {
+            let lines = content.components(separatedBy: .newlines)
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty && !$0.hasPrefix("#") }
+            psxDiscs = lines.map { root.appendingPathComponent($0) }
+        } else {
+            let exts: Set<String> = ["chd", "pbp", "cue", "iso"]
+            psxDiscs = files.filter { exts.contains($0.pathExtension.lowercased()) }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        }
+    }
+
+    private func switchPSXDisc(to index: Int, url: URL) {
+        activeDiscIndex = index
+        showPauseMenu = false
+        withAnimation { autoMapToast = "Switched to Disc \(index + 1): \(url.deletingPathExtension().lastPathComponent)" }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
+            withAnimation { autoMapToast = nil }
+        }
+        if isLaunchingNative {
+            NativeEngineBridge.stopLibretro()
+            let saveURL = store.saveRootURL(for: game)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                NativeEngineBridge.launchLibretro(romURL: url, saveURL: saveURL, coreHint: "pcsx_rearmed") { code in
+                    isLaunchingNative = false
+                    NativeEngineBridge.setLibretroVideoLayer(nil)
+                    nativeEngineStatus = code == 0 ? "Game exited cleanly." : "PS1 exited with code \(code)."
+                }
             }
         }
     }

@@ -59,16 +59,16 @@ final class GameWebController: ObservableObject {
         }
     }
 
-    func quickSave(completion: @escaping (String) -> Void) {
+    func quickSave(slot: Int = 1, completion: @escaping (String) -> Void) {
         let js = """
         if (window.DataManager && window.DataManager.saveGame && window.$gameSystem) {
           try {
             $gameSystem.onBeforeSave();
-            var res = DataManager.saveGame(1);
+            var res = DataManager.saveGame(\(slot));
             if (res && typeof res.then === 'function') {
-              return 'Quick Saved (Slot 1)';
+              return 'Quick Saved (Slot \(slot))';
             }
-            return res === false ? 'ERR: Could not save' : 'Quick Saved (Slot 1)';
+            return res === false ? 'ERR: Could not save' : 'Quick Saved (Slot \(slot))';
           } catch (e) {
             return 'ERR: ' + (e && e.message ? e.message : String(e));
           }
@@ -78,25 +78,25 @@ final class GameWebController: ObservableObject {
         evalCheat(js, completion: completion)
     }
 
-    func quickLoad(completion: @escaping (String) -> Void) {
+    func quickLoad(slot: Int = 1, completion: @escaping (String) -> Void) {
         let js = """
         if (window.DataManager && window.DataManager.loadGame && window.SceneManager && window.Scene_Map) {
           try {
             if (DataManager.isAnySavefileExists && !DataManager.isAnySavefileExists()) {
-              return 'ERR: No save in Slot 1';
+              return 'ERR: No save in Slot \(slot)';
             }
-            var res = DataManager.loadGame(1);
+            var res = DataManager.loadGame(\(slot));
             if (res && typeof res.then === 'function') {
               res.then(function() {
                 if (SceneManager.goto) SceneManager.goto(Scene_Map);
               });
-              return 'Quick Loaded (Slot 1)';
+              return 'Quick Loaded (Slot \(slot))';
             }
             if (res) {
               if (SceneManager.goto) SceneManager.goto(Scene_Map);
-              return 'Quick Loaded (Slot 1)';
+              return 'Quick Loaded (Slot \(slot))';
             }
-            return 'ERR: Slot 1 empty';
+            return 'ERR: Slot \(slot) empty';
           } catch (e) {
             return 'ERR: ' + (e && e.message ? e.message : String(e));
           }
