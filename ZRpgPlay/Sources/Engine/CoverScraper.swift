@@ -1,36 +1,66 @@
 import Foundation
 
 enum CoverScraper {
-    /// Attempts to fetch matching boxart from Libretro Thumbnails for PS1 / GBA / SNES / NES games.
+    /// Attempts to fetch matching boxart (with title-screen fallback) from Libretro Thumbnails.
     static func fetchBoxart(title: String, engine: GameEngine, romFilename: String? = nil) async -> Data? {
-        let cleaned = cleanGameTitle(title)
-        guard !cleaned.isEmpty else { return nil }
+        let candidates = candidateTitles(from: title, romFilename: romFilename)
+        guard !candidates.isEmpty else { return nil }
 
         let systems = candidateSystems(for: engine, romFilename: romFilename)
         guard !systems.isEmpty else { return nil }
 
         let regions = ["", " (USA)", " (Europe)", " (Japan)", " (World)"]
-        let encodedTitle = cleaned
-            .replacingOccurrences(of: "&", with: "_")
-            .replacingOccurrences(of: "/", with: "_")
-            .replacingOccurrences(of: ":", with: "_")
+        let folders = ["Named_Boxarts", "Named_Titles"]
 
         for sys in systems {
-            for region in regions {
-                let name = "\(encodedTitle)\(region).png"
-                guard let escSys = sys.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-                      let escName = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-                      let url = URL(string: "https://thumbnails.libretro.com/\(escSys)/Named_Boxarts/\(escName)") else {
-                    continue
-                }
-                if let (data, resp) = try? await URLSession.shared.data(from: url),
-                   let http = resp as? HTTPURLResponse, http.statusCode == 200,
-                   data.count > 1024 {
-                    return data
+            guard let escSys = sys.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { continue }
+            for folder in folders {
+                for rawCandidate in candidates {
+                    let encodedTitle = rawCandidate
+                        .replacingOccurrences(of: "&", with: "_")
+                        .replacingOccurrences(of: "/", with: "_")
+                        .replacingOccurrences(of: ":", with: "_")
+                    for region in regions {
+                        let name = "\(encodedTitle)\(region).png"
+                        guard let escName = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                              let url = URL(string: "https://thumbnails.libretro.com/\(escSys)/\(folder)/\(escName)") else {
+                            continue
+                        }
+                        if let (data, resp) = try? await URLSession.shared.data(from: url),
+                           let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                           data.count > 1024 {
+                            return data
+                        }
+                    }
                 }
             }
         }
         return nil
+    }
+
+    private static func candidateTitles(from title: String, romFilename: String?) -> [String] {
+        var results: [String] = []
+        let inputs = [title, (romFilename as NSString?)?.deletingPathExtension ?? ""].filter { !$0.isEmpty }
+        for raw in inputs {
+            let cleaned = cleanGameTitle(raw)
+            if !cleaned.isEmpty && !results.contains(cleaned) {
+                results.append(cleaned)
+            }
+            let hyphenFixed = cleaned.replacingOccurrences(of: " - ", with: " _ ")
+            if !hyphenFixed.isEmpty && !results.contains(hyphenFixed) {
+                results.append(hyphenFixed)
+            }
+            if cleaned.localizedCaseInsensitiveContains("Pokemon ") && !cleaned.contains(" - ") {
+                let parts = cleaned.split(separator: " ", maxSplits: 1).map(String.init)
+                if parts.count == 2 {
+                    let dashed = "\(parts[0]) - \(parts[1]) Version"
+                    if !results.contains(dashed) { results.append(dashed) }
+                    let dashedPlain = "\(parts[0]) - \(parts[1])"
+                    if !results.contains(dashedPlain) { results.append(dashedPlain) }
+                }
+            }
+        }
+        return results
     }
 
     private static func candidateSystems(for engine: GameEngine, romFilename: String?) -> [String] {
@@ -61,12 +91,14 @@ enum CoverScraper {
     }
 
     private static func cleanGameTitle(_ raw: String) -> String {
-        var s = raw
+        var s = raw.replacingOccurrences(of: "_", with: " ")
         // Strip parenthetical / bracket tags like (USA), (Disc 1), [!], [Rev A]
         let patterns = [#"\s*\([^)]*\)"#, #"\s*\[[^\]]*\]"#]
         for p in patterns {
             s = s.replacingOccurrences(of: p, with: "", options: .regularExpression)
         }
-        return s.trimmingCharacters(in: .whitespacesAndNewlines)
+        return s
+            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

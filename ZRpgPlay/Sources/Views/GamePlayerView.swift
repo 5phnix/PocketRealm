@@ -747,34 +747,28 @@ struct GamePlayerView: View {
                         }
                     }
 
-                    // Quick Speed, Skip, Mute, Keys & Screenshot Row
-                    HStack(spacing: 8) {
+                    // Quick Action Grid (Speed, Skip, Mute, Snap, Keys, Cheats, Logs)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                         Button {
                             let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                             speedMultiplier = next
                             var updated = activeConfig
                             updated.preferredSpeed = next
                             configBinding.wrappedValue = updated
-                            webController.setSpeed(speedMultiplier)
+                            if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                NativeEngineBridge.setLibretroSpeed(speedMultiplier)
+                            } else {
+                                webController.setSpeed(speedMultiplier)
+                            }
                         } label: {
-                            Label("\(Int(speedMultiplier))x", systemImage: "forward.fill")
-                                .font(.caption.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 9)
-                                .background(speedMultiplier > 1.0 ? Color.indigo.opacity(0.65) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.white)
+                            quickActionTile(title: "\(Int(speedMultiplier))x", icon: "forward.fill", active: speedMultiplier > 1.0, activeColor: .indigo)
                         }
 
                         Button {
                             isSkipping.toggle()
                             webController.sendKey(down: isSkipping, keyCode: 17, key: "Control", code: "ControlLeft")
                         } label: {
-                            Label("Skip", systemImage: "fastforward.fill")
-                                .font(.caption.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 9)
-                                .background(isSkipping ? Color.purple.opacity(0.7) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.white)
+                            quickActionTile(title: "Skip", icon: "fastforward.fill", active: isSkipping, activeColor: .purple)
                         }
 
                         Button {
@@ -784,49 +778,12 @@ struct GamePlayerView: View {
                             configBinding.wrappedValue = updated
                             webController.setMuted(isMuted)
                         } label: {
-                            Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                                .font(.caption.weight(.semibold))
-                                .frame(width: 40, height: 34)
-                                .background(isMuted ? Color.orange.opacity(0.55) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.white)
-                        }
-
-                        Button {
-                            showQuickKeyboard.toggle()
-                            showPauseMenu = false
-                        } label: {
-                            Image(systemName: "keyboard.fill")
-                                .font(.caption.weight(.semibold))
-                                .frame(width: 40, height: 34)
-                                .background(showQuickKeyboard ? Color.cyan.opacity(0.45) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.white)
-                        }
-
-                        Button {
-                            showDebugLog.toggle()
-                            showPauseMenu = false
-                        } label: {
-                            Image(systemName: "ladybug.fill")
-                                .font(.caption.weight(.semibold))
-                                .frame(width: 40, height: 34)
-                                .background(showDebugLog ? Color.yellow.opacity(0.4) : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.white)
-                        }
-
-                        Button {
-                            showCheatsSheet = true
-                            showPauseMenu = false
-                        } label: {
-                            Image(systemName: "wand.and.stars")
-                                .font(.caption.weight(.semibold))
-                                .frame(width: 40, height: 34)
-                                .background(Color.pink.opacity(0.32), in: RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.white)
+                            quickActionTile(title: isMuted ? "Muted" : "Sound", icon: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", active: isMuted, activeColor: .orange)
                         }
 
                         Button {
                             showPauseMenu = false
-                            webController.takeSnapshot { img in
+                            captureSnapshot { img in
                                 guard let img else { return }
                                 ScreenshotStore.save(img, for: game.id)
                                 UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
@@ -836,11 +793,35 @@ struct GamePlayerView: View {
                                 }
                             }
                         } label: {
-                            Image(systemName: "camera.fill")
-                                .font(.caption.weight(.semibold))
-                                .frame(width: 40, height: 34)
-                                .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.white)
+                            quickActionTile(title: "Snap", icon: "camera.fill", active: false, activeColor: .blue)
+                        }
+
+                        Button {
+                            showQuickKeyboard.toggle()
+                            showPauseMenu = false
+                        } label: {
+                            quickActionTile(title: "Keys", icon: "keyboard.fill", active: showQuickKeyboard, activeColor: .cyan)
+                        }
+
+                        Button {
+                            showCheatsSheet = true
+                            showPauseMenu = false
+                        } label: {
+                            quickActionTile(title: "Cheats", icon: "wand.and.stars", active: false, activeColor: .pink)
+                        }
+
+                        Button {
+                            showDebugLog.toggle()
+                            showPauseMenu = false
+                        } label: {
+                            quickActionTile(title: "Logs", icon: "ladybug.fill", active: showDebugLog, activeColor: .yellow)
+                        }
+
+                        Button {
+                            showGallerySheet = true
+                            showPauseMenu = false
+                        } label: {
+                            quickActionTile(title: "Photos", icon: "photo.on.rectangle.angled", active: false, activeColor: .teal)
                         }
                     }
 
@@ -963,8 +944,8 @@ struct GamePlayerView: View {
                         }
                     }
 
-                    // Quick Save / Quick Load Slots (1 / 2 / 3) for RPG Maker MV / MZ web games
-                    if !game.engine.isNativeEngine {
+                    // Quick Save / Quick Load Slots (1 / 2 / 3) for web games & native Libretro cores
+                    if !game.engine.isNativeEngine || ((game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked) {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Text("Save State Slot")
@@ -1017,7 +998,7 @@ struct GamePlayerView: View {
                             HStack(spacing: 10) {
                                 Button {
                                     let slotToSave = selectedSaveSlot
-                                    webController.takeSnapshot { snap in
+                                    captureSnapshot { snap in
                                         if let snap {
                                             SaveThumbnailStore.save(snap, for: game.id, slot: slotToSave)
                                         }
@@ -1264,6 +1245,43 @@ struct GamePlayerView: View {
                     nativeEngineStatus = code == 0 ? "Game exited cleanly." : "PS1 exited with code \(code)."
                 }
             }
+        }
+    }
+
+    private func quickActionTile(title: String, icon: String, active: Bool, activeColor: Color) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.caption.weight(.semibold))
+            Text(title)
+                .font(.system(size: 10, weight: .semibold))
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 9)
+        .background(active ? activeColor.opacity(0.55) : Color.white.opacity(0.11), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(active ? activeColor.opacity(0.85) : Color.white.opacity(0.12), lineWidth: 0.8)
+        )
+        .foregroundStyle(.white)
+    }
+
+    private func captureSnapshot(completion: @escaping (UIImage?) -> Void) {
+        if !game.engine.isNativeEngine {
+            webController.takeSnapshot(completion: completion)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+            guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                  let window = scene.windows.first(where: { $0.isKeyWindow }) ?? scene.windows.first else {
+                completion(nil)
+                return
+            }
+            let renderer = UIGraphicsImageRenderer(bounds: window.bounds)
+            let img = renderer.image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+            }
+            completion(img)
         }
     }
 
