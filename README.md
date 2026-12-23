@@ -1,9 +1,9 @@
 # PocketRealm (iOS)
 
-> A free, ad-free Liquid Glass multi-engine game runner for iPhone & iPad — play **RPG Maker MV/MZ/XP/VX/VXA**, **Ren'Py 8**, **PlayStation 1 (PSX, no-JIT)**, **HTML5**, and **Flash (`.swf`)** with 9 customizable controller skins.
+> A free, ad-free, **Zero-JIT** Apple-Native multi-engine game runner for iPhone & iPad — play **PS1**, **Nintendo DS**, **SNES**, **NES**, **GBA / GBC / GB**, **Sega Genesis**, **RPG Maker MV/MZ/XP/VX/VXA/2000/2003**, **Ren'Py 8**, **HTML5**, and **Flash (`.swf`)** with zero sideloaded JIT required.
 
 [![Release](https://img.shields.io/github/v/release/5phnix/PocketRealm?color=38bdf8&style=flat-square)](https://github.com/5phnix/PocketRealm/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-iOS%2016%2B%20(arm64)-6366f1?style=flat-square)](https://github.com/5phnix/PocketRealm)
+[![Platform](https://img.shields.io/badge/platform-iOS%2016%2B%20(arm64%20%7C%20No--JIT)-6366f1?style=flat-square)](https://github.com/5phnix/PocketRealm)
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/BgtqebFu7q)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20PocketRealm-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/5phnix)
 
@@ -17,17 +17,21 @@
 
 ---
 
-## Supported Engines (`v3.0.0`)
+## Supported Engines (All Zero-JIT ARM64)
 
 | Engine | Runtime | Status |
 |---|---|---|
-| **RPG Maker MZ / MV** | `WKWebView` + `LocalGameServer` + `stb_vorbis` (encrypted `.rpgmvp`/`.rpgmvo`/`.rpgmvm` + `.ogg`) | ✅ Ready |
-| **RPG Maker XP / VX / VX Ace** | Native **`mkxp-z`** (`MRI Ruby 3.3` + `OpenAL Soft` + `SDL2` + `FluidSynth` + `Theora`) | ✅ Linked |
-| **Ren'Py 8** | Native **`Python.framework`** (CPython `3.13.1`) + `pygame_sdl2` + `librenpy_core` | ✅ Linked |
 | **PlayStation 1 (PSX)** | Native **`PCSX-ReARMed`** (no-JIT `arm64-apple-ios`, `.chd`/`.pbp`/`.m3u`/`.cue`/`.bin`/`.iso` + optional `BIOS/`) | ✅ Linked |
-| **HTML5 Games** | `WKWebView` + local HTTP server | ✅ Ready |
-| **Flash (`.swf`)** | Offline bundled **Ruffle** WebAssembly | ✅ Ready |
-| **RPG Maker 2000 / 2003** | **EasyRPG Player** (`inih` + `liblcf` ARM64 CI green) | 🚧 In Progress |
+| **Nintendo DS (NDS)** | Native **`melonDS`** (no-JIT `arm64-apple-ios`, `.nds`, touch lower screen + dual-screen layout) | ✅ Linked |
+| **Game Boy Advance / Color / GB** | Native **`mGBA`** (`arm64-apple-ios`, `.gba`/`.gbc`/`.gb`) | ✅ Linked |
+| **Super Nintendo (SNES)** | Native **`Snes9x`** (`arm64-apple-ios`, `.sfc`/`.smc`) | ✅ Linked |
+| **Nintendo (NES)** | Native **`FCEUmm`** (`arm64-apple-ios`, `.nes`) | ✅ Linked |
+| **Sega Genesis / Mega Drive** | Native **`Genesis Plus GX`** (`arm64-apple-ios`, `.md`/`.gen`/`.smd`/`.sms`/`.gg`) | ✅ Linked |
+| **RPG Maker XP / VX / VX Ace** | Native **`mkxp-z`** (`MRI Ruby 3.3` + `OpenAL Soft` + `SDL2` + `FluidSynth` + `Theora`) | ✅ Linked |
+| **RPG Maker 2000 / 2003** | Native **`EasyRPG Player`** (`inih` + `liblcf` `arm64-apple-ios`) | ✅ Linked |
+| **Ren'Py 8** | Native **`Python.framework`** (CPython `3.13.1`) + `pygame_sdl2` + `librenpy_core` | ✅ Linked |
+| **RPG Maker MZ / MV** | `WKWebView` + `LocalGameServer` + `stb_vorbis` (encrypted `.rpgmvp`/`.rpgmvo`/`.rpgmvm` + `.ogg`) | ✅ Ready |
+| **HTML5 & Flash (`.swf`)** | Local HTTP server + offline bundled **Ruffle** WebAssembly | ✅ Ready |
 
 ---
 
