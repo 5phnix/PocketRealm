@@ -77,7 +77,10 @@ jobs:
             echo "Downloading easyrpg-ios-deps-arm64 from run $EASYRPG_RUN_ID"
             gh run download "$EASYRPG_RUN_ID" -n easyrpg-ios-deps-arm64 -D "$RUNNER_TEMP/easyrpg-ios-deps" || true
           fi
-          NDS_GEN_RUN_ID="$(gh run list --workflow=build-nds-gen-ios.yml --limit 5 --json databaseId -q '.[0].databaseId')"
+          NDS_GEN_RUN_ID="$(gh run list --workflow=build-nds-gen-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          if [ -z "$NDS_GEN_RUN_ID" ]; then
+            NDS_GEN_RUN_ID="$(gh run list --workflow=build-nds-gen-ios.yml --status=failure --limit 1 --json databaseId -q '.[0].databaseId')"
+          fi
           if [ -n "$NDS_GEN_RUN_ID" ]; then
             echo "Downloading genplus-ios-deps-arm64 & melonds-ios-deps-arm64 from run $NDS_GEN_RUN_ID"
             gh run download "$NDS_GEN_RUN_ID" -n genplus-ios-deps-arm64 -D "$RUNNER_TEMP/libretro-ios-deps" || true
