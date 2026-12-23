@@ -358,7 +358,9 @@ struct VirtualGamepadView: View {
     // Crystal Edge (Arc Halo): frosted Liquid Glass, ergonomic thumb arc, semantic rings, zero artwork overlap.
     private var crystalEdgeOverlay: some View {
         let l1 = config.binding(for: .l1)
+        let l2 = config.binding(for: .l2)
         let r1 = config.binding(for: .r1)
+        let r2 = config.binding(for: .r2)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
@@ -367,19 +369,18 @@ struct VirtualGamepadView: View {
         let bSelect = config.binding(for: .select)
 
         return ZStack {
-            // Left: L1 glass pill + Directional Control (D-Pad or Analog Stick)
+            // Left thumb zone: L1/L2 frosted triggers + Directional Control (D-Pad or Analog Stick)
             VStack {
                 Spacer()
                 HStack {
-                    VStack(alignment: .leading, spacing: 14) {
-                        if let l1 {
-                            CrystalPillShoulder(
-                                label: "L1 · OK",
-                                tint: Color(red: 0.22, green: 0.74, blue: 0.97),
-                                binding: l1,
-                                haptics: config.hapticsEnabled,
-                                onKey: onKey
-                            )
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            if let l1 {
+                                CrystalMicroPill(label: "L1", keyCode: l1.keyCode, key: l1.key, code: l1.code, haptics: config.hapticsEnabled, onKey: onKey)
+                            }
+                            if let l2 {
+                                CrystalMicroPill(label: "L2", keyCode: l2.keyCode, key: l2.key, code: l2.code, haptics: config.hapticsEnabled, onKey: onKey)
+                            }
                         }
                         directionalControl
                     }
@@ -388,111 +389,104 @@ struct VirtualGamepadView: View {
                     .overlay(editBorder("Drag D-Pad", active: isEditingLayout))
                     .offset(currentOffsets.dpadOffset)
                     .gesture(isEditingLayout ? dpadDragGesture : nil)
-                    .padding(.leading, isLandscape ? 24 : 16)
-                    .padding(.bottom, isLandscape ? 20 : 30)
+                    .padding(.leading, isLandscape ? 28 : 16)
+                    .padding(.bottom, isLandscape ? 22 : 30)
                     Spacer()
                 }
             }
 
-            // Right: R1 glass pill + micro-pills (CTRL/SHIFT/R) + Arc Halo thumb buttons
+            // Right thumb zone: R2/R1 frosted triggers + clean Diamond (X/Y/A/B) cluster
             VStack {
                 Spacer()
                 HStack {
                     Spacer()
-                    VStack(alignment: .trailing, spacing: 10) {
-                        if let r1 {
-                            CrystalPillShoulder(
-                                label: "R1 · BACK",
-                                tint: Color(red: 0.98, green: 0.44, blue: 0.52),
-                                binding: r1,
-                                haptics: config.hapticsEnabled,
-                                onKey: onKey
-                            )
-                        }
-
-                        if config.showExtraKeys {
-                            HStack(spacing: 6) {
+                    VStack(alignment: .trailing, spacing: 12) {
+                        HStack(spacing: 8) {
+                            if config.showExtraKeys {
                                 CrystalMicroPill(label: "CTRL", keyCode: 17, key: "Control", code: "ControlLeft", haptics: config.hapticsEnabled, onKey: onKey)
                                 CrystalMicroPill(label: "SHIFT", keyCode: 16, key: "Shift", code: "ShiftLeft", haptics: config.hapticsEnabled, onKey: onKey)
                                 CrystalMicroPill(label: "R", keyCode: 82, key: "r", code: "KeyR", haptics: config.hapticsEnabled, onKey: onKey)
                             }
+                            if let r2 {
+                                CrystalMicroPill(label: "R2", keyCode: r2.keyCode, key: r2.key, code: r2.code, haptics: config.hapticsEnabled, onKey: onKey)
+                            }
+                            if let r1 {
+                                CrystalMicroPill(label: "R1", keyCode: r1.keyCode, key: r1.key, code: r1.code, haptics: config.hapticsEnabled, onKey: onKey)
+                            }
                         }
 
-                        // Ergonomic right-thumb arc with color-coded frosted glass rings
-                        ZStack(alignment: .bottomTrailing) {
-                            if let bStart {
-                                CrystalArcButton(
-                                    label: bStart.displayLabel(showActionNames: config.showActionLabels),
-                                    size: 40,
-                                    tint: Color(red: 0.65, green: 0.55, blue: 0.98),
-                                    binding: bStart,
-                                    haptics: config.hapticsEnabled,
-                                    onKey: onKey
-                                )
-                                .offset(x: -14, y: -86)
-                            }
-                            if let by {
-                                CrystalArcButton(
-                                    label: by.displayLabel(showActionNames: config.showActionLabels),
-                                    size: 42,
-                                    tint: Color(red: 0.96, green: 0.62, blue: 0.04),
-                                    binding: by,
-                                    haptics: config.hapticsEnabled,
-                                    onKey: onKey
-                                )
-                                .offset(x: -68, y: -74)
-                            }
+                        ZStack {
                             if let bx {
                                 CrystalArcButton(
                                     label: bx.displayLabel(showActionNames: config.showActionLabels),
                                     size: 46,
-                                    tint: Color(red: 0.98, green: 0.44, blue: 0.52),
+                                    tint: .white,
                                     binding: bx,
                                     haptics: config.hapticsEnabled,
                                     onKey: onKey
                                 )
-                                .offset(x: -64, y: -20)
+                                .offset(x: 0, y: -42)
+                            }
+                            if let by {
+                                CrystalArcButton(
+                                    label: by.displayLabel(showActionNames: config.showActionLabels),
+                                    size: 46,
+                                    tint: .white,
+                                    binding: by,
+                                    haptics: config.hapticsEnabled,
+                                    onKey: onKey
+                                )
+                                .offset(x: -42, y: 0)
                             }
                             if let ba {
                                 CrystalArcButton(
                                     label: ba.displayLabel(showActionNames: config.showActionLabels),
-                                    size: 56,
-                                    tint: Color(red: 0.22, green: 0.74, blue: 0.97),
+                                    size: 46,
+                                    tint: .white,
                                     binding: ba,
                                     haptics: config.hapticsEnabled,
                                     onKey: onKey
                                 )
-                            } else if let bb {
+                                .offset(x: 42, y: 0)
+                            }
+                            if let bb {
                                 CrystalArcButton(
                                     label: bb.displayLabel(showActionNames: config.showActionLabels),
-                                    size: 56,
-                                    tint: Color(red: 0.22, green: 0.74, blue: 0.97),
+                                    size: 46,
+                                    tint: .white,
                                     binding: bb,
                                     haptics: config.hapticsEnabled,
                                     onKey: onKey
                                 )
-                            }
-                            if let bSelect {
-                                CrystalMicroPill(
-                                    label: bSelect.displayLabel(showActionNames: config.showActionLabels),
-                                    keyCode: bSelect.keyCode,
-                                    key: bSelect.key,
-                                    code: bSelect.code,
-                                    haptics: config.hapticsEnabled,
-                                    onKey: onKey
-                                )
-                                .offset(x: -116, y: -4)
+                                .offset(x: 0, y: 42)
                             }
                         }
-                        .frame(width: 148, height: 132, alignment: .bottomTrailing)
+                        .frame(width: 132, height: 132)
                     }
                     .scaleEffect(config.scale)
                     .opacity(isEditingLayout ? 1.0 : config.opacity)
                     .overlay(editBorder("Drag Buttons", active: isEditingLayout))
                     .offset(currentOffsets.actionsOffset)
                     .gesture(isEditingLayout ? actionsDragGesture : nil)
-                    .padding(.trailing, isLandscape ? 22 : 16)
-                    .padding(.bottom, isLandscape ? 18 : 28)
+                    .padding(.trailing, isLandscape ? 28 : 16)
+                    .padding(.bottom, isLandscape ? 22 : 30)
+                }
+            }
+
+            // Bottom-center SELECT / START frosted pills
+            if bSelect != nil || bStart != nil {
+                VStack {
+                    Spacer()
+                    HStack(spacing: 16) {
+                        if let bSelect {
+                            CrystalMicroPill(label: "SELECT", keyCode: bSelect.keyCode, key: bSelect.key, code: bSelect.code, haptics: config.hapticsEnabled, onKey: onKey)
+                        }
+                        if let bStart {
+                            CrystalMicroPill(label: "START", keyCode: bStart.keyCode, key: bStart.key, code: bStart.code, haptics: config.hapticsEnabled, onKey: onKey)
+                        }
+                    }
+                    .opacity(isEditingLayout ? 1.0 : config.opacity)
+                    .padding(.bottom, isLandscape ? 14 : 18)
                 }
             }
         }
