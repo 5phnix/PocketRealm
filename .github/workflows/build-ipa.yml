@@ -77,6 +77,12 @@ jobs:
             echo "Downloading easyrpg-ios-deps-arm64 from run $EASYRPG_RUN_ID"
             gh run download "$EASYRPG_RUN_ID" -n easyrpg-ios-deps-arm64 -D "$RUNNER_TEMP/easyrpg-ios-deps" || true
           fi
+          NDS_GEN_RUN_ID="$(gh run list --workflow=build-nds-gen-ios.yml --limit 5 --json databaseId -q '.[0].databaseId')"
+          if [ -n "$NDS_GEN_RUN_ID" ]; then
+            echo "Downloading genplus-ios-deps-arm64 & melonds-ios-deps-arm64 from run $NDS_GEN_RUN_ID"
+            gh run download "$NDS_GEN_RUN_ID" -n genplus-ios-deps-arm64 -D "$RUNNER_TEMP/libretro-ios-deps" || true
+            gh run download "$NDS_GEN_RUN_ID" -n melonds-ios-deps-arm64 -D "$RUNNER_TEMP/libretro-ios-deps" || true
+          fi
           ls -lh "$RUNNER_TEMP/libretro-ios-deps/"*.a || true
           ls -lh "$RUNNER_TEMP/easyrpg-ios-deps/lib/"*.a || true
 
@@ -91,6 +97,8 @@ jobs:
           SNES9X_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libsnes9x_ios.a' | head -n 1 || true)"
           FCEUMM_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libfceumm_ios.a' | head -n 1 || true)"
           MGBA_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libmgba_ios.a' | head -n 1 || true)"
+          GENPLUS_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libgenplus_ios.a' | head -n 1 || true)"
+          MELONDS_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libmelonds_ios.a' | head -n 1 || true)"
           EASYRPG_LIB="$RUNNER_TEMP/easyrpg-ios-deps/lib"
           EXTRA_FLAGS=""
           EXTRA_SWIFT=""
@@ -118,6 +126,18 @@ jobs:
             EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${MGBA_LIB}"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_MGBA"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_MGBA=1"
+          fi
+          if [ -n "$GENPLUS_LIB" ] && nm -gU "$GENPLUS_LIB" 2>/dev/null | grep -q '_genplus_retro_init'; then
+            echo "Linking Genesis Plus GX static core: $GENPLUS_LIB"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${GENPLUS_LIB}"
+            EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_GENPLUS"
+            EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_GENPLUS=1"
+          fi
+          if [ -n "$MELONDS_LIB" ] && nm -gU "$MELONDS_LIB" 2>/dev/null | grep -q '_melonds_retro_init'; then
+            echo "Linking melonDS (NDS) static core: $MELONDS_LIB"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${MELONDS_LIB}"
+            EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_MELONDS"
+            EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_MELONDS=1"
           fi
           if [ -f "$EASYRPG_LIB/libeasyrpg_player.a" ] && nm -gU "$EASYRPG_LIB/libeasyrpg_player.a" 2>/dev/null | grep -q '_easyrpg_main'; then
             echo "Linking EasyRPG Player (RM2k/2k3): $EASYRPG_LIB"

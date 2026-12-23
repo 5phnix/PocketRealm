@@ -45,6 +45,9 @@ enum CoverScraper {
         case "sfc", "smc": return ["Nintendo - Super Nintendo Entertainment System"]
         case "nes": return ["Nintendo - Nintendo Entertainment System"]
         case "nds": return ["Nintendo - Nintendo DS"]
+        case "md", "gen", "smd": return ["Sega - Mega Drive - Genesis"]
+        case "sms": return ["Sega - Master System - Mark III"]
+        case "gg": return ["Sega - Game Gear"]
         default:
             if engine == .retro {
                 return [

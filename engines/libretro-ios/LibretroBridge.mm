@@ -10,6 +10,7 @@
 #import <stdlib.h>
 #import <string.h>
 #import <unistd.h>
+#import <pthread.h>
 
 static __weak CALayer *g_video_layer = nil;
 static bool g_use_metal = false;
@@ -123,6 +124,34 @@ extern void mgba_retro_unload_game(void);
 extern void mgba_retro_get_system_av_info(struct retro_system_av_info *info);
 extern void mgba_retro_run(void);
 #endif
+#if defined(ZRPG_HAS_GENPLUS) && ZRPG_HAS_GENPLUS
+extern void genplus_retro_set_environment(retro_environment_t);
+extern void genplus_retro_set_video_refresh(retro_video_refresh_t);
+extern void genplus_retro_set_audio_sample(retro_audio_sample_t);
+extern void genplus_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void genplus_retro_set_input_poll(retro_input_poll_t);
+extern void genplus_retro_set_input_state(retro_input_state_t);
+extern void genplus_retro_init(void);
+extern void genplus_retro_deinit(void);
+extern bool genplus_retro_load_game(const struct retro_game_info *game);
+extern void genplus_retro_unload_game(void);
+extern void genplus_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void genplus_retro_run(void);
+#endif
+#if defined(ZRPG_HAS_MELONDS) && ZRPG_HAS_MELONDS
+extern void melonds_retro_set_environment(retro_environment_t);
+extern void melonds_retro_set_video_refresh(retro_video_refresh_t);
+extern void melonds_retro_set_audio_sample(retro_audio_sample_t);
+extern void melonds_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void melonds_retro_set_input_poll(retro_input_poll_t);
+extern void melonds_retro_set_input_state(retro_input_state_t);
+extern void melonds_retro_init(void);
+extern void melonds_retro_deinit(void);
+extern bool melonds_retro_load_game(const struct retro_game_info *game);
+extern void melonds_retro_unload_game(void);
+extern void melonds_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void melonds_retro_run(void);
+#endif
 #ifdef __cplusplus
 }
 #endif
@@ -156,9 +185,35 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
         };
     }
 #endif
+#if defined(ZRPG_HAS_GENPLUS) && ZRPG_HAS_GENPLUS
+    if ([hint isEqualToString:@"genplus"] || [ext isEqualToString:@"md"] || [ext isEqualToString:@"gen"] || [ext isEqualToString:@"smd"] || [ext isEqualToString:@"sms"] || [ext isEqualToString:@"gg"]) {
+        return (LibretroCoreAPI){
+            "genplus", "Genesis Plus GX (Genesis/SMS/GG)",
+            genplus_retro_set_environment, genplus_retro_set_video_refresh,
+            genplus_retro_set_audio_sample, genplus_retro_set_audio_sample_batch,
+            genplus_retro_set_input_poll, genplus_retro_set_input_state,
+            genplus_retro_init, genplus_retro_deinit,
+            (bool (*)(const void *))genplus_retro_load_game, genplus_retro_unload_game,
+            (void (*)(void *))genplus_retro_get_system_av_info, genplus_retro_run
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_MELONDS) && ZRPG_HAS_MELONDS
+    if ([hint isEqualToString:@"melonds"] || [ext isEqualToString:@"nds"]) {
+        return (LibretroCoreAPI){
+            "melonds", "melonDS (Nintendo DS)",
+            melonds_retro_set_environment, melonds_retro_set_video_refresh,
+            melonds_retro_set_audio_sample, melonds_retro_set_audio_sample_batch,
+            melonds_retro_set_input_poll, melonds_retro_set_input_state,
+            melonds_retro_init, melonds_retro_deinit,
+            (bool (*)(const void *))melonds_retro_load_game, melonds_retro_unload_game,
+            (void (*)(void *))melonds_retro_get_system_av_info, melonds_retro_run
+        };
+    }
+#endif
 #if defined(ZRPG_HAS_MGBA) && ZRPG_HAS_MGBA
     if ([ext isEqualToString:@"gba"] || [ext isEqualToString:@"gbc"] || [ext isEqualToString:@"gb"] ||
-        ([hint isEqualToString:@"mgba"] && ![ext isEqualToString:@"sfc"] && ![ext isEqualToString:@"smc"] && ![ext isEqualToString:@"nes"])) {
+        ([hint isEqualToString:@"mgba"] && ![ext isEqualToString:@"sfc"] && ![ext isEqualToString:@"smc"] && ![ext isEqualToString:@"nes"] && ![ext isEqualToString:@"nds"] && ![ext isEqualToString:@"md"] && ![ext isEqualToString:@"gen"] && ![ext isEqualToString:@"smd"] && ![ext isEqualToString:@"sms"] && ![ext isEqualToString:@"gg"])) {
         return (LibretroCoreAPI){
             "mgba", "mGBA (GBA/GBC/GB)",
             mgba_retro_set_environment, mgba_retro_set_video_refresh,
@@ -416,12 +471,21 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
     memset(&av, 0, sizeof(av));
     core.get_system_av_info(&av);
     lr_setup_audio(av.timing.sample_rate);
-    double targetUs = (av.timing.fps > 10.0) ? (1000000.0 / av.timing.fps) : 16666.0;
+    double framePeriod = (av.timing.fps > 10.0) ? (1.0 / av.timing.fps) : (1.0 / 60.0);
+    pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
 
     g_libretro_running = true;
+    CFTimeInterval nextFrameTime = CACurrentMediaTime();
     while (g_libretro_running) {
         core.run();
-        usleep((useconds_t)targetUs);
+        nextFrameTime += framePeriod;
+        CFTimeInterval now = CACurrentMediaTime();
+        CFTimeInterval remaining = nextFrameTime - now;
+        if (remaining > 0.0005) {
+            usleep((useconds_t)(remaining * 1000000.0));
+        } else if (remaining < -framePeriod * 3.0) {
+            nextFrameTime = now; // Prevent spiral of death on heavy scenes
+        }
     }
 
     lr_teardown_audio();

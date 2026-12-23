@@ -36,8 +36,8 @@ jobs:
           git clone --depth 1 https://github.com/libretro/snes9x.git "$RUNNER_TEMP/snes9x"
           cd "$RUNNER_TEMP/snes9x/libretro"
           make platform=ios-arm64 STATIC_LINKING=1 -j$(sysctl -n hw.ncpu) \
-            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
-            CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
+            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -O3 -fomit-frame-pointer -include $PREFIX_HDR" \
+            CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -O3 -fomit-frame-pointer -include $PREFIX_HDR" \
             AR="xcrun --sdk iphoneos ar" || true
           find "$RUNNER_TEMP/snes9x" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libsnes9x_ios.a"
           ls -lh "$OUT"
@@ -77,7 +77,7 @@ jobs:
           git clone --depth 1 https://github.com/libretro/libretro-fceumm.git "$RUNNER_TEMP/fceumm"
           cd "$RUNNER_TEMP/fceumm"
           make -f Makefile.libretro platform=ios-arm64 STATIC_LINKING=1 -j$(sysctl -n hw.ncpu) \
-            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
+            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -O3 -fomit-frame-pointer -include $PREFIX_HDR" \
             AR="xcrun --sdk iphoneos ar" || true
           find "$RUNNER_TEMP/fceumm" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libfceumm_ios.a"
           ls -lh "$OUT"
