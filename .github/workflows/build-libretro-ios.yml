@@ -69,7 +69,9 @@ jobs:
             -DUSE_DISCORD_RPC=OFF \
             -DLIBRETRO_STATIC=ON
           cmake --build "$RUNNER_TEMP/mgba/build-ios" --parallel
-          find "$RUNNER_TEMP/mgba/build-ios" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libmgba_ios.a"
+          STATIC_A="$(find "$RUNNER_TEMP/mgba/build-ios" -name 'libmgba-static.a' | head -n 1)"
+          cp "$STATIC_A" "$OUT/libmgba_ios.a"
+          find "$RUNNER_TEMP/mgba/build-ios" -path "*libretro*" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libmgba_ios.a"
           ls -lh "$OUT"
 
       - name: Upload libretro iOS artifact
