@@ -28,10 +28,11 @@ jobs:
                      retro_get_system_av_info retro_set_controller_port_device retro_reset \
                      retro_run retro_serialize_size retro_serialize retro_unserialize \
                      retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
-                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size; do
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size \
+                     log_cb environ_cb; do
             echo "#define ${sym} genplus_${sym}" >> "$PREFIX_HDR"
           done
-          for lang in en us es fr de it ja pt pt_br nl sv ru ko zh chs cht eo uk el pl tr da fi no ar vn intl cs hu id sk; do
+          for lang in en us es fr de it ja pt pt_br pt_pt nl sv ru ko zh chs cht eo uk el pl tr da fi no ar vn intl cs hu id sk ast fa he be bg ca et gl hr lv lt ms ro sl sr th ur vi; do
             echo "#define option_defs_${lang} genplus_option_defs_${lang}" >> "$PREFIX_HDR"
             echo "#define option_cats_${lang} genplus_option_cats_${lang}" >> "$PREFIX_HDR"
             echo "#define options_${lang} genplus_options_${lang}" >> "$PREFIX_HDR"
@@ -72,10 +73,11 @@ jobs:
                      retro_get_system_av_info retro_set_controller_port_device retro_reset \
                      retro_run retro_serialize_size retro_serialize retro_unserialize \
                      retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
-                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size; do
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size \
+                     log_cb environ_cb; do
             echo "#define ${sym} melonds_${sym}" >> "$PREFIX_HDR"
           done
-          for lang in en us es fr de it ja pt pt_br nl sv ru ko zh chs cht eo uk el pl tr da fi no ar vn intl cs hu id sk; do
+          for lang in en us es fr de it ja pt pt_br pt_pt nl sv ru ko zh chs cht eo uk el pl tr da fi no ar vn intl cs hu id sk ast fa he be bg ca et gl hr lv lt ms ro sl sr th ur vi; do
             echo "#define option_defs_${lang} melonds_option_defs_${lang}" >> "$PREFIX_HDR"
             echo "#define option_cats_${lang} melonds_option_cats_${lang}" >> "$PREFIX_HDR"
             echo "#define options_${lang} melonds_options_${lang}" >> "$PREFIX_HDR"
