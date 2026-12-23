@@ -31,7 +31,11 @@ static NSString *const kLibretroMSLSource = @""
 "    return c;\n"
 "}\n";
 
+#if __has_feature(objc_arc)
 static __weak CAMetalLayer *g_metalLayer = nil;
+#else
+static CAMetalLayer *g_metalLayer = nil;
+#endif
 static id<MTLDevice> g_device = nil;
 static id<MTLCommandQueue> g_queue = nil;
 static id<MTLRenderPipelineState> g_pipeline = nil;
