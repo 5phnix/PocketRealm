@@ -109,6 +109,20 @@ extern void fceumm_retro_unload_game(void);
 extern void fceumm_retro_get_system_av_info(struct retro_system_av_info *info);
 extern void fceumm_retro_run(void);
 #endif
+#if defined(ZRPG_HAS_MGBA) && ZRPG_HAS_MGBA
+extern void mgba_retro_set_environment(retro_environment_t);
+extern void mgba_retro_set_video_refresh(retro_video_refresh_t);
+extern void mgba_retro_set_audio_sample(retro_audio_sample_t);
+extern void mgba_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void mgba_retro_set_input_poll(retro_input_poll_t);
+extern void mgba_retro_set_input_state(retro_input_state_t);
+extern void mgba_retro_init(void);
+extern void mgba_retro_deinit(void);
+extern bool mgba_retro_load_game(const struct retro_game_info *game);
+extern void mgba_retro_unload_game(void);
+extern void mgba_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void mgba_retro_run(void);
+#endif
 #ifdef __cplusplus
 }
 #endif
@@ -139,6 +153,20 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             fceumm_retro_init, fceumm_retro_deinit,
             (bool (*)(const void *))fceumm_retro_load_game, fceumm_retro_unload_game,
             (void (*)(void *))fceumm_retro_get_system_av_info, fceumm_retro_run
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_MGBA) && ZRPG_HAS_MGBA
+    if ([ext isEqualToString:@"gba"] || [ext isEqualToString:@"gbc"] || [ext isEqualToString:@"gb"] ||
+        ([hint isEqualToString:@"mgba"] && ![ext isEqualToString:@"sfc"] && ![ext isEqualToString:@"smc"] && ![ext isEqualToString:@"nes"])) {
+        return (LibretroCoreAPI){
+            "mgba", "mGBA (GBA/GBC/GB)",
+            mgba_retro_set_environment, mgba_retro_set_video_refresh,
+            mgba_retro_set_audio_sample, mgba_retro_set_audio_sample_batch,
+            mgba_retro_set_input_poll, mgba_retro_set_input_state,
+            mgba_retro_init, mgba_retro_deinit,
+            (bool (*)(const void *))mgba_retro_load_game, mgba_retro_unload_game,
+            (void (*)(void *))mgba_retro_get_system_av_info, mgba_retro_run
         };
     }
 #endif

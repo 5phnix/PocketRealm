@@ -120,6 +120,27 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white)
                                 .fontWeight(.semibold)
                                 .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                            } else if game.engine == .rpgMaker2k && NativeEngineBridge.isEasyRPGLinked {
+                                Button(isLaunchingNative ? "Launching EasyRPG…" : "Launch Game (EasyRPG)") {
+                                    isLaunchingNative = true
+                                    nativeEngineStatus = "Starting EasyRPG Player (RM2k/2k3)…"
+                                    let gameRoot = store.gameRootURL(for: game)
+                                    let saveURL = store.saveRootURL(for: game)
+                                    try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                                    NativeEngineBridge.launchEasyRPG(gameURL: gameRoot, saveURL: saveURL) { code in
+                                        isLaunchingNative = false
+                                        nativeEngineStatus = code == 0
+                                            ? "Game exited cleanly."
+                                            : "EasyRPG exited with code \(code)."
+                                    }
+                                }
+                                .disabled(isLaunchingNative)
+                                .padding(.horizontal, 22)
+                                .padding(.vertical, 11)
+                                .background(game.engine.badgeColor, in: Capsule())
+                                .foregroundStyle(.white)
+                                .fontWeight(.semibold)
+                                .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
                             } else if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
                                 Button(isLaunchingNative ? "Running \(game.engine == .psx ? "PS1" : "mGBA")…" : "Launch Game (\(game.engine == .psx ? "PS1" : "mGBA"))") {
                                     isLaunchingNative = true
@@ -151,6 +172,8 @@ struct GamePlayerView: View {
                                 if isLaunchingNative {
                                     if game.engine == .renpy {
                                         NativeEngineBridge.stopRenPy()
+                                    } else if game.engine == .rpgMaker2k {
+                                        NativeEngineBridge.stopEasyRPG()
                                     } else if game.engine == .retro || game.engine == .psx {
                                         NativeEngineBridge.stopLibretro()
                                         NativeEngineBridge.setLibretroVideoLayer(nil)
@@ -663,6 +686,10 @@ struct GamePlayerView: View {
         }
         if game.engine == .renpy && NativeEngineBridge.isRenPyLinked {
             NativeEngineBridge.sendRenPyKey(down: down, code: code)
+            return
+        }
+        if game.engine == .rpgMaker2k && NativeEngineBridge.isEasyRPGLinked {
+            NativeEngineBridge.sendEasyRPGKey(down: down, code: code)
             return
         }
         if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {

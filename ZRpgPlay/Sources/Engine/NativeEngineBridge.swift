@@ -151,6 +151,29 @@ enum NativeEngineBridge {
         }
     }
 
+    static func launchEasyRPG(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = gameURL.path.withCString { gamePtr in
+                saveURL.path.withCString { savePtr in
+                    zrpg_easyrpg_run_game(gamePtr, savePtr)
+                }
+            }
+            DispatchQueue.main.async {
+                completion(result)
+            }
+        }
+    }
+
+    static func stopEasyRPG() {
+        zrpg_easyrpg_stop()
+    }
+
+    static func sendEasyRPGKey(down: Bool, code: String) {
+        code.withCString { ptr in
+            zrpg_easyrpg_send_key(down ? 1 : 0, ptr)
+        }
+    }
+
     static func sendTouch(engine: GameEngine, phase: Int32, x: Float, y: Float) {
         switch engine {
         case .rpgMakerXP:

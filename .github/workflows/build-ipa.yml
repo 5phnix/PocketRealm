@@ -46,11 +46,11 @@ jobs:
           ls -lh "$RUNNER_TEMP/renpy-ios-deps/lib/"*.a
           ls -lh "$RUNNER_TEMP/renpy-ios-deps/Frameworks/Python.framework/"
 
-      - name: Download prebuilt PCSX-ReARMed, Snes9x & FCEUmm static cores (arm64-apple-ios)
+      - name: Download prebuilt PCSX-ReARMed, Snes9x, FCEUmm, mGBA & EasyRPG static libs (arm64-apple-ios)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p "$RUNNER_TEMP/libretro-ios-deps"
+          mkdir -p "$RUNNER_TEMP/libretro-ios-deps" "$RUNNER_TEMP/easyrpg-ios-deps"
           RUN_ID="$(gh run list --workflow=build-pcsx-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
           if [ -n "$RUN_ID" ]; then
             echo "Downloading pcsx-ios-deps-arm64 from run $RUN_ID"
@@ -67,9 +67,20 @@ jobs:
             echo "Downloading fceumm-ios-deps-arm64 from run $SNES_RUN_ID"
             gh run download "$SNES_RUN_ID" -n fceumm-ios-deps-arm64 -D "$RUNNER_TEMP/libretro-ios-deps" || true
           fi
+          MGBA_RUN_ID="$(gh run list --workflow=build-libretro-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          if [ -n "$MGBA_RUN_ID" ]; then
+            echo "Downloading libretro-ios-deps-arm64 (mGBA) from run $MGBA_RUN_ID"
+            gh run download "$MGBA_RUN_ID" -n libretro-ios-deps-arm64 -D "$RUNNER_TEMP/libretro-ios-deps" || true
+          fi
+          EASYRPG_RUN_ID="$(gh run list --workflow=build-easyrpg-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          if [ -n "$EASYRPG_RUN_ID" ]; then
+            echo "Downloading easyrpg-ios-deps-arm64 from run $EASYRPG_RUN_ID"
+            gh run download "$EASYRPG_RUN_ID" -n easyrpg-ios-deps-arm64 -D "$RUNNER_TEMP/easyrpg-ios-deps" || true
+          fi
           ls -lh "$RUNNER_TEMP/libretro-ios-deps/"*.a || true
+          ls -lh "$RUNNER_TEMP/easyrpg-ios-deps/lib/"*.a || true
 
-      - name: Build unsigned Release .app (with linked mkxp-z + Ren'Py 8 + libretro ARM64 engines)
+      - name: Build unsigned Release .app (with linked mkxp-z + Ren'Py 8 + EasyRPG + libretro ARM64 engines)
         run: |
           MKXPZ_INC="$RUNNER_TEMP/mkxpz-ios-deps/include"
           MKXPZ_LIB="$RUNNER_TEMP/mkxpz-ios-deps/lib"
@@ -79,6 +90,8 @@ jobs:
           PCSX_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name '*pcsx*.a' | head -n 1 || true)"
           SNES9X_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libsnes9x_ios.a' | head -n 1 || true)"
           FCEUMM_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libfceumm_ios.a' | head -n 1 || true)"
+          MGBA_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libmgba_ios.a' | head -n 1 || true)"
+          EASYRPG_LIB="$RUNNER_TEMP/easyrpg-ios-deps/lib"
           EXTRA_FLAGS=""
           EXTRA_SWIFT=""
           EXTRA_GCC=""
@@ -99,6 +112,18 @@ jobs:
             EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${FCEUMM_LIB}"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_FCEUMM"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_FCEUMM=1"
+          fi
+          if [ -n "$MGBA_LIB" ]; then
+            echo "Linking mGBA (GBA/GBC/GB) static core: $MGBA_LIB"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${MGBA_LIB}"
+            EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_MGBA"
+            EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_MGBA=1"
+          fi
+          if [ -f "$EASYRPG_LIB/libeasyrpg_player.a" ] && nm -gU "$EASYRPG_LIB/libeasyrpg_player.a" 2>/dev/null | grep -q '_easyrpg_main'; then
+            echo "Linking EasyRPG Player (RM2k/2k3): $EASYRPG_LIB"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -L${EASYRPG_LIB} -leasyrpg_player -llcf -linih -lfmt -lpng16"
+            EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_EASYRPG"
+            EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_EASYRPG=1"
           fi
           MKXPZ_LDFLAGS="-L${MKXPZ_LIB} -lmkxp-z -lSDL2_sound_static -llibuchardet -ltheoradec -ltheoraplay -llibfluidsynth -lphysfs -lSDL2 -lSDL2_image -lSDL2_ttf -lopenal -lvorbisfile -lvorbis -logg -lfreetype -lpixman-1 -lruby.3.3-static -lz -liconv -lc++ -framework UIKit -framework Foundation -framework CoreGraphics -framework CoreVideo -framework CoreAudio -framework AudioToolbox -framework AVFoundation -framework CoreBluetooth -framework CoreMotion -framework QuartzCore -framework OpenGLES -framework Metal -framework ImageIO -framework MobileCoreServices -weak_framework GameController -weak_framework CoreHaptics"
           RENPY_LDFLAGS="-L${RENPY_LIB} -lrenpy_core -lpygame_sdl2_core -F${RENPY_FW} -framework Python"

@@ -100,6 +100,7 @@ jobs:
           git clone --depth 1 https://github.com/EasyRPG/Player.git "$RUNNER_TEMP/player"
           echo "EasyRPG Player cloned ($(git -C "$RUNNER_TEMP/player" rev-parse --short HEAD))."
           cmake -S "$RUNNER_TEMP/player" -B "$RUNNER_TEMP/player/build-ios" -G Ninja \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DCMAKE_SYSTEM_NAME=iOS \
             -DCMAKE_OSX_SYSROOT="$SDK_PATH" \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
@@ -129,7 +130,32 @@ jobs:
             -DPLAYER_ENABLE_DRWAV=ON \
             -DPLAYER_WITH_HARFBUZZ=OFF || true
           cmake --build "$RUNNER_TEMP/player/build-ios" --parallel || true
+          python3 -c '
+import json, shlex, subprocess, os
+cc_path = os.path.join(os.environ["RUNNER_TEMP"], "player/build-ios/compile_commands.json")
+out_obj = os.path.join(os.environ["RUNNER_TEMP"], "easyrpg_main.o")
+for entry in json.load(open(cc_path)):
+    if entry["file"].endswith("main.cpp"):
+        cmd = shlex.split(entry["command"])
+        out = []
+        skip = False
+        for tok in cmd:
+            if skip:
+                skip = False
+                continue
+            if tok == "-o":
+                skip = True
+                continue
+            out.append(tok)
+        out.extend(["-Dmain=easyrpg_main", "-DSDL_main=easyrpg_main", "-o", out_obj])
+        subprocess.check_call(out, cwd=entry["directory"])
+        print("Compiled easyrpg_main.o successfully")
+        break
+'
           find "$RUNNER_TEMP/player/build-ios/CMakeFiles" -name "*.o" ! -name "main.cpp.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$IOS_PREFIX/lib/libeasyrpg_player.a" || true
+          if [ -f "$RUNNER_TEMP/easyrpg_main.o" ]; then
+            xcrun --sdk iphoneos ar rcs "$IOS_PREFIX/lib/libeasyrpg_player.a" "$RUNNER_TEMP/easyrpg_main.o"
+          fi
           find "$RUNNER_TEMP/player/build-ios" -name "*.a" -exec cp -v {} "$IOS_PREFIX/lib/" \; || true
           mkdir -p "$IOS_PREFIX/include/easyrpg"
           cp -R "$RUNNER_TEMP/player/src/"*.h "$IOS_PREFIX/include/easyrpg/" 2>/dev/null || true
