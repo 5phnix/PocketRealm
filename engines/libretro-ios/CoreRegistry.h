@@ -27,6 +27,10 @@ typedef struct LibretroCoreAPI {
     void (*unload_game)(void);
     void (*get_system_av_info)(void *avInfo);
     void (*run)(void);
+    size_t (*serialize_size)(void);
+    bool (*serialize)(void *data, size_t size);
+    bool (*unserialize)(const void *data, size_t size);
+    void (*reset)(void);
 } LibretroCoreAPI;
 
 #ifdef __cplusplus

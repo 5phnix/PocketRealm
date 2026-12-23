@@ -82,6 +82,10 @@ extern bool retro_load_game(const struct retro_game_info *game);
 extern void retro_unload_game(void);
 extern void retro_get_system_av_info(struct retro_system_av_info *info);
 extern void retro_run(void);
+extern size_t retro_serialize_size(void);
+extern bool retro_serialize(void *data, size_t size);
+extern bool retro_unserialize(const void *data, size_t size);
+extern void retro_reset(void);
 #if defined(ZRPG_HAS_SNES9X) && ZRPG_HAS_SNES9X
 extern void snes9x_retro_set_environment(retro_environment_t);
 extern void snes9x_retro_set_video_refresh(retro_video_refresh_t);
@@ -95,6 +99,10 @@ extern bool snes9x_retro_load_game(const struct retro_game_info *game);
 extern void snes9x_retro_unload_game(void);
 extern void snes9x_retro_get_system_av_info(struct retro_system_av_info *info);
 extern void snes9x_retro_run(void);
+extern size_t snes9x_retro_serialize_size(void);
+extern bool snes9x_retro_serialize(void *data, size_t size);
+extern bool snes9x_retro_unserialize(const void *data, size_t size);
+extern void snes9x_retro_reset(void);
 #endif
 #if defined(ZRPG_HAS_FCEUMM) && ZRPG_HAS_FCEUMM
 extern void fceumm_retro_set_environment(retro_environment_t);
@@ -109,6 +117,10 @@ extern bool fceumm_retro_load_game(const struct retro_game_info *game);
 extern void fceumm_retro_unload_game(void);
 extern void fceumm_retro_get_system_av_info(struct retro_system_av_info *info);
 extern void fceumm_retro_run(void);
+extern size_t fceumm_retro_serialize_size(void);
+extern bool fceumm_retro_serialize(void *data, size_t size);
+extern bool fceumm_retro_unserialize(const void *data, size_t size);
+extern void fceumm_retro_reset(void);
 #endif
 #if defined(ZRPG_HAS_MGBA) && ZRPG_HAS_MGBA
 extern void mgba_retro_set_environment(retro_environment_t);
@@ -123,6 +135,10 @@ extern bool mgba_retro_load_game(const struct retro_game_info *game);
 extern void mgba_retro_unload_game(void);
 extern void mgba_retro_get_system_av_info(struct retro_system_av_info *info);
 extern void mgba_retro_run(void);
+extern size_t mgba_retro_serialize_size(void);
+extern bool mgba_retro_serialize(void *data, size_t size);
+extern bool mgba_retro_unserialize(const void *data, size_t size);
+extern void mgba_retro_reset(void);
 #endif
 #if defined(ZRPG_HAS_GENPLUS) && ZRPG_HAS_GENPLUS
 extern void genplus_retro_set_environment(retro_environment_t);
@@ -137,6 +153,10 @@ extern bool genplus_retro_load_game(const struct retro_game_info *game);
 extern void genplus_retro_unload_game(void);
 extern void genplus_retro_get_system_av_info(struct retro_system_av_info *info);
 extern void genplus_retro_run(void);
+extern size_t genplus_retro_serialize_size(void);
+extern bool genplus_retro_serialize(void *data, size_t size);
+extern bool genplus_retro_unserialize(const void *data, size_t size);
+extern void genplus_retro_reset(void);
 #endif
 #if defined(ZRPG_HAS_MELONDS) && ZRPG_HAS_MELONDS
 extern void melonds_retro_set_environment(retro_environment_t);
@@ -151,6 +171,10 @@ extern bool melonds_retro_load_game(const struct retro_game_info *game);
 extern void melonds_retro_unload_game(void);
 extern void melonds_retro_get_system_av_info(struct retro_system_av_info *info);
 extern void melonds_retro_run(void);
+extern size_t melonds_retro_serialize_size(void);
+extern bool melonds_retro_serialize(void *data, size_t size);
+extern bool melonds_retro_unserialize(const void *data, size_t size);
+extern void melonds_retro_reset(void);
 #endif
 #ifdef __cplusplus
 }
@@ -168,7 +192,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             snes9x_retro_set_input_poll, snes9x_retro_set_input_state,
             snes9x_retro_init, snes9x_retro_deinit,
             (bool (*)(const void *))snes9x_retro_load_game, snes9x_retro_unload_game,
-            (void (*)(void *))snes9x_retro_get_system_av_info, snes9x_retro_run
+            (void (*)(void *))snes9x_retro_get_system_av_info, snes9x_retro_run,
+            snes9x_retro_serialize_size, snes9x_retro_serialize, snes9x_retro_unserialize, snes9x_retro_reset
         };
     }
 #endif
@@ -181,7 +206,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             fceumm_retro_set_input_poll, fceumm_retro_set_input_state,
             fceumm_retro_init, fceumm_retro_deinit,
             (bool (*)(const void *))fceumm_retro_load_game, fceumm_retro_unload_game,
-            (void (*)(void *))fceumm_retro_get_system_av_info, fceumm_retro_run
+            (void (*)(void *))fceumm_retro_get_system_av_info, fceumm_retro_run,
+            fceumm_retro_serialize_size, fceumm_retro_serialize, fceumm_retro_unserialize, fceumm_retro_reset
         };
     }
 #endif
@@ -194,7 +220,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             genplus_retro_set_input_poll, genplus_retro_set_input_state,
             genplus_retro_init, genplus_retro_deinit,
             (bool (*)(const void *))genplus_retro_load_game, genplus_retro_unload_game,
-            (void (*)(void *))genplus_retro_get_system_av_info, genplus_retro_run
+            (void (*)(void *))genplus_retro_get_system_av_info, genplus_retro_run,
+            genplus_retro_serialize_size, genplus_retro_serialize, genplus_retro_unserialize, genplus_retro_reset
         };
     }
 #endif
@@ -207,7 +234,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             melonds_retro_set_input_poll, melonds_retro_set_input_state,
             melonds_retro_init, melonds_retro_deinit,
             (bool (*)(const void *))melonds_retro_load_game, melonds_retro_unload_game,
-            (void (*)(void *))melonds_retro_get_system_av_info, melonds_retro_run
+            (void (*)(void *))melonds_retro_get_system_av_info, melonds_retro_run,
+            melonds_retro_serialize_size, melonds_retro_serialize, melonds_retro_unserialize, melonds_retro_reset
         };
     }
 #endif
@@ -221,7 +249,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             mgba_retro_set_input_poll, mgba_retro_set_input_state,
             mgba_retro_init, mgba_retro_deinit,
             (bool (*)(const void *))mgba_retro_load_game, mgba_retro_unload_game,
-            (void (*)(void *))mgba_retro_get_system_av_info, mgba_retro_run
+            (void (*)(void *))mgba_retro_get_system_av_info, mgba_retro_run,
+            mgba_retro_serialize_size, mgba_retro_serialize, mgba_retro_unserialize, mgba_retro_reset
         };
     }
 #endif
@@ -233,13 +262,19 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
         retro_set_input_poll, retro_set_input_state,
         retro_init, retro_deinit,
         (bool (*)(const void *))retro_load_game, retro_unload_game,
-        (void (*)(void *))retro_get_system_av_info, retro_run
+        (void (*)(void *))retro_get_system_av_info, retro_run,
+        retro_serialize_size, retro_serialize, retro_unserialize, retro_reset
     };
 }
 
 static bool g_libretro_running = false;
 static int16_t g_joypad_state[16] = {0};
 static NSString *g_save_dir = nil;
+static NSString *g_system_dir = nil;
+static _Atomic double g_speed_multiplier = 1.0;
+static _Atomic int g_pending_save_slot = 0;
+static _Atomic int g_pending_load_slot = 0;
+static _Atomic bool g_pending_reset = false;
 static unsigned g_pixel_format = 2; // 0=0RGB1555, 1=XRGB8888, 2=RGB565
 
 // Lock-free stereo float ring buffer for smooth, zero-crackle PS1 / Retro audio
@@ -318,6 +353,11 @@ static bool lr_environment(unsigned cmd, void *data) {
     if (!data) return false;
     switch (cmd) {
         case 9:  // RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY
+            if (g_system_dir) {
+                *(const char **)data = g_system_dir.UTF8String;
+                return true;
+            }
+            return false;
         case 31: // RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY
             if (g_save_dir) {
                 *(const char **)data = g_save_dir.UTF8String;
@@ -450,6 +490,10 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
     NSLog(@"[PocketRealm / libretro] Using core: %s", core.displayName);
 
     g_save_dir = saveFolderPath ? [NSString stringWithUTF8String:saveFolderPath] : NSTemporaryDirectory();
+    NSString *docsDir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *biosDir = [docsDir stringByAppendingPathComponent:@"BIOS"];
+    [[NSFileManager defaultManager] createDirectoryAtPath:biosDir withIntermediateDirectories:YES attributes:nil error:nil];
+    g_system_dir = biosDir;
     core.set_environment(lr_environment);
     core.set_video_refresh(lr_video_refresh);
     core.set_audio_sample(lr_audio_sample);
@@ -475,15 +519,48 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
     pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
 
     g_libretro_running = true;
+    g_pending_save_slot = 0;
+    g_pending_load_slot = 0;
+    g_pending_reset = false;
     CFTimeInterval nextFrameTime = CACurrentMediaTime();
     while (g_libretro_running) {
+        if (g_pending_reset) {
+            g_pending_reset = false;
+            if (core.reset) core.reset();
+        }
+        int loadSlot = g_pending_load_slot;
+        if (loadSlot > 0) {
+            g_pending_load_slot = 0;
+            NSString *path = [g_save_dir stringByAppendingPathComponent:[NSString stringWithFormat:@"state_slot_%d.state", loadSlot]];
+            NSData *stateData = [NSData dataWithContentsOfFile:path];
+            if (stateData && core.unserialize) {
+                core.unserialize(stateData.bytes, (size_t)stateData.length);
+            }
+        }
         core.run();
-        nextFrameTime += framePeriod;
+        int saveSlot = g_pending_save_slot;
+        if (saveSlot > 0) {
+            g_pending_save_slot = 0;
+            size_t sz = core.serialize_size ? core.serialize_size() : 0;
+            if (sz > 0 && core.serialize) {
+                void *buf = malloc(sz);
+                if (buf && core.serialize(buf, sz)) {
+                    NSString *path = [g_save_dir stringByAppendingPathComponent:[NSString stringWithFormat:@"state_slot_%d.state", saveSlot]];
+                    [[NSData dataWithBytesNoCopy:buf length:sz freeWhenDone:YES] writeToFile:path atomically:YES];
+                } else {
+                    free(buf);
+                }
+            }
+        }
+        double spd = g_speed_multiplier;
+        if (spd < 1.0) spd = 1.0;
+        double effectivePeriod = framePeriod / spd;
+        nextFrameTime += effectivePeriod;
         CFTimeInterval now = CACurrentMediaTime();
         CFTimeInterval remaining = nextFrameTime - now;
         if (remaining > 0.0005) {
             usleep((useconds_t)(remaining * 1000000.0));
-        } else if (remaining < -framePeriod * 3.0) {
+        } else if (remaining < -effectivePeriod * 3.0) {
             nextFrameTime = now; // Prevent spiral of death on heavy scenes
         }
     }
@@ -531,5 +608,41 @@ void zrpg_libretro_send_button(int down, const char *code) {
 #else
     (void)down;
     (void)code;
+#endif
+}
+
+void zrpg_libretro_set_speed(double multiplier) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    g_speed_multiplier = multiplier < 1.0 ? 1.0 : (multiplier > 4.0 ? 4.0 : multiplier);
+#else
+    (void)multiplier;
+#endif
+}
+
+int zrpg_libretro_save_state(int slot) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    if (!g_libretro_running || slot <= 0) return -1;
+    g_pending_save_slot = slot;
+    return 0;
+#else
+    (void)slot;
+    return -1;
+#endif
+}
+
+int zrpg_libretro_load_state(int slot) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    if (!g_libretro_running || slot <= 0) return -1;
+    g_pending_load_slot = slot;
+    return 0;
+#else
+    (void)slot;
+    return -1;
+#endif
+}
+
+void zrpg_libretro_reset(void) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    g_pending_reset = true;
 #endif
 }

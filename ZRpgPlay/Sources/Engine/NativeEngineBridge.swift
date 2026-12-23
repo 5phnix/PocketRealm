@@ -228,6 +228,24 @@ enum NativeEngineBridge {
         zrpg_libretro_set_shader_mode(mode)
     }
 
+    static func setLibretroSpeed(_ multiplier: Double) {
+        zrpg_libretro_set_speed(multiplier)
+    }
+
+    @discardableResult
+    static func saveLibretroState(slot: Int) -> Bool {
+        zrpg_libretro_save_state(Int32(slot)) == 0
+    }
+
+    @discardableResult
+    static func loadLibretroState(slot: Int) -> Bool {
+        zrpg_libretro_load_state(Int32(slot)) == 0
+    }
+
+    static func resetLibretro() {
+        zrpg_libretro_reset()
+    }
+
     /// Reads an existing `mkxp.json` config (or defaults) for quick in-app editing.
     static func readMKXPSettings(in gameURL: URL) -> (smoothScaling: Bool, frameSkip: Bool, fixedFramerate: Int) {
         let configURL = gameURL.appendingPathComponent("mkxp.json")

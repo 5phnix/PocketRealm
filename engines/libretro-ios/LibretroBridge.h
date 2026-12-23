@@ -21,6 +21,18 @@ void zrpg_libretro_set_video_layer(void *caLayerPtr);
 /// Sets GPU shader mode: 0 = Crisp Nearest, 1 = Smooth, 2 = CRT Scanlines, 3 = LCD Grid.
 void zrpg_libretro_set_shader_mode(unsigned mode);
 
+/// Sets emulation speed multiplier (1.0 = normal, 2.0/3.0/4.0 = fast-forward).
+void zrpg_libretro_set_speed(double multiplier);
+
+/// Queues a Quick Save state into `slot` (1..4) on the emulation thread.
+int zrpg_libretro_save_state(int slot);
+
+/// Queues a Quick Load state from `slot` (1..4) on the emulation thread.
+int zrpg_libretro_load_state(int slot);
+
+/// Queues a soft reset on the emulation thread.
+void zrpg_libretro_reset(void);
+
 #ifdef __cplusplus
 }
 #endif

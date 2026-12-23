@@ -365,6 +365,9 @@ struct GamePlayerView: View {
                                     let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                                     speedMultiplier = next
                                     webController.setSpeed(speedMultiplier)
+                                    if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                        NativeEngineBridge.setLibretroSpeed(speedMultiplier)
+                                    }
                                 } label: {
                                     Text("\(Int(speedMultiplier))×")
                                         .font(.system(size: 11, weight: .bold))
@@ -431,6 +434,9 @@ struct GamePlayerView: View {
                                     let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                                     speedMultiplier = next
                                     webController.setSpeed(speedMultiplier)
+                                    if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                        NativeEngineBridge.setLibretroSpeed(speedMultiplier)
+                                    }
                                 }
                             }
                             .padding(.horizontal, 10)
@@ -1017,10 +1023,18 @@ struct GamePlayerView: View {
                                         }
                                     }
                                     showPauseMenu = false
-                                    webController.quickSave(slot: slotToSave) { msg in
-                                        withAnimation { autoMapToast = msg }
+                                    if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                        _ = NativeEngineBridge.saveLibretroState(slot: slotToSave)
+                                        withAnimation { autoMapToast = "Saved state to Slot \(slotToSave)" }
                                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                                             withAnimation { autoMapToast = nil }
+                                        }
+                                    } else {
+                                        webController.quickSave(slot: slotToSave) { msg in
+                                            withAnimation { autoMapToast = msg }
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                                withAnimation { autoMapToast = nil }
+                                            }
                                         }
                                     }
                                 } label: {
@@ -1036,10 +1050,18 @@ struct GamePlayerView: View {
 
                                 Button {
                                     showPauseMenu = false
-                                    webController.quickLoad(slot: selectedSaveSlot) { msg in
-                                        withAnimation { autoMapToast = msg }
+                                    if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                        _ = NativeEngineBridge.loadLibretroState(slot: selectedSaveSlot)
+                                        withAnimation { autoMapToast = "Loaded state from Slot \(selectedSaveSlot)" }
                                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                                             withAnimation { autoMapToast = nil }
+                                        }
+                                    } else {
+                                        webController.quickLoad(slot: selectedSaveSlot) { msg in
+                                            withAnimation { autoMapToast = msg }
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                                withAnimation { autoMapToast = nil }
+                                            }
                                         }
                                     }
                                 } label: {
