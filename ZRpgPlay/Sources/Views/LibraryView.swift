@@ -78,26 +78,25 @@ struct LibraryView: View {
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.cyan.opacity(0.35), lineWidth: 0.8))
                 }
 
-                searchBar
-
-                if !store.games.isEmpty {
-                    engineFilterPills
-                }
-
                 if store.games.isEmpty {
+                    searchBar
                     emptyState
-                } else if groupedGames.isEmpty {
-                    Text("No games match \"\(searchText)\".")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.55))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 48)
                 } else {
                     if let recent = store.featuredGame, searchText.isEmpty {
                         continuePlayingBanner(recent)
                     }
-                    ForEach(groupedGames, id: \.engine) { group in
-                        engineSection(engine: group.engine, games: group.games)
+                    searchBar
+                    engineFilterPills
+                    if groupedGames.isEmpty {
+                        Text("No games match \"\(searchText)\".")
+                            .font(.subheadline)
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 48)
+                    } else {
+                        ForEach(groupedGames, id: \.engine) { group in
+                            engineSection(engine: group.engine, games: group.games)
+                        }
                     }
                 }
             }
@@ -186,44 +185,50 @@ struct LibraryView: View {
     }
 
     private var topBar: some View {
-        HStack {
-            Button(action: openControllers) {
-                Image(systemName: "gamecontroller")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(AppColors.primaryText(colorScheme))
-                    .frame(width: 38, height: 38)
-                    .background(AppColors.surface(colorScheme), in: Circle())
-                    .overlay(Circle().stroke(AppColors.border(colorScheme), lineWidth: 0.8))
-            }
-
-            Spacer()
-
-            Text("POCKETREALM")
-                .font(.system(size: 17, weight: .black, design: .rounded))
-                .tracking(1.6)
+        HStack(alignment: .center, spacing: 10) {
+            Text("Library")
+                .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(AppColors.primaryText(colorScheme))
 
             Spacer()
 
-            Button(action: openTheme) {
-                Image(systemName: "paintpalette")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(AppColors.primaryText(colorScheme))
-                    .frame(width: 38, height: 38)
-                    .background(AppColors.surface(colorScheme), in: Circle())
-                    .overlay(Circle().stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+            Button(action: openImport) {
+                Image(systemName: "plus")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(store.themeConfig.accent.startColor)
+                    .frame(width: 32, height: 32)
+                    .background(Color(.secondarySystemFill), in: Circle())
             }
+            .buttonStyle(.plain)
+
+            Button(action: openControllers) {
+                Image(systemName: "gamecontroller")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(store.themeConfig.accent.startColor)
+                    .frame(width: 32, height: 32)
+                    .background(Color(.secondarySystemFill), in: Circle())
+            }
+            .buttonStyle(.plain)
+
+            Button(action: openTheme) {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(store.themeConfig.accent.startColor)
+                    .frame(width: 32, height: 32)
+                    .background(Color(.secondarySystemFill), in: Circle())
+            }
+            .buttonStyle(.plain)
         }
     }
 
     private var searchBar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(.white.opacity(0.45))
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
 
-            TextField("Search Games", text: $searchText)
-                .font(.system(size: 15))
+            TextField("Search games", text: $searchText)
+                .font(.system(size: 14))
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .autocorrectionDisabled()
 
@@ -234,13 +239,9 @@ struct LibraryView: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
-        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(AppColors.border(colorScheme), lineWidth: 0.8)
-        )
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func engineSection(engine: GameEngine, games: [GameEntry]) -> some View {
@@ -289,16 +290,15 @@ struct LibraryView: View {
     }
 
     private func gameCard(_ game: GameEntry) -> some View {
-        let radius = CGFloat(store.themeConfig.cardCornerRadius)
+        let radius = max(12, CGFloat(store.themeConfig.cardCornerRadius))
 
         return Button {
             store.launch(game)
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 0) {
                 ZStack(alignment: .topLeading) {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .fill(Color.black.opacity(0.25))
-                        .aspectRatio(1.0, contentMode: .fit)
+                    Color.black.opacity(0.18)
+                        .frame(height: 106)
                         .frame(maxWidth: .infinity)
                         .overlay {
                             if let cover = store.coverImage(for: game) {
@@ -314,48 +314,57 @@ struct LibraryView: View {
                                 .overlay(
                                     Image(systemName: "gamecontroller.fill")
                                         .font(.system(size: 22))
-                                        .foregroundStyle(.white.opacity(0.35))
+                                        .foregroundStyle(.white.opacity(0.45))
                                 )
                             }
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                                .stroke(Color.white.opacity(0.14), lineWidth: 0.7)
-                        )
+                        .clipped()
 
                     if !store.themeConfig.hideEngineBadge {
                         Text(game.engine.rawValue)
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.system(size: 9, weight: .semibold))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2.5)
-                            .background(Color.black.opacity(0.6), in: Capsule())
-                            .padding(6)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Color.black.opacity(0.52), in: Capsule())
+                            .padding(7)
                     }
                 }
 
-                if !store.themeConfig.hideGameTitle {
-                    HStack(spacing: 3) {
-                        if game.isFavorite {
-                            Image(systemName: "star.fill")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.yellow)
+                if !store.themeConfig.hideGameTitle || store.themeConfig.showPlaytimeOnCards {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if !store.themeConfig.hideGameTitle {
+                            HStack(spacing: 4) {
+                                if game.isFavorite {
+                                    Image(systemName: "star.fill")
+                                        .font(.system(size: 9))
+                                        .foregroundStyle(.orange)
+                                }
+                                Text(game.title)
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(AppColors.primaryText(colorScheme))
+                                    .lineLimit(1)
+                            }
                         }
-                        Text(game.title)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                            .lineLimit(1)
-                    }
-                }
 
-                if store.themeConfig.showPlaytimeOnCards {
-                    Text("\(game.formattedPlaytime) • \(game.lastPlayedLabel)")
-                        .font(.system(size: 10))
-                        .foregroundStyle(AppColors.secondaryText(colorScheme))
-                        .lineLimit(1)
+                        if store.themeConfig.showPlaytimeOnCards {
+                            Text("\(game.engine.displayName) • \(game.formattedPlaytime)")
+                                .font(.system(size: 11))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                .lineLimit(1)
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 9)
                 }
             }
+            .background(AppColors.card(colorScheme))
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(AppColors.border(colorScheme), lineWidth: 0.7)
+            )
+            .shadow(color: .black.opacity(colorScheme == .dark ? 0.25 : 0.06), radius: 8, y: 3)
         }
         .buttonStyle(TactilePressStyle(scale: 0.95))
         .contextMenu {
@@ -408,44 +417,67 @@ struct LibraryView: View {
         Button {
             store.launch(game)
         } label: {
-            HStack(spacing: 14) {
-                Group {
-                    if let cover = store.coverImage(for: game) {
-                        Image(uiImage: cover)
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        LinearGradient(colors: game.gradientColors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            VStack(spacing: 0) {
+                ZStack(alignment: .bottomLeading) {
+                    Group {
+                        if let cover = store.coverImage(for: game) {
+                            Image(uiImage: cover)
+                                .resizable()
+                                .scaledToFill()
+                        } else {
+                            LinearGradient(colors: game.gradientColors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                        }
                     }
+                    .frame(height: 124)
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+
+                    LinearGradient(
+                        colors: [.clear, .black.opacity(0.72)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: 76)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("CONTINUE PLAYING")
+                            .font(.system(size: 10, weight: .bold))
+                            .tracking(0.6)
+                            .foregroundStyle(.white.opacity(0.85))
+                        Text(game.title)
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                    }
+                    .padding(14)
                 }
-                .frame(width: 58, height: 58)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("CONTINUE PLAYING")
-                        .font(.system(size: 10, weight: .bold))
-                        .tracking(1)
-                        .foregroundStyle(store.themeConfig.accent.startColor)
-                    Text(game.title)
-                        .font(.headline.weight(.bold))
-                        .foregroundStyle(AppColors.primaryText(colorScheme))
-                        .lineLimit(1)
-                    Text("\(game.engine.rawValue) • \(game.formattedPlaytime) • \(game.lastPlayedLabel)")
-                        .font(.caption2)
-                        .foregroundStyle(AppColors.secondaryText(colorScheme))
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(game.engine.displayName)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                        Text("\(game.formattedPlaytime) • \(game.lastPlayedLabel)")
+                            .font(.caption2)
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                    }
+
+                    Spacer()
+
+                    Text("Resume")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(store.themeConfig.accent.startColor, in: Capsule())
                 }
-
-                Spacer()
-
-                Image(systemName: "play.fill")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 36, height: 36)
-                    .background(store.themeConfig.accent.gradient, in: Circle())
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
+                .background(AppColors.card(colorScheme))
             }
-            .padding(12)
-            .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+            .shadow(color: .black.opacity(colorScheme == .dark ? 0.28 : 0.08), radius: 12, y: 4)
         }
         .buttonStyle(.plain)
     }
@@ -505,14 +537,13 @@ struct LibraryView: View {
         Button(action: action) {
             Text(title)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(isSelected ? Color.white : AppColors.primaryText(colorScheme).opacity(0.75))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
+                .foregroundStyle(isSelected ? Color.white : AppColors.primaryText(colorScheme))
+                .padding(.horizontal, 13)
+                .padding(.vertical, 6.5)
                 .background(
-                    isSelected ? AnyShapeStyle(store.themeConfig.accent.gradient) : AnyShapeStyle(AppColors.card(colorScheme)),
+                    isSelected ? AnyShapeStyle(store.themeConfig.accent.startColor) : AnyShapeStyle(Color(.secondarySystemFill)),
                     in: Capsule()
                 )
-                .overlay(Capsule().stroke(AppColors.border(colorScheme), lineWidth: 0.7))
         }
         .buttonStyle(.plain)
     }
