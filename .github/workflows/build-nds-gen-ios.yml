@@ -28,18 +28,21 @@ jobs:
                      retro_get_system_av_info retro_set_controller_port_device retro_reset \
                      retro_run retro_serialize_size retro_serialize retro_unserialize \
                      retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
-                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size \
-                     option_cats_tr option_cats_us option_defs_tr option_defs_us \
-                     options_intl options_tr options_us; do
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size; do
             echo "#define ${sym} genplus_${sym}" >> "$PREFIX_HDR"
+          done
+          for lang in en us es fr de it ja pt pt_br nl sv ru ko zh chs cht eo uk el pl tr da fi no ar vn intl cs hu id sk; do
+            echo "#define option_defs_${lang} genplus_option_defs_${lang}" >> "$PREFIX_HDR"
+            echo "#define option_cats_${lang} genplus_option_cats_${lang}" >> "$PREFIX_HDR"
+            echo "#define options_${lang} genplus_options_${lang}" >> "$PREFIX_HDR"
           done
           git clone --depth 1 https://github.com/libretro/Genesis-Plus-GX.git "$RUNNER_TEMP/genplus"
           cd "$RUNNER_TEMP/genplus"
-          make -f Makefile.libretro platform=ios-arm64 STATIC_LINKING=1 -j$(sysctl -n hw.ncpu) \
+          make -f Makefile.libretro platform=ios-arm64 STATIC_LINKING=1 HAVE_CHD=0 -j$(sysctl -n hw.ncpu) \
             CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -O3 -fomit-frame-pointer -include $PREFIX_HDR" \
             CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -O3 -fomit-frame-pointer -include $PREFIX_HDR" \
             AR="xcrun --sdk iphoneos ar" || true
-          find "$RUNNER_TEMP/genplus" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libgenplus_ios.a"
+          find "$RUNNER_TEMP/genplus" -name "*.o" ! -name "rthreads.o" ! -name "zstd*.o" ! -name "huf_*.o" ! -name "fse_*.o" ! -name "xxhash*.o" ! -name "libchdr*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libgenplus_ios.a"
           ls -lh "$OUT"
 
       - name: Upload Genesis Plus GX artifact
@@ -69,10 +72,13 @@ jobs:
                      retro_get_system_av_info retro_set_controller_port_device retro_reset \
                      retro_run retro_serialize_size retro_serialize retro_unserialize \
                      retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
-                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size \
-                     option_cats_tr option_cats_us option_defs_tr option_defs_us \
-                     options_intl options_tr options_us; do
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size; do
             echo "#define ${sym} melonds_${sym}" >> "$PREFIX_HDR"
+          done
+          for lang in en us es fr de it ja pt pt_br nl sv ru ko zh chs cht eo uk el pl tr da fi no ar vn intl cs hu id sk; do
+            echo "#define option_defs_${lang} melonds_option_defs_${lang}" >> "$PREFIX_HDR"
+            echo "#define option_cats_${lang} melonds_option_cats_${lang}" >> "$PREFIX_HDR"
+            echo "#define options_${lang} melonds_options_${lang}" >> "$PREFIX_HDR"
           done
           git clone --depth 1 https://github.com/libretro/melonDS.git "$RUNNER_TEMP/melonds"
           cd "$RUNNER_TEMP/melonds"
@@ -80,7 +86,7 @@ jobs:
             CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -O3 -fomit-frame-pointer -include $PREFIX_HDR" \
             CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -O3 -fomit-frame-pointer -include $PREFIX_HDR" \
             AR="xcrun --sdk iphoneos ar" || true
-          find "$RUNNER_TEMP/melonds" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libmelonds_ios.a"
+          find "$RUNNER_TEMP/melonds" -name "*.o" ! -name "rthreads.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libmelonds_ios.a"
           ls -lh "$OUT"
 
       - name: Upload melonDS artifact
