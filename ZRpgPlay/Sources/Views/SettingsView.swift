@@ -28,9 +28,10 @@ struct SettingsView: View {
         VStack(spacing: 0) {
             // Pinned Settings header safely below Dynamic Island / notch
             Text("Settings")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(AppColors.primaryText(colorScheme))
-                .frame(maxWidth: .infinity, alignment: .center)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
                 .padding(.top, 10)
                 .padding(.bottom, 10)
 

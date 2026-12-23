@@ -22,6 +22,7 @@ enum ImportAlertMode: Identifiable {
 
 struct ImportView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.colorScheme) private var colorScheme
     @State private var showPicker = false
     @State private var pickerMode: ImportPickerMode = .game
     @State private var activeAlert: ImportAlertMode?
@@ -34,32 +35,31 @@ struct ImportView: View {
         VStack(spacing: 0) {
             // Pinned header safely below Dynamic Island / notch
             HStack {
+                Text("Import")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(AppColors.primaryText(colorScheme))
+                Spacer()
                 Button {
                     pickerMode = .game
                     showPicker = true
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 38, height: 38)
-                        .background(Color(red: 0.13, green: 0.13, blue: 0.16), in: Circle())
-                        .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.8))
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(store.themeConfig.accent.startColor)
+                        .frame(width: 32, height: 32)
+                        .background(Color(.secondarySystemFill), in: Circle())
                 }
-                Spacer()
-                Text("Import")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.white)
-                Spacer()
+                .buttonStyle(.plain)
                 Button {
                     store.scanGamesFolder()
                 } label: {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 38, height: 38)
-                        .background(Color(red: 0.13, green: 0.13, blue: 0.16), in: Circle())
-                        .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.8))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(store.themeConfig.accent.startColor)
+                        .frame(width: 32, height: 32)
+                        .background(Color(.secondarySystemFill), in: Circle())
                 }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 16)
             .padding(.top, 10)
@@ -69,20 +69,20 @@ struct ImportView: View {
                 VStack(spacing: 18) {
 
                 // Hero greeting icon
-                VStack(spacing: 10) {
+                VStack(spacing: 8) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(store.themeConfig.accent.previewGradient.opacity(0.24))
-                            .frame(width: 78, height: 78)
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 34, weight: .semibold))
-                            .foregroundStyle(.white)
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(store.themeConfig.accent.startColor.opacity(0.14))
+                            .frame(width: 68, height: 68)
+                        Image(systemName: "tray.and.arrow.down.fill")
+                            .font(.system(size: 28, weight: .semibold))
+                            .foregroundStyle(store.themeConfig.accent.startColor)
                     }
-                    Text("Your adventure begins here!")
+                    Text("Import Games & ROMs")
                         .font(.headline.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, 6)
 
                 // Big Files Import Card (Manic EMU style)
                 Button {

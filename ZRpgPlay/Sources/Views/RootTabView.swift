@@ -6,11 +6,18 @@ enum MainTab: String, CaseIterable {
     case `import` = "Import"
     case settings = "Settings"
 
+    var displayTitle: String {
+        switch self {
+        case .games: return "Library"
+        default: return rawValue
+        }
+    }
+
     var icon: String {
         switch self {
-        case .games: return "gamecontroller.fill"
+        case .games: return "square.grid.2x2.fill"
         case .discover: return "sparkles"
-        case .import: return "tray.and.arrow.down.fill"
+        case .import: return "arrow.down.circle.fill"
         case .settings: return "gearshape.fill"
         }
     }
@@ -63,23 +70,8 @@ struct RootTabView: View {
                 removal: .opacity
             ))
 
-            // Bottom subtle fade scrim behind the floating capsule
-            LinearGradient(
-                colors: [
-                    Color.clear,
-                    baseCanvas.opacity(0.88),
-                    baseCanvas
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 100)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-
-            // Manic-style expanding gradient active pill floating dock
-            floatingDock
-                .padding(.bottom, 10)
+            // Native iOS-style translucent tab bar
+            nativeTabBar
 
             if showDiscordPrompt {
                 DiscordPromptView(
@@ -122,49 +114,33 @@ struct RootTabView: View {
         }
     }
 
-    private var floatingDock: some View {
-        HStack(spacing: 6) {
+    private var nativeTabBar: some View {
+        HStack(spacing: 0) {
             ForEach(MainTab.allCases, id: \.self) { tab in
                 let isSelected = selectedTab == tab
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.76)) {
-                        selectedTab = tab
-                    }
+                    selectedTab = tab
                 } label: {
-                    HStack(spacing: 7) {
+                    VStack(spacing: 3) {
                         Image(systemName: tab.icon)
-                            .font(.system(size: 16, weight: .semibold))
-                            .scaleEffect(isSelected ? 1.08 : 1.0)
-                        if isSelected {
-                            Text(tab.rawValue)
-                                .font(.system(size: 14, weight: .semibold))
-                                .lineLimit(1)
-                                .transition(.opacity.combined(with: .scale(scale: 0.85)))
-                        }
+                            .font(.system(size: 19, weight: isSelected ? .semibold : .regular))
+                        Text(tab.displayTitle)
+                            .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
                     }
-                    .foregroundStyle(isSelected ? Color.white : AppColors.secondaryText(colorScheme))
-                    .padding(.horizontal, isSelected ? 20 : 18)
-                    .frame(height: 46)
-                    .background {
-                        if isSelected {
-                            Capsule()
-                                .fill(store.themeConfig.accent.gradient)
-                                .matchedGeometryEffect(id: "activeDockPill", in: dockNamespace)
-                                .shadow(color: store.themeConfig.accent.startColor.opacity(0.45), radius: 10, y: 4)
-                        }
-                    }
+                    .foregroundStyle(isSelected ? store.themeConfig.accent.startColor : AppColors.secondaryText(colorScheme))
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 8)
+                    .padding(.bottom, 6)
                 }
-                .buttonStyle(TactilePressStyle(scale: 0.91, haptics: false))
+                .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 7)
-        .padding(.vertical, 6)
-        .background(AppColors.card(colorScheme).opacity(0.95), in: Capsule())
-        .overlay(
-            Capsule()
-                .stroke(AppColors.border(colorScheme), lineWidth: 0.9)
-        )
-        .shadow(color: .black.opacity(0.55), radius: 22, y: 10)
+        .background(.ultraThinMaterial)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(AppColors.border(colorScheme))
+                .frame(height: 0.5)
+        }
     }
 }

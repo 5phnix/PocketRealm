@@ -185,45 +185,8 @@ jobs:
           name: ZRpgPlay-unsigned-ipa
           path: ZRpgPlay-unsigned.ipa
 
-  build-simulator:
-    runs-on: macos-15-intel
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode Project
-        run: xcodegen generate
-
-      - name: Build iOS Simulator .app (for Appetize.io)
-        run: |
-          xcodebuild \
-            -project ZRpgPlay.xcodeproj \
-            -scheme ZRpgPlay \
-            -configuration Release \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build-sim \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            clean build
-
-      - name: Package Simulator .app zip
-        run: |
-          cd build-sim/Build/Products/Release-iphonesimulator
-          zip -r "${{ github.workspace }}/ZRpgPlay-Simulator.zip" ZRpgPlay.app
-
-      - name: Upload Simulator Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZRpgPlay-Simulator-zip
-          path: ZRpgPlay-Simulator.zip
-
   release:
-    needs: [ build-ios, build-simulator ]
+    needs: [ build-ios ]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:

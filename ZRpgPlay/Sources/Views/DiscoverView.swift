@@ -50,21 +50,22 @@ struct DiscoverView: View {
             // Pinned header safely below Dynamic Island
             HStack {
                 Text("Discover")
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                 Spacer()
                 if isLoading {
-                    ProgressView().tint(.cyan)
+                    ProgressView().tint(store.themeConfig.accent.startColor)
                 } else {
                     Button {
                         fetchCatalog()
                     } label: {
                         Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                            .frame(width: 36, height: 36)
-                            .background(AppColors.surface(colorScheme), in: Circle())
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(store.themeConfig.accent.startColor)
+                            .frame(width: 32, height: 32)
+                            .background(Color(.secondarySystemFill), in: Circle())
                     }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 16)
@@ -78,16 +79,17 @@ struct DiscoverView: View {
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
 
                     // Search bar
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
+                            .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                         TextField("Search free indie games…", text: $searchText)
+                            .font(.system(size: 14))
                             .foregroundStyle(AppColors.primaryText(colorScheme))
                     }
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 10)
-                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                    .padding(.vertical, 9)
+                    .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
                     // Genre pills
                     ScrollView(.horizontal, showsIndicators: false) {
