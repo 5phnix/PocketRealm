@@ -51,6 +51,7 @@ jobs:
 
           sed -i '' 's/add_library(ppsspp_libretro SHARED/add_library(ppsspp_libretro STATIC/' libretro/CMakeLists.txt
           sed -i '' '/exported_symbols_list/d' libretro/CMakeLists.txt
+          sed -i '' 's/int retval = system(iniFile.c_str());/int retval = -1; (void)iniFile;/g' Common/File/FileUtil.cpp
           cat <<EOF >> libretro/CMakeLists.txt
 
           target_compile_options(ppsspp_libretro PRIVATE -include ${PREFIX_HDR})
