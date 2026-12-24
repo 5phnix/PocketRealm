@@ -120,7 +120,7 @@ final class AppStore: ObservableObject {
                     self.saveGames()
                     self.isImporting = false
                 }
-                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .n64 || entry.engine == .retro) {
+                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .n64 || entry.engine == .psp || entry.engine == .retro) {
                     let romName = url.lastPathComponent
                     if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
                         await MainActor.run {
@@ -367,7 +367,7 @@ final class AppStore: ObservableObject {
                     self.saveGames()
                     self.isImporting = false
                 }
-                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .n64 || entry.engine == .retro) {
+                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .n64 || entry.engine == .psp || entry.engine == .retro) {
                     let romName = url.lastPathComponent
                     if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
                         await MainActor.run {

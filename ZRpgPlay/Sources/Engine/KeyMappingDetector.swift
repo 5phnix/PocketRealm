@@ -19,9 +19,9 @@ enum KeyMappingDetector {
                 reason: "EasyRPG defaults (Enter/Esc/Shift/Z/X)",
                 mappings: GamepadMapping.rpgMakerPreset
             )
-        case .psx, .gamecube, .n64:
+        case .psx, .gamecube, .n64, .psp:
             return DetectedKeyProfile(
-                profileName: engine == .gamecube ? "GameCube (Dolphin)" : (engine == .n64 ? "Nintendo 64" : "PlayStation 1 (PSX)"),
+                profileName: engine == .gamecube ? "GameCube (Dolphin)" : (engine == .n64 ? "Nintendo 64" : (engine == .psp ? "PSP (PPSSPP)" : "PlayStation 1 (PSX)")),
                 reason: "Cross/Circle/Square/Triangle/L1/R1/L2/R2/Start/Select",
                 mappings: [
                     GamepadMapping(slot: .l1, binding: .q),

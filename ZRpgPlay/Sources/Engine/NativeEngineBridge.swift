@@ -68,6 +68,13 @@ enum NativeEngineBridge {
                     : "Nintendo 64 ready! Tap Enable JIT (StikJIT) for smoothest 3D performance."
             }
             return "Nintendo 64 ROM detected (.n64/.z64/.v64)! Run build-n64-ios.yml to compile Mupen64Plus-Next."
+        case .psp:
+            if isLibretroLinked {
+                return JITHelper.isJITEnabled
+                    ? "PSP (PPSSPP) ready with JIT active!"
+                    : "PSP (PPSSPP) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance."
+            }
+            return "PSP ROM detected (.cso/.iso)! Run build-psp-ios.yml to compile PPSSPP."
         case .retro:
             if isLibretroLinked {
                 return "libretro frontend is linked and ready!"

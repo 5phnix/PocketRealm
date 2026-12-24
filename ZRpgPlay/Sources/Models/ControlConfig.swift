@@ -21,6 +21,7 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     case dmgClassic = "Game Boy DMG-01"
     case nesClassic = "NES Classic"
     case genesisArcade = "Sega Genesis 6-Btn"
+    case n64Charcoal = "N64 Charcoal"
     case touchOnly = "Touch Only"
 
     var id: String { rawValue }
@@ -46,6 +47,7 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .dmgClassic: return "DMG"
         case .nesClassic: return "NES"
         case .genesisArcade: return "Genesis"
+        case .n64Charcoal: return "N64"
         case .touchOnly: return "Touch"
         }
     }
@@ -63,7 +65,8 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .rpgMakerMZ, .rpgMakerMV, .rpgMakerXP, .retro: return .crystalEdge
         case .psx: return .ps1Matte
         case .gamecube: return .gamecubeIndigo
-        case .n64: return .dualPillPro
+        case .n64: return .n64Charcoal
+        case .psp: return .pspBlack
         case .rpgMaker2k: return .handheldWings
         case .flash: return .glassFloat
         case .html5: return .glassFloat

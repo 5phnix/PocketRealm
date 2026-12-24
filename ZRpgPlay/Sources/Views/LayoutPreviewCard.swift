@@ -228,6 +228,12 @@ struct LayoutPreviewCard: View {
                     Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1)).frame(width: 14, height: 14).offset(y: 13)
                 }
                 .frame(width: 46, height: 46)
+            case .n64Charcoal:
+                HStack(spacing: 5) {
+                    Circle().fill(Color(red: 0.12, green: 0.68, blue: 0.36)).frame(width: 16, height: 16)
+                    Circle().fill(Color(red: 0.14, green: 0.44, blue: 0.88)).frame(width: 18, height: 18).offset(y: 6)
+                    Circle().fill(Color(red: 0.90, green: 0.72, blue: 0.10)).frame(width: 13, height: 13).offset(y: -8)
+                }
             default:
                 ZStack {
                     Circle().fill(Color.white.opacity(0.24)).frame(width: 16, height: 16).offset(x: -12, y: -8)

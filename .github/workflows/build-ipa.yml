@@ -104,6 +104,12 @@ jobs:
             mkdir -p "$RUNNER_TEMP/n64-ios-deps"
             gh run download "$N64_RUN_ID" -n n64-ios-deps-arm64 -D "$RUNNER_TEMP/n64-ios-deps" || true
           fi
+          PSP_RUN_ID="$(gh run list --workflow=build-psp-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          if [ -n "$PSP_RUN_ID" ]; then
+            echo "Downloading psp-ios-deps-arm64 from run $PSP_RUN_ID"
+            mkdir -p "$RUNNER_TEMP/psp-ios-deps"
+            gh run download "$PSP_RUN_ID" -n psp-ios-deps-arm64 -D "$RUNNER_TEMP/psp-ios-deps" || true
+          fi
           ls -lh "$RUNNER_TEMP/libretro-ios-deps/"*.a || true
           ls -lh "$RUNNER_TEMP/easyrpg-ios-deps/lib/"*.a || true
 
@@ -122,6 +128,7 @@ jobs:
           MELONDS_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libmelonds_ios.a' | head -n 1 || true)"
           DOLPHIN_LIB="$(find "$RUNNER_TEMP/dolphin-ios-deps" -maxdepth 2 -name 'libdolphin_ios.a' | head -n 1 || true)"
           N64_LIB="$(find "$RUNNER_TEMP/n64-ios-deps" -maxdepth 2 -name 'libmupen64_ios.a' | head -n 1 || true)"
+          PSP_LIB="$(find "$RUNNER_TEMP/psp-ios-deps" -maxdepth 2 -name 'libppsspp_ios.a' | head -n 1 || true)"
           EASYRPG_LIB="$RUNNER_TEMP/easyrpg-ios-deps/lib"
           EXTRA_FLAGS=""
           EXTRA_SWIFT=""
@@ -174,6 +181,12 @@ jobs:
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_MUPEN64"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_MUPEN64=1"
           fi
+          if [ -n "$PSP_LIB" ] && nm -gU "$PSP_LIB" 2>/dev/null | grep -q '_ppsspp_retro_init'; then
+            echo "Linking PPSSPP (PSP) static core: $PSP_LIB"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_ppsspp_retro_init ${PSP_LIB}"
+            EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_PPSSPP"
+            EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_PPSSPP=1"
+          fi
           if [ -f "$EASYRPG_LIB/libeasyrpg_player.a" ] && nm -gU "$EASYRPG_LIB/libeasyrpg_player.a" 2>/dev/null | grep -q '_easyrpg_main'; then
             echo "Linking EasyRPG Player (RM2k/2k3): $EASYRPG_LIB"
             EXTRA_FLAGS="${EXTRA_FLAGS} -L${EASYRPG_LIB} -leasyrpg_player -llcf -linih -lfmt -lpng16"
@@ -203,6 +216,9 @@ jobs:
           if [ -d "$RUNNER_TEMP/dolphin-ios-deps/Sys" ]; then
             mkdir -p build/Build/Products/Release-iphoneos/ZRpgPlay.app/dolphin-emu
             cp -R "$RUNNER_TEMP/dolphin-ios-deps/Sys" build/Build/Products/Release-iphoneos/ZRpgPlay.app/dolphin-emu/
+          fi
+          if [ -d "$RUNNER_TEMP/psp-ios-deps/PPSSPP" ]; then
+            cp -R "$RUNNER_TEMP/psp-ios-deps/PPSSPP" build/Build/Products/Release-iphoneos/ZRpgPlay.app/PPSSPP
           fi
 
       - name: Verify Info.plist inside built .app

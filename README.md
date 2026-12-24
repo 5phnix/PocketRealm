@@ -22,6 +22,9 @@
 | Engine | Runtime | Status |
 |---|---|---|
 | **PlayStation 1 (PSX)** | Native **`PCSX-ReARMed`** (no-JIT `arm64-apple-ios`, `.chd`/`.pbp`/`.m3u`/`.cue`/`.bin`/`.iso` + optional `BIOS/`) | ✅ Linked |
+| **GameCube** | Native **`Dolphin`** (`arm64-apple-ios`, OpenGL ES 3.0 `HW_RENDER`, `.rvz`/`.gcm`/`.ciso`/`.gcz`, 1-Tap StikJIT) | ✅ Linked |
+| **Nintendo 64 (N64)** | Native **`Mupen64Plus-Next`** (`arm64-apple-ios`, GLES3, `.n64`/`.z64`/`.v64`, 1-Tap StikJIT) | ✅ Linked |
+| **PlayStation Portable (PSP)** | Native **`PPSSPP`** (`arm64-apple-ios`, GLES3, `.cso`, 1-Tap StikJIT) | ✅ Linked |
 | **Nintendo DS (NDS)** | Native **`melonDS`** (no-JIT `arm64-apple-ios`, `.nds`, touch lower screen + dual-screen layout) | ✅ Linked |
 | **Game Boy Advance / Color / GB** | Native **`mGBA`** (`arm64-apple-ios`, `.gba`/`.gbc`/`.gb`) | ✅ Linked |
 | **Super Nintendo (SNES)** | Native **`Snes9x`** (`arm64-apple-ios`, `.sfc`/`.smc`) | ✅ Linked |

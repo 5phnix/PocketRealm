@@ -52,7 +52,7 @@ struct VirtualGamepadView: View {
             dockedDeck
         case .ps1Matte, .gbaIndigo, .snesClassic, .titaniumPro,
              .gamecubeIndigo, .gbcAtomic, .ndsOnyx, .pspBlack,
-             .dmgClassic, .nesClassic, .genesisArcade:
+             .dmgClassic, .nesClassic, .genesisArcade, .n64Charcoal:
             hardwareConsoleOverlay(for: config.style)
         }
     }
@@ -114,7 +114,7 @@ struct VirtualGamepadView: View {
                 // Main D-Pad + Face Buttons Row
                 HStack(alignment: .center) {
                     Group {
-                        if config.directionalStyle == .joystick || style == .gamecubeIndigo {
+                        if config.directionalStyle == .joystick || style == .gamecubeIndigo || style == .n64Charcoal {
                             AnalogStickControl(haptics: config.hapticsEnabled, onKey: onKey)
                         } else if style == .ps1Matte || style == .pspBlack {
                             HardwareSonyDPad(spec: spec, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
@@ -150,7 +150,7 @@ struct VirtualGamepadView: View {
                 }
                 .padding(.horizontal, isLandscape ? 24 : 18)
 
-                // Bottom Select / Start / Speaker Row
+                // Bottom Select / Start / C-Stick Row
                 HStack(spacing: 18) {
                     if let bSelect {
                         HardwareSystemPill(label: "SELECT", spec: spec, accent: false, binding: bSelect, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
@@ -160,6 +160,11 @@ struct VirtualGamepadView: View {
                     }
                     if let bStart {
                         HardwareSystemPill(label: "START", spec: spec, accent: false, binding: bStart, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                    }
+                    if style == .gamecubeIndigo || style == .ps1Matte {
+                        AnalogStickControl(analogIndex: 1, haptics: config.hapticsEnabled, onKey: onKey)
+                            .scaleEffect(0.48)
+                            .frame(width: 58, height: 58)
                     }
                 }
                 .padding(.bottom, isLandscape ? 6 : 12)
@@ -939,6 +944,7 @@ private struct GlassDPadControl: View {
 }
 
 private struct AnalogStickControl: View {
+    var analogIndex: Int32 = 0
     let haptics: Bool
     let onKey: (Bool, Int, String, String) -> Void
 
@@ -974,21 +980,23 @@ private struct AnalogStickControl: View {
 
                     let nx = (cos(angle) * clamped) / maxRadius
                     let ny = (sin(angle) * clamped) / maxRadius
-                    NativeEngineBridge.setLibretroAnalog(index: 0, x: Int32(nx * 32767.0), y: Int32(ny * 32767.0))
+                    NativeEngineBridge.setLibretroAnalog(index: analogIndex, x: Int32(nx * 32767.0), y: Int32(ny * 32767.0))
 
-                    var next = Set<String>()
-                    if dx < -18 { next.insert("left") }
-                    if dx > 18 { next.insert("right") }
-                    if dy < -18 { next.insert("up") }
-                    if dy > 18 { next.insert("down") }
-                    applyDirections(next)
+                    if analogIndex == 0 {
+                        var next = Set<String>()
+                        if dx < -18 { next.insert("left") }
+                        if dx > 18 { next.insert("right") }
+                        if dy < -18 { next.insert("up") }
+                        if dy > 18 { next.insert("down") }
+                        applyDirections(next)
+                    }
                 }
                 .onEnded { _ in
                     withAnimation(.spring(response: 0.2, dampingFraction: 0.7)) {
                         knobOffset = .zero
                     }
-                    NativeEngineBridge.setLibretroAnalog(index: 0, x: 0, y: 0)
-                    applyDirections([])
+                    NativeEngineBridge.setLibretroAnalog(index: analogIndex, x: 0, y: 0)
+                    if analogIndex == 0 { applyDirections([]) }
                 }
         )
     }
@@ -1486,6 +1494,16 @@ private struct HardwareSkinSpec {
                 labelColor: .white,
                 ledColor: .red
             )
+        case .n64Charcoal:
+            return HardwareSkinSpec(
+                badgeTitle: "NINTENDO 64",
+                shellColors: [Color(red: 0.26, green: 0.27, blue: 0.31), Color(red: 0.15, green: 0.16, blue: 0.19)],
+                dpadColors: [Color(red: 0.72, green: 0.74, blue: 0.78), Color(red: 0.50, green: 0.52, blue: 0.56)],
+                wellColor: Color.black.opacity(0.32),
+                triggerColor: Color(red: 0.36, green: 0.38, blue: 0.43),
+                labelColor: .white,
+                ledColor: .red
+            )
         default: // .titaniumPro
             return HardwareSkinSpec(
                 badgeTitle: "TITANIUM PRO",
@@ -1824,6 +1842,27 @@ private struct HardwareFaceCluster: View {
                 }
             }
             .frame(width: 146, height: 112)
+        } else if style == .n64Charcoal {
+            ZStack {
+                Circle().fill(spec.wellColor).frame(width: 128, height: 128)
+                HardwareRoundButton(title: "▲", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .q, haptics: haptics, strength: strength, onKey: onKey)
+                    .offset(x: 20, y: -40)
+                HardwareRoundButton(title: "▼", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .w, haptics: haptics, strength: strength, onKey: onKey)
+                    .offset(x: 20, y: -4)
+                HardwareRoundButton(title: "◀", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .e, haptics: haptics, strength: strength, onKey: onKey)
+                    .offset(x: 2, y: -22)
+                HardwareRoundButton(title: "▶", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .r, haptics: haptics, strength: strength, onKey: onKey)
+                    .offset(x: 38, y: -22)
+                if let bb {
+                    HardwareRoundButton(title: "B", fill: Color(red: 0.12, green: 0.68, blue: 0.36), textColor: .white, size: 38, binding: bb, haptics: haptics, strength: strength, onKey: onKey)
+                        .offset(x: -36, y: 12)
+                }
+                if let ba {
+                    HardwareRoundButton(title: "A", fill: Color(red: 0.14, green: 0.44, blue: 0.88), textColor: .white, size: 42, binding: ba, haptics: haptics, strength: strength, onKey: onKey)
+                        .offset(x: -8, y: 38)
+                }
+            }
+            .frame(width: 128, height: 128)
         } else {
             ZStack {
                 Circle()
@@ -1893,6 +1932,16 @@ private struct HardwareFaceCluster: View {
             return Color(red: 0.16, green: 0.17, blue: 0.20)
         case .snesClassic:
             return (id == .x || id == .y) ? Color(red: 0.65, green: 0.56, blue: 0.86) : Color(red: 0.36, green: 0.23, blue: 0.63)
+        case .n64Charcoal:
+            return HardwareSkinSpec(
+                badgeTitle: "NINTENDO 64",
+                shellColors: [Color(red: 0.26, green: 0.27, blue: 0.31), Color(red: 0.15, green: 0.16, blue: 0.19)],
+                dpadColors: [Color(red: 0.72, green: 0.74, blue: 0.78), Color(red: 0.50, green: 0.52, blue: 0.56)],
+                wellColor: Color.black.opacity(0.32),
+                triggerColor: Color(red: 0.36, green: 0.38, blue: 0.43),
+                labelColor: .white,
+                ledColor: .red
+            )
         default: // .titaniumPro
             return Color(red: 0.16, green: 0.16, blue: 0.17)
         }

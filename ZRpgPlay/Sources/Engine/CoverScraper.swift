@@ -73,6 +73,9 @@ enum CoverScraper {
         if engine == .n64 {
             return ["Nintendo - Nintendo 64"]
         }
+        if engine == .psp {
+            return ["Sony - PlayStation Portable"]
+        }
         let ext = (romFilename as NSString?)?.pathExtension.lowercased() ?? ""
         switch ext {
         case "gba": return ["Nintendo - Game Boy Advance"]
@@ -86,6 +89,7 @@ enum CoverScraper {
         case "gg": return ["Sega - Game Gear"]
         case "rvz", "gcm", "ciso", "gcz": return ["Nintendo - GameCube"]
         case "n64", "z64", "v64": return ["Nintendo - Nintendo 64"]
+        case "cso": return ["Sony - PlayStation Portable"]
         default:
             if engine == .retro {
                 return [

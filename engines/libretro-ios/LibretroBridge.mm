@@ -216,6 +216,24 @@ extern bool mupen64_retro_serialize(void *data, size_t size);
 extern bool mupen64_retro_unserialize(const void *data, size_t size);
 extern void mupen64_retro_reset(void);
 #endif
+#if defined(ZRPG_HAS_PPSSPP) && ZRPG_HAS_PPSSPP
+extern void ppsspp_retro_set_environment(retro_environment_t);
+extern void ppsspp_retro_set_video_refresh(retro_video_refresh_t);
+extern void ppsspp_retro_set_audio_sample(retro_audio_sample_t);
+extern void ppsspp_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void ppsspp_retro_set_input_poll(retro_input_poll_t);
+extern void ppsspp_retro_set_input_state(retro_input_state_t);
+extern void ppsspp_retro_init(void);
+extern void ppsspp_retro_deinit(void);
+extern bool ppsspp_retro_load_game(const struct retro_game_info *game);
+extern void ppsspp_retro_unload_game(void);
+extern void ppsspp_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void ppsspp_retro_run(void);
+extern size_t ppsspp_retro_serialize_size(void);
+extern bool ppsspp_retro_serialize(void *data, size_t size);
+extern bool ppsspp_retro_unserialize(const void *data, size_t size);
+extern void ppsspp_retro_reset(void);
+#endif
 #ifdef __cplusplus
 }
 #endif
@@ -248,6 +266,20 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             (bool (*)(const void *))mupen64_retro_load_game, mupen64_retro_unload_game,
             (void (*)(void *))mupen64_retro_get_system_av_info, mupen64_retro_run,
             mupen64_retro_serialize_size, mupen64_retro_serialize, mupen64_retro_unserialize, mupen64_retro_reset
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_PPSSPP) && ZRPG_HAS_PPSSPP
+    if ([hint isEqualToString:@"ppsspp"] || [ext isEqualToString:@"cso"]) {
+        return (LibretroCoreAPI){
+            "ppsspp", "PPSSPP (PSP)",
+            ppsspp_retro_set_environment, ppsspp_retro_set_video_refresh,
+            ppsspp_retro_set_audio_sample, ppsspp_retro_set_audio_sample_batch,
+            ppsspp_retro_set_input_poll, ppsspp_retro_set_input_state,
+            ppsspp_retro_init, ppsspp_retro_deinit,
+            (bool (*)(const void *))ppsspp_retro_load_game, ppsspp_retro_unload_game,
+            (void (*)(void *))ppsspp_retro_get_system_av_info, ppsspp_retro_run,
+            ppsspp_retro_serialize_size, ppsspp_retro_serialize, ppsspp_retro_unserialize, ppsspp_retro_reset
         };
     }
 #endif
@@ -692,6 +724,12 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
         ![[NSFileManager defaultManager] fileExistsAtPath:dstDolphinSys]) {
         [[NSFileManager defaultManager] createDirectoryAtPath:dstDolphinDir withIntermediateDirectories:YES attributes:nil error:nil];
         [[NSFileManager defaultManager] copyItemAtPath:bundledDolphinSys toPath:dstDolphinSys error:nil];
+    }
+    NSString *bundledPPSSPP = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"PPSSPP"];
+    NSString *dstPPSSPP = [biosDir stringByAppendingPathComponent:@"PPSSPP"];
+    if ([[NSFileManager defaultManager] fileExistsAtPath:bundledPPSSPP] &&
+        ![[NSFileManager defaultManager] fileExistsAtPath:dstPPSSPP]) {
+        [[NSFileManager defaultManager] copyItemAtPath:bundledPPSSPP toPath:dstPPSSPP error:nil];
     }
     g_system_dir = biosDir;
     core.set_environment(lr_environment);
