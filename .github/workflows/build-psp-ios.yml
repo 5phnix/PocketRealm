@@ -68,6 +68,8 @@ jobs:
             -DLIBRETRO=ON \
             -DUSING_GLES2=ON \
             -DUSE_FFMPEG=OFF \
+            -DUSE_MINIUPNPC=OFF \
+            -DUSE_DISCORD=OFF \
             -DUNITTEST=OFF \
             -DSIMULATOR=OFF
 
