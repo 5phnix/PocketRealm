@@ -1932,16 +1932,6 @@ private struct HardwareFaceCluster: View {
             return Color(red: 0.16, green: 0.17, blue: 0.20)
         case .snesClassic:
             return (id == .x || id == .y) ? Color(red: 0.65, green: 0.56, blue: 0.86) : Color(red: 0.36, green: 0.23, blue: 0.63)
-        case .n64Charcoal:
-            return HardwareSkinSpec(
-                badgeTitle: "NINTENDO 64",
-                shellColors: [Color(red: 0.26, green: 0.27, blue: 0.31), Color(red: 0.15, green: 0.16, blue: 0.19)],
-                dpadColors: [Color(red: 0.72, green: 0.74, blue: 0.78), Color(red: 0.50, green: 0.52, blue: 0.56)],
-                wellColor: Color.black.opacity(0.32),
-                triggerColor: Color(red: 0.36, green: 0.38, blue: 0.43),
-                labelColor: .white,
-                ledColor: .red
-            )
         default: // .titaniumPro
             return Color(red: 0.16, green: 0.16, blue: 0.17)
         }
