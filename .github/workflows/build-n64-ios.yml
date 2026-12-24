@@ -1,0 +1,56 @@
+name: Build Mupen64Plus-Next (N64) Core iOS ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-n64-ios.yml"
+
+jobs:
+  build-n64-arm64:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cross-compile Mupen64Plus-Next static core (arm64-apple-ios)
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          OUT="$RUNNER_TEMP/n64-ios-arm64"
+          mkdir -p "$OUT"
+
+          PREFIX_HDR="$RUNNER_TEMP/prefix_n64.h"
+          : > "$PREFIX_HDR"
+          for sym in retro_set_environment retro_set_video_refresh retro_set_audio_sample \
+                     retro_set_audio_sample_batch retro_set_input_poll retro_set_input_state \
+                     retro_init retro_deinit retro_api_version retro_get_system_info \
+                     retro_get_system_av_info retro_set_controller_port_device retro_reset \
+                     retro_run retro_serialize_size retro_serialize retro_unserialize \
+                     retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size \
+                     log_cb environ_cb; do
+            echo "#define ${sym} mupen64_${sym}" >> "$PREFIX_HDR"
+          done
+
+          git clone --depth 1 https://github.com/libretro/mupen64plus-libretro-nx.git "$RUNNER_TEMP/mupen64"
+          cd "$RUNNER_TEMP/mupen64"
+
+          make platform=ios-arm64 STATIC_LINKING=1 GLES3=1 HAVE_THR_AL=0 -j$(sysctl -n hw.ncpu) \
+            CC="xcrun --sdk iphoneos clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -O3 -include $PREFIX_HDR" \
+            CXX="xcrun --sdk iphoneos clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -O3 -include $PREFIX_HDR" \
+            AR="xcrun --sdk iphoneos ar" || true
+
+          find "$RUNNER_TEMP/mupen64" -name "*.a" -print0 | xargs -0 libtool -static -o "$OUT/libmupen64_ios.a" || true
+          if [ ! -s "$OUT/libmupen64_ios.a" ]; then
+            find "$RUNNER_TEMP/mupen64" -name "*.o" -print0 | xargs -0 xcrun --sdk iphoneos ar rcs "$OUT/libmupen64_ios.a"
+          fi
+          ls -lh "$OUT/libmupen64_ios.a"
+          nm -gU "$OUT/libmupen64_ios.a" | grep mupen64_retro_init || true
+
+      - name: Upload N64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: n64-ios-deps-arm64
+          path: ${{ runner.temp }}/n64-ios-arm64
+          retention-days: 30
