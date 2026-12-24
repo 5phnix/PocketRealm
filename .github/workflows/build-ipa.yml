@@ -157,7 +157,7 @@ jobs:
           fi
           if [ -n "$DOLPHIN_LIB" ] && nm -gU "$DOLPHIN_LIB" 2>/dev/null | grep -q '_dolphin_retro_init'; then
             echo "Linking Dolphin (GameCube) static core: $DOLPHIN_LIB"
-            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_dolphin_retro_init ${DOLPHIN_LIB}"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_dolphin_retro_init ${DOLPHIN_LIB} -lresolv"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_DOLPHIN"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_DOLPHIN=1"
           fi
