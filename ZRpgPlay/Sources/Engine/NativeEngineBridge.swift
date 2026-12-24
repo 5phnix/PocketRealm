@@ -54,6 +54,13 @@ enum NativeEngineBridge {
                 return "PlayStation 1 (PSX) game detected! Put optional scph5501.bin in Files → On My iPhone → PocketRealm → BIOS (built-in HLE fallback works too). PCSX-ReARMed multi-core linking is next."
             }
             return "PlayStation 1 (PSX) game detected (.chd/.pbp/.m3u/.cue/.bin/.iso)! Run build-pcsx-ios.yml to compile PCSX-ReARMed (no-JIT ARM64)."
+        case .gamecube:
+            if isLibretroLinked {
+                return JITHelper.isJITEnabled
+                    ? "GameCube (Dolphin) ready with JIT active!"
+                    : "GameCube (Dolphin) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance."
+            }
+            return "GameCube ROM detected (.rvz/.gcm/.ciso/.gcz)! Run build-dolphin-ios.yml to compile Dolphin."
         case .retro:
             if isLibretroLinked {
                 return "libretro frontend is linked and ready!"

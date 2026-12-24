@@ -141,16 +141,32 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white)
                                 .fontWeight(.semibold)
                                 .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                            } else if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
-                                Button(isLaunchingNative ? "Running \(game.engine == .psx ? "PS1" : "mGBA")…" : "Launch Game (\(game.engine == .psx ? "PS1" : "mGBA"))") {
+                            } else if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube) && NativeEngineBridge.isLibretroLinked {
+                                if game.engine == .gamecube && !JITHelper.isJITEnabled && JITHelper.isStikJITInstalled {
+                                    Button {
+                                        JITHelper.launchStikJIT()
+                                    } label: {
+                                        Label("Enable JIT (1-Tap StikJIT)", systemImage: "bolt.fill")
+                                            .font(.subheadline.weight(.bold))
+                                            .padding(.horizontal, 18)
+                                            .padding(.vertical, 9)
+                                            .background(Color.orange, in: Capsule())
+                                            .foregroundStyle(.white)
+                                    }
+                                    .buttonStyle(TactilePressStyle(scale: 0.95))
+                                }
+
+                                let coreLabel = game.engine == .gamecube ? "GameCube" : (game.engine == .psx ? "PS1" : "Retro")
+                                let coreHint = game.engine == .gamecube ? "dolphin" : (game.engine == .psx ? "pcsx_rearmed" : "mgba")
+                                Button(isLaunchingNative ? "Running \(coreLabel)…" : "Launch Game (\(coreLabel))") {
                                     isLaunchingNative = true
-                                    nativeEngineStatus = "Starting \(game.engine == .psx ? "PCSX-ReARMed (PS1)" : "mGBA") core…"
+                                    nativeEngineStatus = "Starting \(coreLabel) core…"
                                     let gameRoot = store.gameRootURL(for: game)
                                     let saveURL = store.saveRootURL(for: game)
                                     try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
                                     let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
                                     if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
-                                        NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: game.engine == .psx ? "pcsx_rearmed" : "mgba") { code in
+                                        NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
                                             isLaunchingNative = false
                                             NativeEngineBridge.setLibretroVideoLayer(nil)
                                             nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
@@ -174,7 +190,7 @@ struct GamePlayerView: View {
                                         NativeEngineBridge.stopRenPy()
                                     } else if game.engine == .rpgMaker2k {
                                         NativeEngineBridge.stopEasyRPG()
-                                    } else if game.engine == .retro || game.engine == .psx {
+                                    } else if game.engine == .retro || game.engine == .psx || game.engine == .gamecube {
                                         NativeEngineBridge.stopLibretro()
                                         NativeEngineBridge.setLibretroVideoLayer(nil)
                                     } else {
@@ -191,7 +207,7 @@ struct GamePlayerView: View {
                         }
 
                         // Live libretro framebuffer layer + VirtualGamepad overlay while running mGBA
-                        if isLaunchingNative && (game.engine == .retro || game.engine == .psx) {
+                        if isLaunchingNative && (game.engine == .retro || game.engine == .psx || game.engine == .gamecube) {
                             LibretroVideoHost()
                                 .ignoresSafeArea()
                             if !shouldHideVirtualPad {
@@ -365,7 +381,7 @@ struct GamePlayerView: View {
                                     let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                                     speedMultiplier = next
                                     webController.setSpeed(speedMultiplier)
-                                    if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                    if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube) && NativeEngineBridge.isLibretroLinked {
                                         NativeEngineBridge.setLibretroSpeed(speedMultiplier)
                                     }
                                 } label: {
@@ -434,7 +450,7 @@ struct GamePlayerView: View {
                                     let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                                     speedMultiplier = next
                                     webController.setSpeed(speedMultiplier)
-                                    if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                    if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube) && NativeEngineBridge.isLibretroLinked {
                                         NativeEngineBridge.setLibretroSpeed(speedMultiplier)
                                     }
                                 }
@@ -699,7 +715,7 @@ struct GamePlayerView: View {
             NativeEngineBridge.sendEasyRPGKey(down: down, code: code)
             return
         }
-        if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+        if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube) && NativeEngineBridge.isLibretroLinked {
             NativeEngineBridge.sendLibretroButton(down: down, code: code)
             return
         }
@@ -756,7 +772,7 @@ struct GamePlayerView: View {
                             var updated = activeConfig
                             updated.preferredSpeed = next
                             configBinding.wrappedValue = updated
-                            if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                            if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube) && NativeEngineBridge.isLibretroLinked {
                                 NativeEngineBridge.setLibretroSpeed(speedMultiplier)
                             } else {
                                 webController.setSpeed(speedMultiplier)
@@ -947,7 +963,7 @@ struct GamePlayerView: View {
                     }
 
                     // Quick Save / Quick Load Slots (1 / 2 / 3) for web games & native Libretro cores
-                    if !game.engine.isNativeEngine || ((game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked) {
+                    if !game.engine.isNativeEngine || ((game.engine == .retro || game.engine == .psx || game.engine == .gamecube) && NativeEngineBridge.isLibretroLinked) {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Text("Save State Slot")
@@ -1006,7 +1022,7 @@ struct GamePlayerView: View {
                                         }
                                     }
                                     showPauseMenu = false
-                                    if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                    if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube) && NativeEngineBridge.isLibretroLinked {
                                         _ = NativeEngineBridge.saveLibretroState(slot: slotToSave)
                                         withAnimation { autoMapToast = "Saved state to Slot \(slotToSave)" }
                                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
@@ -1033,7 +1049,7 @@ struct GamePlayerView: View {
 
                                 Button {
                                     showPauseMenu = false
-                                    if (game.engine == .retro || game.engine == .psx) && NativeEngineBridge.isLibretroLinked {
+                                    if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube) && NativeEngineBridge.isLibretroLinked {
                                         _ = NativeEngineBridge.loadLibretroState(slot: selectedSaveSlot)
                                         withAnimation { autoMapToast = "Loaded state from Slot \(selectedSaveSlot)" }
                                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {

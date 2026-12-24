@@ -47,7 +47,7 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         switch engine {
         case .renpy: return .zenGlass
         case .rpgMakerMZ, .rpgMakerMV, .rpgMakerXP, .retro: return .crystalEdge
-        case .psx: return .dualPillPro
+        case .psx, .gamecube: return .dualPillPro
         case .rpgMaker2k: return .handheldWings
         case .flash: return .glassFloat
         case .html5: return .glassFloat

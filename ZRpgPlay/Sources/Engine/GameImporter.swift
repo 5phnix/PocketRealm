@@ -171,7 +171,8 @@ struct GameImporter {
     }
 
     static let psxExtensions: Set<String> = ["chd", "pbp", "m3u", "cue", "iso", "bin"]
-    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "chd", "pbp", "m3u", "cue", "iso", "bin"]
+    static let gamecubeExtensions: Set<String> = ["rvz", "gcm", "ciso", "gcz"]
+    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "rvz", "gcm", "ciso", "gcz", "chd", "pbp", "m3u", "cue", "iso", "bin"]
 
     static func importRetroROM(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
         let accessed = sourceURL.startAccessingSecurityScopedResource()
@@ -184,7 +185,9 @@ struct GameImporter {
 
         let id = UUID()
         let ext = sourceURL.pathExtension.lowercased()
-        let isPSX = psxExtensions.contains(ext)
+        let isGameCube = gamecubeExtensions.contains(ext)
+        let isPSX = !isGameCube && psxExtensions.contains(ext)
+        let engine: GameEngine = isGameCube ? .gamecube : (isPSX ? .psx : .retro)
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
         let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
         try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
@@ -195,10 +198,10 @@ struct GameImporter {
         return GameEntry(
             id: id,
             title: baseName,
-            engine: isPSX ? .psx : .retro,
+            engine: engine,
             relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
             coverRelativePath: nil,
-            coverGradientHex: isPSX ? ["#1D4ED8", "#3B82F6", "#0B1120"] : ["#0284C7", "#1D4ED8", "#0F172A"],
+            coverGradientHex: isGameCube ? ["#4338CA", "#6D28D9", "#0F172A"] : (isPSX ? ["#1D4ED8", "#3B82F6", "#0B1120"] : ["#0284C7", "#1D4ED8", "#0F172A"]),
             addedAt: Date(),
             lastPlayedAt: nil,
             totalPlaytimeSeconds: 0,
@@ -288,6 +291,9 @@ struct GameImporter {
             return .renpy
         }
         if let files = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) {
+            if files.contains(where: { gamecubeExtensions.contains($0.pathExtension.lowercased()) }) {
+                return .gamecube
+            }
             if files.contains(where: { psxExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .psx
             }

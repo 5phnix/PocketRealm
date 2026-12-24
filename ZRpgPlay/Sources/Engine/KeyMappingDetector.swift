@@ -19,9 +19,9 @@ enum KeyMappingDetector {
                 reason: "EasyRPG defaults (Enter/Esc/Shift/Z/X)",
                 mappings: GamepadMapping.rpgMakerPreset
             )
-        case .psx:
+        case .psx, .gamecube:
             return DetectedKeyProfile(
-                profileName: "PlayStation 1 (PSX)",
+                profileName: engine == .gamecube ? "GameCube (Dolphin)" : "PlayStation 1 (PSX)",
                 reason: "Cross/Circle/Square/Triangle/L1/R1/L2/R2/Start/Select",
                 mappings: [
                     GamepadMapping(slot: .l1, binding: .q),

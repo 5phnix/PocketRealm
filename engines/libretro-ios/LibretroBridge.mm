@@ -5,6 +5,10 @@
 #import <AVFoundation/AVFoundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/QuartzCore.h>
+#import <OpenGLES/EAGL.h>
+#import <OpenGLES/ES3/gl.h>
+#import <OpenGLES/ES3/glext.h>
+#import <dlfcn.h>
 #import <stdbool.h>
 #import <stdint.h>
 #import <stdlib.h>
@@ -176,6 +180,24 @@ extern bool melonds_retro_serialize(void *data, size_t size);
 extern bool melonds_retro_unserialize(const void *data, size_t size);
 extern void melonds_retro_reset(void);
 #endif
+#if defined(ZRPG_HAS_DOLPHIN) && ZRPG_HAS_DOLPHIN
+extern void dolphin_retro_set_environment(retro_environment_t);
+extern void dolphin_retro_set_video_refresh(retro_video_refresh_t);
+extern void dolphin_retro_set_audio_sample(retro_audio_sample_t);
+extern void dolphin_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void dolphin_retro_set_input_poll(retro_input_poll_t);
+extern void dolphin_retro_set_input_state(retro_input_state_t);
+extern void dolphin_retro_init(void);
+extern void dolphin_retro_deinit(void);
+extern bool dolphin_retro_load_game(const struct retro_game_info *game);
+extern void dolphin_retro_unload_game(void);
+extern void dolphin_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void dolphin_retro_run(void);
+extern size_t dolphin_retro_serialize_size(void);
+extern bool dolphin_retro_serialize(void *data, size_t size);
+extern bool dolphin_retro_unserialize(const void *data, size_t size);
+extern void dolphin_retro_reset(void);
+#endif
 #ifdef __cplusplus
 }
 #endif
@@ -183,6 +205,20 @@ extern void melonds_retro_reset(void);
 static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
     NSString *hint = coreHint ? [NSString stringWithUTF8String:coreHint].lowercaseString : @"";
     NSString *ext = romPath ? [NSString stringWithUTF8String:romPath].pathExtension.lowercaseString : @"";
+#if defined(ZRPG_HAS_DOLPHIN) && ZRPG_HAS_DOLPHIN
+    if ([hint isEqualToString:@"dolphin"] || [ext isEqualToString:@"rvz"] || [ext isEqualToString:@"gcm"] || [ext isEqualToString:@"ciso"] || [ext isEqualToString:@"gcz"]) {
+        return (LibretroCoreAPI){
+            "dolphin", "Dolphin (GameCube)",
+            dolphin_retro_set_environment, dolphin_retro_set_video_refresh,
+            dolphin_retro_set_audio_sample, dolphin_retro_set_audio_sample_batch,
+            dolphin_retro_set_input_poll, dolphin_retro_set_input_state,
+            dolphin_retro_init, dolphin_retro_deinit,
+            (bool (*)(const void *))dolphin_retro_load_game, dolphin_retro_unload_game,
+            (void (*)(void *))dolphin_retro_get_system_av_info, dolphin_retro_run,
+            dolphin_retro_serialize_size, dolphin_retro_serialize, dolphin_retro_unserialize, dolphin_retro_reset
+        };
+    }
+#endif
 #if defined(ZRPG_HAS_SNES9X) && ZRPG_HAS_SNES9X
     if ([hint isEqualToString:@"snes9x"] || [ext isEqualToString:@"sfc"] || [ext isEqualToString:@"smc"]) {
         return (LibretroCoreAPI){
@@ -289,6 +325,94 @@ static AVAudioSourceNode *g_audio_source = nil;
 static uint32_t *g_rgba_scratch = NULL;
 static size_t g_rgba_scratch_pixels = 0;
 
+// Libretro HW_RENDER (OpenGL ES 3.0 offscreen FBO -> Metal blit)
+typedef void (*retro_hw_context_reset_t)(void);
+typedef uintptr_t (*retro_hw_get_current_framebuffer_t)(void);
+typedef void (*(*retro_hw_get_proc_address_t)(const char *sym))(void);
+
+struct retro_hw_render_callback {
+    unsigned context_type;
+    retro_hw_context_reset_t context_reset;
+    retro_hw_get_current_framebuffer_t get_current_framebuffer;
+    retro_hw_get_proc_address_t get_proc_address;
+    bool depth;
+    bool stencil;
+    bool bottom_left_origin;
+    unsigned version_major;
+    unsigned version_minor;
+    bool cache_context;
+    retro_hw_context_reset_t context_destroy;
+    bool debug_context;
+};
+
+static struct retro_hw_render_callback g_hw_cb = {0};
+static bool g_hw_render_requested = false;
+static EAGLContext *g_gl_ctx = nil;
+static GLuint g_hw_fbo = 0;
+static GLuint g_hw_color_rb = 0;
+static GLuint g_hw_depth_rb = 0;
+static unsigned g_hw_fb_w = 0;
+static unsigned g_hw_fb_h = 0;
+
+static uintptr_t lr_hw_get_current_framebuffer(void) {
+    return (uintptr_t)g_hw_fbo;
+}
+
+static void (*lr_hw_get_proc_address(const char *sym))(void) {
+    if (!sym) return NULL;
+    return (void (*)(void))dlsym(RTLD_DEFAULT, sym);
+}
+
+static void lr_hw_ensure_fbo(unsigned w, unsigned h) {
+    if (w == 0) w = 640;
+    if (h == 0) h = 480;
+    if (!g_gl_ctx) {
+        g_gl_ctx = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES3];
+    }
+    if (!g_gl_ctx) return;
+    [EAGLContext setCurrentContext:g_gl_ctx];
+    if (g_hw_fbo && g_hw_fb_w == w && g_hw_fb_h == h) return;
+    if (g_hw_depth_rb) { glDeleteRenderbuffers(1, &g_hw_depth_rb); g_hw_depth_rb = 0; }
+    if (g_hw_color_rb) { glDeleteRenderbuffers(1, &g_hw_color_rb); g_hw_color_rb = 0; }
+    if (g_hw_fbo) { glDeleteFramebuffers(1, &g_hw_fbo); g_hw_fbo = 0; }
+
+    glGenFramebuffers(1, &g_hw_fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, g_hw_fbo);
+
+    glGenRenderbuffers(1, &g_hw_color_rb);
+    glBindRenderbuffer(GL_RENDERBUFFER, g_hw_color_rb);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, (GLsizei)w, (GLsizei)h);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, g_hw_color_rb);
+
+    if (g_hw_cb.depth || g_hw_cb.stencil) {
+        glGenRenderbuffers(1, &g_hw_depth_rb);
+        glBindRenderbuffer(GL_RENDERBUFFER, g_hw_depth_rb);
+        glRenderbufferStorage(GL_RENDERBUFFER, g_hw_cb.stencil ? GL_DEPTH24_STENCIL8 : GL_DEPTH_COMPONENT24, (GLsizei)w, (GLsizei)h);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, g_hw_depth_rb);
+        if (g_hw_cb.stencil) {
+            glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, g_hw_depth_rb);
+        }
+    }
+    g_hw_fb_w = w;
+    g_hw_fb_h = h;
+}
+
+static void lr_hw_teardown(void) {
+    if (g_gl_ctx) {
+        [EAGLContext setCurrentContext:g_gl_ctx];
+        if (g_hw_cb.context_destroy) g_hw_cb.context_destroy();
+        if (g_hw_depth_rb) { glDeleteRenderbuffers(1, &g_hw_depth_rb); g_hw_depth_rb = 0; }
+        if (g_hw_color_rb) { glDeleteRenderbuffers(1, &g_hw_color_rb); g_hw_color_rb = 0; }
+        if (g_hw_fbo) { glDeleteFramebuffers(1, &g_hw_fbo); g_hw_fbo = 0; }
+        [EAGLContext setCurrentContext:nil];
+        g_gl_ctx = nil;
+    }
+    g_hw_fb_w = 0;
+    g_hw_fb_h = 0;
+    g_hw_render_requested = false;
+    memset(&g_hw_cb, 0, sizeof(g_hw_cb));
+}
+
 static void lr_setup_audio(double sampleRate) {
     if (sampleRate < 8000 || sampleRate > 96000) sampleRate = 44100.0;
     g_ring_write = 0;
@@ -367,6 +491,17 @@ static bool lr_environment(unsigned cmd, void *data) {
         case 10: // RETRO_ENVIRONMENT_SET_PIXEL_FORMAT
             g_pixel_format = *(const unsigned *)data;
             return true;
+        case 14: { // RETRO_ENVIRONMENT_SET_HW_RENDER
+            struct retro_hw_render_callback *cb = (struct retro_hw_render_callback *)data;
+            if (cb->context_type == 4 || cb->context_type == 2 || cb->context_type == 5) {
+                cb->get_current_framebuffer = lr_hw_get_current_framebuffer;
+                cb->get_proc_address = lr_hw_get_proc_address;
+                g_hw_cb = *cb;
+                g_hw_render_requested = true;
+                return true;
+            }
+            return false;
+        }
         default:
             return false;
     }
@@ -382,6 +517,28 @@ static void lr_video_refresh(const void *data, unsigned width, unsigned height, 
         g_rgba_scratch_pixels = pixelCount;
     }
     if (!g_rgba_scratch) return;
+
+    if (data == (const void *)(uintptr_t)-1 && g_hw_render_requested && g_gl_ctx) {
+        [EAGLContext setCurrentContext:g_gl_ctx];
+        glBindFramebuffer(GL_FRAMEBUFFER, g_hw_fbo);
+        glReadPixels(0, 0, (GLsizei)width, (GLsizei)height, GL_RGBA, GL_UNSIGNED_BYTE, g_rgba_scratch);
+        if (g_hw_cb.bottom_left_origin) {
+            for (unsigned y = 0; y < height / 2; y++) {
+                uint32_t *top = g_rgba_scratch + (size_t)y * width;
+                uint32_t *bot = g_rgba_scratch + (size_t)(height - 1 - y) * width;
+                for (unsigned x = 0; x < width; x++) {
+                    uint32_t tmp = top[x];
+                    top[x] = bot[x];
+                    bot[x] = tmp;
+                }
+            }
+        }
+        if (g_use_metal) {
+            zrpg_metal_draw_rgba(g_rgba_scratch, width, height, g_shader_mode);
+        }
+        lr_hw_ensure_fbo(width, height);
+        return;
+    }
 
     const uint8_t *srcBase = (const uint8_t *)data;
     if (g_pixel_format == 1) {
@@ -493,6 +650,14 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
     NSString *docsDir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     NSString *biosDir = [docsDir stringByAppendingPathComponent:@"BIOS"];
     [[NSFileManager defaultManager] createDirectoryAtPath:biosDir withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *bundledDolphinSys = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"dolphin-emu/Sys"];
+    NSString *dstDolphinDir = [biosDir stringByAppendingPathComponent:@"dolphin-emu"];
+    NSString *dstDolphinSys = [dstDolphinDir stringByAppendingPathComponent:@"Sys"];
+    if ([[NSFileManager defaultManager] fileExistsAtPath:bundledDolphinSys] &&
+        ![[NSFileManager defaultManager] fileExistsAtPath:dstDolphinSys]) {
+        [[NSFileManager defaultManager] createDirectoryAtPath:dstDolphinDir withIntermediateDirectories:YES attributes:nil error:nil];
+        [[NSFileManager defaultManager] copyItemAtPath:bundledDolphinSys toPath:dstDolphinSys error:nil];
+    }
     g_system_dir = biosDir;
     core.set_environment(lr_environment);
     core.set_video_refresh(lr_video_refresh);
@@ -514,6 +679,13 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
     struct retro_system_av_info av;
     memset(&av, 0, sizeof(av));
     core.get_system_av_info(&av);
+    if (g_hw_render_requested) {
+        lr_hw_ensure_fbo(av.geometry.base_width, av.geometry.base_height);
+        if (g_hw_cb.context_reset) {
+            [EAGLContext setCurrentContext:g_gl_ctx];
+            g_hw_cb.context_reset();
+        }
+    }
     lr_setup_audio(av.timing.sample_rate);
     double framePeriod = (av.timing.fps > 10.0) ? (1.0 / av.timing.fps) : (1.0 / 60.0);
     pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
@@ -566,6 +738,7 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
     }
 
     lr_teardown_audio();
+    lr_hw_teardown();
     core.unload_game();
     core.deinit();
     if (g_rgba_scratch) {
