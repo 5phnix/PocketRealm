@@ -40,6 +40,10 @@ targets:
         UIRequiresFullScreen: false
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        LSApplicationQueriesSchemes:
+          - stikjit
+          - sidestore
+          - altstore
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UIRequiredDeviceCapabilities:
