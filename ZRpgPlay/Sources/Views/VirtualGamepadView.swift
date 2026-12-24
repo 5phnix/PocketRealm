@@ -154,7 +154,7 @@ struct VirtualGamepadView: View {
                         HardwareSystemPill(label: "SELECT", spec: spec, accent: false, binding: bSelect, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
                     if style == .titaniumPro {
-                        HardwareSystemPill(label: "MENU", spec: spec, accent: true, binding: GameButtonBinding(id: .menu, label: "MENU", actionName: "MENU", keyCode: 88, key: "x", code: "KeyX"), haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                        HardwareSystemPill(label: "MENU", spec: spec, accent: true, binding: .x, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
                     if let bStart {
                         HardwareSystemPill(label: "START", spec: spec, accent: false, binding: bStart, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
@@ -1426,7 +1426,7 @@ private struct HardwareSkinSpec {
 private struct HardwareShoulderButton: View {
     let label: String
     let spec: HardwareSkinSpec
-    let binding: GameButtonBinding
+    let binding: KeyBinding
     let haptics: Bool
     let strength: HapticStrength
     let onKey: (Bool, Int, String, String) -> Void
@@ -1463,7 +1463,7 @@ private struct HardwareSystemPill: View {
     let label: String
     let spec: HardwareSkinSpec
     let accent: Bool
-    let binding: GameButtonBinding
+    let binding: KeyBinding
     let haptics: Bool
     let strength: HapticStrength
     let onKey: (Bool, Int, String, String) -> Void
@@ -1670,10 +1670,10 @@ private struct HardwareRibbedDPad: View {
 private struct HardwareFaceCluster: View {
     let style: ControlStyle
     let spec: HardwareSkinSpec
-    let bx: GameButtonBinding?
-    let by: GameButtonBinding?
-    let ba: GameButtonBinding?
-    let bb: GameButtonBinding?
+    let bx: KeyBinding?
+    let by: KeyBinding?
+    let ba: KeyBinding?
+    let bb: KeyBinding?
     let showActionNames: Bool
     let haptics: Bool
     let strength: HapticStrength
@@ -1772,7 +1772,7 @@ private struct HardwareFaceCluster: View {
         }
     }
 
-    private func buttonFill(for id: GameButtonID) -> Color {
+    private func buttonFill(for id: GamepadSlot) -> Color {
         switch style {
         case .ps1Matte:
             return Color(red: 0.16, green: 0.17, blue: 0.20)
@@ -1783,7 +1783,7 @@ private struct HardwareFaceCluster: View {
         }
     }
 
-    private func buttonText(for id: GameButtonID) -> Color {
+    private func buttonText(for id: GamepadSlot) -> Color {
         if style == .ps1Matte {
             switch id {
             case .x: return Color(red: 0.25, green: 0.85, blue: 0.64) // △
@@ -1802,7 +1802,7 @@ private struct HardwareRoundButton: View {
     let fill: Color
     let textColor: Color
     let size: CGFloat
-    let binding: GameButtonBinding
+    let binding: KeyBinding
     let haptics: Bool
     let strength: HapticStrength
     let onKey: (Bool, Int, String, String) -> Void
