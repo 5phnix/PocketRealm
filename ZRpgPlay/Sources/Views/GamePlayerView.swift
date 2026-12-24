@@ -605,6 +605,7 @@ struct GamePlayerView: View {
         .onAppear {
             useCustomForThisGame = store.games.first(where: { $0.id == game.id })?.useCustomConfig ?? false
             isMuted = activeConfig.startMuted
+            AppDelegate.configureAudioSession(mixWithOthers: isMuted)
             speedMultiplier = activeConfig.preferredSpeed
             webController.onLog = { msg in appendLog(msg) }
             hardwareController.onKey = handleKey
@@ -776,6 +777,7 @@ struct GamePlayerView: View {
                             var updated = activeConfig
                             updated.startMuted = isMuted
                             configBinding.wrappedValue = updated
+                            AppDelegate.configureAudioSession(mixWithOthers: isMuted)
                             webController.setMuted(isMuted)
                         } label: {
                             quickActionTile(title: isMuted ? "Muted" : "Sound", icon: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", active: isMuted, activeColor: .orange)

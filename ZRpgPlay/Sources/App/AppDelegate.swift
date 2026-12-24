@@ -1,7 +1,30 @@
+import AVFoundation
 import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
     static var orientationLock: UIInterfaceOrientationMask = .allButUpsideDown
+
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        Self.configureAudioSession(mixWithOthers: true)
+        return true
+    }
+
+    static func configureAudioSession(mixWithOthers: Bool) {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            if mixWithOthers {
+                try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            } else {
+                try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            }
+            try session.setActive(true)
+        } catch {
+            // Non-fatal on simulator or restricted audio states
+        }
+    }
 
     func application(
         _ application: UIApplication,

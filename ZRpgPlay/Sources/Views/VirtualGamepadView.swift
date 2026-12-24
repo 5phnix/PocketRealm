@@ -50,7 +50,136 @@ struct VirtualGamepadView: View {
             joiPlayOverlay
         case .dockedDeck:
             dockedDeck
+        case .ps1Matte, .gbaIndigo, .snesClassic, .titaniumPro:
+            hardwareConsoleOverlay(for: config.style)
         }
+    }
+
+    // MARK: - Ultra-Detailed Hardware Console Skins (PS1, GBA, SNES, Titanium)
+
+    @ViewBuilder
+    private func hardwareConsoleOverlay(for style: ControlStyle) -> some View {
+        let spec = HardwareSkinSpec.spec(for: style)
+        let l1 = config.binding(for: .l1)
+        let l2 = config.binding(for: .l2)
+        let r1 = config.binding(for: .r1)
+        let r2 = config.binding(for: .r2)
+        let bx = config.binding(for: .x)
+        let by = config.binding(for: .y)
+        let ba = config.binding(for: .a)
+        let bb = config.binding(for: .b)
+        let bSelect = config.binding(for: .select)
+        let bStart = config.binding(for: .start)
+
+        VStack(spacing: 0) {
+            Spacer()
+
+            VStack(spacing: isLandscape ? 8 : 14) {
+                // Top Shoulder Triggers + Screw / Seam Header
+                HStack(spacing: 8) {
+                    if let l2, style == .ps1Matte || style == .titaniumPro {
+                        HardwareShoulderButton(label: "L2", spec: spec, binding: l2, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                    }
+                    if let l1 {
+                        HardwareShoulderButton(label: style == .gbaIndigo || style == .snesClassic ? "L" : "L1", spec: spec, binding: l1, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                    }
+
+                    Spacer()
+
+                    if !isLandscape {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(spec.ledColor)
+                                .frame(width: 6, height: 6)
+                                .shadow(color: spec.ledColor.opacity(0.8), radius: 4)
+                            Text(spec.badgeTitle)
+                                .font(.system(size: 9, weight: .black, design: .rounded))
+                                .tracking(1.2)
+                                .foregroundStyle(spec.labelColor.opacity(0.75))
+                        }
+                        Spacer()
+                    }
+
+                    if let r1 {
+                        HardwareShoulderButton(label: style == .gbaIndigo || style == .snesClassic ? "R" : "R1", spec: spec, binding: r1, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                    }
+                    if let r2, style == .ps1Matte || style == .titaniumPro {
+                        HardwareShoulderButton(label: "R2", spec: spec, binding: r2, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                    }
+                }
+                .padding(.horizontal, isLandscape ? 20 : 16)
+
+                // Main D-Pad + Face Buttons Row
+                HStack(alignment: .center) {
+                    Group {
+                        if config.directionalStyle == .joystick {
+                            AnalogStickControl(haptics: config.hapticsEnabled, onKey: onKey)
+                        } else if style == .ps1Matte {
+                            HardwareSonyDPad(spec: spec, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                        } else {
+                            HardwareRibbedDPad(spec: spec, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                        }
+                    }
+                    .scaleEffect(config.scale * (isLandscape ? 0.88 : 1.0))
+                    .offset(
+                        x: currentOffsets.dpadOffset.width + dpadDragStart.width,
+                        y: currentOffsets.dpadOffset.height + dpadDragStart.height
+                    )
+
+                    Spacer()
+
+                    HardwareFaceCluster(
+                        style: style,
+                        spec: spec,
+                        bx: bx,
+                        by: by,
+                        ba: ba,
+                        bb: bb,
+                        showActionNames: config.showActionLabels,
+                        haptics: config.hapticsEnabled,
+                        strength: config.hapticStrength,
+                        onKey: onKey
+                    )
+                    .scaleEffect(config.scale * (isLandscape ? 0.88 : 1.0))
+                    .offset(
+                        x: currentOffsets.actionsOffset.width + actionsDragStart.width,
+                        y: currentOffsets.actionsOffset.height + actionsDragStart.height
+                    )
+                }
+                .padding(.horizontal, isLandscape ? 24 : 18)
+
+                // Bottom Select / Start / Speaker Row
+                HStack(spacing: 18) {
+                    if let bSelect {
+                        HardwareSystemPill(label: "SELECT", spec: spec, accent: false, binding: bSelect, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                    }
+                    if style == .titaniumPro {
+                        HardwareSystemPill(label: "MENU", spec: spec, accent: true, binding: GameButtonBinding(id: .menu, label: "MENU", actionName: "MENU", keyCode: 88, key: "x", code: "KeyX"), haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                    }
+                    if let bStart {
+                        HardwareSystemPill(label: "START", spec: spec, accent: false, binding: bStart, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                    }
+                }
+                .padding(.bottom, isLandscape ? 6 : 12)
+            }
+            .padding(.top, isLandscape ? 8 : 14)
+            .background {
+                if isLandscape {
+                    Color.clear
+                } else {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 28, style: .continuous)
+                            .fill(LinearGradient(colors: spec.shellColors, startPoint: .top, endPoint: .bottom))
+                        RoundedRectangle(cornerRadius: 28, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.22), lineWidth: 1)
+                    }
+                    .shadow(color: .black.opacity(0.55), radius: 18, y: -4)
+                    .ignoresSafeArea(edges: .bottom)
+                }
+            }
+            .opacity(isLandscape ? config.opacity : min(1.0, config.opacity + 0.16))
+        }
+        .allowsHitTesting(!isEditingLayout)
     }
 
     // Dual Pill Pro: directionalControl (D-Pad or Analog Stick) + tilted 2x2 frosted action cluster.
@@ -1211,6 +1340,496 @@ private struct GlassMiniPill: View {
                     .onEnded { _ in
                         isPressed = false
                         onKey(false, keyCode, key, code)
+                    }
+            )
+    }
+}
+
+// MARK: - Cached Tactile Haptics + Hardware Skin Components
+
+private enum HapticEngine {
+    private static let light = UIImpactFeedbackGenerator(style: .light)
+    private static let medium = UIImpactFeedbackGenerator(style: .medium)
+    private static let heavy = UIImpactFeedbackGenerator(style: .heavy)
+
+    static func trigger(enabled: Bool, strength: HapticStrength) {
+        guard enabled else { return }
+        switch strength {
+        case .light:
+            light.prepare()
+            light.impactOccurred()
+        case .medium:
+            medium.prepare()
+            medium.impactOccurred()
+        case .heavy:
+            heavy.prepare()
+            heavy.impactOccurred()
+        }
+    }
+}
+
+private struct HardwareSkinSpec {
+    let badgeTitle: String
+    let shellColors: [Color]
+    let dpadColors: [Color]
+    let wellColor: Color
+    let triggerColor: Color
+    let labelColor: Color
+    let ledColor: Color
+
+    static func spec(for style: ControlStyle) -> HardwareSkinSpec {
+        switch style {
+        case .ps1Matte:
+            return HardwareSkinSpec(
+                badgeTitle: "DUALSHOCK · PSX",
+                shellColors: [Color(red: 0.74, green: 0.73, blue: 0.70), Color(red: 0.62, green: 0.61, blue: 0.58)],
+                dpadColors: [Color(red: 0.28, green: 0.29, blue: 0.32), Color(red: 0.16, green: 0.17, blue: 0.19)],
+                wellColor: Color.black.opacity(0.16),
+                triggerColor: Color(red: 0.52, green: 0.51, blue: 0.49),
+                labelColor: Color(red: 0.22, green: 0.23, blue: 0.26),
+                ledColor: .red
+            )
+        case .gbaIndigo:
+            return HardwareSkinSpec(
+                badgeTitle: "GBA INDIGO",
+                shellColors: [Color(red: 0.36, green: 0.32, blue: 0.66), Color(red: 0.25, green: 0.21, blue: 0.49)],
+                dpadColors: [Color(red: 0.72, green: 0.71, blue: 0.77), Color(red: 0.52, green: 0.51, blue: 0.58)],
+                wellColor: Color.black.opacity(0.22),
+                triggerColor: Color(red: 0.64, green: 0.63, blue: 0.70),
+                labelColor: Color.white,
+                ledColor: .green
+            )
+        case .snesClassic:
+            return HardwareSkinSpec(
+                badgeTitle: "SUPER POCKET",
+                shellColors: [Color(red: 0.84, green: 0.83, blue: 0.80), Color(red: 0.55, green: 0.54, blue: 0.52)],
+                dpadColors: [Color(red: 0.32, green: 0.33, blue: 0.36), Color(red: 0.17, green: 0.18, blue: 0.20)],
+                wellColor: Color.black.opacity(0.18),
+                triggerColor: Color(red: 0.58, green: 0.56, blue: 0.60),
+                labelColor: Color(red: 0.22, green: 0.21, blue: 0.24),
+                ledColor: .red
+            )
+        default: // .titaniumPro
+            return HardwareSkinSpec(
+                badgeTitle: "TITANIUM PRO",
+                shellColors: [Color(red: 0.50, green: 0.49, blue: 0.46), Color(red: 0.33, green: 0.32, blue: 0.30)],
+                dpadColors: [Color(red: 0.24, green: 0.24, blue: 0.25), Color(red: 0.12, green: 0.12, blue: 0.13)],
+                wellColor: Color.black.opacity(0.28),
+                triggerColor: Color(red: 0.45, green: 0.44, blue: 0.41),
+                labelColor: Color.white,
+                ledColor: .green
+            )
+        }
+    }
+}
+
+private struct HardwareShoulderButton: View {
+    let label: String
+    let spec: HardwareSkinSpec
+    let binding: GameButtonBinding
+    let haptics: Bool
+    let strength: HapticStrength
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var isPressed = false
+
+    var body: some View {
+        Text(label)
+            .font(.system(size: 10, weight: .black, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(width: 52, height: 24)
+            .background(spec.triggerColor, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(isPressed ? 0.65 : 0.28), lineWidth: 1))
+            .shadow(color: .black.opacity(0.35), radius: 3, y: isPressed ? 0 : 2)
+            .scaleEffect(isPressed ? 0.94 : 1.0)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        if !isPressed {
+                            isPressed = true
+                            HapticEngine.trigger(enabled: haptics, strength: strength)
+                            onKey(true, binding.keyCode, binding.key, binding.code)
+                        }
+                    }
+                    .onEnded { _ in
+                        isPressed = false
+                        onKey(false, binding.keyCode, binding.key, binding.code)
+                    }
+            )
+    }
+}
+
+private struct HardwareSystemPill: View {
+    let label: String
+    let spec: HardwareSkinSpec
+    let accent: Bool
+    let binding: GameButtonBinding
+    let haptics: Bool
+    let strength: HapticStrength
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var isPressed = false
+
+    var body: some View {
+        VStack(spacing: 3) {
+            Capsule()
+                .fill(accent ? Color(red: 0.94, green: 0.42, blue: 0.18) : Color(white: 0.22))
+                .frame(width: 36, height: 13)
+                .overlay(Capsule().strokeBorder(Color.white.opacity(isPressed ? 0.6 : 0.22), lineWidth: 0.8))
+                .shadow(color: .black.opacity(0.4), radius: 2, y: isPressed ? 0 : 1.5)
+            Text(label)
+                .font(.system(size: 8, weight: .black, design: .rounded))
+                .tracking(0.8)
+                .foregroundStyle(spec.labelColor.opacity(0.75))
+        }
+        .scaleEffect(isPressed ? 0.92 : 1.0)
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    if !isPressed {
+                        isPressed = true
+                        HapticEngine.trigger(enabled: haptics, strength: strength)
+                        onKey(true, binding.keyCode, binding.key, binding.code)
+                    }
+                }
+                .onEnded { _ in
+                    isPressed = false
+                    onKey(false, binding.keyCode, binding.key, binding.code)
+                }
+        )
+    }
+}
+
+private struct HardwareSonyDPad: View {
+    let spec: HardwareSkinSpec
+    let haptics: Bool
+    let strength: HapticStrength
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var activeDirections: Set<String> = []
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(spec.wellColor)
+                .frame(width: 126, height: 126)
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.15), lineWidth: 0.8))
+
+            // 4 Split Sony Directional Wedges
+            wedge(icon: "arrowtriangle.up.fill", active: activeDirections.contains("up"))
+                .offset(y: -36)
+            wedge(icon: "arrowtriangle.down.fill", active: activeDirections.contains("down"))
+                .offset(y: 36)
+            wedge(icon: "arrowtriangle.left.fill", active: activeDirections.contains("left"))
+                .offset(x: -36)
+            wedge(icon: "arrowtriangle.right.fill", active: activeDirections.contains("right"))
+                .offset(x: 36)
+        }
+        .frame(width: 126, height: 126)
+        .contentShape(Circle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in updateDirections(at: value.location) }
+                .onEnded { _ in releaseAll() }
+        )
+    }
+
+    private func wedge(icon: String, active: Bool) -> some View {
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(LinearGradient(colors: spec.dpadColors, startPoint: .top, endPoint: .bottom))
+            .frame(width: 34, height: 34)
+            .overlay(
+                Image(systemName: icon)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(active ? Color.white : Color.white.opacity(0.55))
+            )
+            .shadow(color: .black.opacity(0.45), radius: 3, y: active ? 0 : 2)
+            .scaleEffect(active ? 0.93 : 1.0)
+    }
+
+    private func updateDirections(at pt: CGPoint) {
+        let dx = pt.x - 63
+        let dy = pt.y - 63
+        var next: Set<String> = []
+        if hypot(dx, dy) > 12 {
+            if dx < -16 { next.insert("left") }
+            if dx > 16 { next.insert("right") }
+            if dy < -16 { next.insert("up") }
+            if dy > 16 { next.insert("down") }
+        }
+        let added = next.subtracting(activeDirections)
+        let removed = activeDirections.subtracting(next)
+        if !added.isEmpty { HapticEngine.trigger(enabled: haptics, strength: strength) }
+        for d in removed { emit(d, down: false) }
+        for d in added { emit(d, down: true) }
+        activeDirections = next
+    }
+
+    private func releaseAll() {
+        for d in activeDirections { emit(d, down: false) }
+        activeDirections = []
+    }
+
+    private func emit(_ dir: String, down: Bool) {
+        switch dir {
+        case "left": onKey(down, 37, "ArrowLeft", "ArrowLeft")
+        case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
+        case "right": onKey(down, 39, "ArrowRight", "ArrowRight")
+        case "down": onKey(down, 40, "ArrowDown", "ArrowDown")
+        default: break
+        }
+    }
+}
+
+private struct HardwareRibbedDPad: View {
+    let spec: HardwareSkinSpec
+    let haptics: Bool
+    let strength: HapticStrength
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var activeDirections: Set<String> = []
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(spec.wellColor)
+                .frame(width: 124, height: 124)
+
+            // Cross Arms
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(LinearGradient(colors: spec.dpadColors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 36, height: 104)
+                .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(LinearGradient(colors: spec.dpadColors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 104, height: 36)
+                .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
+
+            // Concave Center Pivot
+            Circle()
+                .fill(Color.black.opacity(0.28))
+                .frame(width: 22, height: 22)
+
+            // Ribbed Tactile Grooves
+            VStack(spacing: 3) {
+                ForEach(0..<3, id: \.self) { _ in Capsule().fill(Color.white.opacity(0.2)).frame(width: 16, height: 2) }
+            }.offset(y: -38)
+            VStack(spacing: 3) {
+                ForEach(0..<3, id: \.self) { _ in Capsule().fill(Color.white.opacity(0.2)).frame(width: 16, height: 2) }
+            }.offset(y: 38)
+            HStack(spacing: 3) {
+                ForEach(0..<3, id: \.self) { _ in Capsule().fill(Color.white.opacity(0.2)).frame(width: 2, height: 16) }
+            }.offset(x: -38)
+            HStack(spacing: 3) {
+                ForEach(0..<3, id: \.self) { _ in Capsule().fill(Color.white.opacity(0.2)).frame(width: 2, height: 16) }
+            }.offset(x: 38)
+        }
+        .frame(width: 124, height: 124)
+        .contentShape(Circle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in updateDirections(at: value.location) }
+                .onEnded { _ in releaseAll() }
+        )
+    }
+
+    private func updateDirections(at pt: CGPoint) {
+        let dx = pt.x - 62
+        let dy = pt.y - 62
+        var next: Set<String> = []
+        if hypot(dx, dy) > 12 {
+            if dx < -16 { next.insert("left") }
+            if dx > 16 { next.insert("right") }
+            if dy < -16 { next.insert("up") }
+            if dy > 16 { next.insert("down") }
+        }
+        let added = next.subtracting(activeDirections)
+        let removed = activeDirections.subtracting(next)
+        if !added.isEmpty { HapticEngine.trigger(enabled: haptics, strength: strength) }
+        for d in removed { emit(d, down: false) }
+        for d in added { emit(d, down: true) }
+        activeDirections = next
+    }
+
+    private func releaseAll() {
+        for d in activeDirections { emit(d, down: false) }
+        activeDirections = []
+    }
+
+    private func emit(_ dir: String, down: Bool) {
+        switch dir {
+        case "left": onKey(down, 37, "ArrowLeft", "ArrowLeft")
+        case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
+        case "right": onKey(down, 39, "ArrowRight", "ArrowRight")
+        case "down": onKey(down, 40, "ArrowDown", "ArrowDown")
+        default: break
+        }
+    }
+}
+
+private struct HardwareFaceCluster: View {
+    let style: ControlStyle
+    let spec: HardwareSkinSpec
+    let bx: GameButtonBinding?
+    let by: GameButtonBinding?
+    let ba: GameButtonBinding?
+    let bb: GameButtonBinding?
+    let showActionNames: Bool
+    let haptics: Bool
+    let strength: HapticStrength
+    let onKey: (Bool, Int, String, String) -> Void
+
+    var body: some View {
+        if style == .gbaIndigo {
+            HStack(spacing: 14) {
+                if let bb {
+                    HardwareRoundButton(
+                        title: bb.displayLabel(showActionNames: showActionNames),
+                        fill: Color(red: 0.66, green: 0.65, blue: 0.72),
+                        textColor: Color(red: 0.22, green: 0.21, blue: 0.28),
+                        size: 54,
+                        binding: bb,
+                        haptics: haptics,
+                        strength: strength,
+                        onKey: onKey
+                    )
+                    .offset(y: 12)
+                }
+                if let ba {
+                    HardwareRoundButton(
+                        title: ba.displayLabel(showActionNames: showActionNames),
+                        fill: Color(red: 0.66, green: 0.65, blue: 0.72),
+                        textColor: Color(red: 0.22, green: 0.21, blue: 0.28),
+                        size: 54,
+                        binding: ba,
+                        haptics: haptics,
+                        strength: strength,
+                        onKey: onKey
+                    )
+                }
+            }
+            .frame(width: 128, height: 124)
+        } else {
+            ZStack {
+                Circle()
+                    .fill(spec.wellColor)
+                    .frame(width: 126, height: 126)
+
+                if let bx {
+                    HardwareRoundButton(
+                        title: style == .ps1Matte ? "△" : bx.displayLabel(showActionNames: showActionNames),
+                        fill: buttonFill(for: .x),
+                        textColor: buttonText(for: .x),
+                        size: 40,
+                        binding: bx,
+                        haptics: haptics,
+                        strength: strength,
+                        onKey: onKey
+                    )
+                    .offset(y: -38)
+                }
+                if let by {
+                    HardwareRoundButton(
+                        title: style == .ps1Matte ? "□" : by.displayLabel(showActionNames: showActionNames),
+                        fill: buttonFill(for: .y),
+                        textColor: buttonText(for: .y),
+                        size: 40,
+                        binding: by,
+                        haptics: haptics,
+                        strength: strength,
+                        onKey: onKey
+                    )
+                    .offset(x: -38)
+                }
+                if let ba {
+                    HardwareRoundButton(
+                        title: style == .ps1Matte ? "○" : ba.displayLabel(showActionNames: showActionNames),
+                        fill: buttonFill(for: .a),
+                        textColor: buttonText(for: .a),
+                        size: 40,
+                        binding: ba,
+                        haptics: haptics,
+                        strength: strength,
+                        onKey: onKey
+                    )
+                    .offset(x: 38)
+                }
+                if let bb {
+                    HardwareRoundButton(
+                        title: style == .ps1Matte ? "✕" : bb.displayLabel(showActionNames: showActionNames),
+                        fill: buttonFill(for: .b),
+                        textColor: buttonText(for: .b),
+                        size: 40,
+                        binding: bb,
+                        haptics: haptics,
+                        strength: strength,
+                        onKey: onKey
+                    )
+                    .offset(y: 38)
+                }
+            }
+            .frame(width: 126, height: 126)
+        }
+    }
+
+    private func buttonFill(for id: GameButtonID) -> Color {
+        switch style {
+        case .ps1Matte:
+            return Color(red: 0.16, green: 0.17, blue: 0.20)
+        case .snesClassic:
+            return (id == .x || id == .y) ? Color(red: 0.65, green: 0.56, blue: 0.86) : Color(red: 0.36, green: 0.23, blue: 0.63)
+        default: // .titaniumPro
+            return Color(red: 0.16, green: 0.16, blue: 0.17)
+        }
+    }
+
+    private func buttonText(for id: GameButtonID) -> Color {
+        if style == .ps1Matte {
+            switch id {
+            case .x: return Color(red: 0.25, green: 0.85, blue: 0.64) // △
+            case .a: return Color(red: 0.96, green: 0.42, blue: 0.42) // ○
+            case .b: return Color(red: 0.49, green: 0.66, blue: 1.00) // ✕
+            case .y: return Color(red: 0.89, green: 0.53, blue: 0.80) // □
+            default: return .white
+            }
+        }
+        return .white
+    }
+}
+
+private struct HardwareRoundButton: View {
+    let title: String
+    let fill: Color
+    let textColor: Color
+    let size: CGFloat
+    let binding: GameButtonBinding
+    let haptics: Bool
+    let strength: HapticStrength
+    let onKey: (Bool, Int, String, String) -> Void
+
+    @State private var isPressed = false
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: size * 0.36, weight: .black, design: .rounded))
+            .foregroundStyle(textColor)
+            .frame(width: size, height: size)
+            .background(fill, in: Circle())
+            .overlay(Circle().strokeBorder(Color.white.opacity(isPressed ? 0.6 : 0.24), lineWidth: 1))
+            .shadow(color: .black.opacity(0.45), radius: 4, y: isPressed ? 0 : 2)
+            .scaleEffect(isPressed ? 0.91 : 1.0)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        if !isPressed {
+                            isPressed = true
+                            HapticEngine.trigger(enabled: haptics, strength: strength)
+                            onKey(true, binding.keyCode, binding.key, binding.code)
+                        }
+                    }
+                    .onEnded { _ in
+                        isPressed = false
+                        onKey(false, binding.keyCode, binding.key, binding.code)
                     }
             )
     }

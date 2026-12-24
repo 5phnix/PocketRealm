@@ -10,6 +10,10 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     case glassFloat = "Glass Float"
     case joiPlayPad = "JoiPlay Pad"
     case dockedDeck = "Docked Deck"
+    case ps1Matte = "PS1 DualShock"
+    case gbaIndigo = "GBA Indigo"
+    case snesClassic = "SNES Lavender"
+    case titaniumPro = "Titanium Pro"
     case touchOnly = "Touch Only"
 
     var id: String { rawValue }
@@ -24,6 +28,10 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .glassFloat: return "Float"
         case .joiPlayPad: return "JoiPlay"
         case .dockedDeck: return "Deck"
+        case .ps1Matte: return "PS1"
+        case .gbaIndigo: return "GBA"
+        case .snesClassic: return "SNES"
+        case .titaniumPro: return "Titanium"
         case .touchOnly: return "Touch"
         }
     }
