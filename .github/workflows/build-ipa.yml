@@ -121,37 +121,37 @@ jobs:
           EXTRA_GCC=""
           if [ -n "$PCSX_LIB" ]; then
             echo "Linking PCSX-ReARMed (PS1) static core: $PCSX_LIB"
-            EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${PCSX_LIB}"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_retro_init ${PCSX_LIB}"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_LIBRETRO"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_LIBRETRO=1"
           fi
           if [ -n "$SNES9X_LIB" ]; then
             echo "Linking Snes9x (SNES) static core: $SNES9X_LIB"
-            EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${SNES9X_LIB}"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_snes9x_retro_init ${SNES9X_LIB}"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_SNES9X"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_SNES9X=1"
           fi
           if [ -n "$FCEUMM_LIB" ]; then
             echo "Linking FCEUmm (NES) static core: $FCEUMM_LIB"
-            EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${FCEUMM_LIB}"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_fceumm_retro_init ${FCEUMM_LIB}"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_FCEUMM"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_FCEUMM=1"
           fi
           if [ -n "$MGBA_LIB" ]; then
             echo "Linking mGBA (GBA/GBC/GB) static core: $MGBA_LIB"
-            EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${MGBA_LIB}"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_mgba_retro_init ${MGBA_LIB}"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_MGBA"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_MGBA=1"
           fi
           if [ -n "$GENPLUS_LIB" ] && nm -gU "$GENPLUS_LIB" 2>/dev/null | grep -q '_genplus_retro_init'; then
             echo "Linking Genesis Plus GX static core: $GENPLUS_LIB"
-            EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${GENPLUS_LIB}"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_genplus_retro_init ${GENPLUS_LIB}"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_GENPLUS"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_GENPLUS=1"
           fi
           if [ -n "$MELONDS_LIB" ] && nm -gU "$MELONDS_LIB" 2>/dev/null | grep -q '_melonds_retro_init'; then
             echo "Linking melonDS (NDS) static core: $MELONDS_LIB"
-            EXTRA_FLAGS="${EXTRA_FLAGS} -force_load ${MELONDS_LIB}"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_melonds_retro_init ${MELONDS_LIB}"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_MELONDS"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_MELONDS=1"
           fi
