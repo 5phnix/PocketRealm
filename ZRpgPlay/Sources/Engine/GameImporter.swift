@@ -172,7 +172,8 @@ struct GameImporter {
 
     static let psxExtensions: Set<String> = ["chd", "pbp", "m3u", "cue", "iso", "bin"]
     static let gamecubeExtensions: Set<String> = ["rvz", "gcm", "ciso", "gcz"]
-    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "rvz", "gcm", "ciso", "gcz", "chd", "pbp", "m3u", "cue", "iso", "bin"]
+    static let n64Extensions: Set<String> = ["n64", "z64", "v64"]
+    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "n64", "z64", "v64", "rvz", "gcm", "ciso", "gcz", "chd", "pbp", "m3u", "cue", "iso", "bin"]
 
     static func importRetroROM(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
         let accessed = sourceURL.startAccessingSecurityScopedResource()
@@ -186,8 +187,9 @@ struct GameImporter {
         let id = UUID()
         let ext = sourceURL.pathExtension.lowercased()
         let isGameCube = gamecubeExtensions.contains(ext)
-        let isPSX = !isGameCube && psxExtensions.contains(ext)
-        let engine: GameEngine = isGameCube ? .gamecube : (isPSX ? .psx : .retro)
+        let isN64 = !isGameCube && n64Extensions.contains(ext)
+        let isPSX = !isGameCube && !isN64 && psxExtensions.contains(ext)
+        let engine: GameEngine = isGameCube ? .gamecube : (isN64 ? .n64 : (isPSX ? .psx : .retro))
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
         let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
         try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
@@ -293,6 +295,9 @@ struct GameImporter {
         if let files = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) {
             if files.contains(where: { gamecubeExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .gamecube
+            }
+            if files.contains(where: { n64Extensions.contains($0.pathExtension.lowercased()) }) {
+                return .n64
             }
             if files.contains(where: { psxExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .psx

@@ -198,6 +198,24 @@ extern bool dolphin_retro_serialize(void *data, size_t size);
 extern bool dolphin_retro_unserialize(const void *data, size_t size);
 extern void dolphin_retro_reset(void);
 #endif
+#if defined(ZRPG_HAS_MUPEN64) && ZRPG_HAS_MUPEN64
+extern void mupen64_retro_set_environment(retro_environment_t);
+extern void mupen64_retro_set_video_refresh(retro_video_refresh_t);
+extern void mupen64_retro_set_audio_sample(retro_audio_sample_t);
+extern void mupen64_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void mupen64_retro_set_input_poll(retro_input_poll_t);
+extern void mupen64_retro_set_input_state(retro_input_state_t);
+extern void mupen64_retro_init(void);
+extern void mupen64_retro_deinit(void);
+extern bool mupen64_retro_load_game(const struct retro_game_info *game);
+extern void mupen64_retro_unload_game(void);
+extern void mupen64_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void mupen64_retro_run(void);
+extern size_t mupen64_retro_serialize_size(void);
+extern bool mupen64_retro_serialize(void *data, size_t size);
+extern bool mupen64_retro_unserialize(const void *data, size_t size);
+extern void mupen64_retro_reset(void);
+#endif
 #ifdef __cplusplus
 }
 #endif
@@ -216,6 +234,20 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             (bool (*)(const void *))dolphin_retro_load_game, dolphin_retro_unload_game,
             (void (*)(void *))dolphin_retro_get_system_av_info, dolphin_retro_run,
             dolphin_retro_serialize_size, dolphin_retro_serialize, dolphin_retro_unserialize, dolphin_retro_reset
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_MUPEN64) && ZRPG_HAS_MUPEN64
+    if ([hint isEqualToString:@"mupen64"] || [ext isEqualToString:@"n64"] || [ext isEqualToString:@"z64"] || [ext isEqualToString:@"v64"]) {
+        return (LibretroCoreAPI){
+            "mupen64", "Mupen64Plus-Next (N64)",
+            mupen64_retro_set_environment, mupen64_retro_set_video_refresh,
+            mupen64_retro_set_audio_sample, mupen64_retro_set_audio_sample_batch,
+            mupen64_retro_set_input_poll, mupen64_retro_set_input_state,
+            mupen64_retro_init, mupen64_retro_deinit,
+            (bool (*)(const void *))mupen64_retro_load_game, mupen64_retro_unload_game,
+            (void (*)(void *))mupen64_retro_get_system_av_info, mupen64_retro_run,
+            mupen64_retro_serialize_size, mupen64_retro_serialize, mupen64_retro_unserialize, mupen64_retro_reset
         };
     }
 #endif
@@ -305,6 +337,7 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
 
 static bool g_libretro_running = false;
 static int16_t g_joypad_state[16] = {0};
+static int16_t g_analog_state[2][2] = {{0, 0}, {0, 0}};
 static NSString *g_save_dir = nil;
 static NSString *g_system_dir = nil;
 static _Atomic double g_speed_multiplier = 1.0;
@@ -623,9 +656,11 @@ static size_t lr_audio_batch(const int16_t *data, size_t frames) {
 static void lr_input_poll(void) {}
 
 static int16_t lr_input_state(unsigned port, unsigned device, unsigned index, unsigned id) {
-    (void)index;
     if (port == 0 && device == 1 && id < 16) {
         return g_joypad_state[id];
+    }
+    if (port == 0 && device == 2 && index < 2 && id < 2) {
+        return g_analog_state[index][id];
     }
     return 0;
 }
@@ -781,6 +816,18 @@ void zrpg_libretro_send_button(int down, const char *code) {
 #else
     (void)down;
     (void)code;
+#endif
+}
+
+void zrpg_libretro_set_analog(int index, int x, int y) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    if (index < 0 || index > 1) return;
+    g_analog_state[index][0] = (int16_t)(x < -32767 ? -32767 : (x > 32767 ? 32767 : x));
+    g_analog_state[index][1] = (int16_t)(y < -32767 ? -32767 : (y > 32767 ? 32767 : y));
+#else
+    (void)index;
+    (void)x;
+    (void)y;
 #endif
 }
 

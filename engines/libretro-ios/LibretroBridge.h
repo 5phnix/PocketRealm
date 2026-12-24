@@ -15,6 +15,9 @@ void zrpg_libretro_stop(void);
 /// Forwards a virtual gamepad or GCController button event to the active libretro core.
 void zrpg_libretro_send_button(int down, const char *code);
 
+/// Updates a libretro analog stick axis pair (index 0 = left, 1 = right/C-stick, x/y in -32767..32767).
+void zrpg_libretro_set_analog(int index, int x, int y);
+
 /// Registers the CAMetalLayer (or CALayer fallback) host that receives rendered libretro video frames.
 void zrpg_libretro_set_video_layer(void *caLayerPtr);
 

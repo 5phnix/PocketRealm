@@ -14,6 +14,13 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     case gbaIndigo = "GBA Indigo"
     case snesClassic = "SNES Lavender"
     case titaniumPro = "Titanium Pro"
+    case gamecubeIndigo = "GameCube Indigo"
+    case gbcAtomic = "GBC Atomic Purple"
+    case ndsOnyx = "NDS Onyx"
+    case pspBlack = "PSP Piano Black"
+    case dmgClassic = "Game Boy DMG-01"
+    case nesClassic = "NES Classic"
+    case genesisArcade = "Sega Genesis 6-Btn"
     case touchOnly = "Touch Only"
 
     var id: String { rawValue }
@@ -32,6 +39,13 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .gbaIndigo: return "GBA"
         case .snesClassic: return "SNES"
         case .titaniumPro: return "Titanium"
+        case .gamecubeIndigo: return "GameCube"
+        case .gbcAtomic: return "GBC"
+        case .ndsOnyx: return "NDS"
+        case .pspBlack: return "PSP"
+        case .dmgClassic: return "DMG"
+        case .nesClassic: return "NES"
+        case .genesisArcade: return "Genesis"
         case .touchOnly: return "Touch"
         }
     }
@@ -47,7 +61,9 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         switch engine {
         case .renpy: return .zenGlass
         case .rpgMakerMZ, .rpgMakerMV, .rpgMakerXP, .retro: return .crystalEdge
-        case .psx, .gamecube: return .dualPillPro
+        case .psx: return .ps1Matte
+        case .gamecube: return .gamecubeIndigo
+        case .n64: return .dualPillPro
         case .rpgMaker2k: return .handheldWings
         case .flash: return .glassFloat
         case .html5: return .glassFloat

@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build-ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -98,6 +98,12 @@ jobs:
             mkdir -p "$RUNNER_TEMP/dolphin-ios-deps"
             gh run download "$DOLPHIN_RUN_ID" -n dolphin-ios-deps-arm64 -D "$RUNNER_TEMP/dolphin-ios-deps" || true
           fi
+          N64_RUN_ID="$(gh run list --workflow=build-n64-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          if [ -n "$N64_RUN_ID" ]; then
+            echo "Downloading n64-ios-deps-arm64 from run $N64_RUN_ID"
+            mkdir -p "$RUNNER_TEMP/n64-ios-deps"
+            gh run download "$N64_RUN_ID" -n n64-ios-deps-arm64 -D "$RUNNER_TEMP/n64-ios-deps" || true
+          fi
           ls -lh "$RUNNER_TEMP/libretro-ios-deps/"*.a || true
           ls -lh "$RUNNER_TEMP/easyrpg-ios-deps/lib/"*.a || true
 
@@ -115,6 +121,7 @@ jobs:
           GENPLUS_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libgenplus_ios.a' | head -n 1 || true)"
           MELONDS_LIB="$(find "$RUNNER_TEMP/libretro-ios-deps" -maxdepth 2 -name 'libmelonds_ios.a' | head -n 1 || true)"
           DOLPHIN_LIB="$(find "$RUNNER_TEMP/dolphin-ios-deps" -maxdepth 2 -name 'libdolphin_ios.a' | head -n 1 || true)"
+          N64_LIB="$(find "$RUNNER_TEMP/n64-ios-deps" -maxdepth 2 -name 'libmupen64_ios.a' | head -n 1 || true)"
           EASYRPG_LIB="$RUNNER_TEMP/easyrpg-ios-deps/lib"
           EXTRA_FLAGS=""
           EXTRA_SWIFT=""
@@ -160,6 +167,12 @@ jobs:
             EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_dolphin_retro_init ${DOLPHIN_LIB} -lresolv"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_DOLPHIN"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_DOLPHIN=1"
+          fi
+          if [ -n "$N64_LIB" ] && nm -gU "$N64_LIB" 2>/dev/null | grep -q '_mupen64_retro_init'; then
+            echo "Linking Mupen64Plus-Next (N64) static core: $N64_LIB"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_mupen64_retro_init ${N64_LIB}"
+            EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_MUPEN64"
+            EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_MUPEN64=1"
           fi
           if [ -f "$EASYRPG_LIB/libeasyrpg_player.a" ] && nm -gU "$EASYRPG_LIB/libeasyrpg_player.a" 2>/dev/null | grep -q '_easyrpg_main'; then
             echo "Linking EasyRPG Player (RM2k/2k3): $EASYRPG_LIB"

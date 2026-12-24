@@ -61,6 +61,13 @@ enum NativeEngineBridge {
                     : "GameCube (Dolphin) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance."
             }
             return "GameCube ROM detected (.rvz/.gcm/.ciso/.gcz)! Run build-dolphin-ios.yml to compile Dolphin."
+        case .n64:
+            if isLibretroLinked {
+                return JITHelper.isJITEnabled
+                    ? "Nintendo 64 (Mupen64Plus-Next) ready with JIT active!"
+                    : "Nintendo 64 ready! Tap Enable JIT (StikJIT) for smoothest 3D performance."
+            }
+            return "Nintendo 64 ROM detected (.n64/.z64/.v64)! Run build-n64-ios.yml to compile Mupen64Plus-Next."
         case .retro:
             if isLibretroLinked {
                 return "libretro frontend is linked and ready!"
@@ -215,6 +222,10 @@ enum NativeEngineBridge {
         code.withCString { ptr in
             zrpg_libretro_send_button(down ? 1 : 0, ptr)
         }
+    }
+
+    static func setLibretroAnalog(index: Int32, x: Int32, y: Int32) {
+        zrpg_libretro_set_analog(index, x, y)
     }
 
     static func setLibretroVideoLayer(_ layer: CALayer?) {

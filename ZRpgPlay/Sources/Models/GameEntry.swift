@@ -9,6 +9,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
     case renpy = "RENPY"
     case psx = "PSX"
     case gamecube = "GC"
+    case n64 = "N64"
     case retro = "RETRO"
     case html5 = "HTML5"
     case flash = "SWF"
@@ -24,6 +25,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         case .renpy: return "Ren'Py"
         case .psx: return "PlayStation 1 (PSX)"
         case .gamecube: return "GameCube (Dolphin)"
+        case .n64: return "Nintendo 64 (Mupen64)"
         case .retro: return "Retro (libretro)"
         case .html5: return "HTML5 Web"
         case .flash: return "Flash (Ruffle)"
@@ -39,6 +41,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         case .renpy: return Color(red: 0.92, green: 0.36, blue: 0.72)
         case .psx: return Color(red: 0.22, green: 0.48, blue: 0.98)
         case .gamecube: return Color(red: 0.36, green: 0.29, blue: 0.78)
+        case .n64: return Color(red: 0.18, green: 0.62, blue: 0.42)
         case .retro: return Color(red: 0.28, green: 0.72, blue: 0.98)
         case .html5: return Color(red: 0.95, green: 0.62, blue: 0.25)
         case .flash: return Color(red: 0.92, green: 0.28, blue: 0.36)
@@ -46,7 +49,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
     }
 
     var isNativeEngine: Bool {
-        self == .rpgMakerXP || self == .rpgMaker2k || self == .renpy || self == .psx || self == .gamecube || self == .retro
+        self == .rpgMakerXP || self == .rpgMaker2k || self == .renpy || self == .psx || self == .gamecube || self == .n64 || self == .retro
     }
 }
 

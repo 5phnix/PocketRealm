@@ -50,7 +50,9 @@ struct VirtualGamepadView: View {
             joiPlayOverlay
         case .dockedDeck:
             dockedDeck
-        case .ps1Matte, .gbaIndigo, .snesClassic, .titaniumPro:
+        case .ps1Matte, .gbaIndigo, .snesClassic, .titaniumPro,
+             .gamecubeIndigo, .gbcAtomic, .ndsOnyx, .pspBlack,
+             .dmgClassic, .nesClassic, .genesisArcade:
             hardwareConsoleOverlay(for: config.style)
         }
     }
@@ -77,11 +79,11 @@ struct VirtualGamepadView: View {
             VStack(spacing: isLandscape ? 8 : 14) {
                 // Top Shoulder Triggers + Screw / Seam Header
                 HStack(spacing: 8) {
-                    if let l2, style == .ps1Matte || style == .titaniumPro {
-                        HardwareShoulderButton(label: "L2", spec: spec, binding: l2, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                    if let l2, style == .ps1Matte || style == .titaniumPro || style == .gamecubeIndigo {
+                        HardwareShoulderButton(label: style == .gamecubeIndigo ? "Z" : "L2", spec: spec, binding: l2, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
                     if let l1 {
-                        HardwareShoulderButton(label: style == .gbaIndigo || style == .snesClassic ? "L" : "L1", spec: spec, binding: l1, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                        HardwareShoulderButton(label: (style == .gbaIndigo || style == .snesClassic || style == .pspBlack || style == .ndsOnyx || style == .gamecubeIndigo) ? "L" : "L1", spec: spec, binding: l1, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
 
                     Spacer()
@@ -101,7 +103,7 @@ struct VirtualGamepadView: View {
                     }
 
                     if let r1 {
-                        HardwareShoulderButton(label: style == .gbaIndigo || style == .snesClassic ? "R" : "R1", spec: spec, binding: r1, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
+                        HardwareShoulderButton(label: (style == .gbaIndigo || style == .snesClassic || style == .pspBlack || style == .ndsOnyx || style == .gamecubeIndigo) ? "R" : "R1", spec: spec, binding: r1, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
                     if let r2, style == .ps1Matte || style == .titaniumPro {
                         HardwareShoulderButton(label: "R2", spec: spec, binding: r2, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
@@ -112,9 +114,9 @@ struct VirtualGamepadView: View {
                 // Main D-Pad + Face Buttons Row
                 HStack(alignment: .center) {
                     Group {
-                        if config.directionalStyle == .joystick {
+                        if config.directionalStyle == .joystick || style == .gamecubeIndigo {
                             AnalogStickControl(haptics: config.hapticsEnabled, onKey: onKey)
-                        } else if style == .ps1Matte {
+                        } else if style == .ps1Matte || style == .pspBlack {
                             HardwareSonyDPad(spec: spec, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                         } else {
                             HardwareRibbedDPad(spec: spec, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
@@ -970,6 +972,10 @@ private struct AnalogStickControl: View {
                     let angle = atan2(dy, dx)
                     knobOffset = CGSize(width: cos(angle) * clamped, height: sin(angle) * clamped)
 
+                    let nx = (cos(angle) * clamped) / maxRadius
+                    let ny = (sin(angle) * clamped) / maxRadius
+                    NativeEngineBridge.setLibretroAnalog(index: 0, x: Int32(nx * 32767.0), y: Int32(ny * 32767.0))
+
                     var next = Set<String>()
                     if dx < -18 { next.insert("left") }
                     if dx > 18 { next.insert("right") }
@@ -981,6 +987,7 @@ private struct AnalogStickControl: View {
                     withAnimation(.spring(response: 0.2, dampingFraction: 0.7)) {
                         knobOffset = .zero
                     }
+                    NativeEngineBridge.setLibretroAnalog(index: 0, x: 0, y: 0)
                     applyDirections([])
                 }
         )
@@ -1409,6 +1416,76 @@ private struct HardwareSkinSpec {
                 labelColor: Color(red: 0.22, green: 0.21, blue: 0.24),
                 ledColor: .red
             )
+        case .gamecubeIndigo:
+            return HardwareSkinSpec(
+                badgeTitle: "GAMECUBE INDIGO",
+                shellColors: [Color(red: 0.32, green: 0.27, blue: 0.64), Color(red: 0.22, green: 0.18, blue: 0.49)],
+                dpadColors: [Color(red: 0.72, green: 0.71, blue: 0.77), Color(red: 0.52, green: 0.51, blue: 0.58)],
+                wellColor: Color.black.opacity(0.24),
+                triggerColor: Color(red: 0.64, green: 0.63, blue: 0.70),
+                labelColor: .white,
+                ledColor: .orange
+            )
+        case .gbcAtomic:
+            return HardwareSkinSpec(
+                badgeTitle: "ATOMIC PURPLE",
+                shellColors: [Color(red: 0.45, green: 0.31, blue: 0.68), Color(red: 0.32, green: 0.20, blue: 0.52)],
+                dpadColors: [Color(red: 0.25, green: 0.24, blue: 0.30), Color(red: 0.14, green: 0.13, blue: 0.18)],
+                wellColor: Color.black.opacity(0.24),
+                triggerColor: Color(red: 0.28, green: 0.24, blue: 0.38),
+                labelColor: .white,
+                ledColor: .red
+            )
+        case .ndsOnyx:
+            return HardwareSkinSpec(
+                badgeTitle: "NINTENDO DS ONYX",
+                shellColors: [Color(red: 0.15, green: 0.16, blue: 0.19), Color(red: 0.09, green: 0.09, blue: 0.11)],
+                dpadColors: [Color(red: 0.28, green: 0.29, blue: 0.33), Color(red: 0.14, green: 0.15, blue: 0.18)],
+                wellColor: Color.black.opacity(0.32),
+                triggerColor: Color(red: 0.22, green: 0.23, blue: 0.27),
+                labelColor: .white,
+                ledColor: .green
+            )
+        case .pspBlack:
+            return HardwareSkinSpec(
+                badgeTitle: "PSP PIANO BLACK",
+                shellColors: [Color(red: 0.13, green: 0.14, blue: 0.17), Color(red: 0.05, green: 0.05, blue: 0.07)],
+                dpadColors: [Color(red: 0.22, green: 0.23, blue: 0.27), Color(red: 0.10, green: 0.10, blue: 0.12)],
+                wellColor: Color.black.opacity(0.38),
+                triggerColor: Color(white: 0.36),
+                labelColor: .white,
+                ledColor: .green
+            )
+        case .dmgClassic:
+            return HardwareSkinSpec(
+                badgeTitle: "GAME BOY DMG-01",
+                shellColors: [Color(red: 0.82, green: 0.80, blue: 0.75), Color(red: 0.72, green: 0.70, blue: 0.64)],
+                dpadColors: [Color(red: 0.24, green: 0.25, blue: 0.29), Color(red: 0.13, green: 0.14, blue: 0.16)],
+                wellColor: Color.black.opacity(0.14),
+                triggerColor: Color(red: 0.52, green: 0.51, blue: 0.48),
+                labelColor: Color(red: 0.19, green: 0.21, blue: 0.32),
+                ledColor: .red
+            )
+        case .nesClassic:
+            return HardwareSkinSpec(
+                badgeTitle: "NES 1985 DECK",
+                shellColors: [Color(red: 0.21, green: 0.21, blue: 0.23), Color(red: 0.14, green: 0.14, blue: 0.16)],
+                dpadColors: [Color(red: 0.28, green: 0.29, blue: 0.32), Color(red: 0.14, green: 0.15, blue: 0.17)],
+                wellColor: Color.black.opacity(0.28),
+                triggerColor: Color(white: 0.45),
+                labelColor: Color(red: 0.88, green: 0.24, blue: 0.20),
+                ledColor: .red
+            )
+        case .genesisArcade:
+            return HardwareSkinSpec(
+                badgeTitle: "SEGA 16-BIT",
+                shellColors: [Color(red: 0.14, green: 0.15, blue: 0.18), Color(red: 0.08, green: 0.08, blue: 0.10)],
+                dpadColors: [Color(red: 0.26, green: 0.27, blue: 0.32), Color(red: 0.13, green: 0.14, blue: 0.17)],
+                wellColor: Color.black.opacity(0.35),
+                triggerColor: Color(white: 0.28),
+                labelColor: .white,
+                ledColor: .red
+            )
         default: // .titaniumPro
             return HardwareSkinSpec(
                 badgeTitle: "TITANIUM PRO",
@@ -1680,26 +1757,30 @@ private struct HardwareFaceCluster: View {
     let onKey: (Bool, Int, String, String) -> Void
 
     var body: some View {
-        if style == .gbaIndigo {
+        if style == .gbaIndigo || style == .gbcAtomic || style == .dmgClassic || style == .nesClassic {
+            let btnFill: Color = style == .dmgClassic
+                ? Color(red: 0.65, green: 0.15, blue: 0.34)
+                : (style == .nesClassic ? Color(red: 0.82, green: 0.18, blue: 0.15) : (style == .gbcAtomic ? Color(red: 0.20, green: 0.18, blue: 0.24) : Color(red: 0.66, green: 0.65, blue: 0.72)))
+            let txtColor: Color = (style == .gbaIndigo) ? Color(red: 0.22, green: 0.21, blue: 0.28) : .white
             HStack(spacing: 14) {
                 if let bb {
                     HardwareRoundButton(
                         title: bb.displayLabel(showActionNames: showActionNames),
-                        fill: Color(red: 0.66, green: 0.65, blue: 0.72),
-                        textColor: Color(red: 0.22, green: 0.21, blue: 0.28),
+                        fill: btnFill,
+                        textColor: txtColor,
                         size: 54,
                         binding: bb,
                         haptics: haptics,
                         strength: strength,
                         onKey: onKey
                     )
-                    .offset(y: 12)
+                    .offset(y: style == .nesClassic ? 0 : 12)
                 }
                 if let ba {
                     HardwareRoundButton(
                         title: ba.displayLabel(showActionNames: showActionNames),
-                        fill: Color(red: 0.66, green: 0.65, blue: 0.72),
-                        textColor: Color(red: 0.22, green: 0.21, blue: 0.28),
+                        fill: btnFill,
+                        textColor: txtColor,
                         size: 54,
                         binding: ba,
                         haptics: haptics,
@@ -1709,6 +1790,40 @@ private struct HardwareFaceCluster: View {
                 }
             }
             .frame(width: 128, height: 124)
+        } else if style == .gamecubeIndigo {
+            ZStack {
+                Circle().fill(spec.wellColor).frame(width: 128, height: 128)
+                if let ba {
+                    HardwareRoundButton(title: "A", fill: Color(red: 0.12, green: 0.68, blue: 0.36), textColor: .white, size: 54, binding: ba, haptics: haptics, strength: strength, onKey: onKey)
+                }
+                if let bb {
+                    HardwareRoundButton(title: "B", fill: Color(red: 0.84, green: 0.18, blue: 0.14), textColor: .white, size: 32, binding: bb, haptics: haptics, strength: strength, onKey: onKey)
+                        .offset(x: -42, y: 26)
+                }
+                if let bx {
+                    HardwareRoundButton(title: "X", fill: Color(red: 0.68, green: 0.67, blue: 0.74), textColor: Color(white: 0.18), size: 34, binding: bx, haptics: haptics, strength: strength, onKey: onKey)
+                        .offset(x: 42, y: -6)
+                }
+                if let by {
+                    HardwareRoundButton(title: "Y", fill: Color(red: 0.68, green: 0.67, blue: 0.74), textColor: Color(white: 0.18), size: 34, binding: by, haptics: haptics, strength: strength, onKey: onKey)
+                        .offset(x: -6, y: -42)
+                }
+            }
+            .frame(width: 128, height: 128)
+        } else if style == .genesisArcade {
+            VStack(spacing: 10) {
+                HStack(spacing: 10) {
+                    if let bx { HardwareRoundButton(title: "X", fill: Color(white: 0.24), textColor: .white, size: 36, binding: bx, haptics: haptics, strength: strength, onKey: onKey) }
+                    if let by { HardwareRoundButton(title: "Y", fill: Color(white: 0.24), textColor: .white, size: 36, binding: by, haptics: haptics, strength: strength, onKey: onKey) }
+                    HardwareRoundButton(title: "Z", fill: Color(white: 0.24), textColor: .white, size: 36, binding: .w, haptics: haptics, strength: strength, onKey: onKey)
+                }
+                HStack(spacing: 10) {
+                    if let ba { HardwareRoundButton(title: "A", fill: Color(white: 0.14), textColor: .white, size: 42, binding: ba, haptics: haptics, strength: strength, onKey: onKey) }
+                    if let bb { HardwareRoundButton(title: "B", fill: Color(white: 0.14), textColor: .white, size: 42, binding: bb, haptics: haptics, strength: strength, onKey: onKey) }
+                    HardwareRoundButton(title: "C", fill: Color(white: 0.14), textColor: .white, size: 42, binding: .r, haptics: haptics, strength: strength, onKey: onKey)
+                }
+            }
+            .frame(width: 146, height: 112)
         } else {
             ZStack {
                 Circle()
@@ -1717,7 +1832,7 @@ private struct HardwareFaceCluster: View {
 
                 if let bx {
                     HardwareRoundButton(
-                        title: style == .ps1Matte ? "△" : bx.displayLabel(showActionNames: showActionNames),
+                        title: (style == .ps1Matte || style == .pspBlack) ? "△" : bx.displayLabel(showActionNames: showActionNames),
                         fill: buttonFill(for: .x),
                         textColor: buttonText(for: .x),
                         size: 40,
@@ -1730,7 +1845,7 @@ private struct HardwareFaceCluster: View {
                 }
                 if let by {
                     HardwareRoundButton(
-                        title: style == .ps1Matte ? "□" : by.displayLabel(showActionNames: showActionNames),
+                        title: (style == .ps1Matte || style == .pspBlack) ? "□" : by.displayLabel(showActionNames: showActionNames),
                         fill: buttonFill(for: .y),
                         textColor: buttonText(for: .y),
                         size: 40,
@@ -1743,7 +1858,7 @@ private struct HardwareFaceCluster: View {
                 }
                 if let ba {
                     HardwareRoundButton(
-                        title: style == .ps1Matte ? "○" : ba.displayLabel(showActionNames: showActionNames),
+                        title: (style == .ps1Matte || style == .pspBlack) ? "○" : ba.displayLabel(showActionNames: showActionNames),
                         fill: buttonFill(for: .a),
                         textColor: buttonText(for: .a),
                         size: 40,
@@ -1756,7 +1871,7 @@ private struct HardwareFaceCluster: View {
                 }
                 if let bb {
                     HardwareRoundButton(
-                        title: style == .ps1Matte ? "✕" : bb.displayLabel(showActionNames: showActionNames),
+                        title: (style == .ps1Matte || style == .pspBlack) ? "✕" : bb.displayLabel(showActionNames: showActionNames),
                         fill: buttonFill(for: .b),
                         textColor: buttonText(for: .b),
                         size: 40,
@@ -1774,7 +1889,7 @@ private struct HardwareFaceCluster: View {
 
     private func buttonFill(for id: GamepadSlot) -> Color {
         switch style {
-        case .ps1Matte:
+        case .ps1Matte, .pspBlack, .ndsOnyx:
             return Color(red: 0.16, green: 0.17, blue: 0.20)
         case .snesClassic:
             return (id == .x || id == .y) ? Color(red: 0.65, green: 0.56, blue: 0.86) : Color(red: 0.36, green: 0.23, blue: 0.63)
@@ -1784,7 +1899,7 @@ private struct HardwareFaceCluster: View {
     }
 
     private func buttonText(for id: GamepadSlot) -> Color {
-        if style == .ps1Matte {
+        if style == .ps1Matte || style == .pspBlack {
             switch id {
             case .x: return Color(red: 0.25, green: 0.85, blue: 0.64) // △
             case .a: return Color(red: 0.96, green: 0.42, blue: 0.42) // ○

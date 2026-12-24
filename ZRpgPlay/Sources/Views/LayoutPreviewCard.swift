@@ -191,6 +191,43 @@ struct LayoutPreviewCard: View {
                     Circle().fill(Color(white: 0.22)).overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1)).frame(width: 15, height: 15).offset(y: 14)
                 }
                 .frame(width: 46, height: 46)
+            case .gamecubeIndigo:
+                HStack(spacing: 5) {
+                    Circle().fill(Color(red: 0.85, green: 0.18, blue: 0.14)).frame(width: 12, height: 12)
+                    Circle().fill(Color(red: 0.12, green: 0.68, blue: 0.36)).frame(width: 20, height: 20)
+                    Circle().fill(Color(red: 0.90, green: 0.72, blue: 0.10)).frame(width: 14, height: 14)
+                }
+            case .gbcAtomic, .dmgClassic:
+                HStack(spacing: 6) {
+                    Circle().fill(style == .dmgClassic ? Color(red: 0.65, green: 0.15, blue: 0.34) : Color(white: 0.25)).frame(width: 17, height: 17).offset(y: 4)
+                    Circle().fill(style == .dmgClassic ? Color(red: 0.65, green: 0.15, blue: 0.34) : Color(white: 0.25)).frame(width: 17, height: 17).offset(y: -4)
+                }
+            case .nesClassic:
+                HStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 3).fill(Color(white: 0.82)).frame(width: 18, height: 18).overlay(Circle().fill(Color.red).frame(width: 12, height: 12))
+                    RoundedRectangle(cornerRadius: 3).fill(Color(white: 0.82)).frame(width: 18, height: 18).overlay(Circle().fill(Color.red).frame(width: 12, height: 12))
+                }
+            case .genesisArcade:
+                VStack(spacing: 4) {
+                    HStack(spacing: 4) {
+                        Circle().fill(Color(white: 0.25)).frame(width: 12, height: 12)
+                        Circle().fill(Color(white: 0.25)).frame(width: 12, height: 12)
+                        Circle().fill(Color(white: 0.25)).frame(width: 12, height: 12)
+                    }
+                    HStack(spacing: 4) {
+                        Circle().fill(Color(white: 0.15)).frame(width: 14, height: 14)
+                        Circle().fill(Color(white: 0.15)).frame(width: 14, height: 14)
+                        Circle().fill(Color(white: 0.15)).frame(width: 14, height: 14)
+                    }
+                }
+            case .ndsOnyx, .pspBlack:
+                ZStack {
+                    Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1)).frame(width: 14, height: 14).offset(y: -13)
+                    Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1)).frame(width: 14, height: 14).offset(x: -13)
+                    Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1)).frame(width: 14, height: 14).offset(x: 13)
+                    Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1)).frame(width: 14, height: 14).offset(y: 13)
+                }
+                .frame(width: 46, height: 46)
             default:
                 ZStack {
                     Circle().fill(Color.white.opacity(0.24)).frame(width: 16, height: 16).offset(x: -12, y: -8)
