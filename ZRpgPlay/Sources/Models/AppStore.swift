@@ -339,6 +339,15 @@ final class AppStore: ObservableObject {
             games.insert(contentsOf: found, at: 0)
             saveGames()
             scanMessage = "Added \(found.count) new game\(found.count == 1 ? "" : "s") from Files."
+            Task.detached(priority: .utility) {
+                for entry in found where entry.coverRelativePath == nil {
+                    if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine) {
+                        await MainActor.run {
+                            self.setCustomCover(artData, for: entry)
+                        }
+                    }
+                }
+            }
         } else {
             scanMessage = "No new unzipped games found in Games folder."
         }

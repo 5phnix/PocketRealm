@@ -42,6 +42,10 @@ enum CoverScraper {
         var results: [String] = []
         let inputs = [title, (romFilename as NSString?)?.deletingPathExtension ?? ""].filter { !$0.isEmpty }
         for raw in inputs {
+            let trimmedRaw = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmedRaw.isEmpty && !results.contains(trimmedRaw) {
+                results.append(trimmedRaw)
+            }
             let cleaned = cleanGameTitle(raw)
             if !cleaned.isEmpty && !results.contains(cleaned) {
                 results.append(cleaned)
