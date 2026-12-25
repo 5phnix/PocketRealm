@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var showRestoreBackupPicker = false
     @State private var showRASheet = false
     @State private var showWebDAVSheet = false
+    @State private var showRemotePlaySheet = false
     @State private var showJITGuideSheet = false
     @ObservedObject private var cloudSync = CloudSyncManager.shared
     @ObservedObject private var raManager = RetroAchievementsManager.shared
@@ -198,6 +199,15 @@ struct SettingsView: View {
                         showWebDAVSheet = true
                     } label: {
                         settingsRow(icon: "server.rack", iconColor: .teal, title: "WebDAV Save Sync", subtitle: webdavSync.statusText)
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        showRemotePlaySheet = true
+                    } label: {
+                        settingsRow(icon: "play.tv.fill", iconColor: .blue, title: "PS4 / PC Remote Play", subtitle: "Stream PS4 or PC at 60 FPS (Chiaki / Moonlight)")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -456,6 +466,9 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showJITGuideSheet) {
             JITSetupGuideSheet(jitActive: $jitActive)
+        }
+        .sheet(isPresented: $showRemotePlaySheet) {
+            RemotePlayView()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             jitActive = JITHelper.isJITEnabled

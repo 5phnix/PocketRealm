@@ -61,7 +61,7 @@ struct GamePlayerView: View {
     }
 
     private var isLibretroEngine: Bool {
-        game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast || game.engine == .n3ds || game.engine == .saturn || game.engine == .arcade || game.engine == .dos || game.engine == .pce
+        game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast || game.engine == .n3ds || game.engine == .saturn || game.engine == .arcade || game.engine == .dos || game.engine == .pce || game.engine == .vita
     }
 
     private var isNDSGame: Bool {

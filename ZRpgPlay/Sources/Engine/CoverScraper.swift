@@ -100,6 +100,9 @@ enum CoverScraper {
         if engine == .pce {
             return ["NEC - PC Engine - TurboGrafx 16"]
         }
+        if engine == .vita {
+            return ["Sony - PlayStation Vita"]
+        }
         let ext = (romFilename as NSString?)?.pathExtension.lowercased() ?? ""
         switch ext {
         case "gba": return ["Nintendo - Game Boy Advance"]

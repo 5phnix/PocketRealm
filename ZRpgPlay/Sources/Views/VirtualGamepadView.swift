@@ -53,7 +53,7 @@ struct VirtualGamepadView: View {
         case .ps1Matte, .gbaIndigo, .snesClassic, .titaniumPro,
              .gamecubeIndigo, .gbcAtomic, .ndsOnyx, .pspBlack,
              .dmgClassic, .nesClassic, .genesisArcade, .n64Charcoal, .dreamcastPearl,
-             .wiiClassic, .ps2DualShock2, .n3dsPearl, .saturnBlack, .arcadeStick:
+             .wiiClassic, .ps2DualShock2, .n3dsPearl, .saturnBlack, .arcadeStick, .vitaCrystal:
             hardwareConsoleOverlay(for: config.style)
         }
     }
@@ -1571,6 +1571,16 @@ private struct HardwareSkinSpec {
                 labelColor: Color.white,
                 ledColor: Color(red: 0.98, green: 0.64, blue: 0.12)
             )
+        case .vitaCrystal:
+            return HardwareSkinSpec(
+                badgeTitle: "PS VITA OLED",
+                shellColors: [Color(red: 0.08, green: 0.09, blue: 0.12), Color(red: 0.03, green: 0.03, blue: 0.05)],
+                dpadColors: [Color(red: 0.20, green: 0.22, blue: 0.26), Color(red: 0.10, green: 0.11, blue: 0.14)],
+                wellColor: Color.black.opacity(0.42),
+                triggerColor: Color(red: 0.18, green: 0.20, blue: 0.25),
+                labelColor: Color.white,
+                ledColor: Color(red: 0.16, green: 0.56, blue: 0.98)
+            )
         default: // .titaniumPro
             return HardwareSkinSpec(
                 badgeTitle: "TITANIUM PRO",
@@ -2013,7 +2023,7 @@ private struct HardwareFaceCluster: View {
     }
 
     private func buttonText(for id: GamepadSlot) -> Color {
-        if style == .ps1Matte || style == .pspBlack || style == .ps2DualShock2 {
+        if style == .ps1Matte || style == .pspBlack || style == .ps2DualShock2 || style == .vitaCrystal {
             switch id {
             case .x: return Color(red: 0.25, green: 0.85, blue: 0.64) // △
             case .a: return Color(red: 0.96, green: 0.42, blue: 0.42) // ○

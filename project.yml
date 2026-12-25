@@ -51,6 +51,8 @@ targets:
           - stikjit
           - sidestore
           - altstore
+          - chiaki
+          - moonlight
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UIRequiredDeviceCapabilities:

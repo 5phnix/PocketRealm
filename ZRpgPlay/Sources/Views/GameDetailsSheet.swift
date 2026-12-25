@@ -139,7 +139,7 @@ struct GameDetailsSheet: View {
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
 
-                        if liveGame.engine == .psx || liveGame.engine == .gamecube || liveGame.engine == .wii || liveGame.engine == .n64 || liveGame.engine == .psp || liveGame.engine == .ps2 || liveGame.engine == .dreamcast || liveGame.engine == .n3ds || liveGame.engine == .saturn || liveGame.engine == .arcade || liveGame.engine == .dos || liveGame.engine == .pce || liveGame.engine == .retro {
+                        if liveGame.engine == .psx || liveGame.engine == .gamecube || liveGame.engine == .wii || liveGame.engine == .n64 || liveGame.engine == .psp || liveGame.engine == .ps2 || liveGame.engine == .dreamcast || liveGame.engine == .n3ds || liveGame.engine == .saturn || liveGame.engine == .arcade || liveGame.engine == .dos || liveGame.engine == .pce || liveGame.engine == .vita || liveGame.engine == .retro {
                             Button {
                                 draftBoxartQuery = liveGame.title
                                 showBoxartSearchAlert = true

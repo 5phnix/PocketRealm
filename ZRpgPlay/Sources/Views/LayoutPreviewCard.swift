@@ -271,6 +271,11 @@ struct LayoutPreviewCard: View {
                     Circle().fill(Color(red: 0.90, green: 0.24, blue: 0.22)).frame(width: 18, height: 18)
                     Circle().fill(Color(red: 0.98, green: 0.64, blue: 0.12)).frame(width: 14, height: 14)
                 }
+            case .vitaCrystal:
+                HStack(spacing: 8) {
+                    Circle().fill(Color(red: 0.16, green: 0.56, blue: 0.98)).frame(width: 14, height: 14)
+                    Circle().fill(Color.white.opacity(0.3)).frame(width: 16, height: 16)
+                }
             default:
                 ZStack {
                     Circle().fill(Color.white.opacity(0.24)).frame(width: 16, height: 16).offset(x: -12, y: -8)

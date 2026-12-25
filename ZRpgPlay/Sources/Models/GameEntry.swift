@@ -19,6 +19,8 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
     case arcade = "ARCADE"
     case dos = "DOS"
     case pce = "PCE"
+    case vita = "VITA"
+    case remotePlay = "STREAM"
     case retro = "RETRO"
     case html5 = "HTML5"
     case flash = "SWF"
@@ -44,6 +46,8 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         case .arcade: return "Arcade (FBNeo)"
         case .dos: return "MS-DOS (DOSBox Pure)"
         case .pce: return "PC Engine / TG-16"
+        case .vita: return "PlayStation Vita"
+        case .remotePlay: return "PS4 / PC Remote Play"
         case .retro: return "Retro (libretro)"
         case .html5: return "HTML5 Web"
         case .flash: return "Flash (Ruffle)"
@@ -69,6 +73,8 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         case .arcade: return Color(red: 0.90, green: 0.56, blue: 0.14)
         case .dos: return Color(red: 0.32, green: 0.58, blue: 0.44)
         case .pce: return Color(red: 0.88, green: 0.36, blue: 0.18)
+        case .vita: return Color(red: 0.14, green: 0.44, blue: 0.92)
+        case .remotePlay: return Color(red: 0.08, green: 0.54, blue: 0.96)
         case .retro: return Color(red: 0.28, green: 0.72, blue: 0.98)
         case .html5: return Color(red: 0.95, green: 0.62, blue: 0.25)
         case .flash: return Color(red: 0.92, green: 0.28, blue: 0.36)
@@ -76,7 +82,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
     }
 
     var isNativeEngine: Bool {
-        self == .rpgMakerXP || self == .rpgMaker2k || self == .renpy || self == .psx || self == .gamecube || self == .wii || self == .n64 || self == .psp || self == .ps2 || self == .dreamcast || self == .n3ds || self == .saturn || self == .arcade || self == .dos || self == .pce || self == .retro
+        self == .rpgMakerXP || self == .rpgMaker2k || self == .renpy || self == .psx || self == .gamecube || self == .wii || self == .n64 || self == .psp || self == .ps2 || self == .dreamcast || self == .n3ds || self == .saturn || self == .arcade || self == .dos || self == .pce || self == .vita || self == .retro
     }
 }
 

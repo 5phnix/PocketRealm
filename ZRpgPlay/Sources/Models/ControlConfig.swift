@@ -28,6 +28,7 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     case n3dsPearl = "3DS Pearl"
     case saturnBlack = "Saturn 6-Btn"
     case arcadeStick = "Arcade FightStick"
+    case vitaCrystal = "PS Vita OLED"
     case touchOnly = "Touch Only"
 
     var id: String { rawValue }
@@ -60,6 +61,7 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .n3dsPearl: return "3DS"
         case .saturnBlack: return "Saturn"
         case .arcadeStick: return "Arcade"
+        case .vitaCrystal: return "Vita"
         case .touchOnly: return "Touch"
         }
     }
@@ -87,6 +89,7 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .arcade: return .arcadeStick
         case .dos: return .zenGlass
         case .pce: return .nesClassic
+        case .vita, .remotePlay: return .vitaCrystal
         case .rpgMaker2k: return .handheldWings
         case .flash: return .glassFloat
         case .html5: return .glassFloat
