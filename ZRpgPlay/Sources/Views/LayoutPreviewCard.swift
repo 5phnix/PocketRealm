@@ -234,6 +234,27 @@ struct LayoutPreviewCard: View {
                     Circle().fill(Color(red: 0.14, green: 0.44, blue: 0.88)).frame(width: 18, height: 18).offset(y: 6)
                     Circle().fill(Color(red: 0.90, green: 0.72, blue: 0.10)).frame(width: 13, height: 13).offset(y: -8)
                 }
+            case .dreamcastPearl:
+                ZStack {
+                    Circle().fill(Color(red: 0.95, green: 0.76, blue: 0.16)).frame(width: 13, height: 13).offset(y: -13)
+                    Circle().fill(Color(red: 0.18, green: 0.46, blue: 0.88)).frame(width: 13, height: 13).offset(x: -13)
+                    Circle().fill(Color(red: 0.88, green: 0.24, blue: 0.24)).frame(width: 13, height: 13).offset(x: 13)
+                    Circle().fill(Color(red: 0.18, green: 0.70, blue: 0.38)).frame(width: 13, height: 13).offset(y: 13)
+                }
+                .frame(width: 46, height: 46)
+            case .wiiClassic:
+                HStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 4).fill(Color.white.opacity(0.85)).frame(width: 14, height: 22)
+                    Circle().fill(Color(red: 0.14, green: 0.72, blue: 0.96)).frame(width: 16, height: 16)
+                }
+            case .ps2DualShock2:
+                ZStack {
+                    Circle().fill(Color(red: 0.25, green: 0.85, blue: 0.64)).frame(width: 12, height: 12).offset(y: -13)
+                    Circle().fill(Color(red: 0.89, green: 0.53, blue: 0.80)).frame(width: 12, height: 12).offset(x: -13)
+                    Circle().fill(Color(red: 0.96, green: 0.42, blue: 0.42)).frame(width: 12, height: 12).offset(x: 13)
+                    Circle().fill(Color(red: 0.49, green: 0.66, blue: 1.00)).frame(width: 12, height: 12).offset(y: 13)
+                }
+                .frame(width: 46, height: 46)
             default:
                 ZStack {
                     Circle().fill(Color.white.opacity(0.24)).frame(width: 16, height: 16).offset(x: -12, y: -8)

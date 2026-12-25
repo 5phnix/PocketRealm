@@ -52,7 +52,8 @@ struct VirtualGamepadView: View {
             dockedDeck
         case .ps1Matte, .gbaIndigo, .snesClassic, .titaniumPro,
              .gamecubeIndigo, .gbcAtomic, .ndsOnyx, .pspBlack,
-             .dmgClassic, .nesClassic, .genesisArcade, .n64Charcoal:
+             .dmgClassic, .nesClassic, .genesisArcade, .n64Charcoal, .dreamcastPearl,
+             .wiiClassic, .ps2DualShock2:
             hardwareConsoleOverlay(for: config.style)
         }
     }
@@ -1504,6 +1505,36 @@ private struct HardwareSkinSpec {
                 labelColor: .white,
                 ledColor: .red
             )
+        case .dreamcastPearl:
+            return HardwareSkinSpec(
+                badgeTitle: "DREAMCAST",
+                shellColors: [Color(red: 0.94, green: 0.94, blue: 0.92), Color(red: 0.80, green: 0.81, blue: 0.80)],
+                dpadColors: [Color(red: 0.70, green: 0.71, blue: 0.73), Color(red: 0.50, green: 0.51, blue: 0.54)],
+                wellColor: Color.black.opacity(0.14),
+                triggerColor: Color(red: 0.78, green: 0.79, blue: 0.81),
+                labelColor: Color(red: 0.18, green: 0.20, blue: 0.24),
+                ledColor: Color(red: 0.95, green: 0.42, blue: 0.14)
+            )
+        case .wiiClassic:
+            return HardwareSkinSpec(
+                badgeTitle: "WII CLASSIC",
+                shellColors: [Color(red: 0.96, green: 0.97, blue: 0.99), Color(red: 0.84, green: 0.86, blue: 0.90)],
+                dpadColors: [Color(red: 0.76, green: 0.78, blue: 0.82), Color(red: 0.58, green: 0.60, blue: 0.65)],
+                wellColor: Color.black.opacity(0.10),
+                triggerColor: Color(red: 0.80, green: 0.82, blue: 0.86),
+                labelColor: Color(red: 0.15, green: 0.18, blue: 0.24),
+                ledColor: Color(red: 0.14, green: 0.72, blue: 0.96)
+            )
+        case .ps2DualShock2:
+            return HardwareSkinSpec(
+                badgeTitle: "DUALSHOCK 2",
+                shellColors: [Color(red: 0.11, green: 0.12, blue: 0.15), Color(red: 0.04, green: 0.04, blue: 0.06)],
+                dpadColors: [Color(red: 0.22, green: 0.23, blue: 0.27), Color(red: 0.10, green: 0.11, blue: 0.14)],
+                wellColor: Color.black.opacity(0.42),
+                triggerColor: Color(red: 0.18, green: 0.19, blue: 0.23),
+                labelColor: Color.white,
+                ledColor: Color(red: 0.24, green: 0.46, blue: 0.98)
+            )
         default: // .titaniumPro
             return HardwareSkinSpec(
                 badgeTitle: "TITANIUM PRO",
@@ -1928,17 +1959,25 @@ private struct HardwareFaceCluster: View {
 
     private func buttonFill(for id: GamepadSlot) -> Color {
         switch style {
-        case .ps1Matte, .pspBlack, .ndsOnyx:
+        case .ps1Matte, .pspBlack, .ndsOnyx, .ps2DualShock2:
             return Color(red: 0.16, green: 0.17, blue: 0.20)
         case .snesClassic:
             return (id == .x || id == .y) ? Color(red: 0.65, green: 0.56, blue: 0.86) : Color(red: 0.36, green: 0.23, blue: 0.63)
+        case .dreamcastPearl:
+            switch id {
+            case .y: return Color(red: 0.95, green: 0.76, blue: 0.16) // Yellow Y
+            case .x: return Color(red: 0.18, green: 0.46, blue: 0.88) // Blue X
+            case .b: return Color(red: 0.88, green: 0.24, blue: 0.24) // Red B
+            case .a: return Color(red: 0.18, green: 0.70, blue: 0.38) // Green A
+            default: return Color(red: 0.22, green: 0.23, blue: 0.26)
+            }
         default: // .titaniumPro
             return Color(red: 0.16, green: 0.16, blue: 0.17)
         }
     }
 
     private func buttonText(for id: GamepadSlot) -> Color {
-        if style == .ps1Matte || style == .pspBlack {
+        if style == .ps1Matte || style == .pspBlack || style == .ps2DualShock2 {
             switch id {
             case .x: return Color(red: 0.25, green: 0.85, blue: 0.64) // △
             case .a: return Color(red: 0.96, green: 0.42, blue: 0.42) // ○

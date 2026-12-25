@@ -1,5 +1,54 @@
 import Foundation
 import QuartzCore
+import CoreHaptics
+import GameController
+
+struct CoreOptionItem: Codable, Identifiable, Equatable {
+    let key: String
+    let desc: String
+    var value: String
+    let values: [String]
+    var id: String { key }
+}
+
+private final class LibretroRumbleHandler {
+    static let shared = LibretroRumbleHandler()
+    private var engine: CHHapticEngine?
+    private var lastFire: CFAbsoluteTime = 0
+
+    func trigger(strength: UInt16) {
+        let norm = Float(strength) / 65535.0
+        guard norm > 0.05 else { return }
+        let now = CFAbsoluteTimeGetCurrent()
+        guard now - lastFire > 0.06 else { return }
+        lastFire = now
+
+        DispatchQueue.main.async { [weak self] in
+            self?.playHaptic(intensity: min(1.0, max(0.15, norm)))
+        }
+    }
+
+    private func playHaptic(intensity: Float) {
+        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
+        if engine == nil {
+            engine = try? CHHapticEngine()
+            try? engine?.start()
+        }
+        guard let engine else { return }
+        let event = CHHapticEvent(
+            eventType: .hapticTransient,
+            parameters: [
+                CHHapticEventParameter(parameterID: .hapticIntensity, value: intensity),
+                CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.45)
+            ],
+            relativeTime: 0
+        )
+        if let pattern = try? CHHapticPattern(events: [event], parameters: []),
+           let player = try? engine.makePlayer(with: pattern) {
+            try? player.start(atTime: 0)
+        }
+    }
+}
 
 /// Runtime hook for native (non-WebView) game engines linked as iOS static frameworks:
 /// - RPG Maker XP / VX / VX Ace via `mkxp-z` (SDL2 + MRI Ruby 3.3 + OpenGL ES 3 + OpenAL Soft)
@@ -61,6 +110,20 @@ enum NativeEngineBridge {
                     : "GameCube (Dolphin) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance."
             }
             return "GameCube ROM detected (.rvz/.gcm/.ciso/.gcz)! Run build-dolphin-ios.yml to compile Dolphin."
+        case .wii:
+            if isLibretroLinked {
+                return JITHelper.isJITEnabled
+                    ? "Nintendo Wii (Dolphin) ready with JIT + Touch IR Pointer!"
+                    : "Nintendo Wii (Dolphin) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance."
+            }
+            return "Wii ROM detected (.wbfs/.rvz/.iso)! Powered by Dolphin."
+        case .ps2:
+            if isLibretroLinked {
+                return JITHelper.isJITEnabled
+                    ? "PlayStation 2 (Play!) ready with JIT active!"
+                    : "PlayStation 2 (Play!) ready! Tap Enable JIT (StikJIT) for best 3D performance."
+            }
+            return "PS2 disc detected (.iso/.chd)! Run build-ps2-ios.yml to compile Play!."
         case .n64:
             if isLibretroLinked {
                 return JITHelper.isJITEnabled
@@ -75,6 +138,18 @@ enum NativeEngineBridge {
                     : "PSP (PPSSPP) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance."
             }
             return "PSP ROM detected (.cso/.iso)! Run build-psp-ios.yml to compile PPSSPP."
+        case .dreamcast:
+            if isLibretroLinked {
+                let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+                let hasDCBios = docs.map {
+                    FileManager.default.fileExists(atPath: $0.appendingPathComponent("BIOS/dc/dc_boot.bin").path)
+                } ?? false
+                let biosNote = hasDCBios ? "" : " (Optional: add dc_boot.bin in BIOS/dc for full boot animation.)"
+                return (JITHelper.isJITEnabled
+                    ? "Dreamcast (Flycast) ready with JIT active!"
+                    : "Dreamcast (Flycast) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance.") + biosNote
+            }
+            return "Dreamcast ROM detected (.cdi/.gdi/.chd)! Run build-flycast-ios.yml to compile Flycast."
         case .retro:
             if isLibretroLinked {
                 return "libretro frontend is linked and ready!"
@@ -269,6 +344,52 @@ enum NativeEngineBridge {
 
     static func resetLibretro() {
         zrpg_libretro_reset()
+    }
+
+    static func setLibretroRewinding(_ active: Bool) {
+        zrpg_libretro_set_rewinding(active ? 1 : 0)
+    }
+
+    static func setLibretroCheat(index: UInt32, enabled: Bool, code: String) {
+        code.withCString { ptr in
+            zrpg_libretro_set_cheat(index, enabled ? 1 : 0, ptr)
+        }
+    }
+
+    static func resetLibretroCheats() {
+        zrpg_libretro_reset_cheats()
+    }
+
+    static func getLibretroOptions() -> [CoreOptionItem] {
+        guard let cStr = zrpg_libretro_get_options_json() else { return [] }
+        let jsonStr = String(cString: cStr)
+        guard let data = jsonStr.data(using: .utf8),
+              let items = try? JSONDecoder().decode([CoreOptionItem].self, from: data) else {
+            return []
+        }
+        return items
+    }
+
+    static func setLibretroOption(key: String, value: String) {
+        key.withCString { kPtr in
+            value.withCString { vPtr in
+                zrpg_libretro_set_option(kPtr, vPtr)
+            }
+        }
+    }
+
+    static func setLibretroPointer(down: Bool, x: Int32, y: Int32) {
+        zrpg_libretro_set_pointer(down ? 1 : 0, x, y)
+    }
+
+    static func installLibretroRumbleHandler(_ enabled: Bool) {
+        if enabled {
+            zrpg_libretro_set_rumble_callback { _, _, strength in
+                LibretroRumbleHandler.shared.trigger(strength: strength)
+            }
+        } else {
+            zrpg_libretro_set_rumble_callback(nil)
+        }
     }
 
     /// Reads an existing `mkxp.json` config (or defaults) for quick in-app editing.

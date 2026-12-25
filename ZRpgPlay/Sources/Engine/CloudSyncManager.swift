@@ -1,0 +1,78 @@
+import Foundation
+
+final class CloudSyncManager: ObservableObject {
+    static let shared = CloudSyncManager()
+
+    @Published var isICloudAvailable: Bool = false
+    @Published var lastSyncStatus: String = "Not synced yet"
+    @Published var isSyncing: Bool = false
+
+    private init() {
+        checkAvailability()
+    }
+
+    func checkAvailability() {
+        isICloudAvailable = FileManager.default.ubiquityIdentityToken != nil
+    }
+
+    /// Mirrors `Documents/PocketRealm/Saves` with iCloud Drive (or local `PocketRealm/CloudMirror` if sideloaded without iCloud entitlement).
+    func syncNow() {
+        isSyncing = true
+        lastSyncStatus = "Syncing saves…"
+
+        DispatchQueue.global(qos: .utility).async {
+            let fm = FileManager.default
+            let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+            let localSaves = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
+            try? fm.createDirectory(at: localSaves, withIntermediateDirectories: true)
+
+            let cloudRoot: URL
+            let usedICloud: Bool
+            if let ubiquity = fm.url(forUbiquityContainerIdentifier: nil)?.appendingPathComponent("Documents/PocketRealmSaves", isDirectory: true) {
+                cloudRoot = ubiquity
+                usedICloud = true
+            } else {
+                cloudRoot = docs.appendingPathComponent("PocketRealm/CloudMirror", isDirectory: true)
+                usedICloud = false
+            }
+
+            try? fm.createDirectory(at: cloudRoot, withIntermediateDirectories: true)
+            var syncedCount = 0
+
+            if let localItems = try? fm.contentsOfDirectory(at: localSaves, includingPropertiesForKeys: [.contentModificationDateKey]) {
+                for item in localItems {
+                    let dest = cloudRoot.appendingPathComponent(item.lastPathComponent)
+                    let localDate = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                    let destDate = (try? dest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                    if !fm.fileExists(atPath: dest.path) || localDate > destDate {
+                        try? fm.removeItem(at: dest)
+                        try? fm.copyItem(at: item, to: dest)
+                        syncedCount += 1
+                    }
+                }
+            }
+
+            if let cloudItems = try? fm.contentsOfDirectory(at: cloudRoot, includingPropertiesForKeys: [.contentModificationDateKey]) {
+                for item in cloudItems {
+                    let dest = localSaves.appendingPathComponent(item.lastPathComponent)
+                    let cloudDate = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                    let destDate = (try? dest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                    if !fm.fileExists(atPath: dest.path) || cloudDate > destDate {
+                        try? fm.removeItem(at: dest)
+                        try? fm.copyItem(at: item, to: dest)
+                        syncedCount += 1
+                    }
+                }
+            }
+
+            let msg = usedICloud
+                ? "iCloud Drive synced (\(syncedCount) updated)"
+                : "Local Mirror synced (\(syncedCount) updated • iCloud needs paid dev entitlement)"
+
+            DispatchQueue.main.async {
+                self.isSyncing = false
+                self.lastSyncStatus = msg
+            }
+        }
+    }
+}

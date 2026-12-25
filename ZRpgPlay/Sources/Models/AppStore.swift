@@ -120,7 +120,7 @@ final class AppStore: ObservableObject {
                     self.saveGames()
                     self.isImporting = false
                 }
-                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .n64 || entry.engine == .psp || entry.engine == .retro) {
+                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .wii || entry.engine == .n64 || entry.engine == .psp || entry.engine == .ps2 || entry.engine == .dreamcast || entry.engine == .retro) {
                     let romName = url.lastPathComponent
                     if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
                         await MainActor.run {
@@ -367,7 +367,7 @@ final class AppStore: ObservableObject {
                     self.saveGames()
                     self.isImporting = false
                 }
-                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .n64 || entry.engine == .psp || entry.engine == .retro) {
+                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .wii || entry.engine == .n64 || entry.engine == .psp || entry.engine == .ps2 || entry.engine == .dreamcast || entry.engine == .retro) {
                     let romName = url.lastPathComponent
                     if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
                         await MainActor.run {
@@ -388,6 +388,13 @@ final class AppStore: ObservableObject {
         let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
         games[idx].title = trimmed
+        saveGames()
+    }
+
+    func updateEngine(_ engine: GameEngine, for game: GameEntry) {
+        guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        games[idx].engine = engine
+        keyProfileCache.removeValue(forKey: game.id)
         saveGames()
     }
 

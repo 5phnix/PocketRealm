@@ -58,7 +58,22 @@ struct GameImporter {
         var discovered: [GameEntry] = []
         for child in children {
             let isDir = (try? child.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-            guard isDir else { continue }
+            if !isDir {
+                // Handle loose ROMs or Flash .swf dropped directly into PocketRealm -> Games
+                let ext = child.pathExtension.lowercased()
+                if ext == "swf" {
+                    if let wrapped = try? importFlashSWF(from: child, gamesDirectory: gamesDirectory) {
+                        try? fm.removeItem(at: child)
+                        discovered.append(wrapped)
+                    }
+                } else if retroExtensions.contains(ext) {
+                    if let wrapped = try? importRetroROM(from: child, gamesDirectory: gamesDirectory) {
+                        try? fm.removeItem(at: child)
+                        discovered.append(wrapped)
+                    }
+                }
+                continue
+            }
             guard let gameRoot = locateGameRoot(inside: child) else { continue }
             let rel = relativePath(from: gamesDirectory, to: gameRoot)
             if existingRelativePaths.contains(rel) { continue }
@@ -116,6 +131,12 @@ struct GameImporter {
         // Native Ren'Py check
         if isRenPyFolder(folder) { return folder }
 
+        // Direct ROM / ISO folder check (GameCube .rvz, N64, PSP, PS1, GBA/SNES/NES/NDS, Dreamcast)
+        if let directFiles = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]),
+           directFiles.contains(where: { retroExtensions.contains($0.pathExtension.lowercased()) }) {
+            return folder
+        }
+
         if let enumerator = fm.enumerator(at: folder, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) {
             for case let fileURL as URL in enumerator {
                 if enumerator.level > 3 {
@@ -132,6 +153,9 @@ struct GameImporter {
                 if lower == "renpy" {
                     let parent = fileURL.deletingLastPathComponent()
                     if isRenPyFolder(parent) { return parent }
+                }
+                if retroExtensions.contains(fileURL.pathExtension.lowercased()) {
+                    return fileURL.deletingLastPathComponent()
                 }
             }
         }
@@ -172,9 +196,39 @@ struct GameImporter {
 
     static let psxExtensions: Set<String> = ["chd", "pbp", "m3u", "cue", "iso", "bin"]
     static let gamecubeExtensions: Set<String> = ["rvz", "gcm", "ciso", "gcz"]
+    static let wiiExtensions: Set<String> = ["wbfs", "wad"]
     static let n64Extensions: Set<String> = ["n64", "z64", "v64"]
     static let pspExtensions: Set<String> = ["cso"]
-    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "n64", "z64", "v64", "cso", "rvz", "gcm", "ciso", "gcz", "chd", "pbp", "m3u", "cue", "iso", "bin"]
+    static let dreamcastExtensions: Set<String> = ["cdi", "gdi"]
+    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "n64", "z64", "v64", "cso", "cdi", "gdi", "wbfs", "wad", "rvz", "gcm", "ciso", "gcz", "chd", "pbp", "m3u", "cue", "iso", "bin"]
+
+    static func detectISOEngine(at url: URL) -> GameEngine {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return .psx }
+        defer { try? handle.close() }
+        let header = (try? handle.read(upToCount: 65536)) ?? Data()
+        if header.count >= 0x20 {
+            // GameCube disc magic at 0x001C: 0xC2339F3D
+            if header[0x1C] == 0xC2 && header[0x1D] == 0x33 && header[0x1E] == 0x9F && header[0x1F] == 0x3D {
+                return .gamecube
+            }
+            // Wii disc magic at 0x0018: 0x5D1C9EA3
+            if header[0x18] == 0x5D && header[0x19] == 0x1C && header[0x1A] == 0x9E && header[0x1B] == 0xA3 {
+                return .wii
+            }
+        }
+        if let text = String(data: header, encoding: .ascii) {
+            if text.contains("PSP GAME") || text.contains("PSP_GAME") || text.contains("UMD_DATA") {
+                return .psp
+            }
+            if text.contains("BOOT2") || text.contains("cdrom0:\\") {
+                return .ps2
+            }
+            if text.contains("SEGA SEGAKATANA") || text.contains("SEGA DREAMCAST") {
+                return .dreamcast
+            }
+        }
+        return .psx
+    }
 
     static func importRetroROM(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
         let accessed = sourceURL.startAccessingSecurityScopedResource()
@@ -188,10 +242,17 @@ struct GameImporter {
         let id = UUID()
         let ext = sourceURL.pathExtension.lowercased()
         let isGameCube = gamecubeExtensions.contains(ext)
-        let isN64 = !isGameCube && n64Extensions.contains(ext)
-        let isPSP = !isGameCube && !isN64 && pspExtensions.contains(ext)
-        let isPSX = !isGameCube && !isN64 && !isPSP && psxExtensions.contains(ext)
-        let engine: GameEngine = isGameCube ? .gamecube : (isN64 ? .n64 : (isPSP ? .psp : (isPSX ? .psx : .retro)))
+        let isWii = !isGameCube && wiiExtensions.contains(ext)
+        let isN64 = !isGameCube && !isWii && n64Extensions.contains(ext)
+        let isPSP = !isGameCube && !isWii && !isN64 && pspExtensions.contains(ext)
+        let isDreamcast = !isGameCube && !isWii && !isN64 && !isPSP && dreamcastExtensions.contains(ext)
+        let isPSX = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && psxExtensions.contains(ext)
+        let engine: GameEngine
+        if ext == "iso" {
+            engine = detectISOEngine(at: sourceURL)
+        } else {
+            engine = isGameCube ? .gamecube : (isWii ? .wii : (isN64 ? .n64 : (isPSP ? .psp : (isDreamcast ? .dreamcast : (isPSX ? .psx : .retro)))))
+        }
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
         let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
         try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
@@ -298,11 +359,20 @@ struct GameImporter {
             if files.contains(where: { gamecubeExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .gamecube
             }
+            if files.contains(where: { wiiExtensions.contains($0.pathExtension.lowercased()) }) {
+                return .wii
+            }
             if files.contains(where: { n64Extensions.contains($0.pathExtension.lowercased()) }) {
                 return .n64
             }
             if files.contains(where: { pspExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .psp
+            }
+            if files.contains(where: { dreamcastExtensions.contains($0.pathExtension.lowercased()) }) {
+                return .dreamcast
+            }
+            if let isoFile = files.first(where: { $0.pathExtension.lowercased() == "iso" }) {
+                return detectISOEngine(at: isoFile)
             }
             if files.contains(where: { psxExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .psx

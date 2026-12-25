@@ -22,6 +22,9 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     case nesClassic = "NES Classic"
     case genesisArcade = "Sega Genesis 6-Btn"
     case n64Charcoal = "N64 Charcoal"
+    case dreamcastPearl = "Dreamcast Pearl"
+    case wiiClassic = "Wii Classic White"
+    case ps2DualShock2 = "PS2 DualShock 2"
     case touchOnly = "Touch Only"
 
     var id: String { rawValue }
@@ -48,6 +51,9 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .nesClassic: return "NES"
         case .genesisArcade: return "Genesis"
         case .n64Charcoal: return "N64"
+        case .dreamcastPearl: return "Dreamcast"
+        case .wiiClassic: return "Wii"
+        case .ps2DualShock2: return "PS2"
         case .touchOnly: return "Touch"
         }
     }
@@ -65,8 +71,11 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .rpgMakerMZ, .rpgMakerMV, .rpgMakerXP, .retro: return .crystalEdge
         case .psx: return .ps1Matte
         case .gamecube: return .gamecubeIndigo
+        case .wii: return .wiiClassic
         case .n64: return .n64Charcoal
         case .psp: return .pspBlack
+        case .ps2: return .ps2DualShock2
+        case .dreamcast: return .dreamcastPearl
         case .rpgMaker2k: return .handheldWings
         case .flash: return .glassFloat
         case .html5: return .glassFloat
@@ -154,6 +163,7 @@ struct ControlConfig: Codable, Equatable {
     var showActionLabels: Bool = true
     var preferredSpeed: Double = 1.0
     var startMuted: Bool = false
+    var swapPhysicalABXY: Bool = false
     var screenFilter: ScreenFilter = .none
     var hapticStrength: HapticStrength = .medium
     var engineSkins: [String: ControlStyle] = [:]
@@ -182,6 +192,7 @@ struct ControlConfig: Codable, Equatable {
         showActionLabels = try c.decodeIfPresent(Bool.self, forKey: .showActionLabels) ?? true
         preferredSpeed = try c.decodeIfPresent(Double.self, forKey: .preferredSpeed) ?? 1.0
         startMuted = try c.decodeIfPresent(Bool.self, forKey: .startMuted) ?? false
+        swapPhysicalABXY = try c.decodeIfPresent(Bool.self, forKey: .swapPhysicalABXY) ?? false
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
         hapticStrength = try c.decodeIfPresent(HapticStrength.self, forKey: .hapticStrength) ?? .medium
         engineSkins = try c.decodeIfPresent([String: ControlStyle].self, forKey: .engineSkins) ?? [:]

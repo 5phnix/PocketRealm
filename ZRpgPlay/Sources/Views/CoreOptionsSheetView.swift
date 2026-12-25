@@ -1,0 +1,87 @@
+import SwiftUI
+
+struct CoreOptionsSheetView: View {
+    let gameTitle: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var options: [CoreOptionItem] = []
+    @State private var searchText: String = ""
+
+    private var filteredOptions: [CoreOptionItem] {
+        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return options }
+        return options.filter {
+            $0.desc.localizedCaseInsensitiveContains(q) || $0.key.localizedCaseInsensitiveContains(q)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if options.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 36))
+                            .foregroundStyle(.secondary)
+                        Text("No Core Options Available")
+                            .font(.headline)
+                        Text("Launch the game first so the active libretro core registers its graphics, resolution, and audio options.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 28)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List {
+                        ForEach(filteredOptions) { option in
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(option.desc)
+                                    .font(.subheadline.weight(.semibold))
+                                Text(option.key)
+                                    .font(.caption2.monospaced())
+                                    .foregroundStyle(.secondary)
+                                if !option.values.isEmpty {
+                                    Picker(option.desc, selection: Binding(
+                                        get: { option.value },
+                                        set: { newVal in
+                                            NativeEngineBridge.setLibretroOption(key: option.key, value: newVal)
+                                            if let idx = options.firstIndex(where: { $0.key == option.key }) {
+                                                options[idx].value = newVal
+                                            }
+                                        }
+                                    )) {
+                                        ForEach(option.values, id: \.self) { val in
+                                            Text(val).tag(val)
+                                        }
+                                    }
+                                    .pickerStyle(.menu)
+                                    .labelsHidden()
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                    .searchable(text: $searchText, prompt: "Filter resolution, widescreen, audio…")
+                }
+            }
+            .navigationTitle("Core Options")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        options = NativeEngineBridge.getLibretroOptions()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                        .fontWeight(.semibold)
+                }
+            }
+            .onAppear {
+                options = NativeEngineBridge.getLibretroOptions()
+            }
+        }
+    }
+}

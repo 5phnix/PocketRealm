@@ -134,7 +134,7 @@ struct GameDetailsSheet: View {
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
 
-                        if liveGame.engine == .psx || liveGame.engine == .retro {
+                        if liveGame.engine == .psx || liveGame.engine == .gamecube || liveGame.engine == .wii || liveGame.engine == .n64 || liveGame.engine == .psp || liveGame.engine == .ps2 || liveGame.engine == .dreamcast || liveGame.engine == .retro {
                             Button {
                                 Task {
                                     if let art = await CoverScraper.fetchBoxart(title: liveGame.title, engine: liveGame.engine) {
@@ -155,6 +155,26 @@ struct GameDetailsSheet: View {
                             .buttonStyle(TactilePressStyle(scale: 0.95))
                         }
                     }
+
+                    // Manual Engine Override Card
+                    HStack {
+                        Label("Engine", systemImage: "cpu")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        Spacer()
+                        Picker("Engine", selection: Binding(
+                            get: { liveGame.engine },
+                            set: { store.updateEngine($0, for: liveGame) }
+                        )) {
+                            ForEach(GameEngine.allCases) { eng in
+                                Text(eng.displayName).tag(eng)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    .padding(14)
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
 
                     // Detected Key Mapping & Collections Info Card
                     let profile = store.detectKeyProfile(for: liveGame)

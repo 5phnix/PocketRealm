@@ -110,6 +110,18 @@ jobs:
             mkdir -p "$RUNNER_TEMP/psp-ios-deps"
             gh run download "$PSP_RUN_ID" -n psp-ios-deps-arm64 -D "$RUNNER_TEMP/psp-ios-deps" || true
           fi
+          FLYCAST_RUN_ID="$(gh run list --workflow=build-flycast-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          if [ -n "$FLYCAST_RUN_ID" ]; then
+            echo "Downloading flycast-ios-deps-arm64 from run $FLYCAST_RUN_ID"
+            mkdir -p "$RUNNER_TEMP/flycast-ios-deps"
+            gh run download "$FLYCAST_RUN_ID" -n flycast-ios-deps-arm64 -D "$RUNNER_TEMP/flycast-ios-deps" || true
+          fi
+          PS2_RUN_ID="$(gh run list --workflow=build-ps2-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          if [ -n "$PS2_RUN_ID" ]; then
+            echo "Downloading ps2-ios-deps-arm64 from run $PS2_RUN_ID"
+            mkdir -p "$RUNNER_TEMP/ps2-ios-deps"
+            gh run download "$PS2_RUN_ID" -n ps2-ios-deps-arm64 -D "$RUNNER_TEMP/ps2-ios-deps" || true
+          fi
           ls -lh "$RUNNER_TEMP/libretro-ios-deps/"*.a || true
           ls -lh "$RUNNER_TEMP/easyrpg-ios-deps/lib/"*.a || true
 
@@ -129,6 +141,8 @@ jobs:
           DOLPHIN_LIB="$(find "$RUNNER_TEMP/dolphin-ios-deps" -maxdepth 2 -name 'libdolphin_ios.a' | head -n 1 || true)"
           N64_LIB="$(find "$RUNNER_TEMP/n64-ios-deps" -maxdepth 2 -name 'libmupen64_ios.a' | head -n 1 || true)"
           PSP_LIB="$(find "$RUNNER_TEMP/psp-ios-deps" -maxdepth 2 -name 'libppsspp_ios.a' | head -n 1 || true)"
+          FLYCAST_LIB="$(find "$RUNNER_TEMP/flycast-ios-deps" -maxdepth 2 -name 'libflycast_ios.a' | head -n 1 || true)"
+          PS2_LIB="$(find "$RUNNER_TEMP/ps2-ios-deps" -maxdepth 2 -name 'libplay_ios.a' | head -n 1 || true)"
           EASYRPG_LIB="$RUNNER_TEMP/easyrpg-ios-deps/lib"
           EXTRA_FLAGS=""
           EXTRA_SWIFT=""
@@ -186,6 +200,18 @@ jobs:
             EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_ppsspp_retro_init ${PSP_LIB}"
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_PPSSPP"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_PPSSPP=1"
+          fi
+          if [ -n "$FLYCAST_LIB" ] && nm -gU "$FLYCAST_LIB" 2>/dev/null | grep -q '_flycast_retro_init'; then
+            echo "Linking Flycast (Dreamcast) static core: $FLYCAST_LIB"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_flycast_retro_init ${FLYCAST_LIB}"
+            EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_FLYCAST"
+            EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_FLYCAST=1"
+          fi
+          if [ -n "$PS2_LIB" ] && nm -gU "$PS2_LIB" 2>/dev/null | grep -q '_play_retro_init'; then
+            echo "Linking Play! (PS2) static core: $PS2_LIB"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,_play_retro_init ${PS2_LIB}"
+            EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_PLAY"
+            EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_PLAY=1"
           fi
           if [ -f "$EASYRPG_LIB/libeasyrpg_player.a" ] && nm -gU "$EASYRPG_LIB/libeasyrpg_player.a" 2>/dev/null | grep -q '_easyrpg_main'; then
             echo "Linking EasyRPG Player (RM2k/2k3): $EASYRPG_LIB"

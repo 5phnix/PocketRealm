@@ -7,7 +7,9 @@ final class GameControllerBridge: ObservableObject {
     @Published var controllerName: String = ""
 
     var onKey: ((_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void)?
+    var onAnalog: ((_ index: Int32, _ x: Int32, _ y: Int32) -> Void)?
     var mappingsProvider: (() -> [GamepadMapping])?
+    var swapABXYProvider: (() -> Bool)?
 
     private var activeDirections: Set<String> = []
     private var connectObserver: NSObjectProtocol?
@@ -63,25 +65,38 @@ final class GameControllerBridge: ObservableObject {
         guard let pad = controller.extendedGamepad else { return }
 
         pad.buttonA.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.fire(slot: .a, pressed: pressed, fallback: .enter)
+            let swap = self?.swapABXYProvider?() ?? false
+            self?.fire(slot: swap ? .b : .a, pressed: pressed, fallback: swap ? .escape : .enter)
         }
         pad.buttonB.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.fire(slot: .b, pressed: pressed, fallback: .escape)
+            let swap = self?.swapABXYProvider?() ?? false
+            self?.fire(slot: swap ? .a : .b, pressed: pressed, fallback: swap ? .enter : .escape)
         }
         pad.buttonX.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.fire(slot: .x, pressed: pressed, fallback: .x)
+            let swap = self?.swapABXYProvider?() ?? false
+            self?.fire(slot: swap ? .y : .x, pressed: pressed, fallback: swap ? .shiftLeft : .x)
         }
         pad.buttonY.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.fire(slot: .y, pressed: pressed, fallback: .shiftLeft)
+            let swap = self?.swapABXYProvider?() ?? false
+            self?.fire(slot: swap ? .x : .y, pressed: pressed, fallback: swap ? .x : .shiftLeft)
         }
         pad.buttonMenu.pressedChangedHandler = { [weak self] _, _, pressed in
             self?.fire(slot: .start, pressed: pressed, fallback: .enter)
         }
+        pad.buttonOptions?.pressedChangedHandler = { [weak self] _, _, pressed in
+            self?.fire(slot: .select, pressed: pressed, fallback: .shiftLeft)
+        }
         pad.leftShoulder.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.fire(slot: .l1, pressed: pressed, fallback: .enter)
+            self?.fire(slot: .l1, pressed: pressed, fallback: .q)
         }
         pad.rightShoulder.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.fire(slot: .r1, pressed: pressed, fallback: .escape)
+            self?.fire(slot: .r1, pressed: pressed, fallback: .w)
+        }
+        pad.leftTrigger.pressedChangedHandler = { [weak self] _, _, pressed in
+            self?.fire(slot: .l2, pressed: pressed, fallback: .e)
+        }
+        pad.rightTrigger.pressedChangedHandler = { [weak self] _, _, pressed in
+            self?.fire(slot: .r2, pressed: pressed, fallback: .r)
         }
 
         pad.dpad.valueChangedHandler = { [weak self] _, xValue, yValue in
@@ -89,6 +104,10 @@ final class GameControllerBridge: ObservableObject {
         }
         pad.leftThumbstick.valueChangedHandler = { [weak self] _, xValue, yValue in
             self?.applyAxes(x: xValue, y: yValue)
+            self?.onAnalog?(0, Int32(xValue * 32767.0), Int32(-yValue * 32767.0))
+        }
+        pad.rightThumbstick.valueChangedHandler = { [weak self] _, xValue, yValue in
+            self?.onAnalog?(1, Int32(xValue * 32767.0), Int32(-yValue * 32767.0))
         }
     }
 

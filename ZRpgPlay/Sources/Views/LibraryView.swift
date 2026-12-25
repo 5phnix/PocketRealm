@@ -86,6 +86,20 @@ struct LibraryView: View {
                         continuePlayingBanner(recent)
                     }
                     searchBar
+                    HStack(spacing: 10) {
+                        Label("\(store.games.count) Games", systemImage: "square.grid.2x2.fill")
+                        Text("•")
+                        Label(store.totalPlaytimeFormatted, systemImage: "clock.fill")
+                        Spacer()
+                        let favs = store.games.filter(\.isFavorite).count
+                        if favs > 0 {
+                            Label("\(favs) Fav", systemImage: "star.fill")
+                                .foregroundStyle(.yellow)
+                        }
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                    .padding(.horizontal, 4)
                     engineFilterPills
                     if groupedGames.isEmpty {
                         Text("No games match \"\(searchText)\".")

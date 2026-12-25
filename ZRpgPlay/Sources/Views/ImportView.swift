@@ -103,7 +103,7 @@ struct ImportView: View {
                             Text("Files")
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
-                            Text("Import RPG Maker, Ren'Py, PS1 (.chd/.pbp/.m3u), GBA/SNES/NES, HTML5 .zip, or Flash .swf.")
+                            Text("Import RPG Maker, Ren'Py, GameCube (.rvz), N64, PSP (.cso), PS1 (.chd/.pbp), GBA/SNES/NES/NDS, HTML5 .zip, or Flash .swf.")
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.62))
                                 .multilineTextAlignment(.leading)
@@ -344,9 +344,7 @@ struct ImportView: View {
     private var pickerModeAllowedTypes: [UTType] {
         switch pickerMode {
         case .game:
-            let exts = ["swf"] + Array(GameImporter.retroExtensions)
-            let customTypes = exts.compactMap { UTType(filenameExtension: $0) }
-            return [.zip, .data] + customTypes
+            return [.item]
         case .saveRestore:
             return [.zip]
         }

@@ -2,6 +2,7 @@
 #import "CoreRegistry.h"
 #import "LibretroMetalRenderer.h"
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 #import <AVFoundation/AVFoundation.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <QuartzCore/QuartzCore.h>
@@ -15,6 +16,7 @@
 #import <string.h>
 #import <unistd.h>
 #import <pthread.h>
+#include <stdatomic.h>
 
 static __weak CALayer *g_video_layer = nil;
 static bool g_use_metal = false;
@@ -90,6 +92,8 @@ extern size_t retro_serialize_size(void);
 extern bool retro_serialize(void *data, size_t size);
 extern bool retro_unserialize(const void *data, size_t size);
 extern void retro_reset(void);
+extern void retro_cheat_reset(void);
+extern void retro_cheat_set(unsigned index, bool enabled, const char *code);
 #if defined(ZRPG_HAS_SNES9X) && ZRPG_HAS_SNES9X
 extern void snes9x_retro_set_environment(retro_environment_t);
 extern void snes9x_retro_set_video_refresh(retro_video_refresh_t);
@@ -107,6 +111,8 @@ extern size_t snes9x_retro_serialize_size(void);
 extern bool snes9x_retro_serialize(void *data, size_t size);
 extern bool snes9x_retro_unserialize(const void *data, size_t size);
 extern void snes9x_retro_reset(void);
+extern void snes9x_retro_cheat_reset(void);
+extern void snes9x_retro_cheat_set(unsigned index, bool enabled, const char *code);
 #endif
 #if defined(ZRPG_HAS_FCEUMM) && ZRPG_HAS_FCEUMM
 extern void fceumm_retro_set_environment(retro_environment_t);
@@ -125,6 +131,8 @@ extern size_t fceumm_retro_serialize_size(void);
 extern bool fceumm_retro_serialize(void *data, size_t size);
 extern bool fceumm_retro_unserialize(const void *data, size_t size);
 extern void fceumm_retro_reset(void);
+extern void fceumm_retro_cheat_reset(void);
+extern void fceumm_retro_cheat_set(unsigned index, bool enabled, const char *code);
 #endif
 #if defined(ZRPG_HAS_MGBA) && ZRPG_HAS_MGBA
 extern void mgba_retro_set_environment(retro_environment_t);
@@ -143,6 +151,8 @@ extern size_t mgba_retro_serialize_size(void);
 extern bool mgba_retro_serialize(void *data, size_t size);
 extern bool mgba_retro_unserialize(const void *data, size_t size);
 extern void mgba_retro_reset(void);
+extern void mgba_retro_cheat_reset(void);
+extern void mgba_retro_cheat_set(unsigned index, bool enabled, const char *code);
 #endif
 #if defined(ZRPG_HAS_GENPLUS) && ZRPG_HAS_GENPLUS
 extern void genplus_retro_set_environment(retro_environment_t);
@@ -161,6 +171,8 @@ extern size_t genplus_retro_serialize_size(void);
 extern bool genplus_retro_serialize(void *data, size_t size);
 extern bool genplus_retro_unserialize(const void *data, size_t size);
 extern void genplus_retro_reset(void);
+extern void genplus_retro_cheat_reset(void);
+extern void genplus_retro_cheat_set(unsigned index, bool enabled, const char *code);
 #endif
 #if defined(ZRPG_HAS_MELONDS) && ZRPG_HAS_MELONDS
 extern void melonds_retro_set_environment(retro_environment_t);
@@ -179,6 +191,8 @@ extern size_t melonds_retro_serialize_size(void);
 extern bool melonds_retro_serialize(void *data, size_t size);
 extern bool melonds_retro_unserialize(const void *data, size_t size);
 extern void melonds_retro_reset(void);
+extern void melonds_retro_cheat_reset(void);
+extern void melonds_retro_cheat_set(unsigned index, bool enabled, const char *code);
 #endif
 #if defined(ZRPG_HAS_DOLPHIN) && ZRPG_HAS_DOLPHIN
 extern void dolphin_retro_set_environment(retro_environment_t);
@@ -197,6 +211,8 @@ extern size_t dolphin_retro_serialize_size(void);
 extern bool dolphin_retro_serialize(void *data, size_t size);
 extern bool dolphin_retro_unserialize(const void *data, size_t size);
 extern void dolphin_retro_reset(void);
+extern void dolphin_retro_cheat_reset(void);
+extern void dolphin_retro_cheat_set(unsigned index, bool enabled, const char *code);
 #endif
 #if defined(ZRPG_HAS_MUPEN64) && ZRPG_HAS_MUPEN64
 extern void mupen64_retro_set_environment(retro_environment_t);
@@ -215,6 +231,8 @@ extern size_t mupen64_retro_serialize_size(void);
 extern bool mupen64_retro_serialize(void *data, size_t size);
 extern bool mupen64_retro_unserialize(const void *data, size_t size);
 extern void mupen64_retro_reset(void);
+extern void mupen64_retro_cheat_reset(void);
+extern void mupen64_retro_cheat_set(unsigned index, bool enabled, const char *code);
 #endif
 #if defined(ZRPG_HAS_PPSSPP) && ZRPG_HAS_PPSSPP
 extern void ppsspp_retro_set_environment(retro_environment_t);
@@ -233,6 +251,48 @@ extern size_t ppsspp_retro_serialize_size(void);
 extern bool ppsspp_retro_serialize(void *data, size_t size);
 extern bool ppsspp_retro_unserialize(const void *data, size_t size);
 extern void ppsspp_retro_reset(void);
+extern void ppsspp_retro_cheat_reset(void);
+extern void ppsspp_retro_cheat_set(unsigned index, bool enabled, const char *code);
+#endif
+#if defined(ZRPG_HAS_FLYCAST) && ZRPG_HAS_FLYCAST
+extern void flycast_retro_set_environment(retro_environment_t);
+extern void flycast_retro_set_video_refresh(retro_video_refresh_t);
+extern void flycast_retro_set_audio_sample(retro_audio_sample_t);
+extern void flycast_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void flycast_retro_set_input_poll(retro_input_poll_t);
+extern void flycast_retro_set_input_state(retro_input_state_t);
+extern void flycast_retro_init(void);
+extern void flycast_retro_deinit(void);
+extern bool flycast_retro_load_game(const struct retro_game_info *game);
+extern void flycast_retro_unload_game(void);
+extern void flycast_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void flycast_retro_run(void);
+extern size_t flycast_retro_serialize_size(void);
+extern bool flycast_retro_serialize(void *data, size_t size);
+extern bool flycast_retro_unserialize(const void *data, size_t size);
+extern void flycast_retro_reset(void);
+extern void flycast_retro_cheat_reset(void);
+extern void flycast_retro_cheat_set(unsigned index, bool enabled, const char *code);
+#endif
+#if defined(ZRPG_HAS_PLAY) && ZRPG_HAS_PLAY
+extern void play_retro_set_environment(retro_environment_t);
+extern void play_retro_set_video_refresh(retro_video_refresh_t);
+extern void play_retro_set_audio_sample(retro_audio_sample_t);
+extern void play_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void play_retro_set_input_poll(retro_input_poll_t);
+extern void play_retro_set_input_state(retro_input_state_t);
+extern void play_retro_init(void);
+extern void play_retro_deinit(void);
+extern bool play_retro_load_game(const struct retro_game_info *game);
+extern void play_retro_unload_game(void);
+extern void play_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void play_retro_run(void);
+extern size_t play_retro_serialize_size(void);
+extern bool play_retro_serialize(void *data, size_t size);
+extern bool play_retro_unserialize(const void *data, size_t size);
+extern void play_retro_reset(void);
+extern void play_retro_cheat_reset(void);
+extern void play_retro_cheat_set(unsigned index, bool enabled, const char *code);
 #endif
 #ifdef __cplusplus
 }
@@ -242,7 +302,7 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
     NSString *hint = coreHint ? [NSString stringWithUTF8String:coreHint].lowercaseString : @"";
     NSString *ext = romPath ? [NSString stringWithUTF8String:romPath].pathExtension.lowercaseString : @"";
 #if defined(ZRPG_HAS_DOLPHIN) && ZRPG_HAS_DOLPHIN
-    if ([hint isEqualToString:@"dolphin"] || [ext isEqualToString:@"rvz"] || [ext isEqualToString:@"gcm"] || [ext isEqualToString:@"ciso"] || [ext isEqualToString:@"gcz"]) {
+    if ([hint isEqualToString:@"dolphin"] || [ext isEqualToString:@"rvz"] || [ext isEqualToString:@"gcm"] || [ext isEqualToString:@"ciso"] || [ext isEqualToString:@"gcz"] || [ext isEqualToString:@"wbfs"] || [ext isEqualToString:@"wad"]) {
         return (LibretroCoreAPI){
             "dolphin", "Dolphin (GameCube)",
             dolphin_retro_set_environment, dolphin_retro_set_video_refresh,
@@ -251,7 +311,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             dolphin_retro_init, dolphin_retro_deinit,
             (bool (*)(const void *))dolphin_retro_load_game, dolphin_retro_unload_game,
             (void (*)(void *))dolphin_retro_get_system_av_info, dolphin_retro_run,
-            dolphin_retro_serialize_size, dolphin_retro_serialize, dolphin_retro_unserialize, dolphin_retro_reset
+            dolphin_retro_serialize_size, dolphin_retro_serialize, dolphin_retro_unserialize, dolphin_retro_reset,
+            dolphin_retro_cheat_reset, dolphin_retro_cheat_set
         };
     }
 #endif
@@ -265,7 +326,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             mupen64_retro_init, mupen64_retro_deinit,
             (bool (*)(const void *))mupen64_retro_load_game, mupen64_retro_unload_game,
             (void (*)(void *))mupen64_retro_get_system_av_info, mupen64_retro_run,
-            mupen64_retro_serialize_size, mupen64_retro_serialize, mupen64_retro_unserialize, mupen64_retro_reset
+            mupen64_retro_serialize_size, mupen64_retro_serialize, mupen64_retro_unserialize, mupen64_retro_reset,
+            mupen64_retro_cheat_reset, mupen64_retro_cheat_set
         };
     }
 #endif
@@ -279,7 +341,38 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             ppsspp_retro_init, ppsspp_retro_deinit,
             (bool (*)(const void *))ppsspp_retro_load_game, ppsspp_retro_unload_game,
             (void (*)(void *))ppsspp_retro_get_system_av_info, ppsspp_retro_run,
-            ppsspp_retro_serialize_size, ppsspp_retro_serialize, ppsspp_retro_unserialize, ppsspp_retro_reset
+            ppsspp_retro_serialize_size, ppsspp_retro_serialize, ppsspp_retro_unserialize, ppsspp_retro_reset,
+            ppsspp_retro_cheat_reset, ppsspp_retro_cheat_set
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_FLYCAST) && ZRPG_HAS_FLYCAST
+    if ([hint isEqualToString:@"flycast"] || [ext isEqualToString:@"cdi"] || [ext isEqualToString:@"gdi"]) {
+        return (LibretroCoreAPI){
+            "flycast", "Flycast (Dreamcast)",
+            flycast_retro_set_environment, flycast_retro_set_video_refresh,
+            flycast_retro_set_audio_sample, flycast_retro_set_audio_sample_batch,
+            flycast_retro_set_input_poll, flycast_retro_set_input_state,
+            flycast_retro_init, flycast_retro_deinit,
+            (bool (*)(const void *))flycast_retro_load_game, flycast_retro_unload_game,
+            (void (*)(void *))flycast_retro_get_system_av_info, flycast_retro_run,
+            flycast_retro_serialize_size, flycast_retro_serialize, flycast_retro_unserialize, flycast_retro_reset,
+            flycast_retro_cheat_reset, flycast_retro_cheat_set
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_PLAY) && ZRPG_HAS_PLAY
+    if ([hint isEqualToString:@"play"]) {
+        return (LibretroCoreAPI){
+            "play", "Play! (PS2)",
+            play_retro_set_environment, play_retro_set_video_refresh,
+            play_retro_set_audio_sample, play_retro_set_audio_sample_batch,
+            play_retro_set_input_poll, play_retro_set_input_state,
+            play_retro_init, play_retro_deinit,
+            (bool (*)(const void *))play_retro_load_game, play_retro_unload_game,
+            (void (*)(void *))play_retro_get_system_av_info, play_retro_run,
+            play_retro_serialize_size, play_retro_serialize, play_retro_unserialize, play_retro_reset,
+            play_retro_cheat_reset, play_retro_cheat_set
         };
     }
 #endif
@@ -293,7 +386,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             snes9x_retro_init, snes9x_retro_deinit,
             (bool (*)(const void *))snes9x_retro_load_game, snes9x_retro_unload_game,
             (void (*)(void *))snes9x_retro_get_system_av_info, snes9x_retro_run,
-            snes9x_retro_serialize_size, snes9x_retro_serialize, snes9x_retro_unserialize, snes9x_retro_reset
+            snes9x_retro_serialize_size, snes9x_retro_serialize, snes9x_retro_unserialize, snes9x_retro_reset,
+            snes9x_retro_cheat_reset, snes9x_retro_cheat_set
         };
     }
 #endif
@@ -307,7 +401,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             fceumm_retro_init, fceumm_retro_deinit,
             (bool (*)(const void *))fceumm_retro_load_game, fceumm_retro_unload_game,
             (void (*)(void *))fceumm_retro_get_system_av_info, fceumm_retro_run,
-            fceumm_retro_serialize_size, fceumm_retro_serialize, fceumm_retro_unserialize, fceumm_retro_reset
+            fceumm_retro_serialize_size, fceumm_retro_serialize, fceumm_retro_unserialize, fceumm_retro_reset,
+            fceumm_retro_cheat_reset, fceumm_retro_cheat_set
         };
     }
 #endif
@@ -321,7 +416,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             genplus_retro_init, genplus_retro_deinit,
             (bool (*)(const void *))genplus_retro_load_game, genplus_retro_unload_game,
             (void (*)(void *))genplus_retro_get_system_av_info, genplus_retro_run,
-            genplus_retro_serialize_size, genplus_retro_serialize, genplus_retro_unserialize, genplus_retro_reset
+            genplus_retro_serialize_size, genplus_retro_serialize, genplus_retro_unserialize, genplus_retro_reset,
+            genplus_retro_cheat_reset, genplus_retro_cheat_set
         };
     }
 #endif
@@ -335,7 +431,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             melonds_retro_init, melonds_retro_deinit,
             (bool (*)(const void *))melonds_retro_load_game, melonds_retro_unload_game,
             (void (*)(void *))melonds_retro_get_system_av_info, melonds_retro_run,
-            melonds_retro_serialize_size, melonds_retro_serialize, melonds_retro_unserialize, melonds_retro_reset
+            melonds_retro_serialize_size, melonds_retro_serialize, melonds_retro_unserialize, melonds_retro_reset,
+            melonds_retro_cheat_reset, melonds_retro_cheat_set
         };
     }
 #endif
@@ -350,7 +447,8 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             mgba_retro_init, mgba_retro_deinit,
             (bool (*)(const void *))mgba_retro_load_game, mgba_retro_unload_game,
             (void (*)(void *))mgba_retro_get_system_av_info, mgba_retro_run,
-            mgba_retro_serialize_size, mgba_retro_serialize, mgba_retro_unserialize, mgba_retro_reset
+            mgba_retro_serialize_size, mgba_retro_serialize, mgba_retro_unserialize, mgba_retro_reset,
+            mgba_retro_cheat_reset, mgba_retro_cheat_set
         };
     }
 #endif
@@ -363,19 +461,64 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
         retro_init, retro_deinit,
         (bool (*)(const void *))retro_load_game, retro_unload_game,
         (void (*)(void *))retro_get_system_av_info, retro_run,
-        retro_serialize_size, retro_serialize, retro_unserialize, retro_reset
+        retro_serialize_size, retro_serialize, retro_unserialize, retro_reset,
+        retro_cheat_reset, retro_cheat_set
     };
 }
 
 static bool g_libretro_running = false;
 static int16_t g_joypad_state[16] = {0};
 static int16_t g_analog_state[2][2] = {{0, 0}, {0, 0}};
+static _Atomic bool g_pointer_down = false;
+static _Atomic int16_t g_pointer_x = 0;
+static _Atomic int16_t g_pointer_y = 0;
 static NSString *g_save_dir = nil;
 static NSString *g_system_dir = nil;
 static _Atomic double g_speed_multiplier = 1.0;
-static _Atomic int g_pending_save_slot = 0;
-static _Atomic int g_pending_load_slot = 0;
+static _Atomic bool g_rewinding = false;
+static _Atomic int g_pending_save_slot = -1;
+static _Atomic int g_pending_load_slot = -1;
 static _Atomic bool g_pending_reset = false;
+static _Atomic bool g_pending_cheat_reset = false;
+static NSMutableArray<NSDictionary *> *g_pending_cheats = nil;
+static NSLock *g_cheat_lock = nil;
+
+// Core Options (RETRO_ENVIRONMENT_SET_VARIABLES / GET_VARIABLE / SET_CORE_OPTIONS[_V2])
+struct lr_retro_variable { const char *key; const char *value; };
+struct lr_core_option_value { const char *value; const char *label; };
+struct lr_core_option_def {
+    const char *key;
+    const char *desc;
+    const char *info;
+    struct lr_core_option_value values[128];
+    const char *default_value;
+};
+struct lr_core_option_v2_def {
+    const char *key;
+    const char *desc;
+    const char *desc_categorized;
+    const char *info;
+    const char *info_categorized;
+    const char *category_key;
+    struct lr_core_option_value values[128];
+    const char *default_value;
+};
+static NSMutableDictionary<NSString *, NSString *> *g_core_vars = nil;
+static NSMutableArray<NSDictionary *> *g_core_var_defs = nil;
+static NSLock *g_core_vars_lock = nil;
+static _Atomic bool g_core_vars_dirty = false;
+
+// Rumble interface
+struct lr_rumble_interface {
+    bool (*set_rumble_state)(unsigned port, unsigned effect, uint16_t strength);
+};
+static zrpg_rumble_callback_t g_rumble_cb = NULL;
+static bool lr_set_rumble_state(unsigned port, unsigned effect, uint16_t strength) {
+    if (g_rumble_cb) {
+        g_rumble_cb((int)port, (int)effect, strength);
+    }
+    return true;
+}
 static unsigned g_pixel_format = 2; // 0=0RGB1555, 1=XRGB8888, 2=RGB565
 
 // Lock-free stereo float ring buffer for smooth, zero-crackle PS1 / Retro audio
@@ -389,6 +532,8 @@ static AVAudioEngine *g_audio_engine = nil;
 static AVAudioSourceNode *g_audio_source = nil;
 static uint32_t *g_rgba_scratch = NULL;
 static size_t g_rgba_scratch_pixels = 0;
+static unsigned g_last_video_w = 0;
+static unsigned g_last_video_h = 0;
 
 // Libretro HW_RENDER (OpenGL ES 3.0 offscreen FBO -> Metal blit)
 typedef void (*retro_hw_context_reset_t)(void);
@@ -567,6 +712,91 @@ static bool lr_environment(unsigned cmd, void *data) {
             }
             return false;
         }
+        case 15: { // RETRO_ENVIRONMENT_GET_VARIABLE
+            struct lr_retro_variable *var = (struct lr_retro_variable *)data;
+            if (!var->key) return false;
+            [g_core_vars_lock lock];
+            NSString *val = g_core_vars[[NSString stringWithUTF8String:var->key]];
+            [g_core_vars_lock unlock];
+            if (val) {
+                var->value = val.UTF8String;
+                return true;
+            }
+            var->value = NULL;
+            return false;
+        }
+        case 16: { // RETRO_ENVIRONMENT_SET_VARIABLES
+            const struct lr_retro_variable *vars = (const struct lr_retro_variable *)data;
+            [g_core_vars_lock lock];
+            if (!g_core_vars) g_core_vars = [NSMutableDictionary dictionary];
+            if (!g_core_var_defs) g_core_var_defs = [NSMutableArray array];
+            [g_core_var_defs removeAllObjects];
+            for (const struct lr_retro_variable *v = vars; v && v->key; v++) {
+                NSString *key = [NSString stringWithUTF8String:v->key];
+                NSString *raw = v->value ? [NSString stringWithUTF8String:v->value] : @"";
+                NSArray *parts = [raw componentsSeparatedByString:@"; "];
+                NSString *desc = parts.count > 0 ? parts[0] : key;
+                NSArray *vals = parts.count > 1 ? [parts[1] componentsSeparatedByString:@"|"] : @[];
+                NSString *defVal = vals.count > 0 ? vals[0] : @"";
+                if (!g_core_vars[key]) g_core_vars[key] = defVal;
+                [g_core_var_defs addObject:@{@"key": key, @"desc": desc, @"values": vals}];
+            }
+            [g_core_vars_lock unlock];
+            return true;
+        }
+        case 17: { // RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE
+            bool dirty = atomic_exchange(&g_core_vars_dirty, false);
+            *(bool *)data = dirty;
+            return true;
+        }
+        case 23: { // RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE
+            struct lr_rumble_interface *ri = (struct lr_rumble_interface *)data;
+            ri->set_rumble_state = lr_set_rumble_state;
+            return true;
+        }
+        case 53: { // RETRO_ENVIRONMENT_SET_CORE_OPTIONS
+            const struct lr_core_option_def *defs = (const struct lr_core_option_def *)data;
+            [g_core_vars_lock lock];
+            if (!g_core_vars) g_core_vars = [NSMutableDictionary dictionary];
+            if (!g_core_var_defs) g_core_var_defs = [NSMutableArray array];
+            [g_core_var_defs removeAllObjects];
+            for (const struct lr_core_option_def *d = defs; d && d->key; d++) {
+                NSString *key = [NSString stringWithUTF8String:d->key];
+                NSString *desc = d->desc ? [NSString stringWithUTF8String:d->desc] : key;
+                NSMutableArray *vals = [NSMutableArray array];
+                for (int i = 0; i < 128 && d->values[i].value; i++) {
+                    [vals addObject:[NSString stringWithUTF8String:d->values[i].value]];
+                }
+                NSString *defVal = d->default_value ? [NSString stringWithUTF8String:d->default_value] : (vals.firstObject ?: @"");
+                if (!g_core_vars[key]) g_core_vars[key] = defVal;
+                [g_core_var_defs addObject:@{@"key": key, @"desc": desc, @"values": vals}];
+            }
+            [g_core_vars_lock unlock];
+            return true;
+        }
+        case 67: { // RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2
+            const struct lr_core_option_v2_def *const *ptr = (const struct lr_core_option_v2_def *const *)data;
+            // v2 struct passes retro_core_options_v2 { categories, definitions }
+            // definitions is at offset sizeof(void*)
+            const struct lr_core_option_v2_def *defs = ptr[1];
+            [g_core_vars_lock lock];
+            if (!g_core_vars) g_core_vars = [NSMutableDictionary dictionary];
+            if (!g_core_var_defs) g_core_var_defs = [NSMutableArray array];
+            [g_core_var_defs removeAllObjects];
+            for (const struct lr_core_option_v2_def *d = defs; d && d->key; d++) {
+                NSString *key = [NSString stringWithUTF8String:d->key];
+                NSString *desc = d->desc ? [NSString stringWithUTF8String:d->desc] : key;
+                NSMutableArray *vals = [NSMutableArray array];
+                for (int i = 0; i < 128 && d->values[i].value; i++) {
+                    [vals addObject:[NSString stringWithUTF8String:d->values[i].value]];
+                }
+                NSString *defVal = d->default_value ? [NSString stringWithUTF8String:d->default_value] : (vals.firstObject ?: @"");
+                if (!g_core_vars[key]) g_core_vars[key] = defVal;
+                [g_core_var_defs addObject:@{@"key": key, @"desc": desc, @"values": vals}];
+            }
+            [g_core_vars_lock unlock];
+            return true;
+        }
         default:
             return false;
     }
@@ -582,6 +812,8 @@ static void lr_video_refresh(const void *data, unsigned width, unsigned height, 
         g_rgba_scratch_pixels = pixelCount;
     }
     if (!g_rgba_scratch) return;
+    g_last_video_w = width;
+    g_last_video_h = height;
 
     if (data == (const void *)(uintptr_t)-1 && g_hw_render_requested && g_gl_ctx) {
         [EAGLContext setCurrentContext:g_gl_ctx];
@@ -694,6 +926,11 @@ static int16_t lr_input_state(unsigned port, unsigned device, unsigned index, un
     if (port == 0 && device == 2 && index < 2 && id < 2) {
         return g_analog_state[index][id];
     }
+    if (port == 0 && device == 6 && index == 0) { // RETRO_DEVICE_POINTER
+        if (id == 0) return g_pointer_x;
+        if (id == 1) return g_pointer_y;
+        if (id == 2) return g_pointer_down ? 1 : 0;
+    }
     return 0;
 }
 #endif
@@ -764,34 +1001,107 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
     pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
 
     g_libretro_running = true;
-    g_pending_save_slot = 0;
-    g_pending_load_slot = 0;
+    g_pending_save_slot = -1;
+    g_pending_load_slot = -1;
     g_pending_reset = false;
+    g_rewinding = false;
+    if (!g_core_vars_lock) g_core_vars_lock = [[NSLock alloc] init];
+    if (!g_cheat_lock) g_cheat_lock = [[NSLock alloc] init];
+    if (!g_pending_cheats) g_pending_cheats = [NSMutableArray array];
+    NSMutableArray<NSData *> *rewindRing = [NSMutableArray array];
+    size_t rewindTotalBytes = 0;
+    const size_t kMaxRewindBytes = 48 * 1024 * 1024;
+    const NSUInteger kMaxRewindSnapshots = 120;
+    uint64_t frameCounter = 0;
+
     CFTimeInterval nextFrameTime = CACurrentMediaTime();
     while (g_libretro_running) {
         if (g_pending_reset) {
             g_pending_reset = false;
             if (core.reset) core.reset();
         }
+        if (g_pending_cheat_reset) {
+            g_pending_cheat_reset = false;
+            if (core.cheat_reset) core.cheat_reset();
+        }
+        [g_cheat_lock lock];
+        NSArray *cheatsToApply = g_pending_cheats.count > 0 ? [g_pending_cheats copy] : nil;
+        [g_pending_cheats removeAllObjects];
+        [g_cheat_lock unlock];
+        if (cheatsToApply && core.cheat_set) {
+            for (NSDictionary *ch in cheatsToApply) {
+                unsigned idx = [ch[@"index"] unsignedIntValue];
+                bool en = [ch[@"enabled"] boolValue];
+                NSString *code = ch[@"code"];
+                core.cheat_set(idx, en, code.UTF8String);
+            }
+        }
         int loadSlot = g_pending_load_slot;
-        if (loadSlot > 0) {
-            g_pending_load_slot = 0;
+        if (loadSlot >= 0) {
+            g_pending_load_slot = -1;
             NSString *path = [g_save_dir stringByAppendingPathComponent:[NSString stringWithFormat:@"state_slot_%d.state", loadSlot]];
             NSData *stateData = [NSData dataWithContentsOfFile:path];
             if (stateData && core.unserialize) {
                 core.unserialize(stateData.bytes, (size_t)stateData.length);
             }
         }
-        core.run();
+        if (g_rewinding && rewindRing.count > 0 && core.unserialize) {
+            NSData *snap = rewindRing.lastObject;
+            [rewindRing removeLastObject];
+            rewindTotalBytes -= snap.length;
+            core.unserialize(snap.bytes, (size_t)snap.length);
+            core.run();
+        } else {
+            core.run();
+            frameCounter++;
+            if ((frameCounter % 4) == 0 && core.serialize_size && core.serialize) {
+                size_t sz = core.serialize_size();
+                if (sz > 0 && sz <= 8 * 1024 * 1024) {
+                    void *buf = malloc(sz);
+                    if (buf && core.serialize(buf, sz)) {
+                        NSData *snap = [NSData dataWithBytesNoCopy:buf length:sz freeWhenDone:YES];
+                        [rewindRing addObject:snap];
+                        rewindTotalBytes += sz;
+                        while (rewindRing.count > kMaxRewindSnapshots || rewindTotalBytes > kMaxRewindBytes) {
+                            NSData *oldest = rewindRing.firstObject;
+                            [rewindRing removeObjectAtIndex:0];
+                            rewindTotalBytes -= oldest.length;
+                        }
+                    } else {
+                        free(buf);
+                    }
+                }
+            }
+        }
         int saveSlot = g_pending_save_slot;
-        if (saveSlot > 0) {
-            g_pending_save_slot = 0;
+        if (saveSlot >= 0) {
+            g_pending_save_slot = -1;
             size_t sz = core.serialize_size ? core.serialize_size() : 0;
             if (sz > 0 && core.serialize) {
                 void *buf = malloc(sz);
                 if (buf && core.serialize(buf, sz)) {
                     NSString *path = [g_save_dir stringByAppendingPathComponent:[NSString stringWithFormat:@"state_slot_%d.state", saveSlot]];
                     [[NSData dataWithBytesNoCopy:buf length:sz freeWhenDone:YES] writeToFile:path atomically:YES];
+                    if (g_rgba_scratch && g_last_video_w > 0 && g_last_video_h > 0) {
+                        size_t thumbBytes = (size_t)g_last_video_w * (size_t)g_last_video_h * 4;
+                        NSData *rgbaData = [NSData dataWithBytes:g_rgba_scratch length:thumbBytes];
+                        CGDataProviderRef provider = CGDataProviderCreateWithCFData((__bridge CFDataRef)rgbaData);
+                        CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+                        CGImageRef cgImg = CGImageCreate(g_last_video_w, g_last_video_h, 8, 32, g_last_video_w * 4, cs,
+                                                         kCGImageAlphaNoneSkipLast | kCGBitmapByteOrder32Big,
+                                                         provider, NULL, false, kCGRenderingIntentDefault);
+                        if (cgImg) {
+                            UIImage *uiImg = [UIImage imageWithCGImage:cgImg];
+                            NSData *png = UIImagePNGRepresentation(uiImg);
+                            if (png) {
+                                NSString *pngPath = [g_save_dir stringByAppendingPathComponent:[NSString stringWithFormat:@"state_slot_%d.png", saveSlot]];
+                                [png writeToFile:pngPath atomically:YES];
+                            }
+                            CGImageRelease(cgImg);
+                        }
+                        CGColorSpaceRelease(cs);
+                        CGDataProviderRelease(provider);
+                    }
                 } else {
                     free(buf);
                 }
@@ -879,7 +1189,7 @@ void zrpg_libretro_set_speed(double multiplier) {
 
 int zrpg_libretro_save_state(int slot) {
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
-    if (!g_libretro_running || slot <= 0) return -1;
+    if (!g_libretro_running || slot < 0) return -1;
     g_pending_save_slot = slot;
     return 0;
 #else
@@ -890,7 +1200,7 @@ int zrpg_libretro_save_state(int slot) {
 
 int zrpg_libretro_load_state(int slot) {
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
-    if (!g_libretro_running || slot <= 0) return -1;
+    if (!g_libretro_running || slot < 0) return -1;
     g_pending_load_slot = slot;
     return 0;
 #else
@@ -902,5 +1212,94 @@ int zrpg_libretro_load_state(int slot) {
 void zrpg_libretro_reset(void) {
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
     g_pending_reset = true;
+#endif
+}
+
+void zrpg_libretro_set_pointer(int down, int x, int y) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    g_pointer_down = (down != 0);
+    g_pointer_x = (int16_t)(x < -32767 ? -32767 : (x > 32767 ? 32767 : x));
+    g_pointer_y = (int16_t)(y < -32767 ? -32767 : (y > 32767 ? 32767 : y));
+#else
+    (void)down; (void)x; (void)y;
+#endif
+}
+
+void zrpg_libretro_set_rewinding(int active) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    g_rewinding = (active != 0);
+#else
+    (void)active;
+#endif
+}
+
+void zrpg_libretro_set_cheat(unsigned index, int enabled, const char *code) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    if (!code) return;
+    if (!g_cheat_lock) g_cheat_lock = [[NSLock alloc] init];
+    if (!g_pending_cheats) g_pending_cheats = [NSMutableArray array];
+    [g_cheat_lock lock];
+    [g_pending_cheats addObject:@{
+        @"index": @(index),
+        @"enabled": @(enabled != 0),
+        @"code": [NSString stringWithUTF8String:code] ?: @""
+    }];
+    [g_cheat_lock unlock];
+#else
+    (void)index; (void)enabled; (void)code;
+#endif
+}
+
+void zrpg_libretro_reset_cheats(void) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    g_pending_cheat_reset = true;
+#endif
+}
+
+const char *zrpg_libretro_get_options_json(void) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    static NSString *g_cached_json = @"[]";
+    [g_core_vars_lock lock];
+    NSMutableArray *out = [NSMutableArray array];
+    for (NSDictionary *def in g_core_var_defs) {
+        NSString *key = def[@"key"];
+        NSString *val = g_core_vars[key] ?: @"";
+        [out addObject:@{
+            @"key": key,
+            @"desc": def[@"desc"] ?: key,
+            @"value": val,
+            @"values": def[@"values"] ?: @[]
+        }];
+    }
+    [g_core_vars_lock unlock];
+    NSData *data = [NSJSONSerialization dataWithJSONObject:out options:0 error:nil];
+    if (data) {
+        g_cached_json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"[]";
+    }
+    return g_cached_json.UTF8String;
+#else
+    return "[]";
+#endif
+}
+
+void zrpg_libretro_set_option(const char *key, const char *value) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    if (!key || !value) return;
+    if (!g_core_vars_lock) g_core_vars_lock = [[NSLock alloc] init];
+    [g_core_vars_lock lock];
+    if (!g_core_vars) g_core_vars = [NSMutableDictionary dictionary];
+    g_core_vars[[NSString stringWithUTF8String:key]] = [NSString stringWithUTF8String:value];
+    [g_core_vars_lock unlock];
+    g_core_vars_dirty = true;
+#else
+    (void)key; (void)value;
+#endif
+}
+
+void zrpg_libretro_set_rumble_callback(zrpg_rumble_callback_t cb) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    g_rumble_cb = cb;
+#else
+    (void)cb;
 #endif
 }

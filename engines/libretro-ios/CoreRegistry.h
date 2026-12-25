@@ -31,6 +31,8 @@ typedef struct LibretroCoreAPI {
     bool (*serialize)(void *data, size_t size);
     bool (*unserialize)(const void *data, size_t size);
     void (*reset)(void);
+    void (*cheat_reset)(void);
+    void (*cheat_set)(unsigned index, bool enabled, const char *code);
 } LibretroCoreAPI;
 
 #ifdef __cplusplus

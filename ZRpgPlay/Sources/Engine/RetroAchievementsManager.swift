@@ -1,0 +1,63 @@
+import Foundation
+
+struct RAUserProfile: Codable {
+    let User: String?
+    let TotalPoints: Int?
+    let TotalTruePoints: Int?
+    let Motto: String?
+}
+
+final class RetroAchievementsManager: ObservableObject {
+    static let shared = RetroAchievementsManager()
+
+    @Published var username: String {
+        didSet { UserDefaults.standard.set(username, forKey: "zrpg.ra.username") }
+    }
+    @Published var apiKey: String {
+        didSet { UserDefaults.standard.set(apiKey, forKey: "zrpg.ra.apiKey") }
+    }
+    @Published var statusText: String = "Not connected"
+    @Published var totalPoints: Int = 0
+
+    private init() {
+        username = UserDefaults.standard.string(forKey: "zrpg.ra.username") ?? ""
+        apiKey = UserDefaults.standard.string(forKey: "zrpg.ra.apiKey") ?? ""
+        if !username.isEmpty && !apiKey.isEmpty {
+            statusText = "Connected as \(username)"
+        }
+    }
+
+    var isConfigured: Bool {
+        !username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    func verifyCredentials() async {
+        let user = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !user.isEmpty, !key.isEmpty else {
+            await MainActor.run { statusText = "Enter username and Web API Key" }
+            return
+        }
+        guard let encodedUser = user.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+              let encodedKey = key.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+              let url = URL(string: "https://retroachievements.org/API/API_GetUserProfile.php?u=\(encodedUser)&y=\(encodedKey)") else {
+            return
+        }
+
+        do {
+            let (data, response) = try await URLSession.shared.data(from: url)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+                await MainActor.run { statusText = "Verification failed (check API key)" }
+                return
+            }
+            let profile = try JSONDecoder().decode(RAUserProfile.self, from: data)
+            await MainActor.run {
+                self.totalPoints = profile.TotalPoints ?? 0
+                self.statusText = "Connected: \(profile.User ?? user) (\(self.totalPoints) pts)"
+            }
+        } catch {
+            await MainActor.run { statusText = "Error: \(error.localizedDescription)" }
+        }
+    }
+}

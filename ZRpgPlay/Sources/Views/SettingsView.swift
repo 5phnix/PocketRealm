@@ -1,5 +1,6 @@
 import SwiftUI
 import ZIPFoundation
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
@@ -15,7 +16,12 @@ struct SettingsView: View {
     @State private var showTipJarSheet = false
     @State private var showSmokeTestSheet = false
     @State private var showAssignSkinSheet = false
+    @State private var showBIOSManager = false
+    @State private var showRestoreBackupPicker = false
+    @State private var showRASheet = false
     @State private var showJITGuideSheet = false
+    @ObservedObject private var cloudSync = CloudSyncManager.shared
+    @ObservedObject private var raManager = RetroAchievementsManager.shared
     @State private var jitActive = JITHelper.isJITEnabled
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
@@ -159,6 +165,33 @@ struct SettingsView: View {
 
                     Divider().background(Color.white.opacity(0.08))
 
+                    Button {
+                        showBIOSManager = true
+                    } label: {
+                        settingsRow(icon: "memorychip", iconColor: .purple, title: "BIOS Manager", subtitle: "PS1, NDS, Dreamcast & GBA optional BIOS")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        cloudSync.syncNow()
+                    } label: {
+                        settingsRow(icon: "icloud.and.arrow.up", iconColor: .blue, title: "iCloud / Mirror Save Sync", subtitle: cloudSync.lastSyncStatus)
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        showRASheet = true
+                    } label: {
+                        settingsRow(icon: "trophy.fill", iconColor: .yellow, title: "RetroAchievements", subtitle: raManager.statusText)
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
                     settingsToggleRow(icon: "waveform", color: .purple, title: "Haptic Feedback", subtitle: nil, isOn: $store.controlConfig.hapticsEnabled)
 
                     Divider().background(Color.white.opacity(0.08))
@@ -278,6 +311,15 @@ struct SettingsView: View {
 
                     Divider().background(Color.white.opacity(0.08))
 
+                    Button {
+                        showRestoreBackupPicker = true
+                    } label: {
+                        settingsRow(icon: "arrow.counterclockwise.circle.fill", iconColor: .green, title: "Restore Full Backup (.zip)", subtitle: "Restore saves & library from a backup")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
                     HStack {
                         Text("Engines")
                         Spacer()
@@ -318,6 +360,45 @@ struct SettingsView: View {
         .sheet(isPresented: $showAssignSkinSheet) {
             AssignSkinView()
                 .environmentObject(store)
+        }
+        .sheet(isPresented: $showBIOSManager) {
+            BIOSManagerView()
+        }
+        .sheet(isPresented: $showRASheet) {
+            NavigationStack {
+                Form {
+                    Section("RetroAchievements Account") {
+                        TextField("Username", text: $raManager.username)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                        SecureField("Web API Key", text: $raManager.apiKey)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                        Button("Verify & Connect") {
+                            Task { await raManager.verifyCredentials() }
+                        }
+                    }
+                    Section("Status") {
+                        Text(raManager.statusText)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .navigationTitle("RetroAchievements")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Done") { showRASheet = false }
+                    }
+                }
+            }
+        }
+        .fileImporter(
+            isPresented: $showRestoreBackupPicker,
+            allowedContentTypes: [.zip],
+            allowsMultipleSelection: false
+        ) { result in
+            guard case .success(let urls) = result, let url = urls.first else { return }
+            restoreBackupZip(from: url)
         }
         .sheet(isPresented: $showJITGuideSheet) {
             JITSetupGuideSheet(jitActive: $jitActive)
@@ -361,6 +442,38 @@ struct SettingsView: View {
             backupAlertMessage = "Backup ready! Tap 'Share Backup (.zip)' below to save it to Files or iCloud."
         } catch {
             backupAlertMessage = "Backup failed: \(error.localizedDescription)"
+        }
+    }
+
+    private func restoreBackupZip(from url: URL) {
+        let accessed = url.startAccessingSecurityScopedResource()
+        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+        let fm = FileManager.default
+        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let tempDir = fm.temporaryDirectory.appendingPathComponent("PocketRealmRestore-\(UUID().uuidString.prefix(6))", isDirectory: true)
+        do {
+            try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
+            try fm.unzipItem(at: url, to: tempDir)
+            let restoredRoot = fm.fileExists(atPath: tempDir.appendingPathComponent("PocketRealm").path)
+                ? tempDir.appendingPathComponent("PocketRealm")
+                : tempDir
+            let destRoot = docs.appendingPathComponent("PocketRealm", isDirectory: true)
+            try fm.createDirectory(at: destRoot, withIntermediateDirectories: true)
+            if let items = try? fm.contentsOfDirectory(at: restoredRoot, includingPropertiesForKeys: nil) {
+                for item in items {
+                    let target = destRoot.appendingPathComponent(item.lastPathComponent)
+                    if fm.fileExists(atPath: target.path) {
+                        try? fm.removeItem(at: target)
+                    }
+                    try fm.copyItem(at: item, to: target)
+                }
+            }
+            try? fm.removeItem(at: tempDir)
+            store.scanGamesFolder()
+            backupAlertMessage = "Backup restored! Restart or scan to see all restored saves and games."
+        } catch {
+            try? fm.removeItem(at: tempDir)
+            backupAlertMessage = "Restore failed: \(error.localizedDescription)"
         }
     }
 

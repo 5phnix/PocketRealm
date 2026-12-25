@@ -110,6 +110,7 @@ struct ControllerSheetView: View {
                         .pickerStyle(.segmented)
 
                         Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
+                        Toggle("Swap Physical A↔B / X↔Y", isOn: $store.controlConfig.swapPhysicalABXY)
                         Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
                         Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
 

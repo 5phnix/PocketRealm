@@ -70,11 +70,20 @@ enum CoverScraper {
         if engine == .gamecube {
             return ["Nintendo - GameCube"]
         }
+        if engine == .wii {
+            return ["Nintendo - Wii"]
+        }
         if engine == .n64 {
             return ["Nintendo - Nintendo 64"]
         }
         if engine == .psp {
             return ["Sony - PlayStation Portable"]
+        }
+        if engine == .ps2 {
+            return ["Sony - PlayStation 2"]
+        }
+        if engine == .dreamcast {
+            return ["Sega - Dreamcast"]
         }
         let ext = (romFilename as NSString?)?.pathExtension.lowercased() ?? ""
         switch ext {

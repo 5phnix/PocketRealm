@@ -5,7 +5,9 @@
 extern "C" {
 #endif
 
-/// Loads a libretro ROM (GBA / GBC / GB / SNES / NES / PS1 / NDS) using the linked core.
+#include <stdint.h>
+
+/// Loads a libretro ROM (GBA / GBC / GB / SNES / NES / PS1 / NDS / GC / N64 / PSP / DC) using the linked core.
 /// Returns 0 on clean exit, non-zero if not linked or ROM load failed.
 int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const char *coreHint);
 
@@ -18,6 +20,9 @@ void zrpg_libretro_send_button(int down, const char *code);
 /// Updates a libretro analog stick axis pair (index 0 = left, 1 = right/C-stick, x/y in -32767..32767).
 void zrpg_libretro_set_analog(int index, int x, int y);
 
+/// Updates normalized pointer/touch coordinates (x/y in -32767..32767) for NDS bottom screen / lightgun.
+void zrpg_libretro_set_pointer(int down, int x, int y);
+
 /// Registers the CAMetalLayer (or CALayer fallback) host that receives rendered libretro video frames.
 void zrpg_libretro_set_video_layer(void *caLayerPtr);
 
@@ -26,6 +31,27 @@ void zrpg_libretro_set_shader_mode(unsigned mode);
 
 /// Sets emulation speed multiplier (1.0 = normal, 2.0/3.0/4.0 = fast-forward).
 void zrpg_libretro_set_speed(double multiplier);
+
+/// Enables or disables live rewind (pops recent serialized states from the ring buffer).
+void zrpg_libretro_set_rewinding(int active);
+
+/// Queues a cheat code on the emulation thread.
+void zrpg_libretro_set_cheat(unsigned index, int enabled, const char *code);
+
+/// Clears all active cheats on the emulation thread.
+void zrpg_libretro_reset_cheats(void);
+
+/// Returns a UTF-8 JSON array of core options exposed by the active core:
+/// `[{"key":..., "desc":..., "value":..., "values":[...]}]`.
+const char *zrpg_libretro_get_options_json(void);
+
+/// Updates a core option value and flags `GET_VARIABLE_UPDATE`.
+void zrpg_libretro_set_option(const char *key, const char *value);
+
+typedef void (*zrpg_rumble_callback_t)(int port, int effect, uint16_t strength);
+
+/// Registers a callback invoked when the active core triggers controller/device rumble.
+void zrpg_libretro_set_rumble_callback(zrpg_rumble_callback_t cb);
 
 /// Queues a Quick Save state into `slot` (1..4) on the emulation thread.
 int zrpg_libretro_save_state(int slot);

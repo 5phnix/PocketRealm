@@ -6,6 +6,7 @@ struct GamePlayerView: View {
 
     @StateObject private var webController = GameWebController()
     @StateObject private var hardwareController = GameControllerBridge()
+    @ObservedObject private var externalDisplay = ExternalDisplayManager.shared
 
     @State private var server: LocalGameServer?
     @State private var gameURL: URL?
@@ -16,6 +17,8 @@ struct GamePlayerView: View {
     @State private var showDebugLog = false
     @State private var showMappingSheet = false
     @State private var showCheatsSheet = false
+    @State private var showCoreOptionsSheet = false
+    @State private var isRewinding = false
     @State private var showGallerySheet = false
     @State private var showJoiToolbar = true
     @State private var nativeEngineStatus: String?
@@ -51,6 +54,17 @@ struct GamePlayerView: View {
 
     private var activeConfig: ControlConfig {
         configBinding.wrappedValue
+    }
+
+    private var isLibretroEngine: Bool {
+        game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast
+    }
+
+    private var isNDSGame: Bool {
+        guard game.engine == .retro else { return false }
+        let root = store.gameRootURL(for: game)
+        let files = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+        return files.contains { $0.pathExtension.lowercased() == "nds" }
     }
 
     private var shouldHideVirtualPad: Bool {
@@ -141,8 +155,8 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white)
                                 .fontWeight(.semibold)
                                 .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                            } else if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) && NativeEngineBridge.isLibretroLinked {
-                                if (game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) && !JITHelper.isJITEnabled && JITHelper.isStikJITInstalled {
+                            } else if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                                if (game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast) && !JITHelper.isJITEnabled && JITHelper.isStikJITInstalled {
                                     Button {
                                         JITHelper.launchStikJIT()
                                     } label: {
@@ -156,11 +170,15 @@ struct GamePlayerView: View {
                                     .buttonStyle(TactilePressStyle(scale: 0.95))
                                 }
 
-                                let coreLabel = game.engine == .gamecube ? "GameCube" : (game.engine == .n64 ? "N64" : (game.engine == .psp ? "PSP" : (game.engine == .psx ? "PS1" : "Retro")))
-                                let coreHint = game.engine == .gamecube ? "dolphin" : (game.engine == .n64 ? "mupen64" : (game.engine == .psp ? "ppsspp" : (game.engine == .psx ? "pcsx_rearmed" : "mgba")))
+                                let coreLabel = game.engine == .gamecube ? "GameCube" : (game.engine == .wii ? "Wii" : (game.engine == .n64 ? "N64" : (game.engine == .psp ? "PSP" : (game.engine == .ps2 ? "PS2" : (game.engine == .dreamcast ? "Dreamcast" : (game.engine == .psx ? "PS1" : "Retro"))))))
+                                let coreHint = (game.engine == .gamecube || game.engine == .wii) ? "dolphin" : (game.engine == .n64 ? "mupen64" : (game.engine == .psp ? "ppsspp" : (game.engine == .ps2 ? "play" : (game.engine == .dreamcast ? "flycast" : (game.engine == .psx ? "pcsx_rearmed" : "mgba")))))
+                                let autoSaveExists = FileManager.default.fileExists(
+                                    atPath: store.saveRootURL(for: game).appendingPathComponent("state_slot_0.state").path
+                                )
                                 Button(isLaunchingNative ? "Running \(coreLabel)…" : "Launch Game (\(coreLabel))") {
                                     isLaunchingNative = true
                                     nativeEngineStatus = "Starting \(coreLabel) core…"
+                                    NativeEngineBridge.installLibretroRumbleHandler(true)
                                     let gameRoot = store.gameRootURL(for: game)
                                     let saveURL = store.saveRootURL(for: game)
                                     try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
@@ -168,6 +186,7 @@ struct GamePlayerView: View {
                                     if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
                                         NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
                                             isLaunchingNative = false
+                                            NativeEngineBridge.installLibretroRumbleHandler(false)
                                             NativeEngineBridge.setLibretroVideoLayer(nil)
                                             nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
                                         }
@@ -183,6 +202,40 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white)
                                 .fontWeight(.semibold)
                                 .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+
+                                if autoSaveExists && !isLaunchingNative {
+                                    Button {
+                                        isLaunchingNative = true
+                                        nativeEngineStatus = "Resuming \(coreLabel) auto-save…"
+                                        NativeEngineBridge.installLibretroRumbleHandler(true)
+                                        let gameRoot = store.gameRootURL(for: game)
+                                        let saveURL = store.saveRootURL(for: game)
+                                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                                        let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
+                                        if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
+                                            NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
+                                                isLaunchingNative = false
+                                                NativeEngineBridge.installLibretroRumbleHandler(false)
+                                                NativeEngineBridge.setLibretroVideoLayer(nil)
+                                                nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
+                                            }
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                                                _ = NativeEngineBridge.loadLibretroState(slot: 0)
+                                            }
+                                        } else {
+                                            isLaunchingNative = false
+                                        }
+                                    } label: {
+                                        Label("Resume Auto-Save", systemImage: "clock.arrow.circlepath")
+                                            .font(.subheadline.weight(.semibold))
+                                            .padding(.horizontal, 18)
+                                            .padding(.vertical, 9)
+                                            .background(Color.green.opacity(0.25), in: Capsule())
+                                            .overlay(Capsule().strokeBorder(Color.green.opacity(0.6), lineWidth: 1))
+                                            .foregroundStyle(.white)
+                                    }
+                                    .buttonStyle(TactilePressStyle(scale: 0.95))
+                                }
                             }
                             Button("Return to Library") {
                                 if isLaunchingNative {
@@ -206,10 +259,46 @@ struct GamePlayerView: View {
                             .padding(.top, 6)
                         }
 
-                        // Live libretro framebuffer layer + VirtualGamepad overlay while running mGBA
-                        if isLaunchingNative && (game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) {
-                            LibretroVideoHost()
-                                .ignoresSafeArea()
+                        // Live libretro framebuffer layer + VirtualGamepad overlay
+                        if isLaunchingNative && isLibretroEngine {
+                            if externalDisplay.isExternalDisplayConnected {
+                                VStack(spacing: 10) {
+                                    Image(systemName: "tv.fill")
+                                        .font(.system(size: 38))
+                                        .foregroundStyle(.cyan)
+                                    Text("TV Console Mode (\(externalDisplay.externalResolutionLabel))")
+                                        .font(.headline.weight(.bold))
+                                        .foregroundStyle(.white)
+                                    Text("Video is playing on your TV. Use your iPhone as the controller.")
+                                        .font(.caption)
+                                        .foregroundStyle(.white.opacity(0.65))
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(Color.black)
+                                .onAppear {
+                                    externalDisplay.attachExternalView(LibretroVideoHost().ignoresSafeArea())
+                                }
+                            } else {
+                                LibretroVideoHost()
+                                    .ignoresSafeArea()
+                            }
+                            if isNDSGame {
+                                Color.clear
+                                    .contentShape(Rectangle())
+                                    .gesture(
+                                        DragGesture(minimumDistance: 0)
+                                            .onChanged { value in
+                                                let nx = (value.location.x / max(1, geo.size.width)) * 2.0 - 1.0
+                                                let ny = (value.location.y / max(1, geo.size.height)) * 2.0 - 1.0
+                                                let px = Int32(max(-32767, min(32767, nx * 32767.0)))
+                                                let py = Int32(max(-32767, min(32767, ny * 32767.0)))
+                                                NativeEngineBridge.setLibretroPointer(down: true, x: px, y: py)
+                                            }
+                                            .onEnded { _ in
+                                                NativeEngineBridge.setLibretroPointer(down: false, x: 0, y: 0)
+                                            }
+                                    )
+                            }
                             if !shouldHideVirtualPad {
                                 VirtualGamepadView(
                                     config: configBinding,
@@ -375,13 +464,51 @@ struct GamePlayerView: View {
                                     showCheatsSheet = true
                                 }
                                 crystalToolIcon("slider.horizontal.3") {
-                                    showMappingSheet = true
+                                    if isLibretroEngine {
+                                        showCoreOptionsSheet = true
+                                    } else {
+                                        showMappingSheet = true
+                                    }
+                                }
+                                if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                                    Image(systemName: "backward.fill")
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(isRewinding ? Color.purple : .white.opacity(0.9))
+                                        .frame(width: 28, height: 28)
+                                        .contentShape(Rectangle())
+                                        .gesture(
+                                            DragGesture(minimumDistance: 0)
+                                                .onChanged { _ in
+                                                    if !isRewinding {
+                                                        isRewinding = true
+                                                        NativeEngineBridge.setLibretroRewinding(true)
+                                                    }
+                                                }
+                                                .onEnded { _ in
+                                                    isRewinding = false
+                                                    NativeEngineBridge.setLibretroRewinding(false)
+                                                }
+                                        )
+                                }
+                                if isNDSGame {
+                                    crystalToolIcon("rectangle.split.1x2") {
+                                        let layouts = ["top_bottom", "left_right", "hybrid_top"]
+                                        let current = UserDefaults.standard.string(forKey: "zrpg.ndsLayout") ?? "top_bottom"
+                                        let nextIdx = ((layouts.firstIndex(of: current) ?? 0) + 1) % layouts.count
+                                        let next = layouts[nextIdx]
+                                        UserDefaults.standard.set(next, forKey: "zrpg.ndsLayout")
+                                        NativeEngineBridge.setLibretroOption(key: "melonds_screen_layout", value: next)
+                                        withAnimation { autoMapToast = "DS Layout: \(next.replacingOccurrences(of: "_", with: " ").capitalized)" }
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                                            withAnimation { autoMapToast = nil }
+                                        }
+                                    }
                                 }
                                 Button {
                                     let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                                     speedMultiplier = next
                                     webController.setSpeed(speedMultiplier)
-                                    if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) && NativeEngineBridge.isLibretroLinked {
+                                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                                         NativeEngineBridge.setLibretroSpeed(speedMultiplier)
                                     }
                                 } label: {
@@ -450,7 +577,7 @@ struct GamePlayerView: View {
                                     let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                                     speedMultiplier = next
                                     webController.setSpeed(speedMultiplier)
-                                    if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) && NativeEngineBridge.isLibretroLinked {
+                                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                                         NativeEngineBridge.setLibretroSpeed(speedMultiplier)
                                     }
                                 }
@@ -625,7 +752,11 @@ struct GamePlayerView: View {
             speedMultiplier = activeConfig.preferredSpeed
             webController.onLog = { msg in appendLog(msg) }
             hardwareController.onKey = handleKey
+            hardwareController.onAnalog = { idx, x, y in
+                NativeEngineBridge.setLibretroAnalog(index: idx, x: x, y: y)
+            }
             hardwareController.mappingsProvider = { activeConfig.buttonMappings }
+            hardwareController.swapABXYProvider = { activeConfig.swapPhysicalABXY }
             hardwareController.start()
             if !game.engine.isNativeEngine {
                 startServer()
@@ -662,12 +793,23 @@ struct GamePlayerView: View {
             )
         }
         .sheet(isPresented: $showCheatsSheet) {
-            CheatToolView(webController: webController, gameId: game.id, gameTitle: game.title)
+            if isLibretroEngine {
+                LibretroCheatsView(gameId: game.id, gameTitle: game.title)
+            } else {
+                CheatToolView(webController: webController, gameId: game.id, gameTitle: game.title)
+            }
+        }
+        .sheet(isPresented: $showCoreOptionsSheet) {
+            CoreOptionsSheetView(gameTitle: game.title)
         }
         .sheet(isPresented: $showGallerySheet) {
             ScreenshotGalleryView(game: game)
         }
         .onDisappear {
+            if isLaunchingNative && isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                _ = NativeEngineBridge.saveLibretroState(slot: 0)
+            }
+            externalDisplay.detachExternalView()
             fadeWorkItem?.cancel()
             hardwareController.stop()
             stopServer()
@@ -715,7 +857,7 @@ struct GamePlayerView: View {
             NativeEngineBridge.sendEasyRPGKey(down: down, code: code)
             return
         }
-        if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) && NativeEngineBridge.isLibretroLinked {
+        if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
             NativeEngineBridge.sendLibretroButton(down: down, code: code)
             return
         }
@@ -772,7 +914,7 @@ struct GamePlayerView: View {
                             var updated = activeConfig
                             updated.preferredSpeed = next
                             configBinding.wrappedValue = updated
-                            if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) && NativeEngineBridge.isLibretroLinked {
+                            if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                                 NativeEngineBridge.setLibretroSpeed(speedMultiplier)
                             } else {
                                 webController.setSpeed(speedMultiplier)
@@ -840,6 +982,22 @@ struct GamePlayerView: View {
                             showPauseMenu = false
                         } label: {
                             quickActionTile(title: "Photos", icon: "photo.on.rectangle.angled", active: false, activeColor: .teal)
+                        }
+
+                        if isLibretroEngine {
+                            Button {
+                                showCoreOptionsSheet = true
+                                showPauseMenu = false
+                            } label: {
+                                quickActionTile(title: "Core", icon: "slider.horizontal.3", active: false, activeColor: .orange)
+                            }
+
+                            Button {
+                                isRewinding.toggle()
+                                NativeEngineBridge.setLibretroRewinding(isRewinding)
+                            } label: {
+                                quickActionTile(title: isRewinding ? "Stop RW" : "Rewind", icon: "backward.fill", active: isRewinding, activeColor: .purple)
+                            }
                         }
                     }
 
@@ -963,7 +1121,7 @@ struct GamePlayerView: View {
                     }
 
                     // Quick Save / Quick Load Slots (1 / 2 / 3) for web games & native Libretro cores
-                    if !game.engine.isNativeEngine || ((game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) && NativeEngineBridge.isLibretroLinked) {
+                    if !game.engine.isNativeEngine || (isLibretroEngine && NativeEngineBridge.isLibretroLinked) {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Text("Save State Slot")
@@ -981,6 +1139,7 @@ struct GamePlayerView: View {
                             HStack(spacing: 8) {
                                 ForEach(1...3, id: \.self) { slot in
                                     let thumb = SaveThumbnailStore.load(for: game.id, slot: slot)
+                                        ?? UIImage(contentsOfFile: store.saveRootURL(for: game).appendingPathComponent("state_slot_\(slot).png").path)
                                     let isSelected = selectedSaveSlot == slot
                                     Button {
                                         selectedSaveSlot = slot
@@ -1022,7 +1181,7 @@ struct GamePlayerView: View {
                                         }
                                     }
                                     showPauseMenu = false
-                                    if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) && NativeEngineBridge.isLibretroLinked {
+                                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                                         _ = NativeEngineBridge.saveLibretroState(slot: slotToSave)
                                         withAnimation { autoMapToast = "Saved state to Slot \(slotToSave)" }
                                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
@@ -1049,7 +1208,7 @@ struct GamePlayerView: View {
 
                                 Button {
                                     showPauseMenu = false
-                                    if (game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .n64 || game.engine == .psp) && NativeEngineBridge.isLibretroLinked {
+                                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                                         _ = NativeEngineBridge.loadLibretroState(slot: selectedSaveSlot)
                                         withAnimation { autoMapToast = "Loaded state from Slot \(selectedSaveSlot)" }
                                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
