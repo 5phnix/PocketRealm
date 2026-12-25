@@ -19,9 +19,11 @@ struct SettingsView: View {
     @State private var showBIOSManager = false
     @State private var showRestoreBackupPicker = false
     @State private var showRASheet = false
+    @State private var showWebDAVSheet = false
     @State private var showJITGuideSheet = false
     @ObservedObject private var cloudSync = CloudSyncManager.shared
     @ObservedObject private var raManager = RetroAchievementsManager.shared
+    @ObservedObject private var webdavSync = WebDAVSyncManager.shared
     @State private var jitActive = JITHelper.isJITEnabled
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
@@ -187,6 +189,15 @@ struct SettingsView: View {
                         showRASheet = true
                     } label: {
                         settingsRow(icon: "trophy.fill", iconColor: .yellow, title: "RetroAchievements", subtitle: raManager.statusText)
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        showWebDAVSheet = true
+                    } label: {
+                        settingsRow(icon: "server.rack", iconColor: .teal, title: "WebDAV Save Sync", subtitle: webdavSync.statusText)
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -388,6 +399,36 @@ struct SettingsView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { showRASheet = false }
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showWebDAVSheet) {
+            NavigationStack {
+                Form {
+                    Section("WebDAV Server") {
+                        TextField("https://dav.example.com/PocketRealm", text: $webdavSync.serverURL)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                        TextField("Username", text: $webdavSync.username)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                        SecureField("Password", text: $webdavSync.password)
+                        Button(webdavSync.isSyncing ? "Uploading…" : "Upload Saves Backup") {
+                            Task { await webdavSync.uploadBackupZip() }
+                        }
+                        .disabled(webdavSync.isSyncing)
+                    }
+                    Section("Status") {
+                        Text(webdavSync.statusText)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .navigationTitle("WebDAV Save Sync")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Done") { showWebDAVSheet = false }
                     }
                 }
             }

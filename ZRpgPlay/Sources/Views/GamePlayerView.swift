@@ -8,7 +8,9 @@ struct GamePlayerView: View {
     @StateObject private var hardwareController = GameControllerBridge()
     @StateObject private var wiiMotion = WiiMotionController()
     @ObservedObject private var externalDisplay = ExternalDisplayManager.shared
+    @ObservedObject private var screenRecorder = ScreenRecorderManager.shared
     @State private var sessionSeconds: Int = 0
+    @State private var isCorePaused = false
 
     @State private var server: LocalGameServer?
     @State private var gameURL: URL?
@@ -59,7 +61,7 @@ struct GamePlayerView: View {
     }
 
     private var isLibretroEngine: Bool {
-        game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast
+        game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast || game.engine == .n3ds || game.engine == .saturn || game.engine == .arcade || game.engine == .dos || game.engine == .pce
     }
 
     private var isNDSGame: Bool {
@@ -158,7 +160,7 @@ struct GamePlayerView: View {
                                 .fontWeight(.semibold)
                                 .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
                             } else if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                if (game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast) && !JITHelper.isJITEnabled && JITHelper.isStikJITInstalled {
+                                if (game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast || game.engine == .n3ds) && !JITHelper.isJITEnabled && JITHelper.isStikJITInstalled {
                                     Button {
                                         JITHelper.launchStikJIT()
                                     } label: {
@@ -172,8 +174,8 @@ struct GamePlayerView: View {
                                     .buttonStyle(TactilePressStyle(scale: 0.95))
                                 }
 
-                                let coreLabel = game.engine == .gamecube ? "GameCube" : (game.engine == .wii ? "Wii" : (game.engine == .n64 ? "N64" : (game.engine == .psp ? "PSP" : (game.engine == .ps2 ? "PS2" : (game.engine == .dreamcast ? "Dreamcast" : (game.engine == .psx ? "PS1" : "Retro"))))))
-                                let coreHint = (game.engine == .gamecube || game.engine == .wii) ? "dolphin" : (game.engine == .n64 ? "mupen64" : (game.engine == .psp ? "ppsspp" : (game.engine == .ps2 ? "play" : (game.engine == .dreamcast ? "flycast" : (game.engine == .psx ? "pcsx_rearmed" : "mgba")))))
+                                let coreLabel = game.engine == .gamecube ? "GameCube" : (game.engine == .wii ? "Wii" : (game.engine == .n64 ? "N64" : (game.engine == .psp ? "PSP" : (game.engine == .ps2 ? "PS2" : (game.engine == .dreamcast ? "Dreamcast" : (game.engine == .n3ds ? "3DS" : (game.engine == .saturn ? "Saturn" : (game.engine == .arcade ? "Arcade" : (game.engine == .dos ? "DOS" : (game.engine == .pce ? "PC Engine" : (game.engine == .psx ? "PS1" : "Retro")))))))))))
+                                let coreHint = (game.engine == .gamecube || game.engine == .wii) ? "dolphin" : (game.engine == .n64 ? "mupen64" : (game.engine == .psp ? "ppsspp" : (game.engine == .ps2 ? "play" : (game.engine == .dreamcast ? "flycast" : (game.engine == .n3ds ? "citra" : (game.engine == .saturn ? "yabause" : (game.engine == .arcade ? "fbneo" : (game.engine == .dos ? "dosbox" : (game.engine == .pce ? "pce" : (game.engine == .psx ? "pcsx_rearmed" : "mgba"))))))))))
                                 let autoSaveExists = FileManager.default.fileExists(
                                     atPath: store.saveRootURL(for: game).appendingPathComponent("state_slot_0.state").path
                                 )
@@ -502,6 +504,19 @@ struct GamePlayerView: View {
                                 crystalToolIcon("wand.and.stars") {
                                     showCheatsSheet = true
                                 }
+                                if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                                    crystalToolIcon(screenRecorder.isRecording ? "record.circle.fill" : "video.fill") {
+                                        screenRecorder.toggleRecording()
+                                    }
+                                    crystalToolIcon("forward.frame.fill") {
+                                        isCorePaused = true
+                                        NativeEngineBridge.stepLibretroFrame()
+                                        withAnimation { autoMapToast = "Frame Step" }
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                                            withAnimation { autoMapToast = nil }
+                                        }
+                                    }
+                                }
                                 crystalToolIcon("slider.horizontal.3") {
                                     if isLibretroEngine {
                                         showCoreOptionsSheet = true
@@ -793,6 +808,12 @@ struct GamePlayerView: View {
             hardwareController.onKey = handleKey
             hardwareController.onAnalog = { idx, x, y in
                 NativeEngineBridge.setLibretroAnalog(index: idx, x: x, y: y)
+            }
+            hardwareController.onPlayer2Button = { down, code in
+                NativeEngineBridge.sendLibretroButton(down: down, code: code, port: 1)
+            }
+            hardwareController.onPlayer2Analog = { idx, x, y in
+                NativeEngineBridge.setLibretroAnalog(index: idx, x: x, y: y, port: 1)
             }
             hardwareController.mappingsProvider = { activeConfig.buttonMappings }
             hardwareController.swapABXYProvider = { activeConfig.swapPhysicalABXY }

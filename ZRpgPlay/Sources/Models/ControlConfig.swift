@@ -25,6 +25,9 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     case dreamcastPearl = "Dreamcast Pearl"
     case wiiClassic = "Wii Classic White"
     case ps2DualShock2 = "PS2 DualShock 2"
+    case n3dsPearl = "3DS Pearl"
+    case saturnBlack = "Saturn 6-Btn"
+    case arcadeStick = "Arcade FightStick"
     case touchOnly = "Touch Only"
 
     var id: String { rawValue }
@@ -54,6 +57,9 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .dreamcastPearl: return "Dreamcast"
         case .wiiClassic: return "Wii"
         case .ps2DualShock2: return "PS2"
+        case .n3dsPearl: return "3DS"
+        case .saturnBlack: return "Saturn"
+        case .arcadeStick: return "Arcade"
         case .touchOnly: return "Touch"
         }
     }
@@ -76,6 +82,11 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .psp: return .pspBlack
         case .ps2: return .ps2DualShock2
         case .dreamcast: return .dreamcastPearl
+        case .n3ds: return .n3dsPearl
+        case .saturn: return .saturnBlack
+        case .arcade: return .arcadeStick
+        case .dos: return .zenGlass
+        case .pce: return .nesClassic
         case .rpgMaker2k: return .handheldWings
         case .flash: return .glassFloat
         case .html5: return .glassFloat
@@ -97,6 +108,16 @@ enum ScreenFilter: String, Codable, CaseIterable, Identifiable {
     case smooth = "Smooth"
     case warmCRT = "CRT"
     case lcdGrid = "LCD"
+
+    var id: String { rawValue }
+}
+
+enum AspectMode: String, Codable, CaseIterable, Identifiable {
+    case fit = "Fit"
+    case fill = "Fill"
+    case ratio4x3 = "4:3"
+    case ratio16x9 = "16:9"
+    case integer = "Integer"
 
     var id: String { rawValue }
 }
@@ -166,6 +187,11 @@ struct ControlConfig: Codable, Equatable {
     var startMuted: Bool = false
     var swapPhysicalABXY: Bool = false
     var compactPortraitGrip: Bool = false
+    var macroButtonsEnabled: Bool = false
+    var stickDeadzone: Double = 0.12
+    var stickSensitivity: Double = 1.0
+    var audioVolume: Double = 1.0
+    var aspectMode: AspectMode = .fit
     var screenFilter: ScreenFilter = .none
     var hapticStrength: HapticStrength = .medium
     var engineSkins: [String: ControlStyle] = [:]
@@ -196,6 +222,11 @@ struct ControlConfig: Codable, Equatable {
         startMuted = try c.decodeIfPresent(Bool.self, forKey: .startMuted) ?? false
         swapPhysicalABXY = try c.decodeIfPresent(Bool.self, forKey: .swapPhysicalABXY) ?? false
         compactPortraitGrip = try c.decodeIfPresent(Bool.self, forKey: .compactPortraitGrip) ?? false
+        macroButtonsEnabled = try c.decodeIfPresent(Bool.self, forKey: .macroButtonsEnabled) ?? false
+        stickDeadzone = try c.decodeIfPresent(Double.self, forKey: .stickDeadzone) ?? 0.12
+        stickSensitivity = try c.decodeIfPresent(Double.self, forKey: .stickSensitivity) ?? 1.0
+        audioVolume = try c.decodeIfPresent(Double.self, forKey: .audioVolume) ?? 1.0
+        aspectMode = try c.decodeIfPresent(AspectMode.self, forKey: .aspectMode) ?? .fit
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
         hapticStrength = try c.decodeIfPresent(HapticStrength.self, forKey: .hapticStrength) ?? .medium
         engineSkins = try c.decodeIfPresent([String: ControlStyle].self, forKey: .engineSkins) ?? [:]

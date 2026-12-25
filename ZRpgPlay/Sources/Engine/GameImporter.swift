@@ -200,7 +200,10 @@ struct GameImporter {
     static let n64Extensions: Set<String> = ["n64", "z64", "v64"]
     static let pspExtensions: Set<String> = ["cso"]
     static let dreamcastExtensions: Set<String> = ["cdi", "gdi"]
-    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "n64", "z64", "v64", "cso", "cdi", "gdi", "wbfs", "wad", "rvz", "gcm", "ciso", "gcz", "chd", "pbp", "m3u", "cue", "iso", "bin"]
+    static let n3dsExtensions: Set<String> = ["3ds", "cci"]
+    static let dosExtensions: Set<String> = ["dosz"]
+    static let pceExtensions: Set<String> = ["pce"]
+    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "n64", "z64", "v64", "cso", "cdi", "gdi", "wbfs", "wad", "3ds", "cci", "dosz", "pce", "rvz", "gcm", "ciso", "gcz", "chd", "pbp", "m3u", "cue", "iso", "bin"]
 
     static func detectISOEngine(at url: URL) -> GameEngine {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return .psx }
@@ -246,12 +249,15 @@ struct GameImporter {
         let isN64 = !isGameCube && !isWii && n64Extensions.contains(ext)
         let isPSP = !isGameCube && !isWii && !isN64 && pspExtensions.contains(ext)
         let isDreamcast = !isGameCube && !isWii && !isN64 && !isPSP && dreamcastExtensions.contains(ext)
-        let isPSX = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && psxExtensions.contains(ext)
+        let is3DS = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && n3dsExtensions.contains(ext)
+        let isDOS = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && !is3DS && dosExtensions.contains(ext)
+        let isPCE = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && !is3DS && !isDOS && pceExtensions.contains(ext)
+        let isPSX = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && !is3DS && !isDOS && !isPCE && psxExtensions.contains(ext)
         let engine: GameEngine
         if ext == "iso" {
             engine = detectISOEngine(at: sourceURL)
         } else {
-            engine = isGameCube ? .gamecube : (isWii ? .wii : (isN64 ? .n64 : (isPSP ? .psp : (isDreamcast ? .dreamcast : (isPSX ? .psx : .retro)))))
+            engine = isGameCube ? .gamecube : (isWii ? .wii : (isN64 ? .n64 : (isPSP ? .psp : (isDreamcast ? .dreamcast : (is3DS ? .n3ds : (isDOS ? .dos : (isPCE ? .pce : (isPSX ? .psx : .retro))))))))
         }
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
         let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
@@ -370,6 +376,15 @@ struct GameImporter {
             }
             if files.contains(where: { dreamcastExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .dreamcast
+            }
+            if files.contains(where: { n3dsExtensions.contains($0.pathExtension.lowercased()) }) {
+                return .n3ds
+            }
+            if files.contains(where: { dosExtensions.contains($0.pathExtension.lowercased()) }) {
+                return .dos
+            }
+            if files.contains(where: { pceExtensions.contains($0.pathExtension.lowercased()) }) {
+                return .pce
             }
             if let isoFile = files.first(where: { $0.pathExtension.lowercased() == "iso" }) {
                 return detectISOEngine(at: isoFile)

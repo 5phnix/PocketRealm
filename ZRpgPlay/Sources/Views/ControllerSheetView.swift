@@ -112,6 +112,19 @@ struct ControllerSheetView: View {
                         Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
                         Toggle("Swap Physical A↔B / X↔Y", isOn: $store.controlConfig.swapPhysicalABXY)
                         Toggle("Compact Portrait Grip", isOn: $store.controlConfig.compactPortraitGrip)
+                        Toggle("Macro Combo Buttons (L1+R1 / A+B)", isOn: $store.controlConfig.macroButtonsEnabled)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Stick Deadzone: \(Int(store.controlConfig.stickDeadzone * 100))%")
+                                .font(.caption)
+                            Slider(value: $store.controlConfig.stickDeadzone, in: 0.0...0.40, step: 0.02)
+                        }
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Stick Sensitivity: \(String(format: "%.1fx", store.controlConfig.stickSensitivity))")
+                                .font(.caption)
+                            Slider(value: $store.controlConfig.stickSensitivity, in: 0.5...1.8, step: 0.1)
+                        }
                         Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
                         Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
 

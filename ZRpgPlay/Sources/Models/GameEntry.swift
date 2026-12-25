@@ -14,6 +14,11 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
     case psp = "PSP"
     case ps2 = "PS2"
     case dreamcast = "DC"
+    case n3ds = "3DS"
+    case saturn = "SATURN"
+    case arcade = "ARCADE"
+    case dos = "DOS"
+    case pce = "PCE"
     case retro = "RETRO"
     case html5 = "HTML5"
     case flash = "SWF"
@@ -34,6 +39,11 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         case .psp: return "PlayStation Portable (PSP)"
         case .ps2: return "PlayStation 2 (Play!)"
         case .dreamcast: return "Dreamcast (Flycast)"
+        case .n3ds: return "Nintendo 3DS (Citra)"
+        case .saturn: return "Sega Saturn (Yabause)"
+        case .arcade: return "Arcade (FBNeo)"
+        case .dos: return "MS-DOS (DOSBox Pure)"
+        case .pce: return "PC Engine / TG-16"
         case .retro: return "Retro (libretro)"
         case .html5: return "HTML5 Web"
         case .flash: return "Flash (Ruffle)"
@@ -54,6 +64,11 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         case .psp: return Color(red: 0.20, green: 0.22, blue: 0.28)
         case .ps2: return Color(red: 0.12, green: 0.28, blue: 0.68)
         case .dreamcast: return Color(red: 0.94, green: 0.42, blue: 0.18)
+        case .n3ds: return Color(red: 0.86, green: 0.18, blue: 0.28)
+        case .saturn: return Color(red: 0.24, green: 0.34, blue: 0.66)
+        case .arcade: return Color(red: 0.90, green: 0.56, blue: 0.14)
+        case .dos: return Color(red: 0.32, green: 0.58, blue: 0.44)
+        case .pce: return Color(red: 0.88, green: 0.36, blue: 0.18)
         case .retro: return Color(red: 0.28, green: 0.72, blue: 0.98)
         case .html5: return Color(red: 0.95, green: 0.62, blue: 0.25)
         case .flash: return Color(red: 0.92, green: 0.28, blue: 0.36)
@@ -61,7 +76,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
     }
 
     var isNativeEngine: Bool {
-        self == .rpgMakerXP || self == .rpgMaker2k || self == .renpy || self == .psx || self == .gamecube || self == .wii || self == .n64 || self == .psp || self == .ps2 || self == .dreamcast || self == .retro
+        self == .rpgMakerXP || self == .rpgMaker2k || self == .renpy || self == .psx || self == .gamecube || self == .wii || self == .n64 || self == .psp || self == .ps2 || self == .dreamcast || self == .n3ds || self == .saturn || self == .arcade || self == .dos || self == .pce || self == .retro
     }
 }
 

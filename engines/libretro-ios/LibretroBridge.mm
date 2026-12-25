@@ -294,6 +294,106 @@ extern void play_retro_reset(void);
 extern void play_retro_cheat_reset(void);
 extern void play_retro_cheat_set(unsigned index, bool enabled, const char *code);
 #endif
+#if defined(ZRPG_HAS_CITRA) && ZRPG_HAS_CITRA
+extern void citra_retro_set_environment(retro_environment_t);
+extern void citra_retro_set_video_refresh(retro_video_refresh_t);
+extern void citra_retro_set_audio_sample(retro_audio_sample_t);
+extern void citra_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void citra_retro_set_input_poll(retro_input_poll_t);
+extern void citra_retro_set_input_state(retro_input_state_t);
+extern void citra_retro_init(void);
+extern void citra_retro_deinit(void);
+extern bool citra_retro_load_game(const struct retro_game_info *game);
+extern void citra_retro_unload_game(void);
+extern void citra_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void citra_retro_run(void);
+extern size_t citra_retro_serialize_size(void);
+extern bool citra_retro_serialize(void *data, size_t size);
+extern bool citra_retro_unserialize(const void *data, size_t size);
+extern void citra_retro_reset(void);
+extern void citra_retro_cheat_reset(void);
+extern void citra_retro_cheat_set(unsigned index, bool enabled, const char *code);
+#endif
+#if defined(ZRPG_HAS_YABAUSE) && ZRPG_HAS_YABAUSE
+extern void yabause_retro_set_environment(retro_environment_t);
+extern void yabause_retro_set_video_refresh(retro_video_refresh_t);
+extern void yabause_retro_set_audio_sample(retro_audio_sample_t);
+extern void yabause_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void yabause_retro_set_input_poll(retro_input_poll_t);
+extern void yabause_retro_set_input_state(retro_input_state_t);
+extern void yabause_retro_init(void);
+extern void yabause_retro_deinit(void);
+extern bool yabause_retro_load_game(const struct retro_game_info *game);
+extern void yabause_retro_unload_game(void);
+extern void yabause_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void yabause_retro_run(void);
+extern size_t yabause_retro_serialize_size(void);
+extern bool yabause_retro_serialize(void *data, size_t size);
+extern bool yabause_retro_unserialize(const void *data, size_t size);
+extern void yabause_retro_reset(void);
+extern void yabause_retro_cheat_reset(void);
+extern void yabause_retro_cheat_set(unsigned index, bool enabled, const char *code);
+#endif
+#if defined(ZRPG_HAS_FBNEO) && ZRPG_HAS_FBNEO
+extern void fbneo_retro_set_environment(retro_environment_t);
+extern void fbneo_retro_set_video_refresh(retro_video_refresh_t);
+extern void fbneo_retro_set_audio_sample(retro_audio_sample_t);
+extern void fbneo_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void fbneo_retro_set_input_poll(retro_input_poll_t);
+extern void fbneo_retro_set_input_state(retro_input_state_t);
+extern void fbneo_retro_init(void);
+extern void fbneo_retro_deinit(void);
+extern bool fbneo_retro_load_game(const struct retro_game_info *game);
+extern void fbneo_retro_unload_game(void);
+extern void fbneo_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void fbneo_retro_run(void);
+extern size_t fbneo_retro_serialize_size(void);
+extern bool fbneo_retro_serialize(void *data, size_t size);
+extern bool fbneo_retro_unserialize(const void *data, size_t size);
+extern void fbneo_retro_reset(void);
+extern void fbneo_retro_cheat_reset(void);
+extern void fbneo_retro_cheat_set(unsigned index, bool enabled, const char *code);
+#endif
+#if defined(ZRPG_HAS_DOSBOX) && ZRPG_HAS_DOSBOX
+extern void dosbox_retro_set_environment(retro_environment_t);
+extern void dosbox_retro_set_video_refresh(retro_video_refresh_t);
+extern void dosbox_retro_set_audio_sample(retro_audio_sample_t);
+extern void dosbox_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void dosbox_retro_set_input_poll(retro_input_poll_t);
+extern void dosbox_retro_set_input_state(retro_input_state_t);
+extern void dosbox_retro_init(void);
+extern void dosbox_retro_deinit(void);
+extern bool dosbox_retro_load_game(const struct retro_game_info *game);
+extern void dosbox_retro_unload_game(void);
+extern void dosbox_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void dosbox_retro_run(void);
+extern size_t dosbox_retro_serialize_size(void);
+extern bool dosbox_retro_serialize(void *data, size_t size);
+extern bool dosbox_retro_unserialize(const void *data, size_t size);
+extern void dosbox_retro_reset(void);
+extern void dosbox_retro_cheat_reset(void);
+extern void dosbox_retro_cheat_set(unsigned index, bool enabled, const char *code);
+#endif
+#if defined(ZRPG_HAS_PCE) && ZRPG_HAS_PCE
+extern void pce_retro_set_environment(retro_environment_t);
+extern void pce_retro_set_video_refresh(retro_video_refresh_t);
+extern void pce_retro_set_audio_sample(retro_audio_sample_t);
+extern void pce_retro_set_audio_sample_batch(retro_audio_sample_batch_t);
+extern void pce_retro_set_input_poll(retro_input_poll_t);
+extern void pce_retro_set_input_state(retro_input_state_t);
+extern void pce_retro_init(void);
+extern void pce_retro_deinit(void);
+extern bool pce_retro_load_game(const struct retro_game_info *game);
+extern void pce_retro_unload_game(void);
+extern void pce_retro_get_system_av_info(struct retro_system_av_info *info);
+extern void pce_retro_run(void);
+extern size_t pce_retro_serialize_size(void);
+extern bool pce_retro_serialize(void *data, size_t size);
+extern bool pce_retro_unserialize(const void *data, size_t size);
+extern void pce_retro_reset(void);
+extern void pce_retro_cheat_reset(void);
+extern void pce_retro_cheat_set(unsigned index, bool enabled, const char *code);
+#endif
 #ifdef __cplusplus
 }
 #endif
@@ -373,6 +473,81 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
             (void (*)(void *))play_retro_get_system_av_info, play_retro_run,
             play_retro_serialize_size, play_retro_serialize, play_retro_unserialize, play_retro_reset,
             play_retro_cheat_reset, play_retro_cheat_set
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_CITRA) && ZRPG_HAS_CITRA
+    if ([hint isEqualToString:@"citra"] || [ext isEqualToString:@"3ds"] || [ext isEqualToString:@"cci"]) {
+        return (LibretroCoreAPI){
+            "citra", "Citra (3DS)",
+            citra_retro_set_environment, citra_retro_set_video_refresh,
+            citra_retro_set_audio_sample, citra_retro_set_audio_sample_batch,
+            citra_retro_set_input_poll, citra_retro_set_input_state,
+            citra_retro_init, citra_retro_deinit,
+            (bool (*)(const void *))citra_retro_load_game, citra_retro_unload_game,
+            (void (*)(void *))citra_retro_get_system_av_info, citra_retro_run,
+            citra_retro_serialize_size, citra_retro_serialize, citra_retro_unserialize, citra_retro_reset,
+            citra_retro_cheat_reset, citra_retro_cheat_set
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_YABAUSE) && ZRPG_HAS_YABAUSE
+    if ([hint isEqualToString:@"yabause"]) {
+        return (LibretroCoreAPI){
+            "yabause", "Yabause (Saturn)",
+            yabause_retro_set_environment, yabause_retro_set_video_refresh,
+            yabause_retro_set_audio_sample, yabause_retro_set_audio_sample_batch,
+            yabause_retro_set_input_poll, yabause_retro_set_input_state,
+            yabause_retro_init, yabause_retro_deinit,
+            (bool (*)(const void *))yabause_retro_load_game, yabause_retro_unload_game,
+            (void (*)(void *))yabause_retro_get_system_av_info, yabause_retro_run,
+            yabause_retro_serialize_size, yabause_retro_serialize, yabause_retro_unserialize, yabause_retro_reset,
+            yabause_retro_cheat_reset, yabause_retro_cheat_set
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_FBNEO) && ZRPG_HAS_FBNEO
+    if ([hint isEqualToString:@"fbneo"]) {
+        return (LibretroCoreAPI){
+            "fbneo", "FinalBurn Neo (Arcade)",
+            fbneo_retro_set_environment, fbneo_retro_set_video_refresh,
+            fbneo_retro_set_audio_sample, fbneo_retro_set_audio_sample_batch,
+            fbneo_retro_set_input_poll, fbneo_retro_set_input_state,
+            fbneo_retro_init, fbneo_retro_deinit,
+            (bool (*)(const void *))fbneo_retro_load_game, fbneo_retro_unload_game,
+            (void (*)(void *))fbneo_retro_get_system_av_info, fbneo_retro_run,
+            fbneo_retro_serialize_size, fbneo_retro_serialize, fbneo_retro_unserialize, fbneo_retro_reset,
+            fbneo_retro_cheat_reset, fbneo_retro_cheat_set
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_DOSBOX) && ZRPG_HAS_DOSBOX
+    if ([hint isEqualToString:@"dosbox"] || [ext isEqualToString:@"dosz"]) {
+        return (LibretroCoreAPI){
+            "dosbox", "DOSBox Pure (DOS)",
+            dosbox_retro_set_environment, dosbox_retro_set_video_refresh,
+            dosbox_retro_set_audio_sample, dosbox_retro_set_audio_sample_batch,
+            dosbox_retro_set_input_poll, dosbox_retro_set_input_state,
+            dosbox_retro_init, dosbox_retro_deinit,
+            (bool (*)(const void *))dosbox_retro_load_game, dosbox_retro_unload_game,
+            (void (*)(void *))dosbox_retro_get_system_av_info, dosbox_retro_run,
+            dosbox_retro_serialize_size, dosbox_retro_serialize, dosbox_retro_unserialize, dosbox_retro_reset,
+            dosbox_retro_cheat_reset, dosbox_retro_cheat_set
+        };
+    }
+#endif
+#if defined(ZRPG_HAS_PCE) && ZRPG_HAS_PCE
+    if ([hint isEqualToString:@"pce"] || [ext isEqualToString:@"pce"]) {
+        return (LibretroCoreAPI){
+            "pce", "Beetle PCE Fast",
+            pce_retro_set_environment, pce_retro_set_video_refresh,
+            pce_retro_set_audio_sample, pce_retro_set_audio_sample_batch,
+            pce_retro_set_input_poll, pce_retro_set_input_state,
+            pce_retro_init, pce_retro_deinit,
+            (bool (*)(const void *))pce_retro_load_game, pce_retro_unload_game,
+            (void (*)(void *))pce_retro_get_system_av_info, pce_retro_run,
+            pce_retro_serialize_size, pce_retro_serialize, pce_retro_unserialize, pce_retro_reset,
+            pce_retro_cheat_reset, pce_retro_cheat_set
         };
     }
 #endif
@@ -467,8 +642,11 @@ static LibretroCoreAPI select_core(const char *coreHint, const char *romPath) {
 }
 
 static bool g_libretro_running = false;
-static int16_t g_joypad_state[16] = {0};
-static int16_t g_analog_state[2][2] = {{0, 0}, {0, 0}};
+static int16_t g_joypad_state[2][16] = {{0}, {0}};
+static int16_t g_analog_state[2][2][2] = {{{0, 0}, {0, 0}}, {{0, 0}, {0, 0}}};
+static _Atomic bool g_paused = false;
+static _Atomic bool g_step_once = false;
+static _Atomic float g_audio_gain = 1.0f;
 static _Atomic bool g_pointer_down = false;
 static _Atomic int16_t g_pointer_x = 0;
 static _Atomic int16_t g_pointer_y = 0;
@@ -894,7 +1072,7 @@ static void lr_audio_sample(int16_t left, int16_t right) {
     uint32_t r = g_ring_read;
     if ((w - r) < LR_RING_FRAMES) {
         uint32_t idx = w & (LR_RING_FRAMES - 1);
-        const float inv = 1.0f / 32768.0f;
+        const float inv = (1.0f / 32768.0f) * g_audio_gain;
         g_ring_left[idx] = left * inv;
         g_ring_right[idx] = right * inv;
         g_ring_write = w + 1;
@@ -905,7 +1083,7 @@ static size_t lr_audio_batch(const int16_t *data, size_t frames) {
     if (!data || frames == 0) return frames;
     uint32_t w = g_ring_write;
     uint32_t r = g_ring_read;
-    const float inv = 1.0f / 32768.0f;
+    const float inv = (1.0f / 32768.0f) * g_audio_gain;
     for (size_t i = 0; i < frames; i++) {
         if ((w - r) >= LR_RING_FRAMES) break;
         uint32_t idx = w & (LR_RING_FRAMES - 1);
@@ -920,11 +1098,11 @@ static size_t lr_audio_batch(const int16_t *data, size_t frames) {
 static void lr_input_poll(void) {}
 
 static int16_t lr_input_state(unsigned port, unsigned device, unsigned index, unsigned id) {
-    if (port == 0 && device == 1 && id < 16) {
-        return g_joypad_state[id];
+    if (port < 2 && device == 1 && id < 16) {
+        return g_joypad_state[port][id];
     }
-    if (port == 0 && device == 2 && index < 2 && id < 2) {
-        return g_analog_state[index][id];
+    if (port < 2 && device == 2 && index < 2 && id < 2) {
+        return g_analog_state[port][index][id];
     }
     if (port == 0 && device == 6 && index == 0) { // RETRO_DEVICE_POINTER
         if (id == 0) return g_pointer_x;
@@ -1045,6 +1223,11 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
                 core.unserialize(stateData.bytes, (size_t)stateData.length);
             }
         }
+        if (g_paused && !atomic_exchange(&g_step_once, false)) {
+            usleep(16000);
+            nextFrameTime = CACurrentMediaTime();
+            continue;
+        }
         if (g_rewinding && rewindRing.count > 0 && core.unserialize) {
             NSData *snap = rewindRing.lastObject;
             [rewindRing removeLastObject];
@@ -1143,39 +1326,67 @@ void zrpg_libretro_stop(void) {
     NSLog(@"[PocketRealm / libretro] Stop requested");
 }
 
-void zrpg_libretro_send_button(int down, const char *code) {
+void zrpg_libretro_send_button_port(int port, int down, const char *code) {
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
-    if (!code) return;
+    if (!code || port < 0 || port > 1) return;
     int16_t val = down ? 1 : 0;
-    if (strcmp(code, "KeyZ") == 0)            g_joypad_state[8] = val;  // A / Circle
-    else if (strcmp(code, "KeyX") == 0)       g_joypad_state[0] = val;  // B / Cross
-    else if (strcmp(code, "KeyA") == 0)       g_joypad_state[9] = val;  // X / Triangle
-    else if (strcmp(code, "KeyS") == 0)       g_joypad_state[1] = val;  // Y / Square
-    else if (strcmp(code, "ShiftLeft") == 0)  g_joypad_state[2] = val;  // SELECT
-    else if (strcmp(code, "Enter") == 0)      g_joypad_state[3] = val;  // START
-    else if (strcmp(code, "ArrowUp") == 0)    g_joypad_state[4] = val;  // UP
-    else if (strcmp(code, "ArrowDown") == 0)  g_joypad_state[5] = val;  // DOWN
-    else if (strcmp(code, "ArrowLeft") == 0)  g_joypad_state[6] = val;  // LEFT
-    else if (strcmp(code, "ArrowRight") == 0) g_joypad_state[7] = val;  // RIGHT
-    else if (strcmp(code, "KeyQ") == 0)       g_joypad_state[10] = val; // L1
-    else if (strcmp(code, "KeyW") == 0)       g_joypad_state[11] = val; // R1
-    else if (strcmp(code, "KeyE") == 0)       g_joypad_state[12] = val; // L2
-    else if (strcmp(code, "KeyR") == 0)       g_joypad_state[13] = val; // R2
+    if (strcmp(code, "KeyZ") == 0)            g_joypad_state[port][8] = val;  // A / Circle
+    else if (strcmp(code, "KeyX") == 0)       g_joypad_state[port][0] = val;  // B / Cross
+    else if (strcmp(code, "KeyA") == 0)       g_joypad_state[port][9] = val;  // X / Triangle
+    else if (strcmp(code, "KeyS") == 0)       g_joypad_state[port][1] = val;  // Y / Square
+    else if (strcmp(code, "ShiftLeft") == 0)  g_joypad_state[port][2] = val;  // SELECT
+    else if (strcmp(code, "Enter") == 0)      g_joypad_state[port][3] = val;  // START
+    else if (strcmp(code, "ArrowUp") == 0)    g_joypad_state[port][4] = val;  // UP
+    else if (strcmp(code, "ArrowDown") == 0)  g_joypad_state[port][5] = val;  // DOWN
+    else if (strcmp(code, "ArrowLeft") == 0)  g_joypad_state[port][6] = val;  // LEFT
+    else if (strcmp(code, "ArrowRight") == 0) g_joypad_state[port][7] = val;  // RIGHT
+    else if (strcmp(code, "KeyQ") == 0)       g_joypad_state[port][10] = val; // L1
+    else if (strcmp(code, "KeyW") == 0)       g_joypad_state[port][11] = val; // R1
+    else if (strcmp(code, "KeyE") == 0)       g_joypad_state[port][12] = val; // L2
+    else if (strcmp(code, "KeyR") == 0)       g_joypad_state[port][13] = val; // R2
 #else
-    (void)down;
-    (void)code;
+    (void)port; (void)down; (void)code;
+#endif
+}
+
+void zrpg_libretro_send_button(int down, const char *code) {
+    zrpg_libretro_send_button_port(0, down, code);
+}
+
+void zrpg_libretro_set_analog_port(int port, int index, int x, int y) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    if (port < 0 || port > 1 || index < 0 || index > 1) return;
+    g_analog_state[port][index][0] = (int16_t)(x < -32767 ? -32767 : (x > 32767 ? 32767 : x));
+    g_analog_state[port][index][1] = (int16_t)(y < -32767 ? -32767 : (y > 32767 ? 32767 : y));
+#else
+    (void)port; (void)index; (void)x; (void)y;
 #endif
 }
 
 void zrpg_libretro_set_analog(int index, int x, int y) {
+    zrpg_libretro_set_analog_port(0, index, x, y);
+}
+
+void zrpg_libretro_set_paused(int paused) {
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
-    if (index < 0 || index > 1) return;
-    g_analog_state[index][0] = (int16_t)(x < -32767 ? -32767 : (x > 32767 ? 32767 : x));
-    g_analog_state[index][1] = (int16_t)(y < -32767 ? -32767 : (y > 32767 ? 32767 : y));
+    g_paused = (paused != 0);
 #else
-    (void)index;
-    (void)x;
-    (void)y;
+    (void)paused;
+#endif
+}
+
+void zrpg_libretro_step_frame(void) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    g_paused = true;
+    g_step_once = true;
+#endif
+}
+
+void zrpg_libretro_set_volume(float gain) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    g_audio_gain = gain < 0.0f ? 0.0f : (gain > 2.0f ? 2.0f : gain);
+#else
+    (void)gain;
 #endif
 }
 

@@ -14,11 +14,20 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
 /// Stops the running libretro emulation loop and releases AVAudioEngine.
 void zrpg_libretro_stop(void);
 
-/// Forwards a virtual gamepad or GCController button event to the active libretro core.
+/// Forwards a virtual gamepad or GCController button event to the active libretro core (port 0 = P1).
 void zrpg_libretro_send_button(int down, const char *code);
+void zrpg_libretro_send_button_port(int port, int down, const char *code);
 
 /// Updates a libretro analog stick axis pair (index 0 = left, 1 = right/C-stick, x/y in -32767..32767).
 void zrpg_libretro_set_analog(int index, int x, int y);
+void zrpg_libretro_set_analog_port(int port, int index, int x, int y);
+
+/// Pauses/resumes or steps one single frame on the active libretro core.
+void zrpg_libretro_set_paused(int paused);
+void zrpg_libretro_step_frame(void);
+
+/// Sets audio output gain (0.0..2.0, default 1.0).
+void zrpg_libretro_set_volume(float gain);
 
 /// Updates normalized pointer/touch coordinates (x/y in -32767..32767) for NDS bottom screen / lightgun.
 void zrpg_libretro_set_pointer(int down, int x, int y);

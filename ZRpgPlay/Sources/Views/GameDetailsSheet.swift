@@ -10,6 +10,8 @@ struct GameDetailsSheet: View {
 
     @State private var showGallery = false
     @State private var showRenameAlert = false
+    @State private var showBoxartSearchAlert = false
+    @State private var draftBoxartQuery = ""
     @State private var showSaveImporter = false
     @State private var saveActionMessage: String?
     @State private var draftTitle = ""
@@ -137,15 +139,10 @@ struct GameDetailsSheet: View {
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
 
-                        if liveGame.engine == .psx || liveGame.engine == .gamecube || liveGame.engine == .wii || liveGame.engine == .n64 || liveGame.engine == .psp || liveGame.engine == .ps2 || liveGame.engine == .dreamcast || liveGame.engine == .retro {
+                        if liveGame.engine == .psx || liveGame.engine == .gamecube || liveGame.engine == .wii || liveGame.engine == .n64 || liveGame.engine == .psp || liveGame.engine == .ps2 || liveGame.engine == .dreamcast || liveGame.engine == .n3ds || liveGame.engine == .saturn || liveGame.engine == .arcade || liveGame.engine == .dos || liveGame.engine == .pce || liveGame.engine == .retro {
                             Button {
-                                Task {
-                                    if let art = await CoverScraper.fetchBoxart(title: liveGame.title, engine: liveGame.engine) {
-                                        await MainActor.run {
-                                            store.setCustomCover(art, for: liveGame)
-                                        }
-                                    }
-                                }
+                                draftBoxartQuery = liveGame.title
+                                showBoxartSearchAlert = true
                             } label: {
                                 Label("Boxart", systemImage: "sparkles")
                                     .font(.caption.weight(.semibold))
@@ -340,6 +337,20 @@ struct GameDetailsSheet: View {
                 TextField("Game Title", text: $draftTitle)
                 Button("Save") {
                     store.renameGame(liveGame, to: draftTitle)
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .alert("Search Boxart", isPresented: $showBoxartSearchAlert) {
+                TextField("Game Title", text: $draftBoxartQuery)
+                Button("Fetch") {
+                    let q = draftBoxartQuery
+                    Task {
+                        if let art = await CoverScraper.fetchBoxart(title: q, engine: liveGame.engine) {
+                            await MainActor.run {
+                                store.setCustomCover(art, for: liveGame)
+                            }
+                        }
+                    }
                 }
                 Button("Cancel", role: .cancel) {}
             }

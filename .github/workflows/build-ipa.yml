@@ -122,6 +122,17 @@ jobs:
             mkdir -p "$RUNNER_TEMP/ps2-ios-deps"
             gh run download "$PS2_RUN_ID" -n ps2-ios-deps-arm64 -D "$RUNNER_TEMP/ps2-ios-deps" || true
           fi
+          for wf_art in "build-3ds-ios.yml:citra-ios-deps-arm64:citra-ios-deps" "build-saturn-ios.yml:saturn-ios-deps-arm64:saturn-ios-deps" "build-fbneo-ios.yml:fbneo-ios-deps-arm64:fbneo-ios-deps" "build-dos-ios.yml:dos-ios-deps-arm64:dos-ios-deps" "build-pce-ios.yml:pce-ios-deps-arm64:pce-ios-deps"; do
+            WF="${wf_art%%:*}"
+            REST="${wf_art#*:}"
+            ART="${REST%%:*}"
+            DIR="${REST#*:}"
+            RID="$(gh run list --workflow="$WF" --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+            if [ -n "$RID" ]; then
+              mkdir -p "$RUNNER_TEMP/$DIR"
+              gh run download "$RID" -n "$ART" -D "$RUNNER_TEMP/$DIR" || true
+            fi
+          done
           ls -lh "$RUNNER_TEMP/libretro-ios-deps/"*.a || true
           ls -lh "$RUNNER_TEMP/easyrpg-ios-deps/lib/"*.a || true
 
@@ -213,6 +224,18 @@ jobs:
             EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_PLAY"
             EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_PLAY=1"
           fi
+          for spec in "citra-ios-deps:libcitra_ios.a:_citra_retro_init:ZRPG_HAS_CITRA" "saturn-ios-deps:libyabause_ios.a:_yabause_retro_init:ZRPG_HAS_YABAUSE" "fbneo-ios-deps:libfbneo_ios.a:_fbneo_retro_init:ZRPG_HAS_FBNEO" "dos-ios-deps:libdosbox_ios.a:_dosbox_retro_init:ZRPG_HAS_DOSBOX" "pce-ios-deps:libpce_ios.a:_pce_retro_init:ZRPG_HAS_PCE"; do
+            DIR="${spec%%:*}"; REST="${spec#*:}"
+            LIBNAME="${REST%%:*}"; REST2="${REST#*:}"
+            SYM="${REST2%%:*}"; DEF="${REST2#*:}"
+            LIBPATH="$(find "$RUNNER_TEMP/$DIR" -maxdepth 2 -name "$LIBNAME" | head -n 1 || true)"
+            if [ -n "$LIBPATH" ] && nm -gU "$LIBPATH" 2>/dev/null | grep -q "$SYM"; then
+              echo "Linking $DEF static core: $LIBPATH"
+              EXTRA_FLAGS="${EXTRA_FLAGS} -Wl,-u,${SYM} ${LIBPATH}"
+              EXTRA_SWIFT="${EXTRA_SWIFT} ${DEF}"
+              EXTRA_GCC="${EXTRA_GCC} ${DEF}=1"
+            fi
+          done
           if [ -f "$EASYRPG_LIB/libeasyrpg_player.a" ] && nm -gU "$EASYRPG_LIB/libeasyrpg_player.a" 2>/dev/null | grep -q '_easyrpg_main'; then
             echo "Linking EasyRPG Player (RM2k/2k3): $EASYRPG_LIB"
             EXTRA_FLAGS="${EXTRA_FLAGS} -L${EASYRPG_LIB} -leasyrpg_player -llcf -linih -lfmt -lpng16"

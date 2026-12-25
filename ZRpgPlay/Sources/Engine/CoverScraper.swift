@@ -85,6 +85,21 @@ enum CoverScraper {
         if engine == .dreamcast {
             return ["Sega - Dreamcast"]
         }
+        if engine == .n3ds {
+            return ["Nintendo - Nintendo 3DS"]
+        }
+        if engine == .saturn {
+            return ["Sega - Saturn"]
+        }
+        if engine == .arcade {
+            return ["FBNeo - Arcade Games"]
+        }
+        if engine == .dos {
+            return ["DOS"]
+        }
+        if engine == .pce {
+            return ["NEC - PC Engine - TurboGrafx 16"]
+        }
         let ext = (romFilename as NSString?)?.pathExtension.lowercased() ?? ""
         switch ext {
         case "gba": return ["Nintendo - Game Boy Advance"]

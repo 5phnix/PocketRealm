@@ -8,6 +8,8 @@ final class GameControllerBridge: ObservableObject {
 
     var onKey: ((_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void)?
     var onAnalog: ((_ index: Int32, _ x: Int32, _ y: Int32) -> Void)?
+    var onPlayer2Button: ((_ down: Bool, _ code: String) -> Void)?
+    var onPlayer2Analog: ((_ index: Int32, _ x: Int32, _ y: Int32) -> Void)?
     var mappingsProvider: (() -> [GamepadMapping])?
     var swapABXYProvider: (() -> Bool)?
 
@@ -45,15 +47,39 @@ final class GameControllerBridge: ObservableObject {
     }
 
     private func updateConnectedState() {
-        guard let controller = GCController.controllers().first else {
+        let controllers = GCController.controllers()
+        guard let controller = controllers.first else {
             isControllerConnected = false
             controllerName = ""
             return
         }
 
         isControllerConnected = true
-        controllerName = controller.vendorName ?? "Controller"
+        controllerName = controllers.count > 1
+            ? "\(controller.vendorName ?? "Controller") + P2"
+            : (controller.vendorName ?? "Controller")
         bindHandlers(to: controller)
+        if controllers.count > 1 {
+            bindPlayer2Handlers(to: controllers[1])
+        }
+    }
+
+    private func bindPlayer2Handlers(to controller: GCController) {
+        guard let pad = controller.extendedGamepad else { return }
+        pad.buttonA.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyZ") }
+        pad.buttonB.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyX") }
+        pad.buttonX.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyA") }
+        pad.buttonY.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyS") }
+        pad.buttonMenu.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "Enter") }
+        pad.buttonOptions?.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ShiftLeft") }
+        pad.leftShoulder.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyQ") }
+        pad.rightShoulder.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyW") }
+        pad.leftThumbstick.valueChangedHandler = { [weak self] _, x, y in
+            self?.onPlayer2Analog?(0, Int32(x * 32767.0), Int32(-y * 32767.0))
+        }
+        pad.rightThumbstick.valueChangedHandler = { [weak self] _, x, y in
+            self?.onPlayer2Analog?(1, Int32(x * 32767.0), Int32(-y * 32767.0))
+        }
     }
 
     private func fire(slot: GamepadSlot, pressed: Bool, fallback: KeyBinding) {

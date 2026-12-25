@@ -300,14 +300,26 @@ enum NativeEngineBridge {
         zrpg_libretro_stop()
     }
 
-    static func sendLibretroButton(down: Bool, code: String) {
+    static func sendLibretroButton(down: Bool, code: String, port: Int32 = 0) {
         code.withCString { ptr in
-            zrpg_libretro_send_button(down ? 1 : 0, ptr)
+            zrpg_libretro_send_button_port(port, down ? 1 : 0, ptr)
         }
     }
 
-    static func setLibretroAnalog(index: Int32, x: Int32, y: Int32) {
-        zrpg_libretro_set_analog(index, x, y)
+    static func setLibretroAnalog(index: Int32, x: Int32, y: Int32, port: Int32 = 0) {
+        zrpg_libretro_set_analog_port(port, index, x, y)
+    }
+
+    static func setLibretroPaused(_ paused: Bool) {
+        zrpg_libretro_set_paused(paused ? 1 : 0)
+    }
+
+    static func stepLibretroFrame() {
+        zrpg_libretro_step_frame()
+    }
+
+    static func setLibretroVolume(_ gain: Double) {
+        zrpg_libretro_set_volume(Float(gain))
     }
 
     static func setLibretroVideoLayer(_ layer: CALayer?) {

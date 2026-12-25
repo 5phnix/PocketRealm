@@ -53,7 +53,7 @@ struct VirtualGamepadView: View {
         case .ps1Matte, .gbaIndigo, .snesClassic, .titaniumPro,
              .gamecubeIndigo, .gbcAtomic, .ndsOnyx, .pspBlack,
              .dmgClassic, .nesClassic, .genesisArcade, .n64Charcoal, .dreamcastPearl,
-             .wiiClassic, .ps2DualShock2:
+             .wiiClassic, .ps2DualShock2, .n3dsPearl, .saturnBlack, .arcadeStick:
             hardwareConsoleOverlay(for: config.style)
         }
     }
@@ -1534,6 +1534,36 @@ private struct HardwareSkinSpec {
                 triggerColor: Color(red: 0.18, green: 0.19, blue: 0.23),
                 labelColor: Color.white,
                 ledColor: Color(red: 0.24, green: 0.46, blue: 0.98)
+            )
+        case .n3dsPearl:
+            return HardwareSkinSpec(
+                badgeTitle: "NINTENDO 3DS",
+                shellColors: [Color(red: 0.90, green: 0.92, blue: 0.95), Color(red: 0.72, green: 0.75, blue: 0.80)],
+                dpadColors: [Color(red: 0.62, green: 0.64, blue: 0.68), Color(red: 0.42, green: 0.44, blue: 0.48)],
+                wellColor: Color.black.opacity(0.14),
+                triggerColor: Color(red: 0.74, green: 0.76, blue: 0.80),
+                labelColor: Color(red: 0.14, green: 0.16, blue: 0.22),
+                ledColor: Color(red: 0.14, green: 0.76, blue: 0.96)
+            )
+        case .saturnBlack:
+            return HardwareSkinSpec(
+                badgeTitle: "SEGA SATURN",
+                shellColors: [Color(red: 0.14, green: 0.15, blue: 0.19), Color(red: 0.07, green: 0.07, blue: 0.09)],
+                dpadColors: [Color(red: 0.24, green: 0.26, blue: 0.30), Color(red: 0.12, green: 0.13, blue: 0.16)],
+                wellColor: Color.black.opacity(0.36),
+                triggerColor: Color(red: 0.20, green: 0.22, blue: 0.26),
+                labelColor: Color.white,
+                ledColor: Color(red: 0.22, green: 0.62, blue: 0.98)
+            )
+        case .arcadeStick:
+            return HardwareSkinSpec(
+                badgeTitle: "ARCADE PRO",
+                shellColors: [Color(red: 0.18, green: 0.15, blue: 0.14), Color(red: 0.08, green: 0.07, blue: 0.07)],
+                dpadColors: [Color(red: 0.88, green: 0.22, blue: 0.22), Color(red: 0.62, green: 0.12, blue: 0.12)],
+                wellColor: Color.black.opacity(0.40),
+                triggerColor: Color(red: 0.28, green: 0.24, blue: 0.22),
+                labelColor: Color.white,
+                ledColor: Color(red: 0.98, green: 0.64, blue: 0.12)
             )
         default: // .titaniumPro
             return HardwareSkinSpec(

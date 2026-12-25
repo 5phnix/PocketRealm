@@ -1,0 +1,59 @@
+name: Build Citra/Azahar (3DS) Core iOS ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-3ds-ios.yml"
+
+jobs:
+  build-3ds-arm64:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          if ! command -v cmake >/dev/null 2>&1; then
+            curl -sSL https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-macos-universal.tar.gz -o "$RUNNER_TEMP/cmake.tar.gz"
+            tar -xzf "$RUNNER_TEMP/cmake.tar.gz" -C "$RUNNER_TEMP"
+            sudo ln -sf "$RUNNER_TEMP/cmake-3.31.6-macos-universal/CMake.app/Contents/bin/cmake" /usr/local/bin/cmake
+          fi
+          if ! command -v ninja >/dev/null 2>&1; then
+            curl -sSL https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-mac.zip -o "$RUNNER_TEMP/ninja.zip"
+            unzip -q "$RUNNER_TEMP/ninja.zip" -d "$RUNNER_TEMP/ninja"
+            sudo cp -f "$RUNNER_TEMP/ninja/ninja" /usr/local/bin/ninja
+            sudo chmod +x /usr/local/bin/ninja
+          fi
+      - name: Cross-compile Citra libretro static core (arm64-apple-ios)
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          OUT="$RUNNER_TEMP/citra-ios-arm64"
+          mkdir -p "$OUT"
+          PREFIX_HDR="$RUNNER_TEMP/prefix_citra.h"
+          : > "$PREFIX_HDR"
+          for sym in retro_set_environment retro_set_video_refresh retro_set_audio_sample \
+                     retro_set_audio_sample_batch retro_set_input_poll retro_set_input_state \
+                     retro_init retro_deinit retro_api_version retro_get_system_info \
+                     retro_get_system_av_info retro_set_controller_port_device retro_reset \
+                     retro_run retro_serialize_size retro_serialize retro_unserialize \
+                     retro_cheat_reset retro_cheat_set retro_load_game retro_load_game_special \
+                     retro_unload_game retro_get_region retro_get_memory_data retro_get_memory_size; do
+            echo "#define ${sym} citra_${sym}" >> "$PREFIX_HDR"
+          done
+          git clone --depth 1 --recursive https://github.com/libretro/citra.git "$RUNNER_TEMP/citra"
+          cd "$RUNNER_TEMP/citra"
+          sed -i '' 's/SHARED/STATIC/g' src/citra_libretro/CMakeLists.txt || true
+          mkdir -p build && cd build
+          cmake .. -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDK_PATH" -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_LIBRETRO=ON -DENABLE_SDL2=OFF -DENABLE_QT=OFF -DENABLE_WEB_SERVICE=OFF \
+            -DCMAKE_C_FLAGS="-include ${PREFIX_HDR}" -DCMAKE_CXX_FLAGS="-include ${PREFIX_HDR}"
+          ninja -j$(sysctl -n hw.ncpu) citra_libretro
+          find . -name "*.a" -print0 | xargs -0 libtool -static -o "$OUT/libcitra_ios.a"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: citra-ios-deps-arm64
+          path: ${{ runner.temp }}/citra-ios-arm64
+          retention-days: 30

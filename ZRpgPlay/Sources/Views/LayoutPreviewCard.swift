@@ -255,6 +255,22 @@ struct LayoutPreviewCard: View {
                     Circle().fill(Color(red: 0.49, green: 0.66, blue: 1.00)).frame(width: 12, height: 12).offset(y: 13)
                 }
                 .frame(width: 46, height: 46)
+            case .n3dsPearl:
+                HStack(spacing: 6) {
+                    Circle().fill(Color(red: 0.14, green: 0.76, blue: 0.96)).frame(width: 14, height: 14)
+                    RoundedRectangle(cornerRadius: 4).fill(Color.white.opacity(0.85)).frame(width: 18, height: 18)
+                }
+            case .saturnBlack:
+                HStack(spacing: 4) {
+                    Circle().fill(Color(red: 0.22, green: 0.62, blue: 0.98)).frame(width: 13, height: 13)
+                    Circle().fill(Color(red: 0.22, green: 0.62, blue: 0.98)).frame(width: 13, height: 13)
+                    Circle().fill(Color(red: 0.22, green: 0.62, blue: 0.98)).frame(width: 13, height: 13)
+                }
+            case .arcadeStick:
+                HStack(spacing: 8) {
+                    Circle().fill(Color(red: 0.90, green: 0.24, blue: 0.22)).frame(width: 18, height: 18)
+                    Circle().fill(Color(red: 0.98, green: 0.64, blue: 0.12)).frame(width: 14, height: 14)
+                }
             default:
                 ZStack {
                     Circle().fill(Color.white.opacity(0.24)).frame(width: 16, height: 16).offset(x: -12, y: -8)
