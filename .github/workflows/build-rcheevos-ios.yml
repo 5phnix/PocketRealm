@@ -1,0 +1,34 @@
+name: Build rcheevos (RetroAchievements) iOS ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-rcheevos-ios.yml"
+
+jobs:
+  build-rcheevos-arm64:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cross-compile rcheevos static library (arm64-apple-ios)
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          OUT="$RUNNER_TEMP/rcheevos-ios-arm64"
+          mkdir -p "$OUT/lib" "$OUT/include"
+          git clone --depth 1 https://github.com/RetroAchievements/rcheevos.git "$RUNNER_TEMP/rcheevos"
+          cd "$RUNNER_TEMP/rcheevos"
+          mkdir -p obj
+          for f in src/rcheevos/*.c src/rapi/*.c src/rhash/*.c; do
+            clang -c "$f" -o "obj/$(basename "$f" .c).o" -O2 -Iinclude -Isrc \
+              -arch arm64 -isysroot "$SDK_PATH" -miphoneos-version-min=16.0 -DRC_CLIENT_SUPPORTS_HASH
+          done
+          ar rcs "$OUT/lib/librcheevos_ios.a" obj/*.o
+          cp -R include/* "$OUT/include/"
+          ls -lh "$OUT/lib/librcheevos_ios.a"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rcheevos-ios-deps-arm64
+          path: ${{ runner.temp }}/rcheevos-ios-arm64
+          retention-days: 30

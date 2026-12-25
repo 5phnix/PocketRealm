@@ -17,6 +17,9 @@
 #import <unistd.h>
 #import <pthread.h>
 #include <stdatomic.h>
+#if defined(ZRPG_HAS_RCHEEVOS) && ZRPG_HAS_RCHEEVOS
+#include <rc_client.h>
+#endif
 
 static __weak CALayer *g_video_layer = nil;
 static bool g_use_metal = false;
@@ -691,6 +694,9 @@ struct lr_rumble_interface {
     bool (*set_rumble_state)(unsigned port, unsigned effect, uint16_t strength);
 };
 static zrpg_rumble_callback_t g_rumble_cb = NULL;
+static zrpg_ra_unlock_callback_t g_ra_cb = NULL;
+static NSString *g_ra_user = nil;
+static NSString *g_ra_token = nil;
 static bool lr_set_rumble_state(unsigned port, unsigned effect, uint16_t strength) {
     if (g_rumble_cb) {
         g_rumble_cb((int)port, (int)effect, strength);
@@ -1513,4 +1519,13 @@ void zrpg_libretro_set_rumble_callback(zrpg_rumble_callback_t cb) {
 #else
     (void)cb;
 #endif
+}
+
+void zrpg_libretro_set_ra_credentials(const char *username, const char *apiToken) {
+    g_ra_user = username ? [NSString stringWithUTF8String:username] : nil;
+    g_ra_token = apiToken ? [NSString stringWithUTF8String:apiToken] : nil;
+}
+
+void zrpg_libretro_set_ra_callback(zrpg_ra_unlock_callback_t cb) {
+    g_ra_cb = cb;
 }

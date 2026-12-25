@@ -133,6 +133,11 @@ jobs:
               gh run download "$RID" -n "$ART" -D "$RUNNER_TEMP/$DIR" || true
             fi
           done
+          RA_RUN_ID="$(gh run list --workflow=build-rcheevos-ios.yml --status=success --limit 1 --json databaseId -q '.[0].databaseId')"
+          if [ -n "$RA_RUN_ID" ]; then
+            mkdir -p "$RUNNER_TEMP/rcheevos-ios-deps"
+            gh run download "$RA_RUN_ID" -n rcheevos-ios-deps-arm64 -D "$RUNNER_TEMP/rcheevos-ios-deps" || true
+          fi
           ls -lh "$RUNNER_TEMP/libretro-ios-deps/"*.a || true
           ls -lh "$RUNNER_TEMP/easyrpg-ios-deps/lib/"*.a || true
 
@@ -236,6 +241,12 @@ jobs:
               EXTRA_GCC="${EXTRA_GCC} ${DEF}=1"
             fi
           done
+          if [ -f "$RUNNER_TEMP/rcheevos-ios-deps/lib/librcheevos_ios.a" ]; then
+            echo "Linking rcheevos (RetroAchievements) static lib"
+            EXTRA_FLAGS="${EXTRA_FLAGS} -L$RUNNER_TEMP/rcheevos-ios-deps/lib -lrcheevos_ios"
+            EXTRA_SWIFT="${EXTRA_SWIFT} ZRPG_HAS_RCHEEVOS"
+            EXTRA_GCC="${EXTRA_GCC} ZRPG_HAS_RCHEEVOS=1"
+          fi
           if [ -f "$EASYRPG_LIB/libeasyrpg_player.a" ] && nm -gU "$EASYRPG_LIB/libeasyrpg_player.a" 2>/dev/null | grep -q '_easyrpg_main'; then
             echo "Linking EasyRPG Player (RM2k/2k3): $EASYRPG_LIB"
             EXTRA_FLAGS="${EXTRA_FLAGS} -L${EASYRPG_LIB} -leasyrpg_player -llcf -linih -lfmt -lpng16"
@@ -252,7 +263,7 @@ jobs:
             -derivedDataPath build \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS="\$(inherited) ZRPG_HAS_MKXPZ ZRPG_HAS_RENPY ${EXTRA_SWIFT}" \
             GCC_PREPROCESSOR_DEFINITIONS="\$(inherited) ZRPG_HAS_MKXPZ=1 ZRPG_HAS_RENPY=1 ${EXTRA_GCC}" \
-            HEADER_SEARCH_PATHS="\$(inherited) ${MKXPZ_INC} ${MKXPZ_INC}/SDL2 ${PY_INC}" \
+            HEADER_SEARCH_PATHS="\$(inherited) ${MKXPZ_INC} ${MKXPZ_INC}/SDL2 ${PY_INC} $RUNNER_TEMP/rcheevos-ios-deps/include" \
             FRAMEWORK_SEARCH_PATHS="\$(inherited) ${RENPY_FW}" \
             LD_RUNPATH_SEARCH_PATHS='$(inherited) @executable_path/Frameworks' \
             OTHER_LDFLAGS="\$(inherited) ${MKXPZ_LDFLAGS} ${RENPY_LDFLAGS} ${EXTRA_FLAGS}" \

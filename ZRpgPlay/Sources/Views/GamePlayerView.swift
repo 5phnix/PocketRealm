@@ -880,6 +880,8 @@ struct GamePlayerView: View {
             }
             hardwareController.mappingsProvider = { activeConfig.buttonMappings }
             hardwareController.swapABXYProvider = { activeConfig.swapPhysicalABXY }
+            hardwareController.physicalRemapProvider = { activeConfig.physicalRemap }
+            NativeEngineBridge.syncRetroAchievementsSession()
             hardwareController.start()
             if !game.engine.isNativeEngine {
                 startServer()

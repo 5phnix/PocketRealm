@@ -407,6 +407,19 @@ enum NativeEngineBridge {
         }
     }
 
+    static func syncRetroAchievementsSession() {
+        let ra = RetroAchievementsManager.shared
+        if ra.isConfigured {
+            ra.username.withCString { uPtr in
+                ra.apiKey.withCString { kPtr in
+                    zrpg_libretro_set_ra_credentials(uPtr, kPtr)
+                }
+            }
+        } else {
+            zrpg_libretro_set_ra_credentials(nil, nil)
+        }
+    }
+
     /// Reads an existing `mkxp.json` config (or defaults) for quick in-app editing.
     static func readMKXPSettings(in gameURL: URL) -> (smoothScaling: Bool, frameSkip: Bool, fixedFramerate: Int) {
         let configURL = gameURL.appendingPathComponent("mkxp.json")

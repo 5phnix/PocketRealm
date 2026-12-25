@@ -63,16 +63,16 @@ struct VirtualGamepadView: View {
     @ViewBuilder
     private func hardwareConsoleOverlay(for style: ControlStyle) -> some View {
         let spec = HardwareSkinSpec.spec(for: style)
-        let l1 = config.binding(for: .l1)
-        let l2 = config.binding(for: .l2)
-        let r1 = config.binding(for: .r1)
-        let r2 = config.binding(for: .r2)
+        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
+        let l2 = config.hiddenSlots.contains(GamepadSlot.l2.rawValue) ? nil : config.binding(for: .l2)
+        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
+        let r2 = config.hiddenSlots.contains(GamepadSlot.r2.rawValue) ? nil : config.binding(for: .r2)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
         let bb = config.binding(for: .b)
-        let bSelect = config.binding(for: .select)
-        let bStart = config.binding(for: .start)
+        let bSelect = config.hiddenSlots.contains(GamepadSlot.select.rawValue) ? nil : config.binding(for: .select)
+        let bStart = config.hiddenSlots.contains(GamepadSlot.start.rawValue) ? nil : config.binding(for: .start)
 
         VStack(spacing: 0) {
             Spacer()

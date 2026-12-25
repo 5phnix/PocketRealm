@@ -62,6 +62,12 @@ typedef void (*zrpg_rumble_callback_t)(int port, int effect, uint16_t strength);
 /// Registers a callback invoked when the active core triggers controller/device rumble.
 void zrpg_libretro_set_rumble_callback(zrpg_rumble_callback_t cb);
 
+typedef void (*zrpg_ra_unlock_callback_t)(const char *title, const char *desc, unsigned points);
+
+/// Configures RetroAchievements runtime credentials & unlock banner callback.
+void zrpg_libretro_set_ra_credentials(const char *username, const char *apiToken);
+void zrpg_libretro_set_ra_callback(zrpg_ra_unlock_callback_t cb);
+
 /// Queues a Quick Save state into `slot` (1..4) on the emulation thread.
 int zrpg_libretro_save_state(int slot);
 

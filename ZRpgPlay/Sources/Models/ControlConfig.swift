@@ -198,6 +198,8 @@ struct ControlConfig: Codable, Equatable {
     var screenFilter: ScreenFilter = .none
     var hapticStrength: HapticStrength = .medium
     var engineSkins: [String: ControlStyle] = [:]
+    var physicalRemap: [String: GamepadSlot] = [:]
+    var hiddenSlots: [String] = []
     var buttonMappings: [GamepadMapping] = GamepadMapping.defaultMappings
 
     // Saved independently so rotating keeps each layout clean
@@ -234,6 +236,8 @@ struct ControlConfig: Codable, Equatable {
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
         hapticStrength = try c.decodeIfPresent(HapticStrength.self, forKey: .hapticStrength) ?? .medium
         engineSkins = try c.decodeIfPresent([String: ControlStyle].self, forKey: .engineSkins) ?? [:]
+        physicalRemap = try c.decodeIfPresent([String: GamepadSlot].self, forKey: .physicalRemap) ?? [:]
+        hiddenSlots = try c.decodeIfPresent([String].self, forKey: .hiddenSlots) ?? []
         buttonMappings = try c.decodeIfPresent([GamepadMapping].self, forKey: .buttonMappings) ?? GamepadMapping.defaultMappings
         portraitOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .portraitOffsets) ?? ControlOffsets()
         landscapeOffsets = try c.decodeIfPresent(ControlOffsets.self, forKey: .landscapeOffsets) ?? ControlOffsets()

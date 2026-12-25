@@ -126,6 +126,70 @@ struct ControllerSheetView: View {
                                 .font(.caption)
                             Slider(value: $store.controlConfig.stickSensitivity, in: 0.5...1.8, step: 0.1)
                         }
+
+                        Divider().padding(.vertical, 4)
+
+                        Text("Physical Controller Button Remapper")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+
+                        ForEach(["A", "B", "X", "Y", "L1", "R1", "L2", "R2", "Start", "Select"], id: \.self) { phys in
+                            let defaultSlot: GamepadSlot = {
+                                switch phys {
+                                case "A": return .a
+                                case "B": return .b
+                                case "X": return .x
+                                case "Y": return .y
+                                case "L1": return .l1
+                                case "R1": return .r1
+                                case "L2": return .l2
+                                case "R2": return .r2
+                                case "Start": return .start
+                                default: return .select
+                                }
+                            }()
+                            HStack {
+                                Text("Physical \(phys)")
+                                    .font(.caption.weight(.semibold))
+                                Spacer()
+                                Picker(phys, selection: Binding(
+                                    get: { store.controlConfig.physicalRemap[phys] ?? defaultSlot },
+                                    set: { store.controlConfig.physicalRemap[phys] = $0 }
+                                )) {
+                                    ForEach(GamepadSlot.allCases) { slot in
+                                        Text(slot.rawValue).tag(slot)
+                                    }
+                                }
+                                .pickerStyle(.menu)
+                            }
+                        }
+
+                        Divider().padding(.vertical, 4)
+
+                        Text("On-Screen Button Visibility")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
+                            ForEach([GamepadSlot.l1, .r1, .l2, .r2, .x, .y, .a, .b, .select, .start], id: \.self) { slot in
+                                let isHidden = store.controlConfig.hiddenSlots.contains(slot.rawValue)
+                                Button {
+                                    if isHidden {
+                                        store.controlConfig.hiddenSlots.removeAll { $0 == slot.rawValue }
+                                    } else {
+                                        store.controlConfig.hiddenSlots.append(slot.rawValue)
+                                    }
+                                } label: {
+                                    Text(slot.rawValue)
+                                        .font(.caption2.weight(.bold))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 6)
+                                        .background(isHidden ? Color.red.opacity(0.2) : Color.green.opacity(0.2), in: Capsule())
+                                        .foregroundStyle(isHidden ? .red : .green)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                         Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
                         Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
 
