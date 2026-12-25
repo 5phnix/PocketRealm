@@ -109,6 +109,7 @@ enum ScreenFilter: String, Codable, CaseIterable, Identifiable {
     case warmCRT = "CRT"
     case lcdGrid = "LCD"
     case hdSmooth = "HD xBR"
+    case dmgGreen = "DMG"
 
     var id: String { rawValue }
 }
@@ -183,6 +184,7 @@ struct ControlConfig: Codable, Equatable {
     var autoLayoutByEngine: Bool = true
     var autoDetectMappings: Bool = true
     var autoBackupSaves: Bool = true
+    var autoLoadLastState: Bool = false
     var showActionLabels: Bool = true
     var preferredSpeed: Double = 1.0
     var startMuted: Bool = false
@@ -218,6 +220,7 @@ struct ControlConfig: Codable, Equatable {
         autoLayoutByEngine = try c.decodeIfPresent(Bool.self, forKey: .autoLayoutByEngine) ?? true
         autoDetectMappings = try c.decodeIfPresent(Bool.self, forKey: .autoDetectMappings) ?? true
         autoBackupSaves = try c.decodeIfPresent(Bool.self, forKey: .autoBackupSaves) ?? true
+        autoLoadLastState = try c.decodeIfPresent(Bool.self, forKey: .autoLoadLastState) ?? false
         showActionLabels = try c.decodeIfPresent(Bool.self, forKey: .showActionLabels) ?? true
         preferredSpeed = try c.decodeIfPresent(Double.self, forKey: .preferredSpeed) ?? 1.0
         startMuted = try c.decodeIfPresent(Bool.self, forKey: .startMuted) ?? false

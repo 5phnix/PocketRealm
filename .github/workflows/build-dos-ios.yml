@@ -30,8 +30,7 @@ jobs:
           done
           git clone --depth 1 https://github.com/schellingb/dosbox-pure.git "$RUNNER_TEMP/dosbox-pure"
           cd "$RUNNER_TEMP/dosbox-pure"
-          MAKEFILE=$(find . -maxdepth 2 -iname 'Makefile*' | head -n 1)
-          make -f "${MAKEFILE:-Makefile}" platform=ios-arm64 STATIC_LINKING=1 \
+          make platform=ios-arm64 STATIC_LINKING=1 \
             CC="clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
             CXX="clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" -j$(sysctl -n hw.ncpu)
           cp -f *.a "$OUT/libdosbox_ios.a"

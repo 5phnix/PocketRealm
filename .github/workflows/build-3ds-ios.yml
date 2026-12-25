@@ -44,9 +44,10 @@ jobs:
           git clone --depth 1 --recursive https://github.com/libretro/citra.git "$RUNNER_TEMP/citra"
           cd "$RUNNER_TEMP/citra"
           sed -i '' 's/SHARED/STATIC/g' src/citra_libretro/CMakeLists.txt || true
+          sed -i '' '/MOLTENVK_LIBRARY/d' CMakeLists.txt || true
           mkdir -p build && cd build
           cmake .. -G Ninja \
-            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDK_PATH" -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=arm64 -DCMAKE_OSX_SYSROOT="$SDK_PATH" -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 -DCMAKE_BUILD_TYPE=Release \
             -DENABLE_LIBRETRO=ON -DENABLE_SDL2=OFF -DENABLE_QT=OFF -DENABLE_WEB_SERVICE=OFF -DENABLE_VULKAN=OFF \
             -DCMAKE_C_FLAGS="-include ${PREFIX_HDR}" -DCMAKE_CXX_FLAGS="-include ${PREFIX_HDR}"

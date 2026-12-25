@@ -67,4 +67,63 @@ final class WebDAVSyncManager: ObservableObject {
             }
         }
     }
+
+    func downloadAndRestoreZip() async {
+        let baseStr = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let baseURL = URL(string: baseStr) else {
+            await MainActor.run { statusText = "Invalid WebDAV URL" }
+            return
+        }
+        await MainActor.run {
+            isSyncing = true
+            statusText = "Downloading saves from WebDAV…"
+        }
+        let fm = FileManager.default
+        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
+        let zipURL = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Download.zip")
+        try? fm.removeItem(at: zipURL)
+        do {
+            var req = URLRequest(url: baseURL.appendingPathComponent("PocketRealm-Saves.zip"))
+            req.httpMethod = "GET"
+            if !username.isEmpty {
+                let creds = "\(username):\(password)".data(using: .utf8)?.base64EncodedString() ?? ""
+                req.setValue("Basic \(creds)", forHTTPHeaderField: "Authorization")
+            }
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            guard (200..<300).contains(code), !data.isEmpty else {
+                await MainActor.run {
+                    isSyncing = false
+                    statusText = "Download failed (HTTP \(code))"
+                }
+                return
+            }
+            try data.write(to: zipURL)
+            try fm.createDirectory(at: savesDir, withIntermediateDirectories: true)
+            let tmpExtract = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Out", isDirectory: true)
+            try? fm.removeItem(at: tmpExtract)
+            try fm.unzipItem(at: zipURL, to: tmpExtract)
+            let srcRoot = fm.fileExists(atPath: tmpExtract.appendingPathComponent("Saves").path)
+                ? tmpExtract.appendingPathComponent("Saves")
+                : tmpExtract
+            if let items = try? fm.contentsOfDirectory(at: srcRoot, includingPropertiesForKeys: nil) {
+                for item in items {
+                    let dest = savesDir.appendingPathComponent(item.lastPathComponent)
+                    try? fm.removeItem(at: dest)
+                    try fm.copyItem(at: item, to: dest)
+                }
+            }
+            try? fm.removeItem(at: tmpExtract)
+            await MainActor.run {
+                isSyncing = false
+                statusText = "Restored saves from WebDAV!"
+            }
+        } catch {
+            await MainActor.run {
+                isSyncing = false
+                statusText = "Restore failed: \(error.localizedDescription)"
+            }
+        }
+    }
 }

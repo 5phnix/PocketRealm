@@ -29,6 +29,7 @@ jobs:
             echo "#define ${sym} pce_${sym}" >> "$PREFIX_HDR"
           done
           git clone --depth 1 https://github.com/libretro/beetle-pce-fast-libretro.git "$RUNNER_TEMP/beetle-pce-fast"
+          find "$RUNNER_TEMP/beetle-pce-fast" -name "zutil.h" -exec sed -i '' '/define fdopen/d' {} +
           cd "$RUNNER_TEMP/beetle-pce-fast"
           make platform=ios-arm64 STATIC_LINKING=1 \
             CC="clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR -Wno-error=incompatible-function-pointer-types" \

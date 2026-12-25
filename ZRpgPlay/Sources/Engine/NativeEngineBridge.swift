@@ -338,6 +338,7 @@ enum NativeEngineBridge {
         case .warmCRT: mode = 2
         case .lcdGrid: mode = 3
         case .hdSmooth: mode = 4
+        case .dmgGreen: mode = 5
         }
         zrpg_libretro_set_shader_mode(mode)
     }

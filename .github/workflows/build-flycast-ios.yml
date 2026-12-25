@@ -50,6 +50,7 @@ jobs:
           cd "$RUNNER_TEMP/flycast"
 
           sed -i '' 's/SHARED/STATIC/g' CMakeLists.txt
+          sed -i '' '/find_package(zstd/d' core/deps/libchdr/CMakeLists.txt || true
           mkdir -p build && cd build
           cmake .. -G Ninja \
             -DCMAKE_SYSTEM_NAME=iOS \

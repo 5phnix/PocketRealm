@@ -1256,15 +1256,16 @@ struct GamePlayerView: View {
                                     .foregroundStyle(.white.opacity(0.7))
                                 Spacer()
                                 Picker("Slot", selection: $selectedSaveSlot) {
-                                    Text("Slot 1").tag(1)
-                                    Text("Slot 2").tag(2)
-                                    Text("Slot 3").tag(3)
+                                    ForEach(1...5, id: \.self) { s in
+                                        Text("\(s)").tag(s)
+                                    }
                                 }
                                 .pickerStyle(.segmented)
-                                .frame(maxWidth: 190)
+                                .frame(maxWidth: 200)
                             }
+                            ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
-                                ForEach(1...3, id: \.self) { slot in
+                                ForEach(1...10, id: \.self) { slot in
                                     let thumb = SaveThumbnailStore.load(for: game.id, slot: slot)
                                         ?? UIImage(contentsOfFile: store.saveRootURL(for: game).appendingPathComponent("state_slot_\(slot).png").path)
                                     let isSelected = selectedSaveSlot == slot
@@ -1274,7 +1275,7 @@ struct GamePlayerView: View {
                                         VStack(spacing: 4) {
                                             RoundedRectangle(cornerRadius: 8)
                                                 .fill(Color.white.opacity(0.08))
-                                                .frame(height: 44)
+                                                .frame(width: 68, height: 44)
                                                 .overlay {
                                                     if let thumb {
                                                         Image(uiImage: thumb)
@@ -1298,6 +1299,7 @@ struct GamePlayerView: View {
                                     }
                                     .buttonStyle(.plain)
                                 }
+                            }
                             }
                             HStack(spacing: 10) {
                                 Button {

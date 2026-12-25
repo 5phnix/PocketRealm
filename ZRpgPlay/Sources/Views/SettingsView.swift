@@ -418,6 +418,10 @@ struct SettingsView: View {
                             Task { await webdavSync.uploadBackupZip() }
                         }
                         .disabled(webdavSync.isSyncing)
+                        Button(webdavSync.isSyncing ? "Downloading…" : "Download & Restore Saves") {
+                            Task { await webdavSync.downloadAndRestoreZip() }
+                        }
+                        .disabled(webdavSync.isSyncing)
                     }
                     Section("Status") {
                         Text(webdavSync.statusText)

@@ -29,6 +29,7 @@ jobs:
             echo "#define ${sym} yabause_${sym}" >> "$PREFIX_HDR"
           done
           git clone --depth 1 https://github.com/libretro/yabause.git "$RUNNER_TEMP/yabause"
+          find "$RUNNER_TEMP/yabause" -name "zutil.h" -exec sed -i '' '/define fdopen/d' {} +
           cd "$RUNNER_TEMP/yabause/yabause/src/libretro"
           make platform=ios-arm64 STATIC_LINKING=1 \
             CC="clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR -Wno-error=incompatible-function-pointer-types" \
