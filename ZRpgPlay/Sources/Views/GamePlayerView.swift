@@ -6,7 +6,9 @@ struct GamePlayerView: View {
 
     @StateObject private var webController = GameWebController()
     @StateObject private var hardwareController = GameControllerBridge()
+    @StateObject private var wiiMotion = WiiMotionController()
     @ObservedObject private var externalDisplay = ExternalDisplayManager.shared
+    @State private var sessionSeconds: Int = 0
 
     @State private var server: LocalGameServer?
     @State private var gameURL: URL?
@@ -442,6 +444,28 @@ struct GamePlayerView: View {
 
                             Spacer()
 
+                            if isLaunchingNative && isLibretroEngine {
+                                HStack(spacing: 5) {
+                                    Circle()
+                                        .fill(JITHelper.isJITEnabled ? Color.green : Color.orange)
+                                        .frame(width: 6, height: 6)
+                                    Text(JITHelper.isJITEnabled ? "JIT" : "No-JIT")
+                                    Text("•")
+                                    Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
+                                }
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.85))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.7))
+                                .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+                                    if isLaunchingNative { sessionSeconds += 1 }
+                                }
+                            }
+
+                            Spacer()
+
                             HStack(spacing: 4) {
                                 if activeConfig.style == .neonFrame {
                                     crystalToolIcon("xmark") {
@@ -458,6 +482,21 @@ struct GamePlayerView: View {
                                     }
                                     crystalToolIcon("keyboard") {
                                         showQuickKeyboard.toggle()
+                                    }
+                                }
+                                if game.engine == .wii {
+                                    crystalToolIcon(wiiMotion.isActive ? "gyroscope" : "iphone.radiowaves.left.and.right") {
+                                        if wiiMotion.isActive {
+                                            wiiMotion.stop()
+                                        } else {
+                                            wiiMotion.start()
+                                        }
+                                        withAnimation {
+                                            autoMapToast = wiiMotion.isActive ? "Wii Motion ON (Tilt + Shake)" : "Wii Motion OFF"
+                                        }
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                                            withAnimation { autoMapToast = nil }
+                                        }
                                     }
                                 }
                                 crystalToolIcon("wand.and.stars") {
@@ -809,6 +848,7 @@ struct GamePlayerView: View {
             if isLaunchingNative && isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                 _ = NativeEngineBridge.saveLibretroState(slot: 0)
             }
+            wiiMotion.stop()
             externalDisplay.detachExternalView()
             fadeWorkItem?.cancel()
             hardwareController.stop()

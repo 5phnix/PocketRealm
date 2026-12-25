@@ -1,6 +1,6 @@
 # PocketRealm (iOS)
 
-> A free, ad-free, **Zero-JIT** Apple-Native multi-engine game runner for iPhone & iPad — play **PS1**, **Nintendo DS**, **SNES**, **NES**, **GBA / GBC / GB**, **Sega Genesis**, **RPG Maker MV/MZ/XP/VX/VXA/2000/2003**, **Ren'Py 8**, **HTML5**, and **Flash (`.swf`)** with zero sideloaded JIT required.
+> A free, ad-free, Apple-Native multi-engine game runner for iPhone & iPad — play **GameCube**, **Wii**, **PS2**, **Dreamcast**, **PSP**, **N64**, **PS1**, **Nintendo DS**, **SNES**, **NES**, **GBA / GBC / GB**, **Sega Genesis**, **RPG Maker MV/MZ/XP/VX/VXA/2000/2003**, **Ren'Py 8**, **HTML5**, and **Flash (`.swf`)**.
 
 [![Release](https://img.shields.io/github/v/release/5phnix/PocketRealm?color=38bdf8&style=flat-square)](https://github.com/5phnix/PocketRealm/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-iOS%2016%2B%20(arm64%20%7C%20No--JIT)-6366f1?style=flat-square)](https://github.com/5phnix/PocketRealm)
@@ -22,9 +22,11 @@
 | Engine | Runtime | Status |
 |---|---|---|
 | **PlayStation 1 (PSX)** | Native **`PCSX-ReARMed`** (no-JIT `arm64-apple-ios`, `.chd`/`.pbp`/`.m3u`/`.cue`/`.bin`/`.iso` + optional `BIOS/`) | ✅ Linked |
-| **GameCube** | Native **`Dolphin`** (`arm64-apple-ios`, OpenGL ES 3.0 `HW_RENDER`, `.rvz`/`.gcm`/`.ciso`/`.gcz`, 1-Tap StikJIT) | ✅ Linked |
+| **GameCube & Wii** | Native **`Dolphin`** (`arm64-apple-ios`, GLES3 `HW_RENDER`, `.rvz`/`.gcm`/`.wbfs` + CoreMotion tilt/shake, 1-Tap StikJIT) | ✅ Linked |
 | **Nintendo 64 (N64)** | Native **`Mupen64Plus-Next`** (`arm64-apple-ios`, GLES3, `.n64`/`.z64`/`.v64`, 1-Tap StikJIT) | ✅ Linked |
-| **PlayStation Portable (PSP)** | Native **`PPSSPP`** (`arm64-apple-ios`, GLES3, `.cso`, 1-Tap StikJIT) | ✅ Linked |
+| **PlayStation Portable (PSP)** | Native **`PPSSPP`** (`arm64-apple-ios`, GLES3, `.cso`/`.iso`, 1-Tap StikJIT) | ✅ Linked |
+| **Dreamcast** | Native **`Flycast`** (`arm64-apple-ios`, GLES3, `.cdi`/`.gdi`/`.iso`, 1-Tap StikJIT) | 🛠 CI Ready |
+| **PlayStation 2 (PS2)** | Native **`Play!`** (`arm64-apple-ios`, GLES3, `.iso`/`.chd`, 1-Tap StikJIT) | 🛠 CI Ready |
 | **Nintendo DS (NDS)** | Native **`melonDS`** (no-JIT `arm64-apple-ios`, `.nds`, touch lower screen + dual-screen layout) | ✅ Linked |
 | **Game Boy Advance / Color / GB** | Native **`mGBA`** (`arm64-apple-ios`, `.gba`/`.gbc`/`.gb`) | ✅ Linked |
 | **Super Nintendo (SNES)** | Native **`Snes9x`** (`arm64-apple-ios`, `.sfc`/`.smc`) | ✅ Linked |
@@ -40,7 +42,10 @@
 
 ## Highlights
 
-- **9 Customizable Controller Skins** (`Crystal Edge`, `Dual Pill Pro`, `Neon Frame`, `Handheld Wings`, `Zen Glass`, `Glass Float`, `JoiPlay Pad`, `Docked Deck`, `Touch Only`) + **Assign Skin** screen per engine
+- **14+ Hardware & Glass Controller Skins** (`GameCube Indigo`, `Wii Classic`, `PS2 DualShock 2`, `Dreamcast Pearl`, `N64 Charcoal`, `PSP Piano Black`, `PS1 DualShock`, `GBA Indigo`, `SNES Lavender`, `NDS Onyx`, plus glass skins)
+- **Core Options, Live Rewind, Cheats & Real Rumble** — tweak internal resolution/widescreen live, hold-to-rewind, GameShark/Action Replay/CWCheat codes, and `CoreHaptics` vibration
+- **AirPlay / HDMI TV Console Mode & Auto-Save/Resume** — render full-screen on TV while using your iPhone as a controller, with automatic save-on-exit & visual slot thumbnails
+- **BIOS Manager, Full `.zip` Backup/Restore, iCloud Sync & RetroAchievements** — manage optional BIOS files, sync saves, and connect RetroAchievements
 - **Universal D-Pad / Analog Stick Toggle** + **`L1 / R1 / L2 / R2`** + **Automatic Per-Game Key Detection** + Bluetooth/MFi `GCController` support
 - **Shareable `.json` Controller Profiles** — export & import button layouts with the Discord community
 - **Custom Game Collections & Adventurer Card Badges** — organize into folders (*Horror RPGs*, *Visual Novels*, *GBA Classics*) & unlock milestones
