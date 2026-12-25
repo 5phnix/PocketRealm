@@ -111,6 +111,7 @@ struct ControllerSheetView: View {
 
                         Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
                         Toggle("Swap Physical A↔B / X↔Y", isOn: $store.controlConfig.swapPhysicalABXY)
+                        Toggle("Compact Portrait Grip", isOn: $store.controlConfig.compactPortraitGrip)
                         Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
                         Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
 

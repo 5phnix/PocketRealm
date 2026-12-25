@@ -15,6 +15,13 @@
       "category": "games",
       "versions": [
         {
+          "version": "3.2.0",
+          "date": "2026-12-25",
+          "localizedDescription": "GameCube & Wii (Dolphin + CoreMotion), N64 (Mupen64), PSP (PPSSPP), Dreamcast (Flycast), PS2 (Play!), Core Options UI, Live Rewind, Libretro Cheats, CoreHaptics Rumble, TV Console Mode (AirPlay/HDMI), Auto-Save/Resume, BIOS Manager, RetroAchievements & iCloud Sync.",
+          "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v3.2.0/ZRpgPlay-unsigned.ipa",
+          "size": 52150000
+        },
+        {
           "version": "3.1.0",
           "date": "2026-12-22",
           "localizedDescription": "Discover tab (free indie catalog), CAMetalLayer GPU shaders + ring-buffer PS1 audio, Save State Slots 1/2/3, PS1 Disc Switcher, Dynamic Island header fixes, Update Checker, fullscreen screenshot viewer, Bluetooth battery %, and 24 OSS licenses.",

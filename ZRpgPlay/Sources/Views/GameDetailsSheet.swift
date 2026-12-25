@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import UniformTypeIdentifiers
 
 struct GameDetailsSheet: View {
     @EnvironmentObject private var store: AppStore
@@ -9,6 +10,8 @@ struct GameDetailsSheet: View {
 
     @State private var showGallery = false
     @State private var showRenameAlert = false
+    @State private var showSaveImporter = false
+    @State private var saveActionMessage: String?
     @State private var draftTitle = ""
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var smoothScaling = true
@@ -224,6 +227,48 @@ struct GameDetailsSheet: View {
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
                     .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
 
+                    // Per-game Battery Save (.srm / .sav) Import & Export
+                    if liveGame.engine.isNativeEngine {
+                        let saveDir = store.saveRootURL(for: liveGame)
+                        let saveFiles = ((try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? [])
+                            .filter { ["srm", "sav", "mcr", "eep", "sra", "fla", "dsv"].contains($0.pathExtension.lowercased()) }
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Battery Saves (.srm / .sav)")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            if let saveActionMessage {
+                                Text(saveActionMessage)
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.green)
+                            }
+                            HStack(spacing: 10) {
+                                Button {
+                                    showSaveImporter = true
+                                } label: {
+                                    Label("Import Save", systemImage: "square.and.arrow.down")
+                                        .font(.caption.weight(.semibold))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 9)
+                                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                                        .foregroundStyle(AppColors.primaryText(colorScheme))
+                                }
+                                if let firstSave = saveFiles.first {
+                                    ShareLink(item: firstSave) {
+                                        Label("Export \(firstSave.lastPathComponent)", systemImage: "square.and.arrow.up")
+                                            .font(.caption.weight(.semibold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 9)
+                                            .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
+                                            .foregroundStyle(.cyan)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(16)
+                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                    }
+
                     // Per-game mkxp.json Quick Settings (RPG Maker XP / VX / VX Ace)
                     if liveGame.engine == .rpgMakerXP {
                         VStack(alignment: .leading, spacing: 10) {
@@ -269,6 +314,27 @@ struct GameDetailsSheet: View {
             }
             .sheet(isPresented: $showGallery) {
                 ScreenshotGalleryView(game: liveGame)
+            }
+            .fileImporter(
+                isPresented: $showSaveImporter,
+                allowedContentTypes: [.item],
+                allowsMultipleSelection: false
+            ) { result in
+                guard case .success(let urls) = result, let src = urls.first else { return }
+                let accessed = src.startAccessingSecurityScopedResource()
+                defer { if accessed { src.stopAccessingSecurityScopedResource() } }
+                let saveDir = store.saveRootURL(for: liveGame)
+                let dest = saveDir.appendingPathComponent(src.lastPathComponent)
+                do {
+                    try FileManager.default.createDirectory(at: saveDir, withIntermediateDirectories: true)
+                    if FileManager.default.fileExists(atPath: dest.path) {
+                        try FileManager.default.removeItem(at: dest)
+                    }
+                    try FileManager.default.copyItem(at: src, to: dest)
+                    saveActionMessage = "Imported \(src.lastPathComponent)!"
+                } catch {
+                    saveActionMessage = "Import failed: \(error.localizedDescription)"
+                }
             }
             .alert("Rename Game", isPresented: $showRenameAlert) {
                 TextField("Game Title", text: $draftTitle)

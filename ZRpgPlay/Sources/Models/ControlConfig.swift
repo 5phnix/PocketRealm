@@ -165,6 +165,7 @@ struct ControlConfig: Codable, Equatable {
     var preferredSpeed: Double = 1.0
     var startMuted: Bool = false
     var swapPhysicalABXY: Bool = false
+    var compactPortraitGrip: Bool = false
     var screenFilter: ScreenFilter = .none
     var hapticStrength: HapticStrength = .medium
     var engineSkins: [String: ControlStyle] = [:]
@@ -194,6 +195,7 @@ struct ControlConfig: Codable, Equatable {
         preferredSpeed = try c.decodeIfPresent(Double.self, forKey: .preferredSpeed) ?? 1.0
         startMuted = try c.decodeIfPresent(Bool.self, forKey: .startMuted) ?? false
         swapPhysicalABXY = try c.decodeIfPresent(Bool.self, forKey: .swapPhysicalABXY) ?? false
+        compactPortraitGrip = try c.decodeIfPresent(Bool.self, forKey: .compactPortraitGrip) ?? false
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
         hapticStrength = try c.decodeIfPresent(HapticStrength.self, forKey: .hapticStrength) ?? .medium
         engineSkins = try c.decodeIfPresent([String: ControlStyle].self, forKey: .engineSkins) ?? [:]

@@ -21,6 +21,9 @@ struct ZRpgPlayApp: App {
                     .zIndex(100)
                 }
             }
+            .onOpenURL { url in
+                store.importGameArchive(from: url)
+            }
         }
     }
 }
