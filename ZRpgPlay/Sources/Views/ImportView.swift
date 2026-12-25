@@ -24,6 +24,7 @@ struct ImportView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.colorScheme) private var colorScheme
     @State private var showPicker = false
+    @State private var showM3UPicker = false
     @State private var pickerMode: ImportPickerMode = .game
     @State private var activeAlert: ImportAlertMode?
     @State private var zipURLInput = ""
@@ -201,6 +202,31 @@ struct ImportView: View {
                     .buttonStyle(.plain)
                 }
 
+                Button {
+                    showM3UPicker = true
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "opticaldisc")
+                            .font(.title3)
+                            .foregroundStyle(.purple)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Multi-Disc .m3u Builder")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(.white)
+                            Text("Select Disc 1, Disc 2… (.chd/.cue/.iso) to merge into one entry")
+                                .font(.caption2)
+                                .foregroundStyle(.white.opacity(0.6))
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.white.opacity(0.35))
+                    }
+                    .padding(14)
+                    .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
+                }
+                .buttonStyle(TactilePressStyle(scale: 0.97))
+
                 // Per-Game Save Backups
                 if !store.games.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
@@ -265,6 +291,14 @@ struct ImportView: View {
             .padding(.top, 6)
             .padding(.bottom, 110)
         }
+        }
+        .fileImporter(
+            isPresented: $showM3UPicker,
+            allowedContentTypes: [.item],
+            allowsMultipleSelection: true
+        ) { result in
+            guard case .success(let urls) = result, !urls.isEmpty else { return }
+            store.importMultiDiscM3U(from: urls)
         }
         .fileImporter(
             isPresented: $showPicker,

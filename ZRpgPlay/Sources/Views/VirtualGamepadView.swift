@@ -116,7 +116,7 @@ struct VirtualGamepadView: View {
                 HStack(alignment: .center) {
                     Group {
                         if config.directionalStyle == .joystick || style == .gamecubeIndigo || style == .n64Charcoal {
-                            AnalogStickControl(haptics: config.hapticsEnabled, onKey: onKey)
+                            AnalogStickControl(deadzone: config.stickDeadzone, sensitivity: config.stickSensitivity, haptics: config.hapticsEnabled, onKey: onKey)
                         } else if style == .ps1Matte || style == .pspBlack {
                             HardwareSonyDPad(spec: spec, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                         } else {
@@ -163,7 +163,7 @@ struct VirtualGamepadView: View {
                         HardwareSystemPill(label: "START", spec: spec, accent: false, binding: bStart, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
                     if style == .gamecubeIndigo || style == .ps1Matte {
-                        AnalogStickControl(analogIndex: 1, haptics: config.hapticsEnabled, onKey: onKey)
+                        AnalogStickControl(analogIndex: 1, deadzone: config.stickDeadzone, sensitivity: config.stickSensitivity, haptics: config.hapticsEnabled, onKey: onKey)
                             .scaleEffect(0.48)
                             .frame(width: 58, height: 58)
                     }
@@ -946,6 +946,8 @@ private struct GlassDPadControl: View {
 
 private struct AnalogStickControl: View {
     var analogIndex: Int32 = 0
+    var deadzone: Double = 0.12
+    var sensitivity: Double = 1.0
     let haptics: Bool
     let onKey: (Bool, Int, String, String) -> Void
 
@@ -979,8 +981,12 @@ private struct AnalogStickControl: View {
                     let angle = atan2(dy, dx)
                     knobOffset = CGSize(width: cos(angle) * clamped, height: sin(angle) * clamped)
 
-                    let nx = (cos(angle) * clamped) / maxRadius
-                    let ny = (sin(angle) * clamped) / maxRadius
+                    let rawNx = (cos(angle) * clamped) / maxRadius
+                    let rawNy = (sin(angle) * clamped) / maxRadius
+                    let mag = sqrt(rawNx * rawNx + rawNy * rawNy)
+                    let scaledMag = mag < deadzone ? 0.0 : min(1.0, ((mag - deadzone) / max(0.01, 1.0 - deadzone)) * sensitivity)
+                    let nx = mag > 0.0001 ? (rawNx / mag) * scaledMag : 0.0
+                    let ny = mag > 0.0001 ? (rawNy / mag) * scaledMag : 0.0
                     NativeEngineBridge.setLibretroAnalog(index: analogIndex, x: Int32(nx * 32767.0), y: Int32(ny * 32767.0))
 
                     if analogIndex == 0 {

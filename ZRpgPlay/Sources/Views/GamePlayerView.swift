@@ -311,6 +311,48 @@ struct GamePlayerView: View {
                                     onKey: handleKey
                                 )
                             }
+                            if activeConfig.macroButtonsEnabled && !shouldHideVirtualPad {
+                                VStack(spacing: 8) {
+                                    HStack(spacing: 8) {
+                                        Button("L1+R1") {}
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 6)
+                                            .background(.ultraThinMaterial, in: Capsule())
+                                            .foregroundStyle(.white)
+                                            .simultaneousGesture(
+                                                DragGesture(minimumDistance: 0)
+                                                    .onChanged { _ in
+                                                        NativeEngineBridge.sendLibretroButton(down: true, code: "KeyQ")
+                                                        NativeEngineBridge.sendLibretroButton(down: true, code: "KeyW")
+                                                    }
+                                                    .onEnded { _ in
+                                                        NativeEngineBridge.sendLibretroButton(down: false, code: "KeyQ")
+                                                        NativeEngineBridge.sendLibretroButton(down: false, code: "KeyW")
+                                                    }
+                                            )
+                                        Button("A+B") {}
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 6)
+                                            .background(.ultraThinMaterial, in: Capsule())
+                                            .foregroundStyle(.white)
+                                            .simultaneousGesture(
+                                                DragGesture(minimumDistance: 0)
+                                                    .onChanged { _ in
+                                                        NativeEngineBridge.sendLibretroButton(down: true, code: "KeyZ")
+                                                        NativeEngineBridge.sendLibretroButton(down: true, code: "KeyX")
+                                                    }
+                                                    .onEnded { _ in
+                                                        NativeEngineBridge.sendLibretroButton(down: false, code: "KeyZ")
+                                                        NativeEngineBridge.sendLibretroButton(down: false, code: "KeyX")
+                                                    }
+                                            )
+                                    }
+                                    Spacer()
+                                }
+                                .padding(.top, 56)
+                            }
                         }
 
                         // Direct touch forwarding overlay while a native engine is running
@@ -1178,6 +1220,30 @@ struct GamePlayerView: View {
                         .onChange(of: configBinding.wrappedValue.screenFilter) { newFilter in
                             webController.applyScreenFilter(newFilter)
                             NativeEngineBridge.setLibretroShaderMode(newFilter)
+                        }
+                    }
+
+                    if isLibretroEngine {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Aspect Ratio")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.7))
+                            Picker("Aspect", selection: configBinding.aspectMode) {
+                                ForEach(AspectMode.allCases) { mode in
+                                    Text(mode.rawValue).tag(mode)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                        }
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Audio Volume: \(Int(configBinding.wrappedValue.audioVolume * 100))%")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.7))
+                            Slider(value: configBinding.audioVolume, in: 0.0...2.0, step: 0.1)
+                                .onChange(of: configBinding.wrappedValue.audioVolume) { vol in
+                                    NativeEngineBridge.setLibretroVolume(vol)
+                                }
                         }
                     }
 

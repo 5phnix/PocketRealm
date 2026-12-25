@@ -108,6 +108,7 @@ enum ScreenFilter: String, Codable, CaseIterable, Identifiable {
     case smooth = "Smooth"
     case warmCRT = "CRT"
     case lcdGrid = "LCD"
+    case hdSmooth = "HD xBR"
 
     var id: String { rawValue }
 }

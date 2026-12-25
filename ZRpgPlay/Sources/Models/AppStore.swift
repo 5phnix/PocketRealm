@@ -344,6 +344,29 @@ final class AppStore: ObservableObject {
         }
     }
 
+    func importMultiDiscM3U(from urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        isImporting = true
+        importError = nil
+        let targetDir = gamesDirectory
+        let baseTitle = urls.first?.deletingPathExtension().lastPathComponent ?? "Multi-Disc Game"
+        Task.detached(priority: .userInitiated) {
+            do {
+                let entry = try GameImporter.createM3UPlaylist(from: urls, title: baseTitle, gamesDirectory: targetDir)
+                await MainActor.run {
+                    self.games.insert(entry, at: 0)
+                    self.saveGames()
+                    self.isImporting = false
+                }
+            } catch {
+                await MainActor.run {
+                    self.importError = error.localizedDescription
+                    self.isImporting = false
+                }
+            }
+        }
+    }
+
     func importGameArchive(from url: URL) {
         isImporting = true
         importError = nil

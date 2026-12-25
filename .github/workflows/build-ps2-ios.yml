@@ -62,6 +62,10 @@ jobs:
             -DBUILD_LIBRETRO_CORE=ON \
             -DBUILD_TESTS=OFF \
             -DENABLE_AMAZON_S3=OFF \
+            -DTARGET_IOS=ON \
+            -DUSE_GLES=ON \
+            -DOPENGL_INCLUDE_DIR="$SDK_PATH/System/Library/Frameworks/OpenGLES.framework/Headers" \
+            -DOPENGL_gl_LIBRARY="$SDK_PATH/System/Library/Frameworks/OpenGLES.framework/OpenGLES" \
             -DCMAKE_C_FLAGS="-include ${PREFIX_HDR}" \
             -DCMAKE_CXX_FLAGS="-include ${PREFIX_HDR}"
 

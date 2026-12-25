@@ -281,6 +281,46 @@ struct GameImporter {
         )
     }
 
+    static func createM3UPlaylist(from urls: [URL], title: String, gamesDirectory: URL) throws -> GameEntry {
+        let sorted = urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+        guard let first = sorted.first else { throw GameImportError.indexNotFound }
+        let fm = FileManager.default
+        try fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
+
+        let id = UUID()
+        let baseTitle = title.isEmpty ? first.deletingPathExtension().lastPathComponent : title
+        let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseTitle))-\(id.uuidString.prefix(6))", isDirectory: true)
+        try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
+
+        var lines: [String] = []
+        for url in sorted {
+            let accessed = url.startAccessingSecurityScopedResource()
+            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+            let dest = destFolder.appendingPathComponent(url.lastPathComponent)
+            if fm.fileExists(atPath: dest.path) { try? fm.removeItem(at: dest) }
+            try fm.copyItem(at: url, to: dest)
+            lines.append(url.lastPathComponent)
+        }
+
+        let m3uURL = destFolder.appendingPathComponent("\(safeSlug(baseTitle)).m3u")
+        try lines.joined(separator: "\n").write(to: m3uURL, atomically: true, encoding: .utf8)
+        let engine = detectEngine(at: destFolder)
+
+        return GameEntry(
+            id: id,
+            title: baseTitle,
+            engine: engine == .retro ? .psx : engine,
+            relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
+            coverRelativePath: nil,
+            coverGradientHex: ["#1D4ED8", "#3B82F6", "#0B1120"],
+            addedAt: Date(),
+            lastPlayedAt: nil,
+            totalPlaytimeSeconds: 0,
+            useCustomConfig: false,
+            customConfig: nil
+        )
+    }
+
     static func importFlashSWF(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
         let accessed = sourceURL.startAccessingSecurityScopedResource()
         defer {

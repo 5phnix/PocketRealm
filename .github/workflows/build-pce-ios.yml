@@ -31,8 +31,8 @@ jobs:
           git clone --depth 1 https://github.com/libretro/beetle-pce-fast-libretro.git "$RUNNER_TEMP/beetle-pce-fast"
           cd "$RUNNER_TEMP/beetle-pce-fast"
           make platform=ios-arm64 STATIC_LINKING=1 \
-            CFLAGS="-arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
-            CXXFLAGS="-arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" -j$(sysctl -n hw.ncpu)
+            CC="clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR -Wno-error=incompatible-function-pointer-types" \
+            CXX="clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" -j$(sysctl -n hw.ncpu)
           cp -f *.a "$OUT/libpce_ios.a"
       - uses: actions/upload-artifact@v4
         with:
