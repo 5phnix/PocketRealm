@@ -331,6 +331,15 @@ struct SettingsView: View {
 
                     Divider().background(Color.white.opacity(0.08))
 
+                    Button {
+                        cleanOrphanSaves()
+                    } label: {
+                        settingsRow(icon: "trash.circle.fill", iconColor: .orange, title: "Clean Orphan Save Folders", subtitle: "Remove leftover saves from deleted games")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
                     HStack {
                         Text("Engines")
                         Spacer()
@@ -488,6 +497,23 @@ struct SettingsView: View {
         } catch {
             backupAlertMessage = "Backup failed: \(error.localizedDescription)"
         }
+    }
+
+    private func cleanOrphanSaves() {
+        let fm = FileManager.default
+        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
+        let validIds = Set(store.games.map { $0.id.uuidString })
+        var removed = 0
+        if let items = try? fm.contentsOfDirectory(at: savesDir, includingPropertiesForKeys: nil) {
+            for item in items where !validIds.contains(item.lastPathComponent) {
+                try? fm.removeItem(at: item)
+                removed += 1
+            }
+        }
+        backupAlertMessage = removed == 0
+            ? "No orphan save folders found — your storage is clean!"
+            : "Removed \(removed) orphan save folder(s)."
     }
 
     private func restoreBackupZip(from url: URL) {

@@ -15,6 +15,8 @@ struct LibretroCheatsView: View {
     @State private var cheats: [LibretroCheatCode] = []
     @State private var newName: String = ""
     @State private var newCode: String = ""
+    @State private var onlineStatus: String?
+    @State private var isFetchingOnline = false
 
     private var storageKey: String { "zrpg.libretroCheats.\(gameId.uuidString)" }
 
@@ -41,6 +43,18 @@ struct LibretroCheatsView: View {
                         saveAndApply()
                     }
                     .disabled(newCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+
+                Section("Online Cheat Database (libretro-database)") {
+                    Button(isFetchingOnline ? "Searching…" : "Fetch Cheats for \(gameTitle)") {
+                        Task { await fetchOnlineCheats() }
+                    }
+                    .disabled(isFetchingOnline)
+                    if let onlineStatus {
+                        Text(onlineStatus)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 Section("Active Cheats (\(cheats.filter(\.enabled).count)/\(cheats.count))") {
@@ -99,6 +113,65 @@ struct LibretroCheatsView: View {
         NativeEngineBridge.resetLibretroCheats()
         for (idx, cheat) in cheats.enumerated() {
             NativeEngineBridge.setLibretroCheat(index: UInt32(idx), enabled: cheat.enabled, code: cheat.code)
+        }
+    }
+
+    private func fetchOnlineCheats() async {
+        let q = gameTitle.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        guard let searchURL = URL(string: "https://api.github.com/search/code?q=\(q)+repo:libretro/libretro-database+extension:cht&per_page=1") else { return }
+        await MainActor.run {
+            isFetchingOnline = true
+            onlineStatus = "Searching libretro-database…"
+        }
+        do {
+            let (data, _) = try await URLSession.shared.data(from: searchURL)
+            struct SearchResp: Codable { struct Item: Codable { let path: String }; let items: [Item] }
+            let decoded = try JSONDecoder().decode(SearchResp.self, from: data)
+            guard let path = decoded.items.first?.path,
+                  let encodedPath = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                  let rawURL = URL(string: "https://raw.githubusercontent.com/libretro/libretro-database/master/\(encodedPath)") else {
+                await MainActor.run {
+                    isFetchingOnline = false
+                    onlineStatus = "No .cht file found for \"\(gameTitle)\"."
+                }
+                return
+            }
+            let (chtData, _) = try await URLSession.shared.data(from: rawURL)
+            let text = String(data: chtData, encoding: .utf8) ?? ""
+            var parsed: [Int: (desc: String, code: String)] = [:]
+            for line in text.components(separatedBy: .newlines) {
+                let t = line.trimmingCharacters(in: .whitespaces)
+                if t.hasPrefix("cheat"), let eq = t.firstIndex(of: "=") {
+                    let lhs = String(t[..<eq]).trimmingCharacters(in: .whitespaces)
+                    let rhs = String(t[t.index(after: eq)...]).trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+                    let numStr = lhs.components(separatedBy: "_").first?.replacingOccurrences(of: "cheat", with: "") ?? ""
+                    if let idx = Int(numStr) {
+                        var cur = parsed[idx] ?? ("Cheat #\(idx)", "")
+                        if lhs.contains("_desc") { cur.desc = rhs }
+                        if lhs.contains("_code") { cur.code = rhs }
+                        parsed[idx] = cur
+                    }
+                }
+            }
+            let imported = parsed.keys.sorted().compactMap { k -> LibretroCheatCode? in
+                guard let v = parsed[k], !v.code.isEmpty else { return nil }
+                return LibretroCheatCode(name: v.desc, code: v.code, enabled: false)
+            }
+            await MainActor.run {
+                isFetchingOnline = false
+                if imported.isEmpty {
+                    onlineStatus = "Found \(path), but 0 valid codes."
+                } else {
+                    cheats.append(contentsOf: imported.prefix(40))
+                    saveAndApply()
+                    onlineStatus = "Imported \(min(40, imported.count)) cheats from \(path)!"
+                }
+            }
+        } catch {
+            await MainActor.run {
+                isFetchingOnline = false
+                onlineStatus = "Search failed: \(error.localizedDescription)"
+            }
         }
     }
 }

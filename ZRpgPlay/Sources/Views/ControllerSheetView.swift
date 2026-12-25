@@ -113,6 +113,7 @@ struct ControllerSheetView: View {
                         Toggle("Swap Physical A↔B / X↔Y", isOn: $store.controlConfig.swapPhysicalABXY)
                         Toggle("Compact Portrait Grip", isOn: $store.controlConfig.compactPortraitGrip)
                         Toggle("Macro Combo Buttons (L1+R1 / A+B)", isOn: $store.controlConfig.macroButtonsEnabled)
+                        Toggle("Auto-Load Last Save State", isOn: $store.controlConfig.autoLoadLastState)
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Stick Deadzone: \(Int(store.controlConfig.stickDeadzone * 100))%")

@@ -30,9 +30,17 @@ jobs:
           done
           git clone --depth 1 https://github.com/schellingb/dosbox-pure.git "$RUNNER_TEMP/dosbox-pure"
           cd "$RUNNER_TEMP/dosbox-pure"
-          make platform=ios-arm64 STATIC_LINKING=1 \
-            CC="clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
-            CXX="clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" -j$(sysctl -n hw.ncpu)
+          ls -la
+          MF=$(ls -1 *makefile* *Makefile* 2>/dev/null | head -n 1 || true)
+          if [ -n "$MF" ]; then
+            make -f "$MF" platform=ios-arm64 STATIC_LINKING=1 \
+              CC="clang -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" \
+              CXX="clang++ -arch arm64 -isysroot $SDK_PATH -miphoneos-version-min=16.0 -include $PREFIX_HDR" -j$(sysctl -n hw.ncpu)
+          else
+            cmake -B build -G Ninja -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDK_PATH" -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 -DCMAKE_C_FLAGS="-include ${PREFIX_HDR}" -DCMAKE_CXX_FLAGS="-include ${PREFIX_HDR}"
+            cmake --build build -j$(sysctl -n hw.ncpu)
+            find build -name "*.a" -exec cp -f {} . \;
+          fi
           cp -f *.a "$OUT/libdosbox_ios.a"
       - uses: actions/upload-artifact@v4
         with:

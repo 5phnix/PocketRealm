@@ -21,6 +21,7 @@ struct LibraryView: View {
     @State private var selectedCollection: String? = nil
     @State private var showNewCollectionAlert: Bool = false
     @State private var newCollectionName: String = ""
+    @State private var isListView: Bool = false
     @StateObject private var updateChecker = UpdateChecker.shared
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
@@ -96,6 +97,14 @@ struct LibraryView: View {
                             Label("\(favs) Fav", systemImage: "star.fill")
                                 .foregroundStyle(.yellow)
                         }
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.2)) { isListView.toggle() }
+                        } label: {
+                            Image(systemName: isListView ? "square.grid.2x2" : "list.bullet")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(store.themeConfig.accent.startColor)
+                        }
+                        .buttonStyle(.plain)
                     }
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
@@ -107,6 +116,54 @@ struct LibraryView: View {
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 48)
+                    } else if isListView {
+                        LazyVStack(spacing: 10) {
+                            ForEach(groupedGames.flatMap(\.games)) { game in
+                                Button {
+                                    store.launch(game)
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        if let cover = store.coverImage(for: game) {
+                                            Image(uiImage: cover)
+                                                .resizable()
+                                                .scaledToFill()
+                                                .frame(width: 48, height: 48)
+                                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                                        } else {
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .fill(game.engine.badgeColor.opacity(0.28))
+                                                .frame(width: 48, height: 48)
+                                                .overlay(
+                                                    Image(systemName: game.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
+                                                        .foregroundStyle(game.engine.badgeColor)
+                                                )
+                                        }
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(game.title)
+                                                .font(.subheadline.weight(.semibold))
+                                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                                                .lineLimit(1)
+                                            Text("\(game.engine.displayName) • \(game.formattedPlaytime)")
+                                                .font(.caption2)
+                                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                        }
+                                        Spacer()
+                                        Image(systemName: "play.circle.fill")
+                                            .font(.title3)
+                                            .foregroundStyle(store.themeConfig.accent.startColor)
+                                    }
+                                    .padding(10)
+                                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 14))
+                                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppColors.border(colorScheme), lineWidth: 0.7))
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button("Details") { selectedGameDetails = game }
+                                    Button(game.isFavorite ? "Unfavorite" : "Favorite") { store.toggleFavorite(for: game) }
+                                    Button("Delete", role: .destructive) { gamePendingDelete = game }
+                                }
+                            }
+                        }
                     } else {
                         ForEach(groupedGames, id: \.engine) { group in
                             engineSection(engine: group.engine, games: group.games)

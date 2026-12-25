@@ -194,6 +194,11 @@ struct GamePlayerView: View {
                                             NativeEngineBridge.setLibretroVideoLayer(nil)
                                             nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
                                         }
+                                        if activeConfig.autoLoadLastState && autoSaveExists {
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                                                _ = NativeEngineBridge.loadLibretroState(slot: 0)
+                                            }
+                                        }
                                     } else {
                                         isLaunchingNative = false
                                         nativeEngineStatus = "No ROM/disc image found inside game folder."
@@ -283,8 +288,24 @@ struct GamePlayerView: View {
                                     externalDisplay.attachExternalView(LibretroVideoHost().ignoresSafeArea())
                                 }
                             } else {
-                                LibretroVideoHost()
-                                    .ignoresSafeArea()
+                                switch activeConfig.aspectMode {
+                                case .fill:
+                                    LibretroVideoHost()
+                                        .scaledToFill()
+                                        .ignoresSafeArea()
+                                case .ratio4x3:
+                                    LibretroVideoHost()
+                                        .aspectRatio(4.0 / 3.0, contentMode: .fit)
+                                        .ignoresSafeArea()
+                                case .ratio16x9:
+                                    LibretroVideoHost()
+                                        .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                                        .ignoresSafeArea()
+                                case .fit, .integer:
+                                    LibretroVideoHost()
+                                        .scaledToFit()
+                                        .ignoresSafeArea()
+                                }
                             }
                             if isNDSGame {
                                 Color.clear

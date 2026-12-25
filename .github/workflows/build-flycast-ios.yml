@@ -51,6 +51,7 @@ jobs:
 
           sed -i '' 's/SHARED/STATIC/g' CMakeLists.txt
           sed -i '' '/find_package(zstd/d' core/deps/libchdr/CMakeLists.txt || true
+          sed -i '' 's/zstd::[A-Za-z0-9_]*//g' core/deps/libchdr/CMakeLists.txt || true
           mkdir -p build && cd build
           cmake .. -G Ninja \
             -DCMAKE_SYSTEM_NAME=iOS \
