@@ -142,8 +142,27 @@ final class AppStore: ObservableObject {
             return custom
         }
         var cfg = controlConfig
+        let is3DAnalogConsole: Bool = {
+            switch game.engine {
+            case .gamecube, .wii, .ps2, .n64, .dreamcast, .psp, .n3ds, .vita:
+                return true
+            default:
+                return false
+            }
+        }()
         if cfg.autoLayoutByEngine {
             cfg.style = cfg.engineSkins[game.engine.rawValue] ?? ControlStyle.recommended(for: game.engine)
+            if is3DAnalogConsole && cfg.directionalStyle == .dpad {
+                cfg.directionalStyle = .joystick
+            }
+        }
+        if is3DAnalogConsole {
+            if cfg.aspectMode == .fit {
+                cfg.aspectMode = .fill
+            }
+            if cfg.resolutionScale < 2 {
+                cfg.resolutionScale = 2
+            }
         }
         if cfg.autoDetectMappings {
             let detected = detectKeyProfile(for: game)

@@ -190,6 +190,10 @@ struct GamePlayerView: View {
                                     if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
                                         NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
                                         NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
+                                        if game.engine == .gamecube || game.engine == .wii {
+                                            let wide = (activeConfig.aspectMode == .fill || activeConfig.aspectMode == .ratio16x9) ? "enabled" : "disabled"
+                                            NativeEngineBridge.setLibretroCoreOption(key: "dolphin_widescreen", value: wide)
+                                        }
                                         NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
                                             isLaunchingNative = false
                                             NativeEngineBridge.installLibretroRumbleHandler(false)
@@ -224,6 +228,12 @@ struct GamePlayerView: View {
                                         try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
                                         let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
                                         if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
+                                            NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
+                                            NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
+                                            if game.engine == .gamecube || game.engine == .wii {
+                                                let wide = (activeConfig.aspectMode == .fill || activeConfig.aspectMode == .ratio16x9) ? "enabled" : "disabled"
+                                                NativeEngineBridge.setLibretroCoreOption(key: "dolphin_widescreen", value: wide)
+                                            }
                                             NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
                                                 isLaunchingNative = false
                                                 NativeEngineBridge.installLibretroRumbleHandler(false)

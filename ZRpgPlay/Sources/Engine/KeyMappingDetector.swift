@@ -22,18 +22,18 @@ enum KeyMappingDetector {
         case .psx, .gamecube, .wii, .n64, .psp, .ps2, .dreamcast, .n3ds, .saturn, .arcade, .dos, .pce, .vita, .remotePlay:
             return DetectedKeyProfile(
                 profileName: engine.displayName,
-                reason: "Cross/Circle/Square/Triangle/L1/R1/L2/R2/Start/Select",
+                reason: "A/B/X/Y/L1/R1/L2/R2/Start/Select",
                 mappings: [
-                    GamepadMapping(slot: .l1, binding: .q),
-                    GamepadMapping(slot: .r1, binding: .w),
-                    GamepadMapping(slot: .l2, binding: .e),
-                    GamepadMapping(slot: .r2, binding: .r),
-                    GamepadMapping(slot: .x, binding: .a),   // Square
-                    GamepadMapping(slot: .y, binding: .s),   // Triangle
-                    GamepadMapping(slot: .a, binding: .z),   // Circle / Cross
-                    GamepadMapping(slot: .b, binding: .x),
-                    GamepadMapping(slot: .start, binding: .enter),
-                    GamepadMapping(slot: .select, binding: .shiftLeft)
+                    GamepadMapping(slot: .l1, binding: KeyBinding(label: "L1", keyCode: 81, key: "q", code: "KeyQ")),
+                    GamepadMapping(slot: .r1, binding: KeyBinding(label: "R1", keyCode: 87, key: "w", code: "KeyW")),
+                    GamepadMapping(slot: .l2, binding: KeyBinding(label: "L2", keyCode: 69, key: "e", code: "KeyE")),
+                    GamepadMapping(slot: .r2, binding: KeyBinding(label: "R2", keyCode: 82, key: "r", code: "KeyR")),
+                    GamepadMapping(slot: .x, binding: KeyBinding(label: "X", keyCode: 65, key: "a", code: "KeyA")),
+                    GamepadMapping(slot: .y, binding: KeyBinding(label: "Y", keyCode: 83, key: "s", code: "KeyS")),
+                    GamepadMapping(slot: .a, binding: KeyBinding(label: "A", keyCode: 90, key: "z", code: "KeyZ")),
+                    GamepadMapping(slot: .b, binding: KeyBinding(label: "B", keyCode: 88, key: "x", code: "KeyX")),
+                    GamepadMapping(slot: .start, binding: KeyBinding(label: "START", keyCode: 13, key: "Enter", code: "Enter")),
+                    GamepadMapping(slot: .select, binding: KeyBinding(label: "SELECT", keyCode: 16, key: "Shift", code: "ShiftLeft"))
                 ]
             )
         case .retro:
@@ -41,14 +41,14 @@ enum KeyMappingDetector {
                 profileName: "Retro Handheld",
                 reason: "A/B/X/Y/L/R console layout",
                 mappings: [
-                    GamepadMapping(slot: .l1, binding: .q),
-                    GamepadMapping(slot: .r1, binding: .w),
-                    GamepadMapping(slot: .x, binding: .a),
-                    GamepadMapping(slot: .y, binding: .s),
-                    GamepadMapping(slot: .a, binding: .z),
-                    GamepadMapping(slot: .b, binding: .x),
-                    GamepadMapping(slot: .start, binding: .enter),
-                    GamepadMapping(slot: .select, binding: .shiftLeft)
+                    GamepadMapping(slot: .l1, binding: KeyBinding(label: "L", keyCode: 81, key: "q", code: "KeyQ")),
+                    GamepadMapping(slot: .r1, binding: KeyBinding(label: "R", keyCode: 87, key: "w", code: "KeyW")),
+                    GamepadMapping(slot: .x, binding: KeyBinding(label: "X", keyCode: 65, key: "a", code: "KeyA")),
+                    GamepadMapping(slot: .y, binding: KeyBinding(label: "Y", keyCode: 83, key: "s", code: "KeyS")),
+                    GamepadMapping(slot: .a, binding: KeyBinding(label: "A", keyCode: 90, key: "z", code: "KeyZ")),
+                    GamepadMapping(slot: .b, binding: KeyBinding(label: "B", keyCode: 88, key: "x", code: "KeyX")),
+                    GamepadMapping(slot: .start, binding: KeyBinding(label: "START", keyCode: 13, key: "Enter", code: "Enter")),
+                    GamepadMapping(slot: .select, binding: KeyBinding(label: "SELECT", keyCode: 16, key: "Shift", code: "ShiftLeft"))
                 ]
             )
         case .renpy:
