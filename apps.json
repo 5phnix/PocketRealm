@@ -19,7 +19,7 @@
           "date": "2026-12-25",
           "localizedDescription": "GameCube & Wii (Dolphin + CoreMotion), N64 (Mupen64), PSP (PPSSPP), Dreamcast (Flycast), PS2 (Play!), Core Options UI, Live Rewind, Libretro Cheats, CoreHaptics Rumble, TV Console Mode (AirPlay/HDMI), Auto-Save/Resume, BIOS Manager, RetroAchievements & iCloud Sync.",
           "downloadURL": "https://github.com/5phnix/PocketRealm/releases/download/v3.2.0/ZRpgPlay-unsigned.ipa",
-          "size": 52150000
+          "size": 52713892
         },
         {
           "version": "3.1.0",
@@ -38,6 +38,15 @@
     }
   ],
   "news": [
+    {
+      "title": "PocketRealm v3.2.0 — GameCube, Wii, PS2, N64, PSP, Saturn & 1-Tap JIT!",
+      "identifier": "pocketrealm-v3.2.0",
+      "caption": "Adds Dolphin (GameCube/Wii + CoreMotion), Play! (PS2), Mupen64Plus-Next (N64), PPSSPP (PSP), Yabause (Saturn), Core Options, Rewind, Cheats, Rumble, TV Mode & BIOS Manager.",
+      "date": "2026-12-26",
+      "tintColor": "7C3AED",
+      "notify": true,
+      "url": "https://github.com/5phnix/PocketRealm/releases/tag/v3.2.0"
+    },
     {
       "title": "PocketRealm v3.1.0 — Discover & Metal GPU!",
       "identifier": "pocketrealm-v3.1.0",
