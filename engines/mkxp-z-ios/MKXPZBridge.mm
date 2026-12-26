@@ -2,6 +2,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <string.h>
+#include <exception>
 
 #if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
 #include <SDL.h>
@@ -120,10 +121,26 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
         return -2;
     }
 
+    setenv("SDL_OPENGL_ES_DRIVER", "1", 1);
+    SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
     SDL_SetMainReady();
     zrpg_install_mkxpz_exit_overlay();
     char *argv[] = { (char *)"mkxp-z", nullptr };
-    int rc = mkxpz_main(1, argv);
+    int rc = -1;
+    @try {
+        try {
+            rc = mkxpz_main(1, argv);
+        } catch (const std::exception &e) {
+            NSLog(@"[ZRpg Play / mkxp-z] C++ exception: %s", e.what());
+            rc = -4;
+        } catch (...) {
+            NSLog(@"[ZRpg Play / mkxp-z] Unknown C++ exception");
+            rc = -5;
+        }
+    } @catch (NSException *ex) {
+        NSLog(@"[ZRpg Play / mkxp-z] ObjC exception: %@ (%@)", ex.name, ex.reason);
+        rc = -6;
+    }
     zrpg_remove_mkxpz_exit_overlay();
     NSLog(@"[ZRpg Play / mkxp-z] Exited with code %d", rc);
     return rc;

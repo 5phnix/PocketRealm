@@ -36,9 +36,13 @@ enum CoverScraper {
             }
         }
 
-        // Fallback for PC / RPG Maker / Ren'Py / indie games via Steam Store Search
+        // Fallback for PC / RPG Maker / Ren'Py / indie / console games via Steam Store Search
         for rawCandidate in candidates {
             let clean = cleanGameTitle(rawCandidate)
+                .replacingOccurrences(of: " - ", with: " ")
+                .replacingOccurrences(of: ":", with: " ")
+                .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             guard !clean.isEmpty,
                   let escTerm = clean.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
                   let searchURL = URL(string: "https://store.steampowered.com/api/storesearch/?term=\(escTerm)&l=english&cc=us") else {
@@ -48,13 +52,22 @@ enum CoverScraper {
                let http = resp as? HTTPURLResponse, http.statusCode == 200,
                let root = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
                let items = root["items"] as? [[String: Any]],
-               let first = items.first,
-               let imgURLStr = first["tiny_image"] as? String,
-               let imgURL = URL(string: imgURLStr),
-               let (imgData, imgResp) = try? await URLSession.shared.data(from: imgURL),
-               let imgHttp = imgResp as? HTTPURLResponse, imgHttp.statusCode == 200,
-               imgData.count > 1024 {
-                return imgData
+               let first = items.first {
+                var imageCandidates: [String] = []
+                if let appId = first["id"] as? Int {
+                    imageCandidates.append("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/\(appId)/library_600x900.jpg")
+                }
+                if let tiny = first["tiny_image"] as? String {
+                    imageCandidates.append(tiny)
+                }
+                for imgURLStr in imageCandidates {
+                    if let imgURL = URL(string: imgURLStr),
+                       let (imgData, imgResp) = try? await URLSession.shared.data(from: imgURL),
+                       let imgHttp = imgResp as? HTTPURLResponse, imgHttp.statusCode == 200,
+                       imgData.count > 1024 {
+                        return imgData
+                    }
+                }
             }
         }
 

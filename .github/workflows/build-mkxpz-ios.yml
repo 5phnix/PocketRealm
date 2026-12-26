@@ -437,6 +437,7 @@ jobs:
           export PKG_CONFIG_PATH="$IOS_PREFIX/lib/pkgconfig:$IOS_PREFIX/share/pkgconfig"
           meson setup /tmp/mkxp-z/build /tmp/mkxp-z \
             --cross-file=/tmp/meson-ios-mkxpz.ini \
+            -Dgfx_backend=gles \
             -Dworkdir_current=true \
             -Dmri_version=3.3 \
             -Ddefault_system=auto \
