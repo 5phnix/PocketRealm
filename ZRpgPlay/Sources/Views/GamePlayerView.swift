@@ -303,7 +303,7 @@ struct GamePlayerView: View {
                                 switch activeConfig.aspectMode {
                                 case .fill:
                                     LibretroVideoHost()
-                                        .scaledToFill()
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                                         .ignoresSafeArea()
                                 case .ratio4x3:
                                     LibretroVideoHost()

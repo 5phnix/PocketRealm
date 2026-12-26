@@ -303,11 +303,13 @@ jobs:
           open(p, 'w').writelines(lines)
           "
 
-          # Export mkxpz_main instead of colliding with SwiftUI @main when embedded on iOS
+          # Export mkxpz_main instead of colliding with SwiftUI @main when embedded on iOS,
+          # and force GL context creation on the main thread (UIKit requires setRootViewController on main thread).
           python3 -c "
           p = '/tmp/mkxp-z/src/main.cpp'
           s = open(p).read()
           s = s.replace('int main(int argc, char *argv[])', 'extern \"C\" int mkxpz_main(int argc, char *argv[])')
+          s = s.replace('#ifndef MKXPZ_INIT_GL_LATER', '#undef MKXPZ_INIT_GL_LATER\n#ifndef MKXPZ_INIT_GL_LATER', 1)
           open(p, 'w').write(s)
           "
 
