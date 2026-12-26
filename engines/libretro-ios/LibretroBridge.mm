@@ -43,6 +43,28 @@ void zrpg_libretro_set_video_layer(void *caLayerPtr) {
 }
 
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+extern "C" {
+uint32_t encoding_crc32(uint32_t crc, const uint8_t *data, size_t length) {
+    uint32_t c = ~crc;
+    for (size_t i = 0; i < length; i++) {
+        c ^= data[i];
+        for (int j = 0; j < 8; j++) {
+            c = (c >> 1) ^ (0xEDB88320u & (uint32_t)(-(int32_t)(c & 1)));
+        }
+    }
+    return ~c;
+}
+uint32_t encoding_crc32_ogg(uint32_t crc, const uint8_t *data, size_t length) {
+    uint32_t c = crc;
+    for (size_t i = 0; i < length; i++) {
+        c ^= ((uint32_t)data[i]) << 24;
+        for (int j = 0; j < 8; j++) {
+            c = (c & 0x80000000u) ? ((c << 1) ^ 0x04C11DB7u) : (c << 1);
+        }
+    }
+    return c;
+}
+}
 // Minimal libretro C ABI declarations for static iOS core linking
 struct retro_game_info {
     const char *path;
