@@ -10,6 +10,12 @@
 #import <OpenGLES/ES3/gl.h>
 #import <OpenGLES/ES3/glext.h>
 #import <CoreVideo/CoreVideo.h>
+
+extern "C" void zrpg_engine_log(const char *msg);
+static void lr_log(NSString *msg) {
+    NSLog(@"%@", msg);
+    zrpg_engine_log(msg.UTF8String);
+}
 #import <dlfcn.h>
 #import <stdbool.h>
 #import <stdint.h>
@@ -1062,6 +1068,19 @@ static void lr_video_refresh(const void *data, unsigned width, unsigned height, 
     if (data == (const void *)(uintptr_t)-1 && g_hw_render_requested && g_gl_ctx) {
         [EAGLContext setCurrentContext:g_gl_ctx];
         if (g_hw_pixel_buffer && g_hw_cv_tex && g_use_metal && g_hw_fb_w == width && g_hw_fb_h == height) {
+            static unsigned s_hw_frames = 0;
+            static CFAbsoluteTime s_hw_t0 = 0;
+            if (s_hw_frames == 0) {
+                s_hw_t0 = CFAbsoluteTimeGetCurrent();
+                lr_log([NSString stringWithFormat:@"[libretro-hw] First IOSurface Metal frame %ux%u (flip=%d)", width, height, (int)g_hw_cb.bottom_left_origin]);
+            } else if ((s_hw_frames % 120) == 0) {
+                CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+                double dt = now - s_hw_t0;
+                double fps = dt > 0.01 ? (120.0 / dt) : 0.0;
+                s_hw_t0 = now;
+                lr_log([NSString stringWithFormat:@"[libretro-hw] %ux%u @ %.1f FPS", width, height, fps]);
+            }
+            s_hw_frames++;
             glFlush();
             zrpg_metal_draw_pixelbuffer(g_hw_pixel_buffer, width, height, g_shader_mode, g_hw_cb.bottom_left_origin ? 1 : 0);
             return;
@@ -1208,7 +1227,10 @@ int zrpg_libretro_run_rom(const char *romPath, const char *saveFolderPath, const
 
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
     LibretroCoreAPI core = select_core(coreHint, romPath);
-    NSLog(@"[PocketRealm / libretro] Using core: %s", core.displayName);
+    lr_log([NSString stringWithFormat:@"[libretro] Launching %s with %s (metal=%d)",
+            [NSString stringWithUTF8String:romPath].lastPathComponent.UTF8String,
+            core.displayName,
+            (int)g_use_metal]);
 
     g_save_dir = saveFolderPath ? [NSString stringWithUTF8String:saveFolderPath] : NSTemporaryDirectory();
     NSString *docsDir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;

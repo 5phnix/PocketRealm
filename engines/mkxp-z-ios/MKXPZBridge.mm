@@ -4,6 +4,12 @@
 #import <string.h>
 #include <exception>
 
+extern "C" void zrpg_engine_log(const char *msg);
+static void mkxp_log(NSString *msg) {
+    NSLog(@"%@", msg);
+    zrpg_engine_log(msg.UTF8String);
+}
+
 #if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
 #include <SDL.h>
 extern "C" int mkxpz_main(int argc, char *argv[]);
@@ -60,7 +66,7 @@ static void zrpg_attach_sdl_window_and_overlay(void) {
             w.hidden = NO;
             [w makeKeyAndVisible];
             foundSDL = YES;
-            NSLog(@"[ZRpg Play / mkxp-z] Attached %@ (frame=%@) to activeScene!", cls, NSStringFromCGRect(w.frame));
+            mkxp_log([NSString stringWithFormat:@"[mkxp-z] Attached %@ (frame=%@) to activeScene", cls, NSStringFromCGRect(w.frame)]);
         }
     }
 
@@ -157,16 +163,19 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
     }
 
     gMKXPZStopRequested = NO;
-    NSLog(@"[ZRpg Play / mkxp-z] Launching: %s (saves: %s)",
-          gameFolderPath,
-          saveFolderPath ? saveFolderPath : "(default)");
+    mkxp_log([NSString stringWithFormat:@"[mkxp-z] Launching: %s (saves: %s)",
+              gameFolderPath, saveFolderPath ? saveFolderPath : "(default)"]);
 
 #if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
     NSFileManager *fm = [NSFileManager defaultManager];
     NSString *gamePath = [NSString stringWithUTF8String:gameFolderPath];
     if (![fm changeCurrentDirectoryPath:gamePath]) {
-        NSLog(@"[ZRpg Play / mkxp-z] Failed to chdir to %@", gamePath);
+        mkxp_log([NSString stringWithFormat:@"[mkxp-z] Failed to chdir to %@", gamePath]);
         return -2;
+    }
+    NSString *cfg = [NSString stringWithContentsOfFile:[gamePath stringByAppendingPathComponent:@"mkxp.json"] encoding:NSUTF8StringEncoding error:nil];
+    if (cfg) {
+        mkxp_log([NSString stringWithFormat:@"[mkxp-z] mkxp.json: %@", [cfg stringByReplacingOccurrencesOfString:@"\n" withString:@" "]]);
     }
 
     setenv("SDL_OPENGL_ES_DRIVER", "1", 1);
@@ -177,20 +186,22 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
     int rc = -1;
     @try {
         try {
+            mkxp_log(@"[mkxp-z] Calling mkxpz_main...");
             rc = mkxpz_main(1, argv);
         } catch (const std::exception &e) {
-            NSLog(@"[ZRpg Play / mkxp-z] C++ exception: %s", e.what());
+            mkxp_log([NSString stringWithFormat:@"[mkxp-z] C++ exception: %s", e.what()]);
             rc = -4;
         } catch (...) {
-            NSLog(@"[ZRpg Play / mkxp-z] Unknown C++ exception");
+            mkxp_log(@"[mkxp-z] Unknown C++ exception");
             rc = -5;
         }
     } @catch (NSException *ex) {
-        NSLog(@"[ZRpg Play / mkxp-z] ObjC exception: %@ (%@)", ex.name, ex.reason);
+        mkxp_log([NSString stringWithFormat:@"[mkxp-z] ObjC exception: %@ (%@)", ex.name, ex.reason]);
         rc = -6;
     }
     zrpg_remove_mkxpz_exit_overlay();
-    NSLog(@"[ZRpg Play / mkxp-z] Exited with code %d", rc);
+    const char *sdlErr = SDL_GetError();
+    mkxp_log([NSString stringWithFormat:@"[mkxp-z] Exited code=%d sdlErr=%s", rc, (sdlErr && sdlErr[0]) ? sdlErr : "(none)"]);
     return rc;
 #else
     NSLog(@"[ZRpg Play / mkxp-z] Not linked in this build target (e.g. iOS Simulator).");

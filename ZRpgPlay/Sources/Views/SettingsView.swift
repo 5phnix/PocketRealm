@@ -15,6 +15,9 @@ struct SettingsView: View {
     @State private var showPrivacySheet = false
     @State private var showTipJarSheet = false
     @State private var showSmokeTestSheet = false
+    @State private var showEngineLogSheet = false
+    @State private var engineLogText = ""
+    @State private var copiedEngineLog = false
     @State private var showAssignSkinSheet = false
     @State private var showBIOSManager = false
     @State private var showRestoreBackupPicker = false
@@ -324,6 +327,17 @@ struct SettingsView: View {
                     Divider().background(Color.white.opacity(0.08))
 
                     Button {
+                        engineLogText = EngineLogger.shared.readLog()
+                        copiedEngineLog = false
+                        showEngineLogSheet = true
+                    } label: {
+                        settingsRow(icon: "doc.text.magnifyingglass", iconColor: .orange, title: "Engine Debug Log", subtitle: "View & copy mkxp-z / Dolphin / Metal logs")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
                         createBackupAllZip()
                     } label: {
                         settingsRow(icon: "archivebox.fill", iconColor: .cyan, title: "Backup All Saves & Shots", subtitle: "Export one .zip before re-signing")
@@ -397,6 +411,36 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showSmokeTestSheet) {
             SmokeTestGuideView()
+        }
+        .sheet(isPresented: $showEngineLogSheet) {
+            NavigationStack {
+                ScrollView {
+                    Text(engineLogText)
+                        .font(.system(.caption, design: .monospaced))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                        .textSelection(.enabled)
+                }
+                .navigationTitle("Engine Debug Log")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Clear") {
+                            EngineLogger.shared.clear()
+                            engineLogText = "(Cleared)"
+                        }
+                        .foregroundStyle(.red)
+                    }
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        Button(copiedEngineLog ? "Copied!" : "Copy") {
+                            UIPasteboard.general.string = engineLogText
+                            copiedEngineLog = true
+                        }
+                        .fontWeight(.semibold)
+                        Button("Done") { showEngineLogSheet = false }
+                    }
+                }
+            }
         }
         .sheet(isPresented: $showAssignSkinSheet) {
             AssignSkinView()
