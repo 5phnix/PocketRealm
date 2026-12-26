@@ -53,12 +53,14 @@ static void zrpg_attach_sdl_window_and_overlay(void) {
         if (w == gMKXPZExitOverlayWindow) continue;
         NSString *cls = NSStringFromClass([w class]);
         if ([cls containsString:@"SDL"] || w.windowScene == nil) {
-            w.windowScene = activeScene;
+            if (w.windowScene != activeScene) {
+                w.windowScene = activeScene;
+            }
             w.windowLevel = UIWindowLevelNormal + 10;
             w.hidden = NO;
             [w makeKeyAndVisible];
             foundSDL = YES;
-            NSLog(@"[ZRpg Play / mkxp-z] Attached %@ to active UIWindowScene!", cls);
+            NSLog(@"[ZRpg Play / mkxp-z] Attached %@ (frame=%@) to activeScene!", cls, NSStringFromCGRect(w.frame));
         }
     }
 
@@ -86,16 +88,27 @@ static void zrpg_attach_sdl_window_and_overlay(void) {
     }
 }
 
-static int SDLCALL zrpg_mkxpz_event_watch(void *userdata, SDL_Event *event) {
-    (void)userdata;
-    (void)event;
-    if (!gMKXPZWindowAttached && [NSThread isMainThread]) {
-        zrpg_attach_sdl_window_and_overlay();
-    }
-    return 1;
+static volatile BOOL gMKXPZStopPolling = NO;
+
+static void zrpg_start_window_watcher(void) {
+    gMKXPZWindowAttached = NO;
+    gMKXPZStopPolling = NO;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
+        for (int i = 0; i < 40 && !gMKXPZWindowAttached && !gMKXPZStopPolling; i++) {
+            usleep(250000); // 250ms
+            CFRunLoopRef mainRL = CFRunLoopGetMain();
+            CFRunLoopPerformBlock(mainRL, kCFRunLoopCommonModes, ^{
+                if (!gMKXPZWindowAttached && !gMKXPZStopPolling) {
+                    zrpg_attach_sdl_window_and_overlay();
+                }
+            });
+            CFRunLoopWakeUp(mainRL);
+        }
+    });
 }
 
 static void zrpg_remove_mkxpz_exit_overlay(void) {
+    gMKXPZStopPolling = YES;
     gMKXPZWindowAttached = NO;
     if (gMKXPZExitOverlayWindow) {
         gMKXPZExitOverlayWindow.hidden = YES;
@@ -159,8 +172,7 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
     setenv("SDL_OPENGL_ES_DRIVER", "1", 1);
     SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
     SDL_SetMainReady();
-    gMKXPZWindowAttached = NO;
-    SDL_AddEventWatch(zrpg_mkxpz_event_watch, NULL);
+    zrpg_start_window_watcher();
     char *argv[] = { (char *)"mkxp-z", nullptr };
     int rc = -1;
     @try {
@@ -177,7 +189,6 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
         NSLog(@"[ZRpg Play / mkxp-z] ObjC exception: %@ (%@)", ex.name, ex.reason);
         rc = -6;
     }
-    SDL_DelEventWatch(zrpg_mkxpz_event_watch, NULL);
     zrpg_remove_mkxpz_exit_overlay();
     NSLog(@"[ZRpg Play / mkxp-z] Exited with code %d", rc);
     return rc;
