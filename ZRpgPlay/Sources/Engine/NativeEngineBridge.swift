@@ -165,11 +165,46 @@ enum NativeEngineBridge {
         }
     }
 
-    /// Writes a crisp, iPhone-tuned `mkxp.json` inside RPG Maker XP/VX/VX Ace game folders if missing.
+    /// Resolves installed RPG Maker RTP directories under `Documents/RTP/` for the given RGSS version
+    /// (1 = XP, 2 = VX, 3 = VX Ace).
+    static func rtpSearchPaths(for rgssVersion: Int) -> [String] {
+        let fm = FileManager.default
+        guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else { return [] }
+        let rtpRoot = docs.appendingPathComponent("RTP", isDirectory: true)
+
+        let candidates: [String]
+        switch rgssVersion {
+        case 1:
+            candidates = ["RPGXP", "XP", "RPG Maker XP"]
+        case 2:
+            candidates = ["RPGVX", "VX", "RPG Maker VX"]
+        default:
+            candidates = ["RPGVXAce", "VXAce", "RPGVXACE", "RPG Maker VX Ace"]
+        }
+
+        var paths: [String] = []
+        for name in candidates {
+            let dir = rtpRoot.appendingPathComponent(name, isDirectory: true)
+            var isDir: ObjCBool = false
+            if fm.fileExists(atPath: dir.path, isDirectory: &isDir), isDir.boolValue {
+                paths.append(dir.path)
+            }
+        }
+
+        // Also allow dropping Graphics/ or Audio/ directly into Documents/RTP/
+        let directGraphics = rtpRoot.appendingPathComponent("Graphics", isDirectory: true)
+        let directAudio = rtpRoot.appendingPathComponent("Audio", isDirectory: true)
+        if fm.fileExists(atPath: directGraphics.path) || fm.fileExists(atPath: directAudio.path) {
+            paths.append(rtpRoot.path)
+        }
+
+        return paths
+    }
+
+    /// Writes or updates `mkxp.json` inside RPG Maker XP/VX/VX Ace game folders,
+    /// keeping iPhone defaults and refreshing external `"RTP"` search paths.
     static func ensureMKXPConfig(in gameURL: URL) {
         let configURL = gameURL.appendingPathComponent("mkxp.json")
-        guard !FileManager.default.fileExists(atPath: configURL.path) else { return }
-
         let fm = FileManager.default
         let dataURL = gameURL.appendingPathComponent("Data", isDirectory: true)
         var rgssVersion = 3 // default VX Ace
@@ -181,7 +216,33 @@ enum NativeEngineBridge {
             rgssVersion = 3 // VX Ace
         }
 
-        let json: [String: Any] = [
+        let detectedRTP = rtpSearchPaths(for: rgssVersion)
+
+        if fm.fileExists(atPath: configURL.path),
+           let data = try? Data(contentsOf: configURL),
+           var existing = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            // Refresh managed Documents/RTP paths (container UUID can change across reinstalls)
+            // while preserving any relative or custom RTP entries shipped with the game.
+            let oldRTP = (existing["RTP"] as? [String]) ?? []
+            let customRTP = oldRTP.filter { !$0.contains("/Documents/RTP") }
+            var mergedRTP = customRTP
+            for path in detectedRTP where !mergedRTP.contains(path) {
+                mergedRTP.append(path)
+            }
+            if mergedRTP != oldRTP {
+                if mergedRTP.isEmpty {
+                    existing.removeValue(forKey: "RTP")
+                } else {
+                    existing["RTP"] = mergedRTP
+                }
+                if let out = try? JSONSerialization.data(withJSONObject: existing, options: [.prettyPrinted, .sortedKeys]) {
+                    try? out.write(to: configURL, options: .atomic)
+                }
+            }
+            return
+        }
+
+        var json: [String: Any] = [
             "rgssVersion": rgssVersion,
             "fixedAspectRatio": true,
             "smoothScaling": 1,
@@ -194,6 +255,9 @@ enum NativeEngineBridge {
             "defScreenW": rgssVersion == 1 ? 640 : 544,
             "defScreenH": rgssVersion == 1 ? 480 : 416
         ]
+        if !detectedRTP.isEmpty {
+            json["RTP"] = detectedRTP
+        }
 
         if let data = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]) {
             try? data.write(to: configURL, options: .atomic)
@@ -247,7 +311,28 @@ enum NativeEngineBridge {
         }
     }
 
+    static func configureEasyRPGRTP() {
+        let fm = FileManager.default
+        guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let rtpRoot = docs.appendingPathComponent("RTP", isDirectory: true)
+
+        let rtp2k = ["RPG2000", "2000", "RPG Maker 2000"]
+            .map { rtpRoot.appendingPathComponent($0, isDirectory: true) }
+            .first { fm.fileExists(atPath: $0.path) }
+        if let rtp2k {
+            setenv("RPG2K_RTP_PATH", rtp2k.path, 1)
+        }
+
+        let rtp2k3 = ["RPG2003", "2003", "RPG Maker 2003"]
+            .map { rtpRoot.appendingPathComponent($0, isDirectory: true) }
+            .first { fm.fileExists(atPath: $0.path) }
+        if let rtp2k3 {
+            setenv("RPG2K3_RTP_PATH", rtp2k3.path, 1)
+        }
+    }
+
     static func launchEasyRPG(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
+        configureEasyRPGRTP()
         DispatchQueue.global(qos: .userInitiated).async {
             let result = gameURL.path.withCString { gamePtr in
                 saveURL.path.withCString { savePtr in
