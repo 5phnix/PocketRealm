@@ -113,6 +113,7 @@ enum ScreenFilter: String, Codable, CaseIterable, Identifiable {
     case lcdGrid = "LCD"
     case hdSmooth = "HD xBR"
     case dmgGreen = "DMG"
+    case sharpBilinear = "Sharp"
 
     var id: String { rawValue }
 }
@@ -196,6 +197,8 @@ struct ControlConfig: Codable, Equatable {
     var macroButtonsEnabled: Bool = false
     var stickDeadzone: Double = 0.12
     var stickSensitivity: Double = 1.0
+    var buttonScale: Double = 1.0
+    var resolutionScale: Int = 1
     var audioVolume: Double = 1.0
     var aspectMode: AspectMode = .fit
     var screenFilter: ScreenFilter = .none
@@ -234,6 +237,8 @@ struct ControlConfig: Codable, Equatable {
         macroButtonsEnabled = try c.decodeIfPresent(Bool.self, forKey: .macroButtonsEnabled) ?? false
         stickDeadzone = try c.decodeIfPresent(Double.self, forKey: .stickDeadzone) ?? 0.12
         stickSensitivity = try c.decodeIfPresent(Double.self, forKey: .stickSensitivity) ?? 1.0
+        buttonScale = try c.decodeIfPresent(Double.self, forKey: .buttonScale) ?? 1.0
+        resolutionScale = try c.decodeIfPresent(Int.self, forKey: .resolutionScale) ?? 1
         audioVolume = try c.decodeIfPresent(Double.self, forKey: .audioVolume) ?? 1.0
         aspectMode = try c.decodeIfPresent(AspectMode.self, forKey: .aspectMode) ?? .fit
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none

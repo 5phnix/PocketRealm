@@ -21,10 +21,12 @@ struct SettingsView: View {
     @State private var showRASheet = false
     @State private var showWebDAVSheet = false
     @State private var showRemotePlaySheet = false
+    @State private var showNetplaySheet = false
     @State private var showJITGuideSheet = false
     @ObservedObject private var cloudSync = CloudSyncManager.shared
     @ObservedObject private var raManager = RetroAchievementsManager.shared
     @ObservedObject private var webdavSync = WebDAVSyncManager.shared
+    @ObservedObject private var netplay = NetplayManager.shared
     @State private var jitActive = JITHelper.isJITEnabled
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
@@ -208,6 +210,15 @@ struct SettingsView: View {
                         showRemotePlaySheet = true
                     } label: {
                         settingsRow(icon: "play.tv.fill", iconColor: .blue, title: "PS4 / PC Remote Play", subtitle: "Stream PS4 or PC at 60 FPS (Chiaki / Moonlight)")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    Button {
+                        showNetplaySheet = true
+                    } label: {
+                        settingsRow(icon: "person.2.wave.2.fill", iconColor: .mint, title: "Wi-Fi Netplay (2P Co-op)", subtitle: netplay.statusText)
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -469,6 +480,36 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showRemotePlaySheet) {
             RemotePlayView()
+        }
+        .sheet(isPresented: $showNetplaySheet) {
+            NavigationStack {
+                Form {
+                    Section("Host Game (Player 1)") {
+                        Button(netplay.isHosting ? "Stop Hosting" : "Host P2 Session") {
+                            if netplay.isHosting { netplay.stop() } else { netplay.startHosting() }
+                        }
+                    }
+                    Section("Join as Player 2") {
+                        TextField("Host IP (e.g. 192.168.1.100)", text: $netplay.hostIP)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                        Button(netplay.isConnected ? "Disconnect" : "Connect to Host") {
+                            if netplay.isConnected { netplay.stop() } else { netplay.connectToHost() }
+                        }
+                    }
+                    Section("Status") {
+                        Text(netplay.statusText)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .navigationTitle("Wi-Fi Netplay")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Done") { showNetplaySheet = false }
+                    }
+                }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             jitActive = JITHelper.isJITEnabled

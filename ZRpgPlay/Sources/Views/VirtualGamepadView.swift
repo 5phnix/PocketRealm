@@ -123,7 +123,7 @@ struct VirtualGamepadView: View {
                             HardwareRibbedDPad(spec: spec, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                         }
                     }
-                    .scaleEffect(config.scale * (isLandscape ? 0.88 : 1.0))
+                    .scaleEffect(config.scale * config.buttonScale * (isLandscape ? 0.88 : 1.0))
                     .offset(
                         x: currentOffsets.dpadOffset.width + dpadDragStart.width,
                         y: currentOffsets.dpadOffset.height + dpadDragStart.height
@@ -143,7 +143,7 @@ struct VirtualGamepadView: View {
                         strength: config.hapticStrength,
                         onKey: onKey
                     )
-                    .scaleEffect(config.scale * (isLandscape ? 0.88 : 1.0))
+                    .scaleEffect(config.scale * config.buttonScale * (isLandscape ? 0.88 : 1.0))
                     .offset(
                         x: currentOffsets.actionsOffset.width + actionsDragStart.width,
                         y: currentOffsets.actionsOffset.height + actionsDragStart.height

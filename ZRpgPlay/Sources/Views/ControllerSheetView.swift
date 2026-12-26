@@ -127,6 +127,12 @@ struct ControllerSheetView: View {
                             Slider(value: $store.controlConfig.stickSensitivity, in: 0.5...1.8, step: 0.1)
                         }
 
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Button Size: \(String(format: "%.1fx", store.controlConfig.buttonScale))")
+                                .font(.caption)
+                            Slider(value: $store.controlConfig.buttonScale, in: 0.7...1.5, step: 0.1)
+                        }
+
                         Divider().padding(.vertical, 4)
 
                         Text("Physical Controller Button Remapper")

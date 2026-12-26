@@ -57,6 +57,9 @@ const char *zrpg_libretro_get_options_json(void);
 /// Updates a core option value and flags `GET_VARIABLE_UPDATE`.
 void zrpg_libretro_set_option(const char *key, const char *value);
 
+/// Sets internal 3D resolution scale (1 = 1x Native, 2 = 2x HD, 3 = 3x FHD, 4 = 4x 4K) across cores.
+void zrpg_libretro_set_resolution_scale(int scale);
+
 typedef void (*zrpg_rumble_callback_t)(int port, int effect, uint16_t strength);
 
 /// Registers a callback invoked when the active core triggers controller/device rumble.

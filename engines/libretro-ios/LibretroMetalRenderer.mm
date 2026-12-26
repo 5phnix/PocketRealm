@@ -44,6 +44,12 @@ static NSString *const kLibretroMSLSource = @""
 "        float3 dark = float3(0.06, 0.22, 0.06);\n"
 "        float3 light = float3(0.61, 0.74, 0.06);\n"
 "        c.rgb = mix(dark, light, lum);\n"
+"    } else if (shaderMode == 6) {\n"
+"        float2 texSize = float2(tex.get_width(), tex.get_height());\n"
+"        float2 pix = in.uv * texSize;\n"
+"        float2 fl = floor(pix) + 0.5;\n"
+"        float2 fr = clamp((fract(pix) - 0.5) * 2.5 + 0.5, 0.0, 1.0) - 0.5;\n"
+"        c = tex.sample(linearS, (fl + fr) / texSize);\n"
 "    }\n"
 "    return c;\n"
 "}\n";
@@ -107,6 +113,13 @@ void zrpg_metal_draw_rgba(const void *rgbaData, unsigned width, unsigned height,
     CAMetalLayer *layer = g_metalLayer;
     if (!rgbaData || width == 0 || height == 0 || !layer || !g_device || !g_queue || !g_pipeline) {
         return;
+    }
+    if (layer.bounds.size.width > 0 && layer.bounds.size.height > 0) {
+        CGFloat scale = layer.contentsScale > 0 ? layer.contentsScale : 1.0;
+        CGSize target = CGSizeMake(layer.bounds.size.width * scale, layer.bounds.size.height * scale);
+        if (fabs(layer.drawableSize.width - target.width) > 1.0 || fabs(layer.drawableSize.height - target.height) > 1.0) {
+            layer.drawableSize = target;
+        }
     }
 
     if (!g_texture || g_texW != width || g_texH != height) {

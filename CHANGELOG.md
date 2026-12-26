@@ -1,6 +1,12 @@
 # Changelog — ZRpg Play (iOS)
 
-All notable changes to **ZRpg Play** are documented in this file.
+All notable changes to **ZRpg Play / PocketRealm** are documented in this file.
+
+## v3.2.0 (2026-12-26)
+- **New Linked Console Engines**: **GameCube & Wii** (`Dolphin`, `.rvz`/`.gcm`/`.wbfs` + CoreMotion tilt/shake), **PS2** (`Play!`), **N64** (`Mupen64Plus-Next`), **PSP** (`PPSSPP`), and **Sega Saturn** (`Yabause`), plus **1-Tap StikJIT / StikDebug** support.
+- **In-Game Quality & Resolution**: **1x / 2x HD / 3x FHD / 4x 4K** Internal Resolution picker, Retina `CAMetalLayer` drawable scaling, **Sharp Bilinear**, **CRT Vignette**, **LCD Grid**, **HD xBR**, and **DMG Green** Metal shaders, plus **Aspect Ratio** (`Fit` / `Fill` / `4:3` / `16:9` / `Integer`) and **Audio Volume (`0%–200%`)**.
+- **Gameplay & Controls**: **Core Options UI**, **Hold-to-Rewind**, **Frame Step**, **10 Save Slots** with PNG thumbnails, **Auto-Save & 1-Tap Resume**, **Libretro Cheats** + online `libretro-database` fetcher, **CoreHaptics Rumble**, **AirPlay / HDMI TV Console Mode**, **Wi-Fi Netplay (2P)**, **Physical Controller Button Remapper**, **Button Size** & **Deadzone/Sensitivity** sliders, and **14+ Hardware Skins**.
+- **Library & Cloud**: **BIOS Manager**, **Full `.zip` Backup/Restore**, **Per-Game `.srm`/`.sav` Import/Export**, **Multi-Disc `.m3u` Builder**, **2-Way WebDAV Sync**, **iCloud / Mirror Sync**, **Scan Folder** ROM & boxart auto-detection, **Grid/List** view toggle, and **Orphan Save Cleaner**.
 
 ## v3.1.0 (2026-12-22)
 - **Built-In `Discover` Tab** (`DiscoverView.swift` + live `games-catalog.json`): Browse 100% legal free indie RPGs, horror games & VNs with search, genre filters, official creator links, and 1-tap `.zip` install support.

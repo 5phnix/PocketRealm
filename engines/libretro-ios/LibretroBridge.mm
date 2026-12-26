@@ -1513,6 +1513,34 @@ void zrpg_libretro_set_option(const char *key, const char *value) {
 #endif
 }
 
+void zrpg_libretro_set_resolution_scale(int scale) {
+#if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
+    int s = scale < 1 ? 1 : (scale > 4 ? 4 : scale);
+    if (!g_core_vars_lock) g_core_vars_lock = [[NSLock alloc] init];
+    [g_core_vars_lock lock];
+    if (!g_core_vars) g_core_vars = [NSMutableDictionary dictionary];
+    NSString *dolphinVal = s == 1 ? @"1x (640x528)" : (s == 2 ? @"2x (1280x1056)" : (s == 3 ? @"3x (1920x1584)" : @"4x (2560x2112)"));
+    NSString *pspVal = s == 1 ? @"480x272" : (s == 2 ? @"960x544" : (s == 3 ? @"1440x816" : @"1920x1080"));
+    NSString *n64Wide = s == 1 ? @"640x360" : (s == 2 ? @"960x540" : (s == 3 ? @"1280x720" : @"1920x1080"));
+    NSString *n64Std = s == 1 ? @"640x480" : (s == 2 ? @"960x720" : (s == 3 ? @"1280x960" : @"1920x1440"));
+    NSString *dcVal = s == 1 ? @"640x480" : (s == 2 ? @"1280x960" : @"1920x1440");
+    NSString *xVal = [NSString stringWithFormat:@"%dx", s];
+    g_core_vars[@"dolphin_efb_scale"] = dolphinVal;
+    g_core_vars[@"ppsspp_internal_resolution"] = pspVal;
+    g_core_vars[@"mupen64plus-169screensize"] = n64Wide;
+    g_core_vars[@"mupen64plus-43screensize"] = n64Std;
+    g_core_vars[@"pcsx_rearmed_neon_enhancement_enable"] = s > 1 ? @"enabled" : @"disabled";
+    g_core_vars[@"flycast_internal_resolution"] = dcVal;
+    g_core_vars[@"citra_resolution_factor"] = xVal;
+    g_core_vars[@"play_resolution"] = xVal;
+    g_core_vars[@"melonds_opengl_resolution"] = xVal;
+    [g_core_vars_lock unlock];
+    g_core_vars_dirty = true;
+#else
+    (void)scale;
+#endif
+}
+
 void zrpg_libretro_set_rumble_callback(zrpg_rumble_callback_t cb) {
 #if defined(ZRPG_HAS_LIBRETRO) && ZRPG_HAS_LIBRETRO
     g_rumble_cb = cb;

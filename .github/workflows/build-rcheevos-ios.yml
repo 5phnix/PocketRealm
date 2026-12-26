@@ -20,7 +20,7 @@ jobs:
           git clone --depth 1 https://github.com/RetroAchievements/rcheevos.git "$RUNNER_TEMP/rcheevos"
           cd "$RUNNER_TEMP/rcheevos"
           mkdir -p obj
-          for f in $(find src -name '*.c'); do
+          for f in $(find src -name '*.c' -not -path 'src/libretro/*'); do
             clang -c "$f" -o "obj/$(echo "$f" | tr '/' '_').o" -O2 -Iinclude -Isrc \
               -arch arm64 -isysroot "$SDK_PATH" -miphoneos-version-min=16.0 -DRC_CLIENT_SUPPORTS_HASH
           done

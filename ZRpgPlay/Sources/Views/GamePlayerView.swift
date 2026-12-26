@@ -188,6 +188,8 @@ struct GamePlayerView: View {
                                     try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
                                     let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
                                     if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
+                                        NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
+                                        NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
                                         NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
                                             isLaunchingNative = false
                                             NativeEngineBridge.installLibretroRumbleHandler(false)
@@ -1247,6 +1249,22 @@ struct GamePlayerView: View {
                     }
 
                     if isLibretroEngine {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Internal Resolution (3D Quality)")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.7))
+                            Picker("Resolution", selection: configBinding.resolutionScale) {
+                                Text("1x").tag(1)
+                                Text("2x HD").tag(2)
+                                Text("3x FHD").tag(3)
+                                Text("4x 4K").tag(4)
+                            }
+                            .pickerStyle(.segmented)
+                            .onChange(of: configBinding.wrappedValue.resolutionScale) { newScale in
+                                NativeEngineBridge.setLibretroResolutionScale(newScale)
+                            }
+                        }
+
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Aspect Ratio")
                                 .font(.caption.weight(.semibold))

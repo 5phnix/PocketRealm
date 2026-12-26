@@ -339,6 +339,7 @@ enum NativeEngineBridge {
         case .lcdGrid: mode = 3
         case .hdSmooth: mode = 4
         case .dmgGreen: mode = 5
+        case .sharpBilinear: mode = 6
         }
         zrpg_libretro_set_shader_mode(mode)
     }
@@ -391,6 +392,10 @@ enum NativeEngineBridge {
                 zrpg_libretro_set_option(kPtr, vPtr)
             }
         }
+    }
+
+    static func setLibretroResolutionScale(_ scale: Int) {
+        zrpg_libretro_set_resolution_scale(Int32(scale))
     }
 
     static func setLibretroPointer(down: Bool, x: Int32, y: Int32) {
