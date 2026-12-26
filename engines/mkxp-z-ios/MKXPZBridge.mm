@@ -9,6 +9,7 @@
 extern "C" int mkxpz_main(int argc, char *argv[]);
 
 static UIWindow *gMKXPZExitOverlayWindow = nil;
+static BOOL gMKXPZWindowAttached = NO;
 
 @interface ZRPGMKXPZExitHandler : NSObject
 + (instancetype)shared;
@@ -27,29 +28,42 @@ static UIWindow *gMKXPZExitOverlayWindow = nil;
 }
 @end
 
-static void zrpg_install_mkxpz_exit_overlay(void) {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        if (gMKXPZExitOverlayWindow) return;
-        UIWindowScene *activeScene = nil;
-        for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-            if ([scene isKindOfClass:[UIWindowScene class]] && scene.activationState == UISceneActivationStateForegroundActive) {
-                activeScene = (UIWindowScene *)scene;
-                break;
-            }
+static void zrpg_attach_sdl_window_and_overlay(void) {
+    if (![NSThread isMainThread]) return;
+    UIWindowScene *activeScene = nil;
+    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+        if ([scene isKindOfClass:[UIWindowScene class]] && scene.activationState == UISceneActivationStateForegroundActive) {
+            activeScene = (UIWindowScene *)scene;
+            break;
         }
-        UIWindow *overlay = activeScene
-            ? [[UIWindow alloc] initWithWindowScene:activeScene]
-            : [[UIWindow alloc] initWithFrame:CGRectMake(14, 48, 44, 44)];
-        // Attach any SDL2-created UIWindow (which lacks windowScene in SwiftUI scene apps)
-        if (activeScene) {
-            for (UIWindow *w in [UIApplication sharedApplication].windows) {
-                if (w != overlay && w.windowScene == nil) {
-                    w.windowScene = activeScene;
-                    w.hidden = NO;
-                    [w makeKeyAndVisible];
-                }
-            }
+    }
+    if (!activeScene) return;
+
+    BOOL foundSDL = NO;
+    // Check both activeScene.windows and deprecated all-windows list (SDL_uikitwindow starts with windowScene == nil)
+    NSMutableArray<UIWindow *> *candidates = [NSMutableArray arrayWithArray:activeScene.windows];
+    #pragma clang diagnostic push
+    #pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    for (UIWindow *w in [UIApplication sharedApplication].windows) {
+        if (![candidates containsObject:w]) [candidates addObject:w];
+    }
+    #pragma clang diagnostic pop
+
+    for (UIWindow *w in candidates) {
+        if (w == gMKXPZExitOverlayWindow) continue;
+        NSString *cls = NSStringFromClass([w class]);
+        if ([cls containsString:@"SDL"] || w.windowScene == nil) {
+            w.windowScene = activeScene;
+            w.windowLevel = UIWindowLevelNormal + 10;
+            w.hidden = NO;
+            [w makeKeyAndVisible];
+            foundSDL = YES;
+            NSLog(@"[ZRpg Play / mkxp-z] Attached %@ to active UIWindowScene!", cls);
         }
+    }
+
+    if (foundSDL && !gMKXPZExitOverlayWindow) {
+        UIWindow *overlay = [[UIWindow alloc] initWithWindowScene:activeScene];
         overlay.frame = CGRectMake(14, 48, 44, 44);
         overlay.windowLevel = UIWindowLevelAlert + 50;
         overlay.backgroundColor = [UIColor clearColor];
@@ -68,10 +82,21 @@ static void zrpg_install_mkxpz_exit_overlay(void) {
         overlay.rootViewController = vc;
         overlay.hidden = NO;
         gMKXPZExitOverlayWindow = overlay;
-    });
+        gMKXPZWindowAttached = YES;
+    }
+}
+
+static int SDLCALL zrpg_mkxpz_event_watch(void *userdata, SDL_Event *event) {
+    (void)userdata;
+    (void)event;
+    if (!gMKXPZWindowAttached && [NSThread isMainThread]) {
+        zrpg_attach_sdl_window_and_overlay();
+    }
+    return 1;
 }
 
 static void zrpg_remove_mkxpz_exit_overlay(void) {
+    gMKXPZWindowAttached = NO;
     if (gMKXPZExitOverlayWindow) {
         gMKXPZExitOverlayWindow.hidden = YES;
         gMKXPZExitOverlayWindow = nil;
@@ -134,7 +159,8 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
     setenv("SDL_OPENGL_ES_DRIVER", "1", 1);
     SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
     SDL_SetMainReady();
-    zrpg_install_mkxpz_exit_overlay();
+    gMKXPZWindowAttached = NO;
+    SDL_AddEventWatch(zrpg_mkxpz_event_watch, NULL);
     char *argv[] = { (char *)"mkxp-z", nullptr };
     int rc = -1;
     @try {
@@ -151,6 +177,7 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
         NSLog(@"[ZRpg Play / mkxp-z] ObjC exception: %@ (%@)", ex.name, ex.reason);
         rc = -6;
     }
+    SDL_DelEventWatch(zrpg_mkxpz_event_watch, NULL);
     zrpg_remove_mkxpz_exit_overlay();
     NSLog(@"[ZRpg Play / mkxp-z] Exited with code %d", rc);
     return rc;
