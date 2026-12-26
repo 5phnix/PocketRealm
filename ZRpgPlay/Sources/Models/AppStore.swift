@@ -492,16 +492,37 @@ final class AppStore: ObservableObject {
 
     private func refreshMissingCovers() {
         var updated = false
+        var missingEntries: [GameEntry] = []
         for idx in games.indices {
-            if games[idx].coverRelativePath == nil {
+            let customFile = coversDirectory.appendingPathComponent("\(games[idx].id.uuidString).jpg")
+            let hasCustom = FileManager.default.fileExists(atPath: customFile.path)
+            if games[idx].coverRelativePath == nil && !hasCustom {
                 let root = gameRootURL(for: games[idx])
                 if let cover = GameImporter.detectCoverImage(at: root) {
                     games[idx].coverRelativePath = GameImporter.relativePath(from: gamesDirectory, to: cover)
                     updated = true
+                } else {
+                    missingEntries.append(games[idx])
                 }
             }
         }
         if updated { saveGames() }
+
+        if !missingEntries.isEmpty {
+            Task.detached(priority: .utility) { [weak self] in
+                guard let self else { return }
+                for entry in missingEntries {
+                    let root = await MainActor.run { self.gameRootURL(for: entry) }
+                    let romName = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil))?
+                        .first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) })?.lastPathComponent
+                    if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
+                        await MainActor.run {
+                            self.setCustomCover(artData, for: entry)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private func loadState() {

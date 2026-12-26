@@ -266,15 +266,14 @@ enum NativeEngineBridge {
 
     static func launchMKXPZ(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
         ensureMKXPConfig(in: gameURL)
-        DispatchQueue.global(qos: .userInitiated).async {
+        // SDL2 on iOS creates its UIWindow/CADisplayLink and pumps UIKit events on the main thread.
+        DispatchQueue.main.async {
             let result = gameURL.path.withCString { gamePtr in
                 saveURL.path.withCString { savePtr in
                     zrpg_mkxpz_run_game(gamePtr, savePtr)
                 }
             }
-            DispatchQueue.main.async {
-                completion(result)
-            }
+            completion(result)
         }
     }
 
@@ -333,15 +332,14 @@ enum NativeEngineBridge {
 
     static func launchEasyRPG(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
         configureEasyRPGRTP()
-        DispatchQueue.global(qos: .userInitiated).async {
+        // SDL2 on iOS requires main-thread UIWindow/event pump.
+        DispatchQueue.main.async {
             let result = gameURL.path.withCString { gamePtr in
                 saveURL.path.withCString { savePtr in
                     zrpg_easyrpg_run_game(gamePtr, savePtr)
                 }
             }
-            DispatchQueue.main.async {
-                completion(result)
-            }
+            completion(result)
         }
     }
 

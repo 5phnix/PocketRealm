@@ -1,46 +1,70 @@
 import Foundation
 
 enum CoverScraper {
-    /// Attempts to fetch matching boxart (with title-screen fallback) from Libretro Thumbnails.
+    /// Attempts to fetch matching boxart (with title-screen & Steam Store fallback).
     static func fetchBoxart(title: String, engine: GameEngine, romFilename: String? = nil) async -> Data? {
         let candidates = candidateTitles(from: title, romFilename: romFilename)
         guard !candidates.isEmpty else { return nil }
 
         let systems = candidateSystems(for: engine, romFilename: romFilename)
-        guard !systems.isEmpty else { return nil }
+        if !systems.isEmpty {
+            let regions = ["", " (USA)", " (USA) (En,Fr,Es)", " (Europe)", " (Europe) (En,Fr,De,Es,It)", " (USA, Europe)", " (Japan)", " (World)"]
+            let folders = ["Named_Boxarts", "Named_Titles"]
 
-        let regions = ["", " (USA)", " (Europe)", " (Japan)", " (World)"]
-        let folders = ["Named_Boxarts", "Named_Titles"]
-
-        for sys in systems {
-            guard let escSys = sys.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { continue }
-            for folder in folders {
-                for rawCandidate in candidates {
-                    let encodedTitle = rawCandidate
-                        .replacingOccurrences(of: "&", with: "_")
-                        .replacingOccurrences(of: "/", with: "_")
-                        .replacingOccurrences(of: ":", with: "_")
-                    for region in regions {
-                        let name = "\(encodedTitle)\(region).png"
-                        guard let escName = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-                              let url = URL(string: "https://thumbnails.libretro.com/\(escSys)/\(folder)/\(escName)") else {
-                            continue
-                        }
-                        if let (data, resp) = try? await URLSession.shared.data(from: url),
-                           let http = resp as? HTTPURLResponse, http.statusCode == 200,
-                           data.count > 1024 {
-                            return data
+            for sys in systems {
+                guard let escSys = sys.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { continue }
+                for folder in folders {
+                    for rawCandidate in candidates {
+                        let encodedTitle = rawCandidate
+                            .replacingOccurrences(of: "&", with: "_")
+                            .replacingOccurrences(of: "/", with: "_")
+                            .replacingOccurrences(of: ":", with: "_")
+                        for region in regions {
+                            let name = "\(encodedTitle)\(region).png"
+                            guard let escName = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                                  let url = URL(string: "https://thumbnails.libretro.com/\(escSys)/\(folder)/\(escName)") else {
+                                continue
+                            }
+                            if let (data, resp) = try? await URLSession.shared.data(from: url),
+                               let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                               data.count > 1024 {
+                                return data
+                            }
                         }
                     }
                 }
             }
         }
+
+        // Fallback for PC / RPG Maker / Ren'Py / indie games via Steam Store Search
+        for rawCandidate in candidates {
+            let clean = cleanGameTitle(rawCandidate)
+            guard !clean.isEmpty,
+                  let escTerm = clean.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+                  let searchURL = URL(string: "https://store.steampowered.com/api/storesearch/?term=\(escTerm)&l=english&cc=us") else {
+                continue
+            }
+            if let (jsonData, resp) = try? await URLSession.shared.data(from: searchURL),
+               let http = resp as? HTTPURLResponse, http.statusCode == 200,
+               let root = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
+               let items = root["items"] as? [[String: Any]],
+               let first = items.first,
+               let imgURLStr = first["tiny_image"] as? String,
+               let imgURL = URL(string: imgURLStr),
+               let (imgData, imgResp) = try? await URLSession.shared.data(from: imgURL),
+               let imgHttp = imgResp as? HTTPURLResponse, imgHttp.statusCode == 200,
+               imgData.count > 1024 {
+                return imgData
+            }
+        }
+
         return nil
     }
 
     private static func candidateTitles(from title: String, romFilename: String?) -> [String] {
         var results: [String] = []
-        let inputs = [title, (romFilename as NSString?)?.deletingPathExtension ?? ""].filter { !$0.isEmpty }
+        let strippedTitle = stripRomExtension(title)
+        let inputs = [strippedTitle, (romFilename as NSString?)?.deletingPathExtension ?? ""].filter { !$0.isEmpty }
         for raw in inputs {
             let trimmedRaw = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmedRaw.isEmpty && !results.contains(trimmedRaw) {
@@ -131,6 +155,15 @@ enum CoverScraper {
             }
             return []
         }
+    }
+
+    private static func stripRomExtension(_ raw: String) -> String {
+        let exts = [".nkit.iso", ".nkit.gcz", ".nkit", ".rvz", ".gcm", ".ciso", ".gcz", ".wbfs", ".iso", ".chd", ".pbp", ".zip", ".7z", ".nes", ".sfc", ".smc", ".gba", ".gbc", ".gb", ".nds", ".n64", ".z64", ".v64"]
+        let lower = raw.lowercased()
+        for ext in exts where lower.hasSuffix(ext) {
+            return String(raw.dropLast(ext.count)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return raw
     }
 
     private static func cleanGameTitle(_ raw: String) -> String {
