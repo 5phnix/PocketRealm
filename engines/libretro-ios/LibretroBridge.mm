@@ -806,7 +806,11 @@ static void lr_hw_ensure_fbo(unsigned w, unsigned h) {
         CVOpenGLESTextureCacheCreate(kCFAllocatorDefault, NULL, g_gl_ctx, NULL, &g_hw_tex_cache);
     }
     if (g_hw_tex_cache) {
-        NSDictionary *attrs = @{ (id)kCVPixelBufferIOSurfacePropertiesKey : @{} };
+        NSDictionary *attrs = @{
+            (id)kCVPixelBufferIOSurfacePropertiesKey : @{},
+            (id)kCVPixelBufferOpenGLESCompatibilityKey : @YES,
+            (id)kCVPixelBufferMetalCompatibilityKey : @YES
+        };
         CVPixelBufferCreate(kCFAllocatorDefault, w, h, kCVPixelFormatType_32BGRA, (__bridge CFDictionaryRef)attrs, &g_hw_pixel_buffer);
         if (g_hw_pixel_buffer) {
             CVOpenGLESTextureCacheCreateTextureFromImage(
@@ -1057,9 +1061,12 @@ static void lr_video_refresh(const void *data, unsigned width, unsigned height, 
 
     if (data == (const void *)(uintptr_t)-1 && g_hw_render_requested && g_gl_ctx) {
         [EAGLContext setCurrentContext:g_gl_ctx];
-        if (g_hw_pixel_buffer && g_hw_cv_tex && g_use_metal) {
+        if (g_hw_pixel_buffer && g_hw_cv_tex && g_use_metal && g_hw_fb_w == width && g_hw_fb_h == height) {
             glFlush();
             zrpg_metal_draw_pixelbuffer(g_hw_pixel_buffer, width, height, g_shader_mode, g_hw_cb.bottom_left_origin ? 1 : 0);
+            return;
+        }
+        if (g_hw_fb_w != width || g_hw_fb_h != height) {
             lr_hw_ensure_fbo(width, height);
             return;
         }
@@ -1166,10 +1173,17 @@ static size_t lr_audio_batch(const int16_t *data, size_t frames) {
 static void lr_input_poll(void) {}
 
 static int16_t lr_input_state(unsigned port, unsigned device, unsigned index, unsigned id) {
-    if (port < 2 && device == 1 && id < 16) {
-        return g_joypad_state[port][id];
+    if (port < 2 && device == 1) { // RETRO_DEVICE_JOYPAD
+        if (id == 256) { // RETRO_DEVICE_ID_JOYPAD_MASK
+            int16_t mask = 0;
+            for (int i = 0; i < 16; i++) {
+                if (g_joypad_state[port][i]) mask |= (1 << i);
+            }
+            return mask;
+        }
+        if (id < 16) return g_joypad_state[port][id];
     }
-    if (port < 2 && device == 2 && index < 2 && id < 2) {
+    if (port < 2 && device == 5 && index < 2 && id < 2) { // RETRO_DEVICE_ANALOG
         return g_analog_state[port][index][id];
     }
     if (port == 0 && device == 6 && index == 0) { // RETRO_DEVICE_POINTER

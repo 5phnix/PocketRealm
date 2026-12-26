@@ -152,11 +152,11 @@ final class AppStore: ObservableObject {
         }()
         if cfg.autoLayoutByEngine {
             cfg.style = cfg.engineSkins[game.engine.rawValue] ?? ControlStyle.recommended(for: game.engine)
-            if is3DAnalogConsole && cfg.directionalStyle == .dpad {
-                cfg.directionalStyle = .joystick
-            }
         }
         if is3DAnalogConsole {
+            if cfg.directionalStyle == .dpad {
+                cfg.directionalStyle = .joystick
+            }
             if cfg.aspectMode == .fit {
                 cfg.aspectMode = .fill
             }

@@ -68,6 +68,7 @@ static id<MTLDevice> g_device = nil;
 static id<MTLCommandQueue> g_queue = nil;
 static id<MTLRenderPipelineState> g_pipeline = nil;
 static id<MTLTexture> g_texture = nil;
+static CVMetalTextureCacheRef g_metalTexCache = NULL;
 static unsigned g_texW = 0;
 static unsigned g_texH = 0;
 
@@ -174,8 +175,26 @@ void zrpg_metal_draw_pixelbuffer(void *cvPixelBufferRef, unsigned width, unsigne
         return;
     }
     CVPixelBufferRef pb = (CVPixelBufferRef)cvPixelBufferRef;
-    IOSurfaceRef surf = CVPixelBufferGetIOSurface(pb);
-    if (!surf) return;
+    size_t pbW = CVPixelBufferGetWidth(pb);
+    size_t pbH = CVPixelBufferGetHeight(pb);
+    if (pbW == 0 || pbH == 0) return;
+
+    if (!g_metalTexCache) {
+        CVMetalTextureCacheCreate(kCFAllocatorDefault, NULL, g_device, NULL, &g_metalTexCache);
+    }
+    if (!g_metalTexCache) return;
+
+    CVMetalTextureRef cvMetalTex = NULL;
+    CVReturn cr = CVMetalTextureCacheCreateTextureFromImage(
+        kCFAllocatorDefault, g_metalTexCache, pb, NULL,
+        MTLPixelFormatBGRA8Unorm, pbW, pbH, 0, &cvMetalTex);
+    if (cr != kCVReturnSuccess || !cvMetalTex) return;
+
+    id<MTLTexture> tex = CVMetalTextureGetTexture(cvMetalTex);
+    if (!tex) {
+        CFRelease(cvMetalTex);
+        return;
+    }
 
     if (layer.bounds.size.width > 0 && layer.bounds.size.height > 0) {
         CGFloat scale = layer.contentsScale > 0 ? layer.contentsScale : 1.0;
@@ -185,16 +204,11 @@ void zrpg_metal_draw_pixelbuffer(void *cvPixelBufferRef, unsigned width, unsigne
         }
     }
 
-    MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
-                                                                                  width:width
-                                                                                 height:height
-                                                                              mipmapped:NO];
-    td.usage = MTLTextureUsageShaderRead;
-    id<MTLTexture> tex = [g_device newTextureWithDescriptor:td iosurface:surf plane:0];
-    if (!tex) return;
-
     id<CAMetalDrawable> drawable = [layer nextDrawable];
-    if (!drawable) return;
+    if (!drawable) {
+        CFRelease(cvMetalTex);
+        return;
+    }
 
     MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
     rpd.colorAttachments[0].texture = drawable.texture;
@@ -215,10 +229,15 @@ void zrpg_metal_draw_pixelbuffer(void *cvPixelBufferRef, unsigned width, unsigne
 
     [cb presentDrawable:drawable];
     [cb commit];
+    CFRelease(cvMetalTex);
 }
 
 void zrpg_metal_detach(void) {
     g_texture = nil;
+    if (g_metalTexCache) {
+        CFRelease(g_metalTexCache);
+        g_metalTexCache = NULL;
+    }
     g_texW = 0;
     g_texH = 0;
     g_pipeline = nil;
