@@ -9,6 +9,7 @@
 #import <OpenGLES/EAGL.h>
 #import <OpenGLES/ES3/gl.h>
 #import <OpenGLES/ES3/glext.h>
+#import <CoreVideo/CoreVideo.h>
 #import <dlfcn.h>
 #import <stdbool.h>
 #import <stdint.h>
@@ -769,6 +770,9 @@ static GLuint g_hw_color_rb = 0;
 static GLuint g_hw_depth_rb = 0;
 static unsigned g_hw_fb_w = 0;
 static unsigned g_hw_fb_h = 0;
+static CVOpenGLESTextureCacheRef g_hw_tex_cache = NULL;
+static CVPixelBufferRef g_hw_pixel_buffer = NULL;
+static CVOpenGLESTextureRef g_hw_cv_tex = NULL;
 
 static uintptr_t lr_hw_get_current_framebuffer(void) {
     return (uintptr_t)g_hw_fbo;
@@ -788,6 +792,9 @@ static void lr_hw_ensure_fbo(unsigned w, unsigned h) {
     if (!g_gl_ctx) return;
     [EAGLContext setCurrentContext:g_gl_ctx];
     if (g_hw_fbo && g_hw_fb_w == w && g_hw_fb_h == h) return;
+
+    if (g_hw_cv_tex) { CFRelease(g_hw_cv_tex); g_hw_cv_tex = NULL; }
+    if (g_hw_pixel_buffer) { CVPixelBufferRelease(g_hw_pixel_buffer); g_hw_pixel_buffer = NULL; }
     if (g_hw_depth_rb) { glDeleteRenderbuffers(1, &g_hw_depth_rb); g_hw_depth_rb = 0; }
     if (g_hw_color_rb) { glDeleteRenderbuffers(1, &g_hw_color_rb); g_hw_color_rb = 0; }
     if (g_hw_fbo) { glDeleteFramebuffers(1, &g_hw_fbo); g_hw_fbo = 0; }
@@ -795,10 +802,34 @@ static void lr_hw_ensure_fbo(unsigned w, unsigned h) {
     glGenFramebuffers(1, &g_hw_fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, g_hw_fbo);
 
-    glGenRenderbuffers(1, &g_hw_color_rb);
-    glBindRenderbuffer(GL_RENDERBUFFER, g_hw_color_rb);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, (GLsizei)w, (GLsizei)h);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, g_hw_color_rb);
+    if (!g_hw_tex_cache) {
+        CVOpenGLESTextureCacheCreate(kCFAllocatorDefault, NULL, g_gl_ctx, NULL, &g_hw_tex_cache);
+    }
+    if (g_hw_tex_cache) {
+        NSDictionary *attrs = @{ (id)kCVPixelBufferIOSurfacePropertiesKey : @{} };
+        CVPixelBufferCreate(kCFAllocatorDefault, w, h, kCVPixelFormatType_32BGRA, (__bridge CFDictionaryRef)attrs, &g_hw_pixel_buffer);
+        if (g_hw_pixel_buffer) {
+            CVOpenGLESTextureCacheCreateTextureFromImage(
+                kCFAllocatorDefault, g_hw_tex_cache, g_hw_pixel_buffer, NULL,
+                GL_TEXTURE_2D, GL_RGBA, (GLsizei)w, (GLsizei)h, GL_BGRA, GL_UNSIGNED_BYTE, 0, &g_hw_cv_tex);
+        }
+    }
+
+    if (g_hw_cv_tex) {
+        GLuint texName = CVOpenGLESTextureGetName(g_hw_cv_tex);
+        glBindTexture(GL_TEXTURE_2D, texName);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texName, 0);
+        glBindTexture(GL_TEXTURE_2D, 0);
+    } else {
+        glGenRenderbuffers(1, &g_hw_color_rb);
+        glBindRenderbuffer(GL_RENDERBUFFER, g_hw_color_rb);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, (GLsizei)w, (GLsizei)h);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, g_hw_color_rb);
+    }
 
     if (g_hw_cb.depth || g_hw_cb.stencil) {
         glGenRenderbuffers(1, &g_hw_depth_rb);
@@ -817,6 +848,9 @@ static void lr_hw_teardown(void) {
     if (g_gl_ctx) {
         [EAGLContext setCurrentContext:g_gl_ctx];
         if (g_hw_cb.context_destroy) g_hw_cb.context_destroy();
+        if (g_hw_cv_tex) { CFRelease(g_hw_cv_tex); g_hw_cv_tex = NULL; }
+        if (g_hw_pixel_buffer) { CVPixelBufferRelease(g_hw_pixel_buffer); g_hw_pixel_buffer = NULL; }
+        if (g_hw_tex_cache) { CFRelease(g_hw_tex_cache); g_hw_tex_cache = NULL; }
         if (g_hw_depth_rb) { glDeleteRenderbuffers(1, &g_hw_depth_rb); g_hw_depth_rb = 0; }
         if (g_hw_color_rb) { glDeleteRenderbuffers(1, &g_hw_color_rb); g_hw_color_rb = 0; }
         if (g_hw_fbo) { glDeleteFramebuffers(1, &g_hw_fbo); g_hw_fbo = 0; }
@@ -1023,6 +1057,12 @@ static void lr_video_refresh(const void *data, unsigned width, unsigned height, 
 
     if (data == (const void *)(uintptr_t)-1 && g_hw_render_requested && g_gl_ctx) {
         [EAGLContext setCurrentContext:g_gl_ctx];
+        if (g_hw_pixel_buffer && g_hw_cv_tex && g_use_metal) {
+            glFlush();
+            zrpg_metal_draw_pixelbuffer(g_hw_pixel_buffer, width, height, g_shader_mode, g_hw_cb.bottom_left_origin ? 1 : 0);
+            lr_hw_ensure_fbo(width, height);
+            return;
+        }
         glBindFramebuffer(GL_FRAMEBUFFER, g_hw_fbo);
         glReadPixels(0, 0, (GLsizei)width, (GLsizei)height, GL_RGBA, GL_UNSIGNED_BYTE, g_rgba_scratch);
         if (g_hw_cb.bottom_left_origin) {

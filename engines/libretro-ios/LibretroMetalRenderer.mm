@@ -3,16 +3,21 @@
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
 #import <CoreGraphics/CoreGraphics.h>
+#import <CoreVideo/CoreVideo.h>
 #import <simd/simd.h>
 
 static NSString *const kLibretroMSLSource = @""
 "#include <metal_stdlib>\n"
 "using namespace metal;\n"
 "struct VSOut { float4 pos [[position]]; float2 uv; };\n"
-"vertex VSOut lr_vs(uint vid [[vertex_id]]) {\n"
+"vertex VSOut lr_vs(uint vid [[vertex_id]], constant uint &flipY [[buffer(0)]]) {\n"
 "    const float2 pos[4] = { {-1,-1}, {1,-1}, {-1,1}, {1,1} };\n"
 "    const float2 uv[4]  = { {0,1},   {1,1},  {0,0},  {1,0} };\n"
-"    VSOut o; o.pos = float4(pos[vid], 0.0, 1.0); o.uv = uv[vid]; return o;\n"
+"    VSOut o; o.pos = float4(pos[vid], 0.0, 1.0);\n"
+"    float2 t = uv[vid];\n"
+"    if (flipY != 0) t.y = 1.0 - t.y;\n"
+"    o.uv = t;\n"
+"    return o;\n"
 "}\n"
 "fragment float4 lr_fs(VSOut in [[stage_in]],\n"
 "                      texture2d<float> tex [[texture(0)]],\n"
@@ -151,7 +156,58 @@ void zrpg_metal_draw_rgba(const void *rgbaData, unsigned width, unsigned height,
     id<MTLCommandBuffer> cb = [g_queue commandBuffer];
     id<MTLRenderCommandEncoder> enc = [cb renderCommandEncoderWithDescriptor:rpd];
     [enc setRenderPipelineState:g_pipeline];
+    uint32_t flip = 0;
+    [enc setVertexBytes:&flip length:sizeof(flip) atIndex:0];
     [enc setFragmentTexture:g_texture atIndex:0];
+    uint32_t mode = (uint32_t)shaderMode;
+    [enc setFragmentBytes:&mode length:sizeof(mode) atIndex:0];
+    [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
+    [enc endEncoding];
+
+    [cb presentDrawable:drawable];
+    [cb commit];
+}
+
+void zrpg_metal_draw_pixelbuffer(void *cvPixelBufferRef, unsigned width, unsigned height, unsigned shaderMode, int flipY) {
+    CAMetalLayer *layer = g_metalLayer;
+    if (!cvPixelBufferRef || width == 0 || height == 0 || !layer || !g_device || !g_queue || !g_pipeline) {
+        return;
+    }
+    CVPixelBufferRef pb = (CVPixelBufferRef)cvPixelBufferRef;
+    IOSurfaceRef surf = CVPixelBufferGetIOSurface(pb);
+    if (!surf) return;
+
+    if (layer.bounds.size.width > 0 && layer.bounds.size.height > 0) {
+        CGFloat scale = layer.contentsScale > 0 ? layer.contentsScale : 1.0;
+        CGSize target = CGSizeMake(layer.bounds.size.width * scale, layer.bounds.size.height * scale);
+        if (fabs(layer.drawableSize.width - target.width) > 1.0 || fabs(layer.drawableSize.height - target.height) > 1.0) {
+            layer.drawableSize = target;
+        }
+    }
+
+    MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+                                                                                  width:width
+                                                                                 height:height
+                                                                              mipmapped:NO];
+    td.usage = MTLTextureUsageShaderRead;
+    id<MTLTexture> tex = [g_device newTextureWithDescriptor:td iosurface:surf plane:0];
+    if (!tex) return;
+
+    id<CAMetalDrawable> drawable = [layer nextDrawable];
+    if (!drawable) return;
+
+    MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
+    rpd.colorAttachments[0].texture = drawable.texture;
+    rpd.colorAttachments[0].loadAction = MTLLoadActionClear;
+    rpd.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1);
+    rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
+
+    id<MTLCommandBuffer> cb = [g_queue commandBuffer];
+    id<MTLRenderCommandEncoder> enc = [cb renderCommandEncoderWithDescriptor:rpd];
+    [enc setRenderPipelineState:g_pipeline];
+    uint32_t flip = flipY ? 1 : 0;
+    [enc setVertexBytes:&flip length:sizeof(flip) atIndex:0];
+    [enc setFragmentTexture:tex atIndex:0];
     uint32_t mode = (uint32_t)shaderMode;
     [enc setFragmentBytes:&mode length:sizeof(mode) atIndex:0];
     [enc drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];

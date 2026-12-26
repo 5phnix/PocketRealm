@@ -40,6 +40,16 @@ static void zrpg_install_mkxpz_exit_overlay(void) {
         UIWindow *overlay = activeScene
             ? [[UIWindow alloc] initWithWindowScene:activeScene]
             : [[UIWindow alloc] initWithFrame:CGRectMake(14, 48, 44, 44)];
+        // Attach any SDL2-created UIWindow (which lacks windowScene in SwiftUI scene apps)
+        if (activeScene) {
+            for (UIWindow *w in [UIApplication sharedApplication].windows) {
+                if (w != overlay && w.windowScene == nil) {
+                    w.windowScene = activeScene;
+                    w.hidden = NO;
+                    [w makeKeyAndVisible];
+                }
+            }
+        }
         overlay.frame = CGRectMake(14, 48, 44, 44);
         overlay.windowLevel = UIWindowLevelAlert + 50;
         overlay.backgroundColor = [UIColor clearColor];

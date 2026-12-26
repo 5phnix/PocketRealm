@@ -13,6 +13,9 @@ int zrpg_metal_attach_layer(void *caMetalLayerPtr);
 /// `shaderMode`: 0 = Crisp Nearest, 1 = Smooth, 2 = CRT Scanlines, 3 = LCD Grid.
 void zrpg_metal_draw_rgba(const void *rgbaData, unsigned width, unsigned height, unsigned shaderMode);
 
+/// Zero-copy GPU presentation from an IOSurface-backed CVPixelBufferRef (BGRA8).
+void zrpg_metal_draw_pixelbuffer(void *cvPixelBufferRef, unsigned width, unsigned height, unsigned shaderMode, int flipY);
+
 /// Releases Metal device/texture/pipeline resources.
 void zrpg_metal_detach(void);
 
