@@ -355,8 +355,14 @@ jobs:
 
           std::string filesystemImpl::normalizePath(const char *path, bool preferred, bool absolute) {
               @autoreleasepool {
-                  NSString *nspath = [NSURL fileURLWithPath:PATHTONS(path)].URLByStandardizingPath.path;
-                  NSString *pwd = [NSString stringWithFormat:@"%@/", NSFileManager.defaultManager.currentDirectoryPath];
+                  NSString *raw = PATHTONS(path);
+                  NSString *cleanRaw = [raw stringByReplacingOccurrencesOfString:@"\\" withString:@"/"];
+                  if (!absolute && ![cleanRaw hasPrefix:@"/"]) {
+                      return std::string(NSTOPATH(cleanRaw));
+                  }
+                  NSString *nspath = [NSURL fileURLWithPath:cleanRaw].URLByStandardizingPath.path;
+                  NSString *stdPwd = [NSURL fileURLWithPath:NSFileManager.defaultManager.currentDirectoryPath].URLByStandardizingPath.path;
+                  NSString *pwd = [stdPwd hasSuffix:@"/"] ? stdPwd : [stdPwd stringByAppendingString:@"/"];
                   if (!absolute) {
                       nspath = [nspath stringByReplacingOccurrencesOfString:pwd withString:@""];
                   }
