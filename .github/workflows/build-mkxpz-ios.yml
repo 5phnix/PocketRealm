@@ -171,8 +171,14 @@ jobs:
           sed -i '' 's|int r = system(buf);|int r = -1; /* system() unavailable on iOS */|' vm_dump.c
 
           make -j"$(sysctl -n hw.ncpu)"
+          make -j"$(sysctl -n hw.ncpu)" ext/extinit.o || true
           mkdir -p "$IOS_PREFIX/lib" "$IOS_PREFIX/include/ruby-3.3.0"
-          cp libruby*-static.a "$IOS_PREFIX/lib/"
+          EXT_ARCHIVES="$(find ext .ext -name '*.a' 2>/dev/null | tr '\n' ' ')"
+          EXT_INIT=""
+          if [ -f ext/extinit.o ]; then EXT_INIT="ext/extinit.o"; fi
+          echo "=== Merging Ruby static extensions: $EXT_INIT $EXT_ARCHIVES ==="
+          xcrun libtool -static -o "$IOS_PREFIX/lib/libruby.3.3-static.a" libruby*-static.a $EXT_INIT $EXT_ARCHIVES
+          nm -gU "$IOS_PREFIX/lib/libruby.3.3-static.a" | grep -E "Init_zlib|Init_ext" || true
           cp -r include/* "$IOS_PREFIX/include/ruby-3.3.0/" || true
           cp -r .ext/include/arm64-darwin* "$IOS_PREFIX/include/ruby-3.3.0/" || true
           ls -lh "$IOS_PREFIX/lib/"libruby*-static.a "$IOS_PREFIX/include/ruby-3.3.0/ruby.h"
@@ -292,7 +298,7 @@ jobs:
           open(p, 'w').write(hdr + s)
           "
 
-          # Stub std::system() call in binding-mri.cpp (unavailable on iOS)
+          # Stub std::system() call and provide a safe Win32API stub on iOS when MiniFFI is disabled
           python3 -c "
           p = '/tmp/mkxp-z/binding/binding-mri.cpp'
           lines = open(p).readlines()
@@ -300,7 +306,12 @@ jobs:
               lines[698] = lines[698].replace('std::system(', '([](const char*){return -1;})(')
           elif len(lines) >= 699 and 'system(' in lines[698]:
               lines[698] = lines[698].replace('system(', '([](const char*){return -1;})(')
-          open(p, 'w').writelines(lines)
+          s = ''.join(lines)
+          s = s.replace(
+              '#ifdef MKXPZ_MINIFFI\n    MiniFFIBindingInit();\n#endif',
+              '#ifdef MKXPZ_MINIFFI\n    MiniFFIBindingInit();\n#else\n    rb_eval_string(\"class Win32API; def initialize(*a); end; def call(*a); 0; end; alias Call call; end unless Object.const_defined?(:Win32API)\");\n#endif'
+          )
+          open(p, 'w').write(s)
           "
 
           # Export mkxpz_main instead of colliding with SwiftUI @main when embedded on iOS,
