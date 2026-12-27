@@ -32,6 +32,15 @@ static BOOL gMKXPZWindowAttached = NO;
 }
 - (void)onExitTapped {
     zrpg_mkxpz_stop();
+    // Also dismiss any blocking SDL_ShowSimpleMessageBox UIAlertController
+    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+        if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+        for (UIWindow *w in ((UIWindowScene *)scene).windows) {
+            if (w.rootViewController.presentedViewController) {
+                [w.rootViewController.presentedViewController dismissViewControllerAnimated:NO completion:nil];
+            }
+        }
+    }
 }
 @end
 
@@ -52,7 +61,7 @@ static UIWindowScene *zrpg_active_window_scene(void) {
 static void zrpg_install_exit_overlay(UIWindowScene *activeScene) {
     if (!activeScene || gMKXPZExitOverlayWindow) return;
     UIWindow *overlay = [[UIWindow alloc] initWithWindowScene:activeScene];
-    overlay.frame = CGRectMake(14, 48, 44, 44);
+    overlay.frame = CGRectMake(16, 56, 44, 44);
     overlay.windowLevel = UIWindowLevelAlert + 50;
     overlay.backgroundColor = [UIColor clearColor];
 
@@ -165,6 +174,12 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
     NSString *cfg = [NSString stringWithContentsOfFile:[gamePath stringByAppendingPathComponent:@"mkxp.json"] encoding:NSUTF8StringEncoding error:nil];
     if (cfg) {
         mkxp_log([NSString stringWithFormat:@"[mkxp-z] mkxp.json: %@", [cfg stringByReplacingOccurrencesOfString:@"\n" withString:@" "]]);
+    }
+    NSArray<NSString *> *topFiles = [fm contentsOfDirectoryAtPath:gamePath error:nil];
+    mkxp_log([NSString stringWithFormat:@"[mkxp-z] root files: %@", [topFiles componentsJoinedByString:@", "]]);
+    NSArray<NSString *> *dataFiles = [fm contentsOfDirectoryAtPath:[gamePath stringByAppendingPathComponent:@"Data"] error:nil];
+    if (dataFiles) {
+        mkxp_log([NSString stringWithFormat:@"[mkxp-z] Data files: %@", [dataFiles componentsJoinedByString:@", "]]);
     }
 
     setenv("SDL_OPENGL_ES_DRIVER", "1", 1);

@@ -218,9 +218,30 @@ enum NativeEngineBridge {
 
         let detectedRTP = rtpSearchPaths(for: rgssVersion)
 
+        // Detect custom-named encrypted archive (e.g. "MyGame.rgss3a" instead of "Game.rgss3a")
+        let archiveExts = ["rgss3a", "rgss2a", "rgssad"]
+        var detectedExecName: String? = nil
+        if let rootEntries = try? fm.contentsOfDirectory(at: gameURL, includingPropertiesForKeys: nil) {
+            if let archive = rootEntries.first(where: { archiveExts.contains($0.pathExtension.lowercased()) }) {
+                let base = archive.deletingPathExtension().lastPathComponent
+                if !base.isEmpty {
+                    detectedExecName = base
+                }
+            }
+        }
+
         if fm.fileExists(atPath: configURL.path),
            let data = try? Data(contentsOf: configURL),
            var existing = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            var changed = false
+            if (existing["gameFolder"] as? String) != gameURL.path {
+                existing["gameFolder"] = gameURL.path
+                changed = true
+            }
+            if let exec = detectedExecName, (existing["execName"] as? String) != exec {
+                existing["execName"] = exec
+                changed = true
+            }
             // Refresh managed Documents/RTP paths (container UUID can change across reinstalls)
             // while preserving any relative or custom RTP entries shipped with the game.
             let oldRTP = (existing["RTP"] as? [String]) ?? []
@@ -235,15 +256,17 @@ enum NativeEngineBridge {
                 } else {
                     existing["RTP"] = mergedRTP
                 }
-                if let out = try? JSONSerialization.data(withJSONObject: existing, options: [.prettyPrinted, .sortedKeys]) {
-                    try? out.write(to: configURL, options: .atomic)
-                }
+                changed = true
+            }
+            if changed, let out = try? JSONSerialization.data(withJSONObject: existing, options: [.prettyPrinted, .sortedKeys]) {
+                try? out.write(to: configURL, options: .atomic)
             }
             return
         }
 
         var json: [String: Any] = [
             "rgssVersion": rgssVersion,
+            "gameFolder": gameURL.path,
             "fixedAspectRatio": true,
             "smoothScaling": 1,
             "frameSkip": false,
@@ -255,6 +278,9 @@ enum NativeEngineBridge {
             "defScreenW": rgssVersion == 1 ? 640 : 544,
             "defScreenH": rgssVersion == 1 ? 480 : 416
         ]
+        if let exec = detectedExecName {
+            json["execName"] = exec
+        }
         if !detectedRTP.isEmpty {
             json["RTP"] = detectedRTP
         }
