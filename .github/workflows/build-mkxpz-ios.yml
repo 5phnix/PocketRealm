@@ -177,6 +177,7 @@ jobs:
           EXT_INIT=""
           if [ -f ext/extinit.o ]; then EXT_INIT="ext/extinit.o"; fi
           echo "=== Merging Ruby static extensions: $EXT_INIT $EXT_ARCHIVES ==="
+          for lib in libruby*-static.a; do ar -d "$lib" dmyext.o 2>/dev/null || true; done
           xcrun libtool -static -o "$IOS_PREFIX/lib/libruby.3.3-static.a" libruby*-static.a $EXT_INIT $EXT_ARCHIVES
           nm -gU "$IOS_PREFIX/lib/libruby.3.3-static.a" | grep -E "Init_zlib|Init_ext" || true
           cp -r include/* "$IOS_PREFIX/include/ruby-3.3.0/" || true
@@ -307,6 +308,10 @@ jobs:
           elif len(lines) >= 699 and 'system(' in lines[698]:
               lines[698] = lines[698].replace('system(', '([](const char*){return -1;})(')
           s = ''.join(lines)
+          s = s.replace(
+              '    RUBY_INIT_STACK;\n    ruby_init();',
+              '    RUBY_INIT_STACK;\n    ruby_init();\n    extern \"C\" void Init_ext(void);\n    Init_ext();'
+          )
           s = s.replace(
               '#ifdef MKXPZ_MINIFFI\n    MiniFFIBindingInit();\n#endif',
               '#ifdef MKXPZ_MINIFFI\n    MiniFFIBindingInit();\n#else\n    rb_eval_string(\"class Win32API; def initialize(*a); end; def call(*a); 0; end; alias Call call; end unless Object.const_defined?(:Win32API)\");\n#endif'
