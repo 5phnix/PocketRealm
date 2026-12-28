@@ -143,6 +143,7 @@ jobs:
           curl -fsSL https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.6.tar.xz -o /tmp/ruby.tar.xz
           tar -xf /tmp/ruby.tar.xz -C /tmp
           cd /tmp/ruby-3.3.6
+          : > gems/bundled_gems
 
           export CC="xcrun --sdk iphoneos clang -target arm64-apple-ios16.0"
           export CXX="xcrun --sdk iphoneos clang++ -target arm64-apple-ios16.0"
