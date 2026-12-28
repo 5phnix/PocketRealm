@@ -478,6 +478,7 @@ jobs:
           IOSEOF
 
           sed -e "s|'-L/opt/ios-deps/lib'|'-L/opt/ios-deps/lib', '-framework', 'ImageIO', '-framework', 'MobileCoreServices'|g" \
+              -e "s|'-DSDL_MAIN_HANDLED', '-I/opt/ios-deps/include'|'-DSDL_MAIN_HANDLED', '-include', 'string.h', '-include', 'stdint.h', '-I/opt/ios-deps/include'|g" \
               -e "s|/opt/ios-deps|$IOS_PREFIX|g" \
               "$GITHUB_WORKSPACE/engines/mkxp-z-ios/meson-ios-arm64.ini" > /tmp/meson-ios-mkxpz.ini
           export PKG_CONFIG_PATH="$IOS_PREFIX/lib/pkgconfig:$IOS_PREFIX/share/pkgconfig"
