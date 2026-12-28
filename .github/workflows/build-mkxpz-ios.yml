@@ -5,13 +5,33 @@ on:
 
 jobs:
   build-mkxpz-deps:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup host Ruby 3.3
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
       - name: Install build tools
-        run: brew install cmake ninja meson pkg-config autoconf automake libtool
+        run: |
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          export HOMEBREW_NO_INSTALL_UPGRADE=1
+          export HOMEBREW_NO_INSTALL_CLEANUP=1
+          MISSING=""
+          for tool in cmake pkg-config autoconf automake; do
+            command -v "$tool" >/dev/null 2>&1 || MISSING="$MISSING $tool"
+          done
+          command -v glibtoolize >/dev/null 2>&1 || command -v libtoolize >/dev/null 2>&1 || MISSING="$MISSING libtool"
+          if [ -n "$MISSING" ]; then
+            brew install $MISSING
+          fi
+          if ! command -v meson >/dev/null 2>&1 || ! command -v ninja >/dev/null 2>&1; then
+            python3 -m pip install --break-system-packages --user meson ninja || pip3 install --user meson ninja
+            echo "$(python3 -m site --user-base)/bin" >> "$GITHUB_PATH"
+          fi
 
       - name: Prepare iOS ARM64 SDK environment
         run: |
@@ -117,8 +137,7 @@ jobs:
 
       - name: Cross-compile MRI Ruby 3.3 static lib for iOS arm64
         run: |
-          brew install ruby@3.3
-          BASE_RUBY="$(brew --prefix ruby@3.3)/bin/ruby"
+          BASE_RUBY="$(which ruby)"
           "$BASE_RUBY" --version
 
           curl -fsSL https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.6.tar.xz -o /tmp/ruby.tar.xz
