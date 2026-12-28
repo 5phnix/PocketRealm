@@ -308,10 +308,10 @@ jobs:
           elif len(lines) >= 699 and 'system(' in lines[698]:
               lines[698] = lines[698].replace('system(', '([](const char*){return -1;})(')
           s = ''.join(lines)
-          s = 'extern \"C\" void Init_ext(void);\n' + s
+          s = 'extern \"C\" void Init_ext(void);\nextern \"C\" void Init_zlib(void);\nextern \"C\" void Init_stringio(void);\nextern \"C\" void Init_strscan(void);\n' + s
           s = s.replace(
-              '    RUBY_INIT_STACK;\n    ruby_init();',
-              '    RUBY_INIT_STACK;\n    ruby_init();\n    Init_ext();'
+              '    rb_eval_string_protect(\"require(\x27zlib\x27) if !Kernel.const_defined?(:Zlib)\", &state);',
+              '    Init_ext();\n    Init_zlib(); rb_provide(\"zlib\"); rb_provide(\"zlib.so\");\n    Init_stringio(); rb_provide(\"stringio\"); rb_provide(\"stringio.so\");\n    Init_strscan(); rb_provide(\"strscan\"); rb_provide(\"strscan.so\");\n    rb_eval_string_protect(\"require(\x27zlib\x27) if !Kernel.const_defined?(:Zlib)\", &state);'
           )
           s = s.replace(
               '#ifdef MKXPZ_MINIFFI\n    MiniFFIBindingInit();\n#endif',

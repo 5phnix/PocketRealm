@@ -281,9 +281,12 @@ jobs:
             cp -R "$RUNNER_TEMP/psp-ios-deps/PPSSPP" build/Build/Products/Release-iphoneos/ZRpgPlay.app/PPSSPP
           fi
 
-      - name: Verify Info.plist inside built .app
+      - name: Verify Info.plist & linked engines inside built .app
         run: |
           plutil -p build/Build/Products/Release-iphoneos/ZRpgPlay.app/Info.plist
+          echo "=== Smoke-checking linked engine symbols in ZRpgPlay binary ==="
+          nm build/Build/Products/Release-iphoneos/ZRpgPlay.app/ZRpgPlay | grep -E "_mkxpz_main|_Init_zlib|_Init_ext|_easyrpg_main" || true
+          test -n "$(nm build/Build/Products/Release-iphoneos/ZRpgPlay.app/ZRpgPlay | grep _Init_zlib)"
 
       - name: Package into unsigned IPA
         run: |
