@@ -315,7 +315,7 @@ jobs:
           )
           s = s.replace(
               '#ifdef MKXPZ_MINIFFI\n    MiniFFIBindingInit();\n#endif',
-              '#ifdef MKXPZ_MINIFFI\n    MiniFFIBindingInit();\n#else\n    rb_eval_string(\"class Win32API; def initialize(*a); end; def call(*a); 0; end; alias Call call; end unless Object.const_defined?(:Win32API)\");\n#endif'
+              '#ifdef MKXPZ_MINIFFI\n    MiniFFIBindingInit();\n#else\n    rb_eval_string(\"class Win32API; def initialize(*a); end; def call(*a); 0; end; alias Call call; end unless Object.const_defined?(:Win32API)\");\n#endif\n    rb_eval_string(\"class Object; def initialize(*_); end; end; class File; class << self; alias_method :exists?, :exist? unless method_defined?(:exists?); end; end; module FileTest; class << self; alias_method :exists?, :exist? unless method_defined?(:exists?); end; end\");'
           )
           open(p, 'w').write(s)
           "
