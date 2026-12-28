@@ -308,9 +308,10 @@ jobs:
           elif len(lines) >= 699 and 'system(' in lines[698]:
               lines[698] = lines[698].replace('system(', '([](const char*){return -1;})(')
           s = ''.join(lines)
+          s = 'extern \"C\" void Init_ext(void);\n' + s
           s = s.replace(
               '    RUBY_INIT_STACK;\n    ruby_init();',
-              '    RUBY_INIT_STACK;\n    ruby_init();\n    extern \"C\" void Init_ext(void);\n    Init_ext();'
+              '    RUBY_INIT_STACK;\n    ruby_init();\n    Init_ext();'
           )
           s = s.replace(
               '#ifdef MKXPZ_MINIFFI\n    MiniFFIBindingInit();\n#endif',
