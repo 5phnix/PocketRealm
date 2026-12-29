@@ -4,6 +4,8 @@
 #import <objc/runtime.h>
 #import <string.h>
 #include <exception>
+#include <unistd.h>
+#include <fcntl.h>
 
 extern "C" void zrpg_engine_log(const char *msg);
 static void mkxp_log(NSString *msg) {
@@ -195,6 +197,45 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
     SDL_SetMainReady();
     zrpg_install_sdl_window_hook();
     gMKXPZWindowAttached = NO;
+
+    // Redirect stdout & stderr so mkxp-z Debug(), GL/AL errors, and Ruby output appear in Engine Debug Log
+    int savedStdout = dup(STDOUT_FILENO);
+    int savedStderr = dup(STDERR_FILENO);
+    int logPipe[2] = {-1, -1};
+    if (pipe(logPipe) == 0) {
+        dup2(logPipe[1], STDOUT_FILENO);
+        dup2(logPipe[1], STDERR_FILENO);
+        close(logPipe[1]);
+        setvbuf(stdout, NULL, _IONBF, 0);
+        setvbuf(stderr, NULL, _IONBF, 0);
+        int readFd = logPipe[0];
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+            char buf[1024];
+            NSMutableString *acc = [NSMutableString string];
+            ssize_t n;
+            while ((n = read(readFd, buf, sizeof(buf) - 1)) > 0) {
+                buf[n] = '\0';
+                NSString *chunk = [NSString stringWithUTF8String:buf];
+                if (!chunk) chunk = [NSString stringWithCString:buf encoding:NSISOLatin1StringEncoding];
+                if (chunk) {
+                    [acc appendString:chunk];
+                    NSRange nl;
+                    while ((nl = [acc rangeOfString:@"\n"]).location != NSNotFound) {
+                        NSString *line = [acc substringToIndex:nl.location];
+                        [acc deleteCharactersInRange:NSMakeRange(0, nl.location + 1)];
+                        if (line.length > 0) {
+                            zrpg_engine_log([[NSString stringWithFormat:@"[mkxp-z/out] %@", line] UTF8String]);
+                        }
+                    }
+                }
+            }
+            if (acc.length > 0) {
+                zrpg_engine_log([[NSString stringWithFormat:@"[mkxp-z/out] %@", acc] UTF8String]);
+            }
+            close(readFd);
+        });
+    }
+
     char *argv[] = { (char *)"mkxp-z", nullptr };
     int rc = -1;
     @try {
@@ -212,6 +253,8 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
         mkxp_log([NSString stringWithFormat:@"[mkxp-z] ObjC exception: %@ (%@)", ex.name, ex.reason]);
         rc = -6;
     }
+    if (savedStdout >= 0) { dup2(savedStdout, STDOUT_FILENO); close(savedStdout); }
+    if (savedStderr >= 0) { dup2(savedStderr, STDERR_FILENO); close(savedStderr); }
     zrpg_remove_mkxpz_exit_overlay();
     const char *sdlErr = SDL_GetError();
     mkxp_log([NSString stringWithFormat:@"[mkxp-z] Exited code=%d sdlErr=%s", rc, (sdlErr && sdlErr[0]) ? sdlErr : "(none)"]);
