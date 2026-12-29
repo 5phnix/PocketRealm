@@ -432,6 +432,9 @@ struct SettingsView: View {
                         .foregroundStyle(.red)
                     }
                     ToolbarItemGroup(placement: .topBarTrailing) {
+                        ShareLink(item: EngineLogger.shared.logURL) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
                         Button(copiedEngineLog ? "Copied!" : "Copy") {
                             UIPasteboard.general.string = engineLogText
                             copiedEngineLog = true

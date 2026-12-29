@@ -212,6 +212,7 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
             char buf[1024];
             NSMutableString *acc = [NSMutableString string];
+            NSInteger metalBgCount = 0;
             ssize_t n;
             while ((n = read(readFd, buf, sizeof(buf) - 1)) > 0) {
                 buf[n] = '\0';
@@ -224,6 +225,10 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
                         NSString *line = [acc substringToIndex:nl.location];
                         [acc deleteCharactersInRange:NSMakeRange(0, nl.location + 1)];
                         if (line.length > 0) {
+                            if ([line containsString:@"GLDRendererMetal command buffer completion error"]) {
+                                metalBgCount++;
+                                if (metalBgCount > 3) continue;
+                            }
                             zrpg_engine_log([[NSString stringWithFormat:@"[mkxp-z/out] %@", line] UTF8String]);
                         }
                     }

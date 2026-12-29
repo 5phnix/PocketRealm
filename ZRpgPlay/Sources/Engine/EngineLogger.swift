@@ -7,7 +7,7 @@ final class EngineLogger {
     static let shared = EngineLogger()
 
     private let queue = DispatchQueue(label: "com.pocketrealm.enginelogger")
-    private let maxBytes = 64 * 1024
+    private let maxBytes = 512 * 1024
 
     var logURL: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
