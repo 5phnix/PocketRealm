@@ -96,7 +96,9 @@ static void zrpg_install_exit_overlay(UIWindowScene *activeScene) {
         [self zrpg_makeKeyAndVisible];
         zrpg_install_exit_overlay(activeScene);
         gMKXPZWindowAttached = YES;
-        mkxp_log([NSString stringWithFormat:@"[mkxp-z] Presented %@ (frame=%@) on activeScene!", cls, NSStringFromCGRect(self.frame)]);
+        UIView *rv = self.rootViewController.view;
+        mkxp_log([NSString stringWithFormat:@"[mkxp-z] Presented %@ (frame=%@, rootView=%@, scale=%.1f) on activeScene!",
+                  cls, NSStringFromCGRect(self.frame), rv ? NSStringFromCGRect(rv.bounds) : @"nil", self.contentScaleFactor]);
         return;
     }
     [self zrpg_makeKeyAndVisible];

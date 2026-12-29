@@ -380,6 +380,14 @@ jobs:
               'GLint curFbo = 0; gl.GetIntegerv(GL_FRAMEBUFFER_BINDING, &curFbo); if (curFbo > 0) FBO::defaultFBO() = (GLuint)curFbo; Debug() << \"iOS default FBO:\" << curFbo;\n\t\tglobalTexW = 128;'
           )
           open(p, 'w').write(s)
+
+          p = '/tmp/mkxp-z/src/display/graphics.cpp'
+          s = open(p).read()
+          s = s.replace(
+              'metaBlitBufferFlippedScaled(args...);\n            SDL_GL_SwapWindow(threadData->window);',
+              'metaBlitBufferFlippedScaled(args...);\n            gl.Flush();\n            static bool loggedFirstSwap = false;\n            if (!loggedFirstSwap) {\n                loggedFirstSwap = true;\n                GLint cf = 0, vp[4] = {0};\n                gl.GetIntegerv(GL_FRAMEBUFFER_BINDING, &cf);\n                gl.GetIntegerv(GL_VIEWPORT, vp);\n                Debug() << \"First swapGLBuffer: win=\" << screenSize.x << \"x\" << screenSize.y << \"sc=\" << scSize.x << \"x\" << scSize.y << \"off=\" << scOffset.x << \",\" << scOffset.y << \"fbo=\" << cf << \"vp=\" << vp[0] << \",\" << vp[1] << \",\" << vp[2] << \",\" << vp[3] << \"err=\" << gl.GetError();\n            }\n            SDL_GL_SwapWindow(threadData->window);'
+          )
+          open(p, 'w').write(s)
           "
 
           # Write clean iOS implementations for filesystemImplApple.mm and systemImplApple.mm
