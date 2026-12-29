@@ -187,7 +187,23 @@ enum NativeEngineBridge {
             let dir = rtpRoot.appendingPathComponent(name, isDirectory: true)
             var isDir: ObjCBool = false
             if fm.fileExists(atPath: dir.path, isDirectory: &isDir), isDir.boolValue {
-                paths.append(dir.path)
+                let resolved = dir.resolvingSymlinksInPath().path
+                if !paths.contains(resolved) {
+                    paths.append(resolved)
+                }
+                // Also include any direct subfolder that contains Graphics/ or Audio/
+                if let sub = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey]) {
+                    for child in sub where !child.lastPathComponent.hasPrefix(".") {
+                        let childGraphics = child.appendingPathComponent("Graphics", isDirectory: true)
+                        let childAudio = child.appendingPathComponent("Audio", isDirectory: true)
+                        if fm.fileExists(atPath: childGraphics.path) || fm.fileExists(atPath: childAudio.path) {
+                            let childResolved = child.resolvingSymlinksInPath().path
+                            if !paths.contains(childResolved) {
+                                paths.append(childResolved)
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -195,7 +211,10 @@ enum NativeEngineBridge {
         let directGraphics = rtpRoot.appendingPathComponent("Graphics", isDirectory: true)
         let directAudio = rtpRoot.appendingPathComponent("Audio", isDirectory: true)
         if fm.fileExists(atPath: directGraphics.path) || fm.fileExists(atPath: directAudio.path) {
-            paths.append(rtpRoot.path)
+            let resolvedRoot = rtpRoot.resolvingSymlinksInPath().path
+            if !paths.contains(resolvedRoot) {
+                paths.append(resolvedRoot)
+            }
         }
 
         return paths
@@ -234,6 +253,10 @@ enum NativeEngineBridge {
            let data = try? Data(contentsOf: configURL),
            var existing = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             var changed = false
+            if (existing["allowSymlinks"] as? Bool) != true {
+                existing["allowSymlinks"] = true
+                changed = true
+            }
             if (existing["gameFolder"] as? String) != gameURL.path {
                 existing["gameFolder"] = gameURL.path
                 changed = true
@@ -267,6 +290,7 @@ enum NativeEngineBridge {
         var json: [String: Any] = [
             "rgssVersion": rgssVersion,
             "gameFolder": gameURL.path,
+            "allowSymlinks": true,
             "fixedAspectRatio": true,
             "smoothScaling": 1,
             "frameSkip": false,

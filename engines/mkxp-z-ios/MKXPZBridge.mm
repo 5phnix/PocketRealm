@@ -181,6 +181,14 @@ int zrpg_mkxpz_run_game(const char *gameFolderPath, const char *saveFolderPath) 
     if (dataFiles) {
         mkxp_log([NSString stringWithFormat:@"[mkxp-z] Data files: %@", [dataFiles componentsJoinedByString:@", "]]);
     }
+    NSArray<NSString *> *docsPaths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+    if (docsPaths.count > 0) {
+        NSString *vxAceRTP = [docsPaths.firstObject stringByAppendingPathComponent:@"RTP/RPGVXAce"];
+        NSArray<NSString *> *rtpTop = [fm contentsOfDirectoryAtPath:vxAceRTP error:nil];
+        BOOL hasWorldA1 = [fm fileExistsAtPath:[vxAceRTP stringByAppendingPathComponent:@"Graphics/Tilesets/World_A1.png"]];
+        mkxp_log([NSString stringWithFormat:@"[mkxp-z] RTP/RPGVXAce (%@): [%@] hasWorld_A1=%d",
+                  vxAceRTP, rtpTop ? [rtpTop componentsJoinedByString:@", "] : @"(missing)", hasWorldA1 ? 1 : 0]);
+    }
 
     setenv("SDL_OPENGL_ES_DRIVER", "1", 1);
     SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");

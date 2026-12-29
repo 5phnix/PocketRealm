@@ -191,7 +191,10 @@ struct BIOSManagerView: View {
     private func isRTPInstalled(at folderURL: URL) -> Bool {
         let fm = FileManager.default
         guard let entries = try? fm.contentsOfDirectory(atPath: folderURL.path) else { return false }
-        return entries.contains { !$0.hasPrefix(".") }
+        return entries.contains { name in
+            let lower = name.lowercased()
+            return lower == "graphics" || lower == "audio" || lower.hasSuffix(".rtp")
+        }
     }
 
     private func importRTPZip(from zipURL: URL, intoFolder folderName: String) {
