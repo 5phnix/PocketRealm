@@ -357,19 +357,23 @@ jobs:
           s = open(p).read()
           s = s.replace(
               'extern ID boundFramebufferID;',
-              'extern ID boundFramebufferID;\n\tstatic inline GLuint &defaultFBO() { static GLuint fbo = 0; return fbo; }'
+              'extern ID boundFramebufferID;\n\textern GLuint defaultFBO;'
           )
           s = s.replace(
               'gl.BindFramebuffer(GL_FRAMEBUFFER, id.gl);',
-              'gl.BindFramebuffer(GL_FRAMEBUFFER, id.gl ? id.gl : defaultFBO());'
+              'gl.BindFramebuffer(GL_FRAMEBUFFER, id.gl ? id.gl : defaultFBO);'
           )
           open(p, 'w').write(s)
 
           p = '/tmp/mkxp-z/src/display/gl/gl-meta.cpp'
           s = open(p).read()
           s = s.replace(
+              'ID boundFramebufferID;',
+              'ID boundFramebufferID;\n\tGLuint defaultFBO = 0;'
+          )
+          s = s.replace(
               'gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo.gl);',
-              'gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo.gl ? fbo.gl : FBO::defaultFBO());'
+              'gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo.gl ? fbo.gl : FBO::defaultFBO);'
           )
           open(p, 'w').write(s)
 
@@ -377,7 +381,7 @@ jobs:
           s = open(p).read()
           s = s.replace(
               'globalTexW = 128;',
-              'GLint curFbo = 0; gl.GetIntegerv(GL_FRAMEBUFFER_BINDING, &curFbo); if (curFbo > 0) FBO::defaultFBO() = (GLuint)curFbo; Debug() << \"iOS default FBO:\" << curFbo;\n\t\tglobalTexW = 128;'
+              'GLint curFbo = 0; gl.GetIntegerv(GL_FRAMEBUFFER_BINDING, &curFbo); if (curFbo > 0) FBO::defaultFBO = (GLuint)curFbo; Debug() << \"iOS default FBO:\" << curFbo;\n\t\tglobalTexW = 128;'
           )
           open(p, 'w').write(s)
 
