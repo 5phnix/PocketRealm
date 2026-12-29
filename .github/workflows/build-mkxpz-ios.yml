@@ -348,6 +348,8 @@ jobs:
           s = open(p).read()
           s = s.replace('int main(int argc, char *argv[])', 'extern \"C\" int mkxpz_main(int argc, char *argv[])')
           s = s.replace('#ifndef MKXPZ_INIT_GL_LATER', '#undef MKXPZ_INIT_GL_LATER\n#ifndef MKXPZ_INIT_GL_LATER', 1)
+          s = s.replace('    Config conf;\n    conf.read(argc, argv);', '    Config *confPtr = new Config();\n    Config &conf = *confPtr;\n    conf.read(argc, argv);')
+          s = s.replace('RGSSThreadData rtData(&eventThread, argv[0], win, alcDev, mode.refresh_rate,\n                          mkxp_sys::getScalingFactor(), conf, glCtx);', 'RGSSThreadData &rtData = *new RGSSThreadData(&eventThread, argv[0], win, alcDev, mode.refresh_rate,\n                          mkxp_sys::getScalingFactor(), conf, glCtx);')
           open(p, 'w').write(s)
           "
 
@@ -388,8 +390,8 @@ jobs:
           p = '/tmp/mkxp-z/src/display/graphics.cpp'
           s = open(p).read()
           s = s.replace(
-              'metaBlitBufferFlippedScaled(args...);\n            SDL_GL_SwapWindow(threadData->window);',
-              'metaBlitBufferFlippedScaled(args...);\n            static bool loggedFirstSwap = false;\n            if (!loggedFirstSwap) {\n                loggedFirstSwap = true;\n                GLint cf = 0, vp[4] = {0};\n                gl.GetIntegerv(GL_FRAMEBUFFER_BINDING, &cf);\n                gl.GetIntegerv(GL_VIEWPORT, vp);\n                Debug() << \"First swapGLBuffer: win=\" << screenSize.x << \"x\" << screenSize.y << \"sc=\" << scSize.x << \"x\" << scSize.y << \"off=\" << scOffset.x << \",\" << scOffset.y << \"fbo=\" << cf << \"vp=\" << vp[0] << \",\" << vp[1] << \",\" << vp[2] << \",\" << vp[3] << \"err=\" << gl.GetError();\n            }\n            SDL_GL_SwapWindow(threadData->window);'
+              'FBO::clear();\n            metaBlitBufferFlippedScaled(args...);\n            SDL_GL_SwapWindow(threadData->window);',
+              'gl.ClearColor(0.08f, 0.08f, 0.18f, 1.0f);\n            FBO::clear();\n            gl.ClearColor(0.0f, 0.0f, 0.0f, 1.0f);\n            metaBlitBufferFlippedScaled(args...);\n            if (frameCount == 0 || frameCount == 30) {\n                GLint cf = 0, vp[4] = {0};\n                gl.GetIntegerv(GL_FRAMEBUFFER_BINDING, &cf);\n                gl.GetIntegerv(GL_VIEWPORT, vp);\n                Debug() << \"swapGLBuffer frame=\" << frameCount << \"win=\" << screenSize.x << \"x\" << screenSize.y << \"sc=\" << scSize.x << \"x\" << scSize.y << \"off=\" << scOffset.x << \",\" << scOffset.y << \"fbo=\" << cf << \"vp=\" << vp[0] << \",\" << vp[1] << \",\" << vp[2] << \",\" << vp[3] << \"err=\" << gl.GetError();\n            }\n            SDL_GL_SwapWindow(threadData->window);'
           )
           open(p, 'w').write(s)
           "
