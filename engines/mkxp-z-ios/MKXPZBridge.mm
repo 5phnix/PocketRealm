@@ -128,21 +128,23 @@ static void zrpg_install_sdl_window_hook(void) {
     GLint curRB = 0, curFB = 0, attType = 0, attRB = 0;
     glGetIntegerv(GL_RENDERBUFFER_BINDING, &curRB);
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &curFB);
-    if (curRB == 0 && curFB != 0) {
+    if (curFB != 0) {
         glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE, &attType);
         if (attType == GL_RENDERBUFFER) {
             glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME, &attRB);
-            if (attRB != 0) {
+            if (attRB != 0 && curRB != attRB) {
                 glBindRenderbuffer(GL_RENDERBUFFER, (GLuint)attRB);
             }
         }
     }
     BOOL ok = [self zrpg_presentRenderbuffer:target];
-    static BOOL loggedOnce = NO;
-    if (!loggedOnce) {
-        loggedOnce = YES;
-        mkxp_log([NSString stringWithFormat:@"[mkxp-z] presentRenderbuffer ok=%d curRB=%d curFB=%d attType=0x%x attRB=%d",
-                  ok ? 1 : 0, curRB, curFB, attType, attRB]);
+    static GLint lastLoggedFB = -1;
+    static int logCount = 0;
+    if (logCount < 3 && curFB != lastLoggedFB) {
+        lastLoggedFB = curFB;
+        logCount++;
+        mkxp_log([NSString stringWithFormat:@"[mkxp-z] presentRenderbuffer#%d ok=%d main=%d curRB=%d curFB=%d attType=0x%x attRB=%d",
+                  logCount, ok ? 1 : 0, [NSThread isMainThread] ? 1 : 0, curRB, curFB, attType, attRB]);
     }
     return ok;
 }
