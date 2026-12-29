@@ -351,6 +351,37 @@ jobs:
           open(p, 'w').write(s)
           "
 
+          # Fix iOS UIKit non-zero default framebuffer (SDL_uikitopenglview viewFramebuffer != 0)
+          python3 -c "
+          p = '/tmp/mkxp-z/src/display/gl/gl-util.h'
+          s = open(p).read()
+          s = s.replace(
+              'extern ID boundFramebufferID;',
+              'extern ID boundFramebufferID;\n\tstatic inline GLuint &defaultFBO() { static GLuint fbo = 0; return fbo; }'
+          )
+          s = s.replace(
+              'gl.BindFramebuffer(GL_FRAMEBUFFER, id.gl);',
+              'gl.BindFramebuffer(GL_FRAMEBUFFER, id.gl ? id.gl : defaultFBO());'
+          )
+          open(p, 'w').write(s)
+
+          p = '/tmp/mkxp-z/src/display/gl/gl-meta.cpp'
+          s = open(p).read()
+          s = s.replace(
+              'gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo.gl);',
+              'gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo.gl ? fbo.gl : FBO::defaultFBO());'
+          )
+          open(p, 'w').write(s)
+
+          p = '/tmp/mkxp-z/src/sharedstate.cpp'
+          s = open(p).read()
+          s = s.replace(
+              'globalTexW = 128;',
+              'GLint curFbo = 0; gl.GetIntegerv(GL_FRAMEBUFFER_BINDING, &curFbo); if (curFbo > 0) FBO::defaultFBO() = (GLuint)curFbo; Debug() << \"iOS default FBO:\" << curFbo;\n\t\tglobalTexW = 128;'
+          )
+          open(p, 'w').write(s)
+          "
+
           # Write clean iOS implementations for filesystemImplApple.mm and systemImplApple.mm
           cat > /tmp/mkxp-z/src/filesystem/filesystemImplApple.mm << 'IOSEOF'
           #import <Foundation/Foundation.h>
