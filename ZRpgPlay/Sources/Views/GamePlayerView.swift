@@ -344,21 +344,6 @@ struct GamePlayerView: View {
                             showQuickKeyboard.toggle()
                         }
                     }
-                    if game.engine == .wii {
-                        crystalToolIcon(wiiMotion.isActive ? "gyroscope" : "iphone.radiowaves.left.and.right") {
-                            if wiiMotion.isActive {
-                                wiiMotion.stop()
-                            } else {
-                                wiiMotion.start()
-                            }
-                            withAnimation {
-                                autoMapToast = wiiMotion.isActive ? "Wii Motion ON (Tilt + Shake)" : "Wii Motion OFF"
-                            }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-                                withAnimation { autoMapToast = nil }
-                            }
-                        }
-                    }
                     crystalToolIcon("wand.and.stars") {
                         showCheatsSheet = true
                     }
