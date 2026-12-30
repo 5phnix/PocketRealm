@@ -27,18 +27,28 @@ enum ItemCategory: String, CaseIterable, Identifiable {
         case .armors: return "$dataArmors"
         }
     }
+
+    var rubyArrayName: String {
+        switch self {
+        case .items: return "$data_items"
+        case .weapons: return "$data_weapons"
+        case .armors: return "$data_armors"
+        }
+    }
 }
 
 struct CheatToolView: View {
     @ObservedObject var webController: GameWebController
     var gameId: UUID? = nil
     var gameTitle: String? = nil
+    var isMKXPZ: Bool = false
     @Environment(\.dismiss) private var dismiss
 
     @State private var noClipEnabled = false
     @State private var noEncountersEnabled = false
     @State private var godModeEnabled = false
-    @State private var statusMessage: String = "Ready (RPG Maker MV / MZ)"
+    @State private var godTimer: Timer? = nil
+    @State private var statusMessage: String = "Ready"
     @State private var goldInput: String = ""
     @State private var switchIDInput: String = "1"
     @State private var variableIDInput: String = "1"
@@ -71,7 +81,7 @@ struct CheatToolView: View {
     private var filteredItems: [CheatCatalogItem] {
         let q = itemSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         let list = q.isEmpty ? catalogItems : catalogItems.filter { $0.name.localizedCaseInsensitiveContains(q) }
-        return Array(list.prefix(30))
+        return Array(list.prefix(500))
     }
 
     var body: some View {
@@ -145,61 +155,96 @@ struct CheatToolView: View {
                     card(title: "Quick Cheats") {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                             cheatButton("Full Heal", icon: "heart.fill", color: .pink) {
-                                run("$gameParty && $gameParty.members().forEach(a => a.recoverAll()); return 'Party fully healed';")
+                                runAction(
+                                    js: "$gameParty && $gameParty.members().forEach(a => a.recoverAll()); return 'Party fully healed';",
+                                    ruby: "raise 'Not ready' unless $game_party; $game_party.members.each { |a| a.recover_all }; 'Party fully healed'"
+                                )
                             }
                             cheatButton("Level 99", icon: "arrow.up.circle.fill", color: .orange) {
-                                run("$gameParty && $gameParty.members().forEach(a => { a.changeLevel(99, false); a.recoverAll(); }); return 'Party set to Lv 99';")
+                                runAction(
+                                    js: "$gameParty && $gameParty.members().forEach(a => { a.changeLevel(99, false); a.recoverAll(); }); return 'Party set to Lv 99';",
+                                    ruby: "raise 'Not ready' unless $game_party; $game_party.members.each { |a| a.change_level(99, false) if a.respond_to?(:change_level); a.recover_all }; 'Party set to Lv 99'"
+                                )
                             }
                             cheatButton("TP Max", icon: "bolt.circle.fill", color: .cyan) {
-                                run("$gameParty && $gameParty.members().forEach(a => a.setTp(100)); return 'All party members TP set to 100';")
+                                runAction(
+                                    js: "$gameParty && $gameParty.members().forEach(a => a.setTp(100)); return 'All party members TP set to 100';",
+                                    ruby: "raise 'Not ready' unless $game_party; $game_party.members.each { |a| a.tp = 100 if a.respond_to?(:tp=) }; 'All party members TP set to 100'"
+                                )
                             }
                             cheatButton("All Switches ON", icon: "switch.2", color: .purple) {
-                                run("if ($dataSystem && $gameSwitches) { for (let i = 1; i < $dataSystem.switches.length; i++) $gameSwitches.setValue(i, true); return 'Enabled ' + ($dataSystem.switches.length - 1) + ' switches'; } return 'ERR: Not loaded';")
+                                runAction(
+                                    js: "if ($dataSystem && $gameSwitches) { for (let i = 1; i < $dataSystem.switches.length; i++) $gameSwitches.setValue(i, true); return 'Enabled ' + ($dataSystem.switches.length - 1) + ' switches'; } return 'ERR: Not loaded';",
+                                    ruby: "raise 'Not loaded' unless $data_system && $game_switches; (1...$data_system.switches.size).each { |i| $game_switches[i] = true }; \"Enabled #{$data_system.switches.size - 1} switches\""
+                                )
                             }
                             cheatButton("Save Menu", icon: "square.and.arrow.down.fill", color: .cyan) {
-                                run("if (window.SceneManager && window.Scene_Save) { SceneManager.push(Scene_Save); return 'Opened Save menu'; } return 'ERR: Load a save first';")
+                                runAction(
+                                    js: "if (window.SceneManager && window.Scene_Save) { SceneManager.push(Scene_Save); return 'Opened Save menu'; } return 'ERR: Load a save first';",
+                                    ruby: "raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Save); SceneManager.call(Scene_Save); 'Opened Save menu'"
+                                )
                                 dismiss()
                             }
                             cheatButton("Load Menu", icon: "folder.fill", color: .indigo) {
-                                run("if (window.SceneManager && window.Scene_Load) { SceneManager.push(Scene_Load); return 'Opened Load menu'; } return 'ERR: Unavailable';")
+                                runAction(
+                                    js: "if (window.SceneManager && window.Scene_Load) { SceneManager.push(Scene_Load); return 'Opened Load menu'; } return 'ERR: Unavailable';",
+                                    ruby: "raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Load); SceneManager.call(Scene_Load); 'Opened Load menu'"
+                                )
                                 dismiss()
                             }
                         }
 
                         Toggle("Walk Through Walls (No-Clip)", isOn: $noClipEnabled)
                             .onChange(of: noClipEnabled) { on in
-                                run("if (window.$gamePlayer) { $gamePlayer.setThrough(\(on)); return 'No-Clip: \(on ? "ON" : "OFF")'; } return 'ERR: Not on map';")
+                                runAction(
+                                    js: "if (window.$gamePlayer) { $gamePlayer.setThrough(\(on)); return 'No-Clip: \(on ? "ON" : "OFF")'; } return 'ERR: Not on map';",
+                                    ruby: "raise 'Not on map' unless $game_player; $game_player.through = \(on ? "true" : "false"); 'No-Clip: \(on ? "ON" : "OFF")'"
+                                )
                             }
 
                         Toggle("Disable Random Encounters", isOn: $noEncountersEnabled)
                             .onChange(of: noEncountersEnabled) { on in
-                                run("""
-                                if (window.$gamePlayer) {
-                                  if (\(on)) {
-                                    $gamePlayer._zrpgOrigMakeEnc = $gamePlayer._zrpgOrigMakeEnc || $gamePlayer.makeEncounterCount;
-                                    $gamePlayer.makeEncounterCount = function(){ this._encounterCount = 9999999; };
-                                    $gamePlayer._encounterCount = 9999999;
-                                  } else if ($gamePlayer._zrpgOrigMakeEnc) {
-                                    $gamePlayer.makeEncounterCount = $gamePlayer._zrpgOrigMakeEnc;
-                                    $gamePlayer.makeEncounterCount();
-                                  }
-                                  return 'Encounters: \(on ? "DISABLED" : "ON")';
-                                }
-                                return 'ERR: Not on map';
-                                """)
+                                runAction(
+                                    js: """
+                                    if (window.$gamePlayer) {
+                                      if (\(on)) {
+                                        $gamePlayer._zrpgOrigMakeEnc = $gamePlayer._zrpgOrigMakeEnc || $gamePlayer.makeEncounterCount;
+                                        $gamePlayer.makeEncounterCount = function(){ this._encounterCount = 9999999; };
+                                        $gamePlayer._encounterCount = 9999999;
+                                      } else if ($gamePlayer._zrpgOrigMakeEnc) {
+                                        $gamePlayer.makeEncounterCount = $gamePlayer._zrpgOrigMakeEnc;
+                                        $gamePlayer.makeEncounterCount();
+                                      }
+                                      return 'Encounters: \(on ? "DISABLED" : "ON")';
+                                    }
+                                    return 'ERR: Not on map';
+                                    """,
+                                    ruby: "raise 'Not on map' unless $game_system; $game_system.encounter_disabled = \(on ? "true" : "false") if $game_system.respond_to?(:encounter_disabled=); 'Encounters: \(on ? "DISABLED" : "ON")'"
+                                )
                             }
 
                         Toggle("God Mode (Auto-Refill HP/MP)", isOn: $godModeEnabled)
                             .onChange(of: godModeEnabled) { on in
-                                run("""
-                                if (window.__zrpgGodTimer) { clearInterval(window.__zrpgGodTimer); window.__zrpgGodTimer = null; }
-                                if (\(on)) {
-                                  window.__zrpgGodTimer = setInterval(function(){
-                                    if (window.$gameParty) { $gameParty.members().forEach(function(a){ a.setHp(a.mhp); a.setMp(a.mmp); }); }
-                                  }, 400);
+                                godTimer?.invalidate()
+                                godTimer = nil
+                                if isMKXPZ {
+                                    if on {
+                                        godTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+                                            NativeEngineBridge.evalMKXPZRuby("$game_party.members.each { |a| a.hp = a.mhp; a.mp = a.mmp } if $game_party") { _, _ in }
+                                        }
+                                    }
+                                    statusMessage = "God Mode: \(on ? "ON" : "OFF")"
+                                } else {
+                                    run("""
+                                    if (window.__zrpgGodTimer) { clearInterval(window.__zrpgGodTimer); window.__zrpgGodTimer = null; }
+                                    if (\(on)) {
+                                      window.__zrpgGodTimer = setInterval(function(){
+                                        if (window.$gameParty) { $gameParty.members().forEach(function(a){ a.setHp(a.mhp); a.setMp(a.mmp); }); }
+                                      }, 400);
+                                    }
+                                    return 'God Mode: \(on ? "ON" : "OFF")';
+                                    """)
                                 }
-                                return 'God Mode: \(on ? "ON" : "OFF")';
-                                """)
                             }
                     }
 
@@ -247,6 +292,9 @@ struct CheatToolView: View {
                                 .font(.caption2)
                                 .foregroundStyle(.white.opacity(0.55))
                         } else {
+                            Text("Showing \(filteredItems.count) of \(catalogItems.count) \(selectedCategory.rawValue.lowercased())")
+                                .font(.caption2)
+                                .foregroundStyle(.white.opacity(0.5))
                             VStack(spacing: 6) {
                                 ForEach(filteredItems) { item in
                                     HStack {
@@ -257,7 +305,12 @@ struct CheatToolView: View {
                                         Spacer()
                                         Button("Give +\(itemQty)") {
                                             let arr = selectedCategory.dataArrayName
-                                            run("if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(item.name.replacingOccurrences(of: "'", with: ""))'; } return 'ERR: Load a save first';")
+                                            let rArr = selectedCategory.rubyArrayName
+                                            let safeName = item.name.replacingOccurrences(of: "'", with: "")
+                                            runAction(
+                                                js: "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(safeName)'; } return 'ERR: Load a save first';",
+                                                ruby: "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(itemQty)); 'Added \(itemQty)x \(safeName)'"
+                                            )
                                         }
                                         .font(.caption2.weight(.bold))
                                         .padding(.horizontal, 10).padding(.vertical, 5)
@@ -275,7 +328,10 @@ struct CheatToolView: View {
                         HStack(spacing: 8) {
                             ForEach([1000, 10000, 100000], id: \.self) { amt in
                                 Button {
-                                    run("if (window.$gameParty) { $gameParty.gainGold(\(amt)); return 'Gold: ' + $gameParty.gold(); } return 'ERR: Start a game first';")
+                                    runAction(
+                                        js: "if (window.$gameParty) { $gameParty.gainGold(\(amt)); return 'Gold: ' + $gameParty.gold(); } return 'ERR: Start a game first';",
+                                        ruby: "raise 'Start a game first' unless $game_party; $game_party.gain_gold(\(amt)); \"Gold: #{$game_party.gold}\""
+                                    )
                                 } label: {
                                     Text("+\(amt / 1000)K")
                                         .font(.caption.weight(.bold))
@@ -294,7 +350,10 @@ struct CheatToolView: View {
                                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                             Button("Set") {
                                 if let val = Int(goldInput) {
-                                    run("if (window.$gameParty) { $gameParty._gold = \(val); return 'Gold set to \(val)'; } return 'ERR: Start a game first';")
+                                    runAction(
+                                        js: "if (window.$gameParty) { $gameParty._gold = \(val); return 'Gold set to \(val)'; } return 'ERR: Start a game first';",
+                                        ruby: "raise 'Start a game first' unless $game_party; $game_party.gain_gold(\(val) - $game_party.gold); \"Gold set to #{$game_party.gold}\""
+                                    )
                                 }
                             }
                             .font(.subheadline.weight(.bold))
@@ -310,7 +369,10 @@ struct CheatToolView: View {
                         HStack(spacing: 10) {
                             ForEach([(4, "Normal"), (5, "Fast"), (6, "Turbo")], id: \.0) { speed, title in
                                 Button {
-                                    run("if (window.$gamePlayer) { $gamePlayer.setMoveSpeed(\(speed)); return 'Move speed: \(title)'; } return 'ERR: Not on map';")
+                                    runAction(
+                                        js: "if (window.$gamePlayer) { $gamePlayer.setMoveSpeed(\(speed)); return 'Move speed: \(title)'; } return 'ERR: Not on map';",
+                                        ruby: "raise 'Not on map' unless $game_player; $game_player.move_speed = \(speed) if $game_player.respond_to?(:move_speed=); 'Move speed: \(title)'"
+                                    )
                                 } label: {
                                     Text(title)
                                         .font(.caption.weight(.bold))
@@ -333,7 +395,10 @@ struct CheatToolView: View {
                                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                             Button("ON") {
                                 if let id = Int(switchIDInput) {
-                                    run("if (window.$gameSwitches) { $gameSwitches.setValue(\(id), true); return 'Switch \(id) = ON'; } return 'ERR: Not ready';")
+                                    runAction(
+                                        js: "if (window.$gameSwitches) { $gameSwitches.setValue(\(id), true); return 'Switch \(id) = ON'; } return 'ERR: Not ready';",
+                                        ruby: "raise 'Not ready' unless $game_switches; $game_switches[\(id)] = true; 'Switch \(id) = ON'"
+                                    )
                                 }
                             }
                             .font(.caption.weight(.bold))
@@ -343,7 +408,10 @@ struct CheatToolView: View {
 
                             Button("OFF") {
                                 if let id = Int(switchIDInput) {
-                                    run("if (window.$gameSwitches) { $gameSwitches.setValue(\(id), false); return 'Switch \(id) = OFF'; } return 'ERR: Not ready';")
+                                    runAction(
+                                        js: "if (window.$gameSwitches) { $gameSwitches.setValue(\(id), false); return 'Switch \(id) = OFF'; } return 'ERR: Not ready';",
+                                        ruby: "raise 'Not ready' unless $game_switches; $game_switches[\(id)] = false; 'Switch \(id) = OFF'"
+                                    )
                                 }
                             }
                             .font(.caption.weight(.bold))
@@ -364,7 +432,10 @@ struct CheatToolView: View {
                                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                             Button("Set") {
                                 if let id = Int(variableIDInput), let val = Int(variableValueInput) {
-                                    run("if (window.$gameVariables) { $gameVariables.setValue(\(id), \(val)); return 'Var \(id) = \(val)'; } return 'ERR: Not ready';")
+                                    runAction(
+                                        js: "if (window.$gameVariables) { $gameVariables.setValue(\(id), \(val)); return 'Var \(id) = \(val)'; } return 'ERR: Not ready';",
+                                        ruby: "raise 'Not ready' unless $game_variables; $game_variables[\(id)] = \(val); 'Var \(id) = \(val)'"
+                                    )
                                 }
                             }
                             .font(.caption.weight(.bold))
@@ -374,13 +445,13 @@ struct CheatToolView: View {
                         }
                     }
 
-                    // Custom JS Command + Save to Favorites
-                    card(title: "Custom JS Command") {
+                    // Custom JS / Ruby Command + Save to Favorites
+                    card(title: isMKXPZ ? "Custom Ruby Command" : "Custom JS Command") {
                         TextField("Favorite label (e.g. Max Potions)", text: $customNameInput)
                             .font(.caption)
                             .padding(10)
                             .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-                        TextField("$gameParty.gainItem($dataItems[1], 5);", text: $customJSInput)
+                        TextField(isMKXPZ ? "$game_party.gain_item($data_items[1], 5)" : "$gameParty.gainItem($dataItems[1], 5);", text: $customJSInput)
                             .font(.caption.monospaced())
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
@@ -390,7 +461,11 @@ struct CheatToolView: View {
                             Button {
                                 let cmd = customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
                                 guard !cmd.isEmpty else { return }
-                                run("return (\(cmd));")
+                                if isMKXPZ {
+                                    run(cmd)
+                                } else {
+                                    run("return (\(cmd));")
+                                }
                             } label: {
                                 Text("Run")
                                     .font(.subheadline.weight(.bold))
@@ -442,6 +517,25 @@ struct CheatToolView: View {
     }
 
     private func loadCatalog() {
+        if isMKXPZ {
+            let rArr = selectedCategory.rubyArrayName
+            let rb = "raise 'Not loaded' unless \(rArr); \(rArr).compact.select { |x| x.respond_to?(:id) && x.respond_to?(:name) && x.name && !x.name.strip.empty? }.map { |x| \"\#{x.id}\\t\#{x.name.to_s.gsub(/[\\r\\n\\t]/, ' ')}\" }.join(\"\\n\")"
+            NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
+                if isErr {
+                    catalogItems = []
+                    statusMessage = "ERR: \(result)"
+                    return
+                }
+                let parsed: [CheatCatalogItem] = result.split(separator: "\n").compactMap { line in
+                    let parts = line.split(separator: "\t", maxSplits: 1)
+                    guard parts.count == 2, let id = Int(parts[0]) else { return nil }
+                    return CheatCatalogItem(id: id, name: String(parts[1]))
+                }
+                catalogItems = parsed
+                statusMessage = "Loaded \(parsed.count) \(selectedCategory.rawValue.lowercased())"
+            }
+            return
+        }
         let arr = selectedCategory.dataArrayName
         let js = """
         if (!window.\(arr)) return "[]";
@@ -465,8 +559,18 @@ struct CheatToolView: View {
         }
     }
 
-    private func run(_ js: String) {
-        webController.evalCheat(js) { result in
+    private func runAction(js: String, ruby: String) {
+        run(isMKXPZ ? ruby : js)
+    }
+
+    private func run(_ script: String) {
+        if isMKXPZ {
+            NativeEngineBridge.evalMKXPZRuby(script) { result, isErr in
+                statusMessage = isErr ? "ERR: \(result)" : (result.isEmpty ? "OK" : result)
+            }
+            return
+        }
+        webController.evalCheat(script) { result in
             statusMessage = result
         }
     }

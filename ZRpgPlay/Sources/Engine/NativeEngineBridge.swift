@@ -337,6 +337,14 @@ enum NativeEngineBridge {
         }
     }
 
+    static func evalMKXPZRuby(_ script: String, completion: @escaping (String, Bool) -> Void) {
+        script.withCString { ptr in
+            zrpg_mkxpz_eval_ruby(ptr) { res, isErr in
+                completion(res ?? "", isErr)
+            }
+        }
+    }
+
     static func launchRenPy(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             let result = gameURL.path.withCString { gamePtr in

@@ -105,6 +105,8 @@ struct GamePlayerView: View {
                                     try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
                                     MKXPZOverlayWindowManager.shared.show(
                                         config: configBinding,
+                                        gameId: game.id,
+                                        gameTitle: game.title,
                                         onKey: handleKey,
                                         onExit: { NativeEngineBridge.stopMKXPZ() }
                                     )

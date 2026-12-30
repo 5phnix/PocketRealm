@@ -299,3 +299,29 @@ void zrpg_mkxpz_send_touch(int phase, float x, float y) {
     (void)phase; (void)x; (void)y;
 #endif
 }
+
+#if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
+extern "C" void zrpg_mkxpz_enqueue_ruby(const char *code, void (*cb)(const char *, int, void *), void *ctx);
+
+static void zrpg_ruby_block_trampoline(const char *result, int err, void *ctx) {
+    void (^block)(NSString *, BOOL) = (__bridge_transfer void (^)(NSString *, BOOL))ctx;
+    NSString *str = result ? [NSString stringWithUTF8String:result] : @"";
+    if (!str && result) str = [NSString stringWithCString:result encoding:NSISOLatin1StringEncoding];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (block) block(str ?: @"", err != 0);
+    });
+}
+#endif
+
+void zrpg_mkxpz_eval_ruby(const char *script, void (^ _Nullable completion)(NSString * _Nullable result, BOOL isError)) {
+#if defined(ZRPG_HAS_MKXPZ) && ZRPG_HAS_MKXPZ
+    if (!script) {
+        if (completion) dispatch_async(dispatch_get_main_queue(), ^{ completion(@"Empty script", YES); });
+        return;
+    }
+    void *ctx = completion ? (__bridge_retained void *)[completion copy] : NULL;
+    zrpg_mkxpz_enqueue_ruby(script, zrpg_ruby_block_trampoline, ctx);
+#else
+    if (completion) dispatch_async(dispatch_get_main_queue(), ^{ completion(@"mkxp-z not linked", YES); });
+#endif
+}
