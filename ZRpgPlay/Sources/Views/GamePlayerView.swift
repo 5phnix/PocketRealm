@@ -6,7 +6,6 @@ struct GamePlayerView: View {
 
     @StateObject private var webController = GameWebController()
     @StateObject private var hardwareController = GameControllerBridge()
-    @StateObject private var wiiMotion = WiiMotionController()
     @ObservedObject private var externalDisplay = ExternalDisplayManager.shared
     @ObservedObject private var screenRecorder = ScreenRecorderManager.shared
     @State private var sessionSeconds: Int = 0
@@ -266,7 +265,6 @@ struct GamePlayerView: View {
             if isLaunchingNative && isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                 _ = NativeEngineBridge.saveLibretroState(slot: 0)
             }
-            wiiMotion.stop()
             externalDisplay.detachExternalView()
             fadeWorkItem?.cancel()
             hardwareController.stop()
@@ -963,6 +961,7 @@ struct GamePlayerView: View {
             onExit: { NativeEngineBridge.stopMKXPZ() }
         )
         NativeEngineBridge.launchMKXPZ(gameURL: gameRoot, saveURL: saveURL) { code in
+            MKXPZCheatSession.shared.setGodMode(false)
             MKXPZOverlayWindowManager.shared.hide()
             store.backupSavesOnExit(for: game)
             isLaunchingNative = false

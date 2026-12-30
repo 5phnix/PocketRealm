@@ -57,6 +57,12 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
     var isNativeEngine: Bool {
         self == .rpgMakerXP || self == .rpgMaker2k || self == .renpy || self == .psx || self == .arcade || self == .dos || self == .pce || self == .retro
     }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = (try? container.decode(String.self)) ?? GameEngine.retro.rawValue
+        self = GameEngine(rawValue: raw) ?? .retro
+    }
 }
 
 struct GameEntry: Identifiable, Codable, Equatable {

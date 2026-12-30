@@ -1,7 +1,7 @@
 import Foundation
 
 /// Lightweight, thread-safe on-device engine diagnostic logger.
-/// Writes to `Documents/last_engine_log.txt` so native engine (mkxp-z, EasyRPG, Dolphin/Libretro, Metal)
+/// Writes to `Documents/last_engine_log.txt` so native engine (mkxp-z, EasyRPG, Ren'Py, Libretro, Metal)
 /// startup steps, window attachment, and frame timings can be copied straight from Settings.
 final class EngineLogger {
     static let shared = EngineLogger()

@@ -37,6 +37,26 @@ enum ItemCategory: String, CaseIterable, Identifiable {
     }
 }
 
+@MainActor
+final class MKXPZCheatSession: ObservableObject {
+    static let shared = MKXPZCheatSession()
+    @Published var godModeEnabled = false
+    private var godTimer: Timer?
+
+    private init() {}
+
+    func setGodMode(_ on: Bool) {
+        godModeEnabled = on
+        godTimer?.invalidate()
+        godTimer = nil
+        if on {
+            godTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+                NativeEngineBridge.evalMKXPZRuby("$game_party.members.each { |a| a.hp = a.mhp; a.mp = a.mmp } if $game_party") { _, _ in }
+            }
+        }
+    }
+}
+
 struct CheatToolView: View {
     @ObservedObject var webController: GameWebController
     var gameId: UUID? = nil
@@ -48,7 +68,7 @@ struct CheatToolView: View {
     @State private var noClipEnabled = false
     @State private var noEncountersEnabled = false
     @State private var godModeEnabled = false
-    @State private var godTimer: Timer? = nil
+    @ObservedObject private var mkxpzCheats = MKXPZCheatSession.shared
     @State private var statusMessage: String = "Ready"
     @State private var goldInput: String = ""
     @State private var switchIDInput: String = "1"
@@ -232,18 +252,14 @@ struct CheatToolView: View {
                                 )
                             }
 
-                        Toggle("God Mode (Auto-Refill HP/MP)", isOn: $godModeEnabled)
-                            .onChange(of: godModeEnabled) { on in
-                                godTimer?.invalidate()
-                                godTimer = nil
+                        Toggle("God Mode (Auto-Refill HP/MP)", isOn: Binding(
+                            get: { isMKXPZ ? mkxpzCheats.godModeEnabled : godModeEnabled },
+                            set: { on in
                                 if isMKXPZ {
-                                    if on {
-                                        godTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
-                                            NativeEngineBridge.evalMKXPZRuby("$game_party.members.each { |a| a.hp = a.mhp; a.mp = a.mmp } if $game_party") { _, _ in }
-                                        }
-                                    }
+                                    mkxpzCheats.setGodMode(on)
                                     statusMessage = "God Mode: \(on ? "ON" : "OFF")"
                                 } else {
+                                    godModeEnabled = on
                                     run("""
                                     if (window.__zrpgGodTimer) { clearInterval(window.__zrpgGodTimer); window.__zrpgGodTimer = null; }
                                     if (\(on)) {
@@ -255,6 +271,7 @@ struct CheatToolView: View {
                                     """)
                                 }
                             }
+                        ))
                     }
 
                     // Visual Item / Weapon / Armor Giver
@@ -268,10 +285,21 @@ struct CheatToolView: View {
                         .onChange(of: selectedCategory) { _ in loadCatalog() }
 
                         HStack(spacing: 8) {
-                            TextField("Search name...", text: $itemSearch)
-                                .autocorrectionDisabled()
-                                .padding(9)
-                                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                            HStack(spacing: 6) {
+                                TextField("Search name...", text: $itemSearch)
+                                    .autocorrectionDisabled()
+                                if !itemSearch.isEmpty {
+                                    Button {
+                                        itemSearch = ""
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.caption)
+                                            .foregroundStyle(.white.opacity(0.5))
+                                    }
+                                }
+                            }
+                            .padding(9)
+                            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                             Button("Load") { loadCatalog() }
                                 .font(.caption.weight(.bold))
                                 .padding(.horizontal, 12).padding(.vertical, 9)

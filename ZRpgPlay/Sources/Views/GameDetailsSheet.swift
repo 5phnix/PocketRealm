@@ -14,6 +14,7 @@ struct GameDetailsSheet: View {
     @State private var draftBoxartQuery = ""
     @State private var showSaveImporter = false
     @State private var saveActionMessage: String?
+    @State private var saveRefreshTick = 0
     @State private var draftTitle = ""
     @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var smoothScaling = true
@@ -226,6 +227,7 @@ struct GameDetailsSheet: View {
 
                     // Per-game Game & Battery Saves Import & Export
                     if liveGame.engine.isNativeEngine {
+                        let _ = saveRefreshTick
                         let saveDir = store.saveRootURL(for: liveGame)
                         let gameDir = store.gameRootURL(for: liveGame)
                         let allowedExts: Set<String> = ["srm", "sav", "mcr", "eep", "sra", "fla", "dsv", "rvdata2", "rvdata", "rxdata", "lsd", "rpgsave", "save"]
@@ -301,6 +303,7 @@ struct GameDetailsSheet: View {
                                         Button {
                                             do {
                                                 try FileManager.default.removeItem(at: file)
+                                                saveRefreshTick += 1
                                                 saveActionMessage = "Deleted \(file.lastPathComponent)"
                                             } catch {
                                                 saveActionMessage = "Delete failed: \(error.localizedDescription)"
@@ -432,6 +435,7 @@ struct GameDetailsSheet: View {
                         try FileManager.default.removeItem(at: dest)
                     }
                     try FileManager.default.copyItem(at: src, to: dest)
+                    saveRefreshTick += 1
                     saveActionMessage = "Imported \(src.lastPathComponent)!"
                 } catch {
                     saveActionMessage = "Import failed: \(error.localizedDescription)"
