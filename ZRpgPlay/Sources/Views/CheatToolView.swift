@@ -519,7 +519,7 @@ struct CheatToolView: View {
     private func loadCatalog() {
         if isMKXPZ {
             let rArr = selectedCategory.rubyArrayName
-            let rb = #"raise 'Not loaded' unless \#(rArr); \#(rArr).compact.select { |x| x.respond_to?(:id) && x.respond_to?(:name) && x.name && !x.name.strip.empty? }.map { |x| "#{x.id}\t#{x.name.to_s.gsub(/[\r\n\t]/, ' ')}" }.join("\n")"#
+            let rb = "raise 'Not loaded' unless \(rArr); \(rArr).compact.select { |x| x.respond_to?(:id) && x.respond_to?(:name) && x.name && !x.name.strip.empty? }.map { |x| x.id.to_s + \"\\t\" + x.name.to_s.tr(\"\\r\\n\\t\", \" \") }.join(\"\\n\")"
             NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
                 if isErr {
                     catalogItems = []
