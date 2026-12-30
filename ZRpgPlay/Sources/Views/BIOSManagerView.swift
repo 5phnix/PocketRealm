@@ -25,6 +25,7 @@ struct BIOSManagerView: View {
     @State private var targetRTPFolder: String?
     @State private var refreshToken = UUID()
     @State private var statusBanner: String?
+    @State private var isImportingRTP = false
 
     private let items: [BIOSItem] = [
         BIOSItem(id: "ps1", system: "PlayStation 1", filename: "scph5501.bin", relativeSubpath: "scph5501.bin", note: "Optional (built-in HLE fallback works; improves compatibility)"),
@@ -131,10 +132,11 @@ struct BIOSManagerView: View {
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button(installed ? "Replace" : "Import .zip") {
+                            Button(installed ? "Replace" : (isImportingRTP && targetRTPFolder == item.folderName ? "Importing…" : "Import .zip")) {
                                 targetRTPFolder = item.folderName
                                 showRTPImporter = true
                             }
+                            .disabled(isImportingRTP)
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                         }
@@ -151,38 +153,48 @@ struct BIOSManagerView: View {
                         .fontWeight(.semibold)
                 }
             }
-            .fileImporter(
-                isPresented: $showImporter,
-                allowedContentTypes: [.item],
-                allowsMultipleSelection: false
-            ) { result in
-                guard case .success(let urls) = result, let src = urls.first else { return }
-                let accessed = src.startAccessingSecurityScopedResource()
-                defer { if accessed { src.stopAccessingSecurityScopedResource() } }
-                let subpath = targetSubpath ?? src.lastPathComponent
-                let dest = biosDirectory.appendingPathComponent(subpath)
-                do {
-                    try FileManager.default.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
-                    if FileManager.default.fileExists(atPath: dest.path) {
-                        try FileManager.default.removeItem(at: dest)
+            .background(
+                Color.clear
+                    .fileImporter(
+                        isPresented: $showImporter,
+                        allowedContentTypes: [.item, .data],
+                        allowsMultipleSelection: false
+                    ) { result in
+                        guard case .success(let urls) = result, let src = urls.first else { return }
+                        let accessed = src.startAccessingSecurityScopedResource()
+                        defer { if accessed { src.stopAccessingSecurityScopedResource() } }
+                        let subpath = targetSubpath ?? src.lastPathComponent
+                        let dest = biosDirectory.appendingPathComponent(subpath)
+                        do {
+                            try FileManager.default.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+                            if FileManager.default.fileExists(atPath: dest.path) {
+                                try FileManager.default.removeItem(at: dest)
+                            }
+                            try FileManager.default.copyItem(at: src, to: dest)
+                            refreshToken = UUID()
+                            statusBanner = "Imported \(dest.lastPathComponent)!"
+                        } catch {
+                            statusBanner = "Import failed: \(error.localizedDescription)"
+                        }
                     }
-                    try FileManager.default.copyItem(at: src, to: dest)
-                    refreshToken = UUID()
-                    statusBanner = "Imported \(dest.lastPathComponent)!"
-                } catch {
-                    statusBanner = "Import failed: \(error.localizedDescription)"
-                }
-            }
-            .fileImporter(
-                isPresented: $showRTPImporter,
-                allowedContentTypes: [.zip],
-                allowsMultipleSelection: false
-            ) { result in
-                guard case .success(let urls) = result, let src = urls.first, let folder = targetRTPFolder else { return }
-                let accessed = src.startAccessingSecurityScopedResource()
-                defer { if accessed { src.stopAccessingSecurityScopedResource() } }
-                importRTPZip(from: src, intoFolder: folder)
-            }
+            )
+            .overlay(
+                Color.clear
+                    .frame(width: 0, height: 0)
+                    .fileImporter(
+                        isPresented: $showRTPImporter,
+                        allowedContentTypes: [.zip, .archive, .data, .item],
+                        allowsMultipleSelection: false
+                    ) { result in
+                        switch result {
+                        case .failure(let err):
+                            statusBanner = "File picker failed: \(err.localizedDescription)"
+                        case .success(let urls):
+                            guard let src = urls.first, let folder = targetRTPFolder else { return }
+                            importRTPZip(from: src, intoFolder: folder)
+                        }
+                    }
+            )
         }
     }
 
@@ -196,40 +208,67 @@ struct BIOSManagerView: View {
     }
 
     private func importRTPZip(from zipURL: URL, intoFolder folderName: String) {
+        let accessed = zipURL.startAccessingSecurityScopedResource()
         let fm = FileManager.default
-        let tempDir = fm.temporaryDirectory.appendingPathComponent("rtp-\(UUID().uuidString)", isDirectory: true)
-        defer { try? fm.removeItem(at: tempDir) }
-
+        let tempZip = fm.temporaryDirectory.appendingPathComponent("rtp-src-\(UUID().uuidString).zip")
         do {
-            try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
-            try fm.unzipItem(at: zipURL, to: tempDir)
+            try fm.copyItem(at: zipURL, to: tempZip)
+        } catch {
+            if accessed { zipURL.stopAccessingSecurityScopedResource() }
+            statusBanner = "RTP copy failed: \(error.localizedDescription)"
+            return
+        }
+        if accessed { zipURL.stopAccessingSecurityScopedResource() }
 
-            // Unwrap a single wrapper folder (e.g., RPGVXAce_RTP/Graphics/... -> Graphics/...)
-            var sourceRoot = tempDir
-            for _ in 0..<2 {
-                let contents = (try? fm.contentsOfDirectory(at: sourceRoot, includingPropertiesForKeys: [.isDirectoryKey]))?
-                    .filter { !$0.lastPathComponent.hasPrefix(".") && $0.lastPathComponent != "__MACOSX" } ?? []
-                if contents.count == 1,
-                   let only = contents.first,
-                   (try? only.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
-                   only.lastPathComponent.caseInsensitiveCompare("Graphics") != .orderedSame,
-                   only.lastPathComponent.caseInsensitiveCompare("Audio") != .orderedSame {
-                    sourceRoot = only
-                } else {
-                    break
+        isImportingRTP = true
+        statusBanner = "Extracting \(folderName) RTP…"
+        let rtpDir = rtpDirectory
+
+        Task.detached(priority: .userInitiated) {
+            let fm = FileManager.default
+            let tempDir = fm.temporaryDirectory.appendingPathComponent("rtp-\(UUID().uuidString)", isDirectory: true)
+            defer {
+                try? fm.removeItem(at: tempDir)
+                try? fm.removeItem(at: tempZip)
+            }
+
+            do {
+                try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
+                try fm.unzipItem(at: tempZip, to: tempDir)
+
+                // Unwrap a single wrapper folder (e.g., RPGVXAce_RTP/Graphics/... -> Graphics/...)
+                var sourceRoot = tempDir
+                for _ in 0..<2 {
+                    let contents = (try? fm.contentsOfDirectory(at: sourceRoot, includingPropertiesForKeys: [.isDirectoryKey]))?
+                        .filter { !$0.lastPathComponent.hasPrefix(".") && $0.lastPathComponent != "__MACOSX" } ?? []
+                    if contents.count == 1,
+                       let only = contents.first,
+                       (try? only.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
+                       only.lastPathComponent.caseInsensitiveCompare("Graphics") != .orderedSame,
+                       only.lastPathComponent.caseInsensitiveCompare("Audio") != .orderedSame {
+                        sourceRoot = only
+                    } else {
+                        break
+                    }
+                }
+
+                let dest = rtpDir.appendingPathComponent(folderName, isDirectory: true)
+                if fm.fileExists(atPath: dest.path) {
+                    try fm.removeItem(at: dest)
+                }
+                try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try fm.moveItem(at: sourceRoot, to: dest)
+                await MainActor.run {
+                    isImportingRTP = false
+                    refreshToken = UUID()
+                    statusBanner = "Installed \(folderName) RTP!"
+                }
+            } catch {
+                await MainActor.run {
+                    isImportingRTP = false
+                    statusBanner = "RTP import failed: \(error.localizedDescription)"
                 }
             }
-
-            let dest = rtpDirectory.appendingPathComponent(folderName, isDirectory: true)
-            if fm.fileExists(atPath: dest.path) {
-                try fm.removeItem(at: dest)
-            }
-            try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try fm.moveItem(at: sourceRoot, to: dest)
-            refreshToken = UUID()
-            statusBanner = "Installed \(folderName) RTP!"
-        } catch {
-            statusBanner = "RTP import failed: \(error.localizedDescription)"
         }
     }
 }
