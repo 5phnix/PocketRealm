@@ -1,4 +1,5 @@
 import Foundation
+import Compression
 
 struct DetectedKeyProfile: Equatable {
     let profileName: String
@@ -206,6 +207,36 @@ enum KeyMappingDetector {
         let isXP = fm.fileExists(atPath: root.appendingPathComponent("Data/System.rxdata").path) ||
                    fm.fileExists(atPath: root.appendingPathComponent("data/System.rxdata").path)
 
+        let scriptText = extractNativeScriptText(at: root).lowercased()
+        let hasActionTools =
+            scriptText.contains("usetool") ||
+            scriptText.contains("dungeon_tools") ||
+            scriptText.contains("shoot") ||
+            scriptText.contains("bullet") ||
+            scriptText.contains("ammo") ||
+            scriptText.contains("input.trigger?(:x)") ||
+            scriptText.contains("input.trigger?(:y)") ||
+            scriptText.contains("input.trigger?(:z)") ||
+            scriptText.contains("input.press?(:a)") ||
+            scriptText.contains("abs")
+
+        if hasActionTools {
+            return DetectedKeyProfile(
+                profileName: isXP ? "RPG Maker XP (Action)" : "RPG Maker VXA (Action / Tools)",
+                reason: "Detected action/tool/shoot keys in Scripts",
+                mappings: [
+                    GamepadMapping(slot: .l1, binding: .q),
+                    GamepadMapping(slot: .r1, binding: .w),
+                    GamepadMapping(slot: .x, binding: .a),
+                    GamepadMapping(slot: .y, binding: .s),
+                    GamepadMapping(slot: .a, binding: .enter),
+                    GamepadMapping(slot: .b, binding: .escape),
+                    GamepadMapping(slot: .start, binding: .shiftLeft),
+                    GamepadMapping(slot: .select, binding: .d)
+                ]
+            )
+        }
+
         let mappings: [GamepadMapping] = isXP
             ? [
                 GamepadMapping(slot: .l1, binding: .q),
@@ -233,6 +264,48 @@ enum KeyMappingDetector {
             reason: isXP ? "RGSS1 defaults (Z/X/A/S/Q/W)" : "RGSS2/3 defaults (Enter/Esc/Shift/Q/W)",
             mappings: mappings
         )
+    }
+
+    private static func extractNativeScriptText(at root: URL) -> String {
+        let candidates = [
+            "Data/Scripts.rvdata2", "data/Scripts.rvdata2",
+            "Data/Scripts.rvdata",  "data/Scripts.rvdata",
+            "Data/Scripts.rxdata",  "data/Scripts.rxdata"
+        ]
+        var fileData: Data?
+        for rel in candidates {
+            let url = root.appendingPathComponent(rel)
+            if let d = try? Data(contentsOf: url, options: .mappedIfSafe) {
+                fileData = d
+                break
+            }
+        }
+        guard let data = fileData, data.count > 4 else { return "" }
+
+        var combined = String()
+        combined.reserveCapacity(65536)
+        let bytes = [UInt8](data)
+        let dstCap = 128 * 1024
+        var dst = [UInt8](repeating: 0, count: dstCap)
+        var i = 0
+        var chunks = 0
+        while i + 3 < bytes.count && chunks < 250 {
+            if bytes[i] == 0x78 && (bytes[i + 1] == 0x9C || bytes[i + 1] == 0xDA || bytes[i + 1] == 0x01) {
+                let sliceLen = min(bytes.count - (i + 2), 128 * 1024)
+                let decodedCount: Int = bytes.withUnsafeBytes { raw in
+                    guard let base = raw.baseAddress?.assumingMemoryBound(to: UInt8.self) else { return 0 }
+                    return compression_decode_buffer(&dst, dstCap, base.advanced(by: i + 2), sliceLen, nil, COMPRESSION_ZLIB)
+                }
+                if decodedCount > 0, let s = String(bytes: dst[0..<decodedCount], encoding: .utf8) {
+                    combined.append(s)
+                    combined.append("\n")
+                    chunks += 1
+                    if combined.count > 300_000 { break }
+                }
+            }
+            i += 1
+        }
+        return combined
     }
 
     // MARK: - HTML5 / Flash

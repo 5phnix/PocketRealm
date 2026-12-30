@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 struct GamepadMappingView: View {
     @Binding var mappings: [GamepadMapping]
     var autoDetectAction: (() -> DetectedKeyProfile)? = nil
+    var onClose: (() -> Void)? = nil
     @State private var detectedBanner: String?
     @State private var showImportProfile = false
     @Environment(\.dismiss) private var dismiss
@@ -197,6 +198,17 @@ struct GamepadMappingView: View {
             .background(Color(red: 0.055, green: 0.055, blue: 0.075).ignoresSafeArea())
             .navigationTitle("Gamepad Mapping")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if let onClose {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(action: onClose) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.title3)
+                                .foregroundStyle(.white.opacity(0.7))
+                        }
+                    }
+                }
+            }
             .fileImporter(isPresented: $showImportProfile, allowedContentTypes: [.json]) { result in
                 guard case .success(let url) = result else { return }
                 let accessed = url.startAccessingSecurityScopedResource()

@@ -42,6 +42,7 @@ struct CheatToolView: View {
     var gameId: UUID? = nil
     var gameTitle: String? = nil
     var isMKXPZ: Bool = false
+    var onClose: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var noClipEnabled = false
@@ -501,7 +502,9 @@ struct CheatToolView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { dismiss() } label: {
+                    Button {
+                        if let onClose { onClose() } else { dismiss() }
+                    } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.title3)
                             .foregroundStyle(.white.opacity(0.7))
