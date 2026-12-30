@@ -81,21 +81,23 @@ struct CheatToolView: View {
 
     private var filteredItems: [CheatCatalogItem] {
         let q = itemSearch.trimmingCharacters(in: .whitespacesAndNewlines)
-        let list = q.isEmpty ? catalogItems : catalogItems.filter { $0.name.localizedCaseInsensitiveContains(q) }
-        return Array(list.prefix(500))
+        return q.isEmpty ? catalogItems : catalogItems.filter { $0.name.localizedCaseInsensitiveContains(q) }
     }
 
     var body: some View {
         NavigationStack {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
-                    // Status pill
-                    Text(statusMessage)
-                        .font(.caption.monospaced().weight(.semibold))
-                        .foregroundStyle(statusMessage.hasPrefix("ERR") ? Color.red : Color.green)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(12)
-                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+            VStack(spacing: 0) {
+                // Sticky status pill so feedback/errors are always visible while scrolling
+                Text(statusMessage)
+                    .font(.caption.monospaced().weight(.semibold))
+                    .foregroundStyle(statusMessage.hasPrefix("ERR") ? Color.red : Color.green)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(Color.white.opacity(0.06))
+
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 16) {
 
                     // Saved Favorite Cheats
                     if !savedCheats.isEmpty {
@@ -289,38 +291,51 @@ struct CheatToolView: View {
                         }
 
                         if filteredItems.isEmpty {
-                            Text("Tap Load while in-game to list \(selectedCategory.rawValue.lowercased()).")
+                            Text(catalogItems.isEmpty
+                                 ? "Tap Load while in-game to list \(selectedCategory.rawValue.lowercased()). (\(statusMessage))"
+                                 : "No \(selectedCategory.rawValue.lowercased()) match \"\(itemSearch)\".")
                                 .font(.caption2)
-                                .foregroundStyle(.white.opacity(0.55))
+                                .foregroundStyle(.white.opacity(0.6))
                         } else {
-                            Text("Showing \(filteredItems.count) of \(catalogItems.count) \(selectedCategory.rawValue.lowercased())")
-                                .font(.caption2)
-                                .foregroundStyle(.white.opacity(0.5))
-                            VStack(spacing: 6) {
-                                ForEach(filteredItems) { item in
-                                    HStack {
-                                        Text("#\(item.id) \(item.name)")
-                                            .font(.caption.weight(.medium))
+                            HStack {
+                                Text("\(filteredItems.count) of \(catalogItems.count) \(selectedCategory.rawValue.lowercased())")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.white.opacity(0.55))
+                                Spacer()
+                                Text("Scroll to browse")
+                                    .font(.caption2)
+                                    .foregroundStyle(.cyan.opacity(0.8))
+                            }
+                            ScrollView {
+                                LazyVStack(spacing: 6) {
+                                    ForEach(filteredItems) { item in
+                                        HStack {
+                                            Text("#\(item.id) \(item.name)")
+                                                .font(.caption.weight(.medium))
+                                                .foregroundStyle(.white)
+                                                .lineLimit(1)
+                                            Spacer()
+                                            Button("Give +\(itemQty)") {
+                                                let arr = selectedCategory.dataArrayName
+                                                let rArr = selectedCategory.rubyArrayName
+                                                let safeName = item.name.replacingOccurrences(of: "'", with: "")
+                                                runAction(
+                                                    js: "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(safeName)'; } return 'ERR: Load a save first';",
+                                                    ruby: "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(itemQty)); 'Added \(itemQty)x \(safeName)'"
+                                                )
+                                            }
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 10).padding(.vertical, 5)
+                                            .background(Color.green.opacity(0.75), in: Capsule())
                                             .foregroundStyle(.white)
-                                            .lineLimit(1)
-                                        Spacer()
-                                        Button("Give +\(itemQty)") {
-                                            let arr = selectedCategory.dataArrayName
-                                            let rArr = selectedCategory.rubyArrayName
-                                            let safeName = item.name.replacingOccurrences(of: "'", with: "")
-                                            runAction(
-                                                js: "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(safeName)'; } return 'ERR: Load a save first';",
-                                                ruby: "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(itemQty)); 'Added \(itemQty)x \(safeName)'"
-                                            )
                                         }
-                                        .font(.caption2.weight(.bold))
-                                        .padding(.horizontal, 10).padding(.vertical, 5)
-                                        .background(Color.green.opacity(0.75), in: Capsule())
-                                        .foregroundStyle(.white)
+                                        .padding(.vertical, 3)
+                                        .padding(.horizontal, 8)
+                                        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
                                     }
-                                    .padding(.vertical, 2)
                                 }
                             }
+                            .frame(height: 240)
                         }
                     }
 
@@ -496,6 +511,7 @@ struct CheatToolView: View {
                     }
                 }
                 .padding(16)
+                }
             }
             .background(Color(red: 0.055, green: 0.055, blue: 0.075).ignoresSafeArea())
             .navigationTitle("Cheats")
