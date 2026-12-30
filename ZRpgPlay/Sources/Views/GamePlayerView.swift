@@ -189,385 +189,7 @@ struct GamePlayerView: View {
                 }
 
                 // Crystal Edge / Dual Pill Pro / Neon Frame: sleek frosted corner pill toolbars
-                if (activeConfig.style == .crystalEdge || activeConfig.style == .dualPillPro || activeConfig.style == .neonFrame) && !showPauseMenu && !isEditingLayout {
-                    VStack {
-                        HStack {
-                            if activeConfig.style != .neonFrame {
-                                HStack(spacing: 4) {
-                                    crystalToolIcon("xmark") {
-                                        stopServer()
-                                        if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
-                                        store.closeActiveGame()
-                                    }
-                                    crystalToolIcon("rotate.right") {
-                                        let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
-                                        var updated = activeConfig
-                                        updated.orientationMode = next
-                                        configBinding.wrappedValue = updated
-                                        AppDelegate.applyOrientation(next)
-                                    }
-                                    crystalToolIcon("keyboard") {
-                                        showQuickKeyboard.toggle()
-                                    }
-                                }
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 5)
-                                .background(.ultraThinMaterial, in: Capsule())
-                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8))
-                            }
-
-                            Spacer()
-
-                            if isLaunchingNative && isLibretroEngine {
-                                HStack(spacing: 5) {
-                                    Circle()
-                                        .fill(Color.green)
-                                        .frame(width: 6, height: 6)
-                                    Text("Native")
-                                    Text("•")
-                                    Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
-                                }
-                                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.85))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 5)
-                                .background(.ultraThinMaterial, in: Capsule())
-                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.7))
-                                .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
-                                    if isLaunchingNative { sessionSeconds += 1 }
-                                }
-                            }
-
-                            Spacer()
-
-                            HStack(spacing: 4) {
-                                if activeConfig.style == .neonFrame {
-                                    crystalToolIcon("xmark") {
-                                        stopServer()
-                                        if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
-                                        store.closeActiveGame()
-                                    }
-                                    crystalToolIcon("rotate.right") {
-                                        let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
-                                        var updated = activeConfig
-                                        updated.orientationMode = next
-                                        configBinding.wrappedValue = updated
-                                        AppDelegate.applyOrientation(next)
-                                    }
-                                    crystalToolIcon("keyboard") {
-                                        showQuickKeyboard.toggle()
-                                    }
-                                }
-                                if game.engine == .wii {
-                                    crystalToolIcon(wiiMotion.isActive ? "gyroscope" : "iphone.radiowaves.left.and.right") {
-                                        if wiiMotion.isActive {
-                                            wiiMotion.stop()
-                                        } else {
-                                            wiiMotion.start()
-                                        }
-                                        withAnimation {
-                                            autoMapToast = wiiMotion.isActive ? "Wii Motion ON (Tilt + Shake)" : "Wii Motion OFF"
-                                        }
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-                                            withAnimation { autoMapToast = nil }
-                                        }
-                                    }
-                                }
-                                crystalToolIcon("wand.and.stars") {
-                                    showCheatsSheet = true
-                                }
-                                if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                    crystalToolIcon(screenRecorder.isRecording ? "record.circle.fill" : "video.fill") {
-                                        screenRecorder.toggleRecording()
-                                    }
-                                    crystalToolIcon("forward.frame.fill") {
-                                        isCorePaused = true
-                                        NativeEngineBridge.stepLibretroFrame()
-                                        withAnimation { autoMapToast = "Frame Step" }
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                                            withAnimation { autoMapToast = nil }
-                                        }
-                                    }
-                                }
-                                crystalToolIcon("slider.horizontal.3") {
-                                    if isLibretroEngine {
-                                        showCoreOptionsSheet = true
-                                    } else {
-                                        showMappingSheet = true
-                                    }
-                                }
-                                if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                    Image(systemName: "backward.fill")
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(isRewinding ? Color.purple : .white.opacity(0.9))
-                                        .frame(width: 28, height: 28)
-                                        .contentShape(Rectangle())
-                                        .gesture(
-                                            DragGesture(minimumDistance: 0)
-                                                .onChanged { _ in
-                                                    if !isRewinding {
-                                                        isRewinding = true
-                                                        NativeEngineBridge.setLibretroRewinding(true)
-                                                    }
-                                                }
-                                                .onEnded { _ in
-                                                    isRewinding = false
-                                                    NativeEngineBridge.setLibretroRewinding(false)
-                                                }
-                                        )
-                                }
-                                if isNDSGame {
-                                    crystalToolIcon("rectangle.split.1x2") {
-                                        let layouts = ["top_bottom", "left_right", "hybrid_top"]
-                                        let current = UserDefaults.standard.string(forKey: "zrpg.ndsLayout") ?? "top_bottom"
-                                        let nextIdx = ((layouts.firstIndex(of: current) ?? 0) + 1) % layouts.count
-                                        let next = layouts[nextIdx]
-                                        UserDefaults.standard.set(next, forKey: "zrpg.ndsLayout")
-                                        NativeEngineBridge.setLibretroOption(key: "melonds_screen_layout", value: next)
-                                        withAnimation { autoMapToast = "DS Layout: \(next.replacingOccurrences(of: "_", with: " ").capitalized)" }
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-                                            withAnimation { autoMapToast = nil }
-                                        }
-                                    }
-                                }
-                                Button {
-                                    let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
-                                    speedMultiplier = next
-                                    webController.setSpeed(speedMultiplier)
-                                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                        NativeEngineBridge.setLibretroSpeed(speedMultiplier)
-                                    }
-                                } label: {
-                                    Text("\(Int(speedMultiplier))×")
-                                        .font(.system(size: 11, weight: .bold))
-                                        .foregroundStyle(speedMultiplier > 1.0 ? Color.cyan : .white.opacity(0.9))
-                                        .frame(width: 28, height: 26)
-                                }
-                                crystalToolIcon("pause.fill") {
-                                    withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
-                                        showPauseMenu = true
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 5)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8))
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.top, 10)
-                        Spacer()
-                    }
-                    .opacity(controlsFaded && activeConfig.autoFadeControls ? 0.2 : 1.0)
-                    .animation(.easeInOut(duration: 0.35), value: controlsFaded)
-                }
-
-                // JoiPlay-style compact top-center toolbar when using JoiPlay Pad
-                if activeConfig.style == .joiPlayPad && !showPauseMenu && !isEditingLayout {
-                    VStack(spacing: 4) {
-                        Button {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
-                                showJoiToolbar.toggle()
-                            }
-                        } label: {
-                            Image(systemName: showJoiToolbar ? "chevron.up" : "chevron.down")
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(.white.opacity(0.8))
-                                .frame(width: 28, height: 18)
-                                .background(Color.black.opacity(0.55), in: Capsule())
-                        }
-
-                        if showJoiToolbar {
-                            HStack(spacing: 8) {
-                                joiToolIcon("xmark") {
-                                    stopServer()
-                                    store.closeActiveGame()
-                                }
-                                joiToolIcon("rotate.right") {
-                                    let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
-                                    var updated = activeConfig
-                                    updated.orientationMode = next
-                                    configBinding.wrappedValue = updated
-                                    AppDelegate.applyOrientation(next)
-                                }
-                                joiToolIcon("keyboard") {
-                                    showQuickKeyboard.toggle()
-                                }
-                                joiToolIcon("slider.horizontal.3") {
-                                    showMappingSheet = true
-                                }
-                                joiToolIcon("wand.and.stars") {
-                                    showCheatsSheet = true
-                                }
-                                joiToolIcon(speedMultiplier > 1.0 ? "bolt.fill" : "sun.max.fill") {
-                                    let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
-                                    speedMultiplier = next
-                                    webController.setSpeed(speedMultiplier)
-                                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                        NativeEngineBridge.setLibretroSpeed(speedMultiplier)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 10))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.18), lineWidth: 0.7))
-                        }
-                        Spacer()
-                    }
-                    .padding(.top, 6)
-                }
-
-                // Minimal Top Bar (Controller badge + Done Editing + Pause Pill)
-                VStack {
-                    HStack(spacing: 8) {
-                        if isEditingLayout {
-                            Button {
-                                isEditingLayout = false
-                            } label: {
-                                Label("Done Editing", systemImage: "checkmark.circle.fill")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(.black)
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 8)
-                                    .background(Color.cyan, in: Capsule())
-                            }
-                        } else if hardwareController.isControllerConnected {
-                            Label(hardwareController.controllerName, systemImage: "gamecontroller.fill")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.white.opacity(0.9))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(.ultraThinMaterial, in: Capsule())
-                                .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.7))
-                        }
-
-                        Spacer()
-
-                        if !(activeConfig.style == .crystalEdge || activeConfig.style == .dualPillPro || activeConfig.style == .neonFrame) || showPauseMenu || isEditingLayout {
-                            Button {
-                                withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
-                                    showPauseMenu.toggle()
-                                    wakeControls()
-                                }
-                            } label: {
-                                Image(systemName: showPauseMenu ? "xmark" : "pause.fill")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 44, height: 32)
-                                    .background(.ultraThinMaterial, in: Capsule())
-                                    .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 0.8))
-                            }
-                        }
-                    }
-                    .padding(.horizontal, isLandscape ? 20 : 16)
-                    .padding(.top, isLandscape ? 12 : 8)
-
-                    Spacer()
-                }
-
-                if showDebugLog {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text("Debug Log (\(debugLogs.count))")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.yellow)
-                            Spacer()
-                            Button {
-                                UIPasteboard.general.string = diagnosticReportText()
-                                logCopiedToast = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                                    logCopiedToast = false
-                                }
-                            } label: {
-                                Text(logCopiedToast ? "Copied!" : "Report")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(logCopiedToast ? Color.green : Color.cyan)
-                            }
-                            .padding(.trailing, 4)
-                            ShareLink(item: diagnosticReportText()) {
-                                Image(systemName: "square.and.arrow.up")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.cyan)
-                            }
-                            .padding(.trailing, 6)
-                            Button("Clear") { debugLogs.removeAll() }
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.white.opacity(0.75))
-                            Button { showDebugLog = false } label: {
-                                Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.75))
-                            }
-                        }
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: 3) {
-                                if debugLogs.isEmpty {
-                                    Text("No errors or 404s captured yet.")
-                                        .font(.caption2.monospaced())
-                                        .foregroundStyle(.white.opacity(0.55))
-                                } else {
-                                    ForEach(Array(debugLogs.enumerated()), id: \.offset) { _, line in
-                                        Text(line)
-                                            .font(.system(size: 10, design: .monospaced))
-                                            .foregroundStyle(line.contains("ERR") || line.contains("404") ? Color.red : Color.yellow)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                    }
-                                }
-                            }
-                        }
-                        .frame(maxHeight: 160)
-                    }
-                    .padding(12)
-                    .background(Color.black.opacity(0.88), in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.yellow.opacity(0.35), lineWidth: 0.8))
-                    .padding(14)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .padding(.top, 44)
-                }
-
-                if showQuickKeyboard && !showPauseMenu {
-                    VStack {
-                        Spacer()
-                        QuickKeyboardBar(
-                            haptics: activeConfig.hapticsEnabled,
-                            onKey: handleKey,
-                            onClose: { showQuickKeyboard = false }
-                        )
-                    }
-                }
-
-                if showPauseMenu {
-                    pauseMenuOverlay
-                }
-
-                if snapshotToast {
-                    VStack {
-                        Text("Screenshot saved to Photos")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .padding(.top, 56)
-                        Spacer()
-                    }
-                    .transition(.opacity)
-                }
-
-                if let autoMapToast {
-                    VStack {
-                        Label(autoMapToast, systemImage: "wand.and.stars")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.cyan)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .overlay(Capsule().stroke(Color.cyan.opacity(0.4), lineWidth: 0.7))
-                            .padding(.top, 56)
-                        Spacer()
-                    }
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
-                }
+                playerOverlayChrome(isLandscape: isLandscape)
             }
         }
         .statusBarHidden(true)
@@ -649,6 +271,389 @@ struct GamePlayerView: View {
             hardwareController.stop()
             stopServer()
         }
+    }
+
+    @ViewBuilder
+    private func playerOverlayChrome(isLandscape: Bool) -> some View {
+    if (activeConfig.style == .crystalEdge || activeConfig.style == .dualPillPro || activeConfig.style == .neonFrame) && !showPauseMenu && !isEditingLayout {
+        VStack {
+            HStack {
+                if activeConfig.style != .neonFrame {
+                    HStack(spacing: 4) {
+                        crystalToolIcon("xmark") {
+                            stopServer()
+                            if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
+                            store.closeActiveGame()
+                        }
+                        crystalToolIcon("rotate.right") {
+                            let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
+                            var updated = activeConfig
+                            updated.orientationMode = next
+                            configBinding.wrappedValue = updated
+                            AppDelegate.applyOrientation(next)
+                        }
+                        crystalToolIcon("keyboard") {
+                            showQuickKeyboard.toggle()
+                        }
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 5)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8))
+                }
+
+                Spacer()
+
+                if isLaunchingNative && isLibretroEngine {
+                    HStack(spacing: 5) {
+                        Circle()
+                            .fill(Color.green)
+                            .frame(width: 6, height: 6)
+                        Text("Native")
+                        Text("•")
+                        Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
+                    }
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.7))
+                    .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+                        if isLaunchingNative { sessionSeconds += 1 }
+                    }
+                }
+
+                Spacer()
+
+                HStack(spacing: 4) {
+                    if activeConfig.style == .neonFrame {
+                        crystalToolIcon("xmark") {
+                            stopServer()
+                            if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
+                            store.closeActiveGame()
+                        }
+                        crystalToolIcon("rotate.right") {
+                            let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
+                            var updated = activeConfig
+                            updated.orientationMode = next
+                            configBinding.wrappedValue = updated
+                            AppDelegate.applyOrientation(next)
+                        }
+                        crystalToolIcon("keyboard") {
+                            showQuickKeyboard.toggle()
+                        }
+                    }
+                    if game.engine == .wii {
+                        crystalToolIcon(wiiMotion.isActive ? "gyroscope" : "iphone.radiowaves.left.and.right") {
+                            if wiiMotion.isActive {
+                                wiiMotion.stop()
+                            } else {
+                                wiiMotion.start()
+                            }
+                            withAnimation {
+                                autoMapToast = wiiMotion.isActive ? "Wii Motion ON (Tilt + Shake)" : "Wii Motion OFF"
+                            }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                                withAnimation { autoMapToast = nil }
+                            }
+                        }
+                    }
+                    crystalToolIcon("wand.and.stars") {
+                        showCheatsSheet = true
+                    }
+                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                        crystalToolIcon(screenRecorder.isRecording ? "record.circle.fill" : "video.fill") {
+                            screenRecorder.toggleRecording()
+                        }
+                        crystalToolIcon("forward.frame.fill") {
+                            isCorePaused = true
+                            NativeEngineBridge.stepLibretroFrame()
+                            withAnimation { autoMapToast = "Frame Step" }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                                withAnimation { autoMapToast = nil }
+                            }
+                        }
+                    }
+                    crystalToolIcon("slider.horizontal.3") {
+                        if isLibretroEngine {
+                            showCoreOptionsSheet = true
+                        } else {
+                            showMappingSheet = true
+                        }
+                    }
+                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                        Image(systemName: "backward.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(isRewinding ? Color.purple : .white.opacity(0.9))
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
+                            .gesture(
+                                DragGesture(minimumDistance: 0)
+                                    .onChanged { _ in
+                                        if !isRewinding {
+                                            isRewinding = true
+                                            NativeEngineBridge.setLibretroRewinding(true)
+                                        }
+                                    }
+                                    .onEnded { _ in
+                                        isRewinding = false
+                                        NativeEngineBridge.setLibretroRewinding(false)
+                                    }
+                            )
+                    }
+                    if isNDSGame {
+                        crystalToolIcon("rectangle.split.1x2") {
+                            let layouts = ["top_bottom", "left_right", "hybrid_top"]
+                            let current = UserDefaults.standard.string(forKey: "zrpg.ndsLayout") ?? "top_bottom"
+                            let nextIdx = ((layouts.firstIndex(of: current) ?? 0) + 1) % layouts.count
+                            let next = layouts[nextIdx]
+                            UserDefaults.standard.set(next, forKey: "zrpg.ndsLayout")
+                            NativeEngineBridge.setLibretroOption(key: "melonds_screen_layout", value: next)
+                            withAnimation { autoMapToast = "DS Layout: \(next.replacingOccurrences(of: "_", with: " ").capitalized)" }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                                withAnimation { autoMapToast = nil }
+                            }
+                        }
+                    }
+                    Button {
+                        let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
+                        speedMultiplier = next
+                        webController.setSpeed(speedMultiplier)
+                        if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                            NativeEngineBridge.setLibretroSpeed(speedMultiplier)
+                        }
+                    } label: {
+                        Text("\(Int(speedMultiplier))×")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(speedMultiplier > 1.0 ? Color.cyan : .white.opacity(0.9))
+                            .frame(width: 28, height: 26)
+                    }
+                    crystalToolIcon("pause.fill") {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                            showPauseMenu = true
+                        }
+                    }
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 5)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8))
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 10)
+            Spacer()
+        }
+        .opacity(controlsFaded && activeConfig.autoFadeControls ? 0.2 : 1.0)
+        .animation(.easeInOut(duration: 0.35), value: controlsFaded)
+    }
+
+    // JoiPlay-style compact top-center toolbar when using JoiPlay Pad
+    if activeConfig.style == .joiPlayPad && !showPauseMenu && !isEditingLayout {
+        VStack(spacing: 4) {
+            Button {
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                    showJoiToolbar.toggle()
+                }
+            } label: {
+                Image(systemName: showJoiToolbar ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .frame(width: 28, height: 18)
+                    .background(Color.black.opacity(0.55), in: Capsule())
+            }
+
+            if showJoiToolbar {
+                HStack(spacing: 8) {
+                    joiToolIcon("xmark") {
+                        stopServer()
+                        store.closeActiveGame()
+                    }
+                    joiToolIcon("rotate.right") {
+                        let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
+                        var updated = activeConfig
+                        updated.orientationMode = next
+                        configBinding.wrappedValue = updated
+                        AppDelegate.applyOrientation(next)
+                    }
+                    joiToolIcon("keyboard") {
+                        showQuickKeyboard.toggle()
+                    }
+                    joiToolIcon("slider.horizontal.3") {
+                        showMappingSheet = true
+                    }
+                    joiToolIcon("wand.and.stars") {
+                        showCheatsSheet = true
+                    }
+                    joiToolIcon(speedMultiplier > 1.0 ? "bolt.fill" : "sun.max.fill") {
+                        let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
+                        speedMultiplier = next
+                        webController.setSpeed(speedMultiplier)
+                        if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                            NativeEngineBridge.setLibretroSpeed(speedMultiplier)
+                        }
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.18), lineWidth: 0.7))
+            }
+            Spacer()
+        }
+        .padding(.top, 6)
+    }
+
+    // Minimal Top Bar (Controller badge + Done Editing + Pause Pill)
+    VStack {
+        HStack(spacing: 8) {
+            if isEditingLayout {
+                Button {
+                    isEditingLayout = false
+                } label: {
+                    Label("Done Editing", systemImage: "checkmark.circle.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Color.cyan, in: Capsule())
+                }
+            } else if hardwareController.isControllerConnected {
+                Label(hardwareController.controllerName, systemImage: "gamecontroller.fill")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.7))
+            }
+
+            Spacer()
+
+            if !(activeConfig.style == .crystalEdge || activeConfig.style == .dualPillPro || activeConfig.style == .neonFrame) || showPauseMenu || isEditingLayout {
+                Button {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                        showPauseMenu.toggle()
+                        wakeControls()
+                    }
+                } label: {
+                    Image(systemName: showPauseMenu ? "xmark" : "pause.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 32)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 0.8))
+                }
+            }
+        }
+        .padding(.horizontal, isLandscape ? 20 : 16)
+        .padding(.top, isLandscape ? 12 : 8)
+
+        Spacer()
+    }
+
+    if showDebugLog {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Debug Log (\(debugLogs.count))")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.yellow)
+                Spacer()
+                Button {
+                    UIPasteboard.general.string = diagnosticReportText()
+                    logCopiedToast = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                        logCopiedToast = false
+                    }
+                } label: {
+                    Text(logCopiedToast ? "Copied!" : "Report")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(logCopiedToast ? Color.green : Color.cyan)
+                }
+                .padding(.trailing, 4)
+                ShareLink(item: diagnosticReportText()) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.cyan)
+                }
+                .padding(.trailing, 6)
+                Button("Clear") { debugLogs.removeAll() }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.75))
+                Button { showDebugLog = false } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.75))
+                }
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 3) {
+                    if debugLogs.isEmpty {
+                        Text("No errors or 404s captured yet.")
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(.white.opacity(0.55))
+                    } else {
+                        ForEach(Array(debugLogs.enumerated()), id: \.offset) { _, line in
+                            Text(line)
+                                .font(.system(size: 10, design: .monospaced))
+                                .foregroundStyle(line.contains("ERR") || line.contains("404") ? Color.red : Color.yellow)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+            }
+            .frame(maxHeight: 160)
+        }
+        .padding(12)
+        .background(Color.black.opacity(0.88), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.yellow.opacity(0.35), lineWidth: 0.8))
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.top, 44)
+    }
+
+    if showQuickKeyboard && !showPauseMenu {
+        VStack {
+            Spacer()
+            QuickKeyboardBar(
+                haptics: activeConfig.hapticsEnabled,
+                onKey: handleKey,
+                onClose: { showQuickKeyboard = false }
+            )
+        }
+    }
+
+    if showPauseMenu {
+        pauseMenuOverlay
+    }
+
+    if snapshotToast {
+        VStack {
+            Text("Screenshot saved to Photos")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: Capsule())
+                .padding(.top, 56)
+            Spacer()
+        }
+        .transition(.opacity)
+    }
+
+    if let autoMapToast {
+        VStack {
+            Label(autoMapToast, systemImage: "wand.and.stars")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.cyan)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.cyan.opacity(0.4), lineWidth: 0.7))
+                .padding(.top, 56)
+            Spacer()
+        }
+        .allowsHitTesting(false)
+        .transition(.opacity)
+    }
     }
 
     @ViewBuilder
