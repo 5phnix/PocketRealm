@@ -243,7 +243,7 @@ struct GameImporter {
             engine: engine,
             relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
             coverRelativePath: nil,
-            coverGradientHex: isGameCube ? ["#4338CA", "#6D28D9", "#0F172A"] : (isPSX ? ["#1D4ED8", "#3B82F6", "#0B1120"] : ["#0284C7", "#1D4ED8", "#0F172A"]),
+            coverGradientHex: isPSX ? ["#1D4ED8", "#3B82F6", "#0B1120"] : ["#0284C7", "#1D4ED8", "#0F172A"],
             addedAt: Date(),
             lastPlayedAt: nil,
             totalPlaytimeSeconds: 0,

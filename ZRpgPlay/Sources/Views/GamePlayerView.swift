@@ -64,6 +64,26 @@ struct GamePlayerView: View {
         game.engine == .retro || game.engine == .psx || game.engine == .arcade || game.engine == .dos || game.engine == .pce
     }
 
+    private var libretroCoreLabel: String {
+        switch game.engine {
+        case .arcade: return "Arcade"
+        case .dos: return "DOS"
+        case .pce: return "PC Engine"
+        case .psx: return "PS1"
+        default: return "Retro"
+        }
+    }
+
+    private var libretroCoreHint: String {
+        switch game.engine {
+        case .arcade: return "fbneo"
+        case .dos: return "dosbox"
+        case .pce: return "pce"
+        case .psx: return "pcsx_rearmed"
+        default: return "mgba"
+        }
+    }
+
     private var isNDSGame: Bool {
         guard game.engine == .retro else { return false }
         let root = store.gameRootURL(for: game)
@@ -168,8 +188,8 @@ struct GamePlayerView: View {
                                 .fontWeight(.semibold)
                                 .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
                             } else if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                let coreLabel = game.engine == .arcade ? "Arcade" : (game.engine == .dos ? "DOS" : (game.engine == .pce ? "PC Engine" : (game.engine == .psx ? "PS1" : "Retro")))
-                                let coreHint = game.engine == .arcade ? "fbneo" : (game.engine == .dos ? "dosbox" : (game.engine == .pce ? "pce" : (game.engine == .psx ? "pcsx_rearmed" : "mgba")))
+                                let coreLabel = libretroCoreLabel
+                                let coreHint = libretroCoreHint
                                 let autoSaveExists = FileManager.default.fileExists(
                                     atPath: store.saveRootURL(for: game).appendingPathComponent("state_slot_0.state").path
                                 )
