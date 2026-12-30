@@ -17,12 +17,15 @@ struct RTPPackItem: Identifiable {
     let note: String
 }
 
+private enum BIOSImportTarget {
+    case bios(subpath: String)
+    case rtp(folder: String)
+}
+
 struct BIOSManagerView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var showImporter = false
-    @State private var showRTPImporter = false
-    @State private var targetSubpath: String?
-    @State private var targetRTPFolder: String?
+    @State private var showFileImporter = false
+    @State private var importTarget: BIOSImportTarget?
     @State private var refreshToken = UUID()
     @State private var statusBanner: String?
     @State private var isImportingRTP = false
@@ -94,8 +97,8 @@ struct BIOSManagerView: View {
                             }
                             Spacer()
                             Button(installed ? "Replace" : "Import") {
-                                targetSubpath = item.relativeSubpath
-                                showImporter = true
+                                importTarget = .bios(subpath: item.relativeSubpath)
+                                showFileImporter = true
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
@@ -132,9 +135,9 @@ struct BIOSManagerView: View {
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button(installed ? "Replace" : (isImportingRTP && targetRTPFolder == item.folderName ? "Importing…" : "Import .zip")) {
-                                targetRTPFolder = item.folderName
-                                showRTPImporter = true
+                            Button(installed ? "Replace" : (isImportingRTP ? "Importing…" : "Import .zip")) {
+                                importTarget = .rtp(folder: item.folderName)
+                                showFileImporter = true
                             }
                             .disabled(isImportingRTP)
                             .buttonStyle(.bordered)
@@ -153,17 +156,20 @@ struct BIOSManagerView: View {
                         .fontWeight(.semibold)
                 }
             }
-            .background(
-                Color.clear
-                    .fileImporter(
-                        isPresented: $showImporter,
-                        allowedContentTypes: [.item, .data],
-                        allowsMultipleSelection: false
-                    ) { result in
-                        guard case .success(let urls) = result, let src = urls.first else { return }
+            .fileImporter(
+                isPresented: $showFileImporter,
+                allowedContentTypes: [.item],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case .failure(let err):
+                    statusBanner = "File picker failed: \(err.localizedDescription)"
+                case .success(let urls):
+                    guard let src = urls.first, let target = importTarget else { return }
+                    switch target {
+                    case .bios(let subpath):
                         let accessed = src.startAccessingSecurityScopedResource()
                         defer { if accessed { src.stopAccessingSecurityScopedResource() } }
-                        let subpath = targetSubpath ?? src.lastPathComponent
                         let dest = biosDirectory.appendingPathComponent(subpath)
                         do {
                             try FileManager.default.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -176,25 +182,11 @@ struct BIOSManagerView: View {
                         } catch {
                             statusBanner = "Import failed: \(error.localizedDescription)"
                         }
+                    case .rtp(let folder):
+                        importRTPZip(from: src, intoFolder: folder)
                     }
-            )
-            .overlay(
-                Color.clear
-                    .frame(width: 0, height: 0)
-                    .fileImporter(
-                        isPresented: $showRTPImporter,
-                        allowedContentTypes: [.zip, .archive, .data, .item],
-                        allowsMultipleSelection: false
-                    ) { result in
-                        switch result {
-                        case .failure(let err):
-                            statusBanner = "File picker failed: \(err.localizedDescription)"
-                        case .success(let urls):
-                            guard let src = urls.first, let folder = targetRTPFolder else { return }
-                            importRTPZip(from: src, intoFolder: folder)
-                        }
-                    }
-            )
+                }
+            }
         }
     }
 
