@@ -955,7 +955,8 @@ struct GamePlayerView: View {
             gameTitle: game.title,
             onKey: handleKey,
             onSaveConfig: { newConfig in
-                store.setCustomConfig(newConfig, enabled: true, for: game)
+                store.setUseCustomConfig(true, for: game)
+                store.updateEffectiveConfig(newConfig, for: game)
                 useCustomForThisGame = true
             },
             onExit: { NativeEngineBridge.stopMKXPZ() }
