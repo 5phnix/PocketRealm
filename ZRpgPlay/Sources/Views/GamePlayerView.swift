@@ -103,7 +103,13 @@ struct GamePlayerView: View {
                                     let gameRoot = store.gameRootURL(for: game)
                                     let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
                                     try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                                    MKXPZOverlayWindowManager.shared.show(
+                                        config: configBinding,
+                                        onKey: handleKey,
+                                        onExit: { NativeEngineBridge.stopMKXPZ() }
+                                    )
                                     NativeEngineBridge.launchMKXPZ(gameURL: gameRoot, saveURL: saveURL) { code in
+                                        MKXPZOverlayWindowManager.shared.hide()
                                         isLaunchingNative = false
                                         nativeEngineStatus = code == 0
                                             ? "Game exited cleanly."

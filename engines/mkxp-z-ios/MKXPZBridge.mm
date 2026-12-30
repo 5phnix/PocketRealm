@@ -19,34 +19,7 @@ static void mkxp_log(NSString *msg) {
 #include <SDL.h>
 extern "C" int mkxpz_main(int argc, char *argv[]);
 
-static UIWindow *gMKXPZExitOverlayWindow = nil;
 static BOOL gMKXPZWindowAttached = NO;
-
-@interface ZRPGMKXPZExitHandler : NSObject
-+ (instancetype)shared;
-- (void)onExitTapped;
-@end
-
-@implementation ZRPGMKXPZExitHandler
-+ (instancetype)shared {
-    static ZRPGMKXPZExitHandler *inst = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{ inst = [ZRPGMKXPZExitHandler new]; });
-    return inst;
-}
-- (void)onExitTapped {
-    zrpg_mkxpz_stop();
-    // Also dismiss any blocking SDL_ShowSimpleMessageBox UIAlertController
-    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-        if (![scene isKindOfClass:[UIWindowScene class]]) continue;
-        for (UIWindow *w in ((UIWindowScene *)scene).windows) {
-            if (w.rootViewController.presentedViewController) {
-                [w.rootViewController.presentedViewController dismissViewControllerAnimated:NO completion:nil];
-            }
-        }
-    }
-}
-@end
 
 static UIWindowScene *zrpg_active_window_scene(void) {
     for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
@@ -62,29 +35,6 @@ static UIWindowScene *zrpg_active_window_scene(void) {
     return nil;
 }
 
-static void zrpg_install_exit_overlay(UIWindowScene *activeScene) {
-    if (!activeScene || gMKXPZExitOverlayWindow) return;
-    UIWindow *overlay = [[UIWindow alloc] initWithWindowScene:activeScene];
-    overlay.frame = CGRectMake(16, 56, 44, 44);
-    overlay.windowLevel = UIWindowLevelAlert + 50;
-    overlay.backgroundColor = [UIColor clearColor];
-
-    UIViewController *vc = [[UIViewController alloc] init];
-    vc.view.backgroundColor = [UIColor clearColor];
-    UIButton *btn = [UIButton buttonWithType:UIButtonTypeSystem];
-    btn.frame = CGRectMake(0, 0, 40, 40);
-    btn.layer.cornerRadius = 20;
-    btn.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.65];
-    [btn setTitle:@"✕" forState:UIControlStateNormal];
-    [btn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-    btn.titleLabel.font = [UIFont boldSystemFontOfSize:18];
-    [btn addTarget:[ZRPGMKXPZExitHandler shared] action:@selector(onExitTapped) forControlEvents:UIControlEventTouchUpInside];
-    [vc.view addSubview:btn];
-    overlay.rootViewController = vc;
-    overlay.hidden = NO;
-    gMKXPZExitOverlayWindow = overlay;
-}
-
 @implementation UIWindow (ZRPGSDLWindowSceneFix)
 - (void)zrpg_makeKeyAndVisible {
     NSString *cls = NSStringFromClass([self class]);
@@ -96,7 +46,6 @@ static void zrpg_install_exit_overlay(UIWindowScene *activeScene) {
         self.windowLevel = UIWindowLevelNormal + 10;
         self.hidden = NO;
         [self zrpg_makeKeyAndVisible];
-        zrpg_install_exit_overlay(activeScene);
         gMKXPZWindowAttached = YES;
         UIView *rv = self.rootViewController.view;
         mkxp_log([NSString stringWithFormat:@"[mkxp-z] Presented %@ (frame=%@, rootView=%@, scale=%.1f) on activeScene!",
@@ -152,10 +101,6 @@ static void zrpg_install_sdl_window_hook(void) {
 
 static void zrpg_remove_mkxpz_exit_overlay(void) {
     gMKXPZWindowAttached = NO;
-    if (gMKXPZExitOverlayWindow) {
-        gMKXPZExitOverlayWindow.hidden = YES;
-        gMKXPZExitOverlayWindow = nil;
-    }
 }
 
 static SDL_Scancode zrpg_scancode_for_code(const char *code) {
