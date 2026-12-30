@@ -267,7 +267,20 @@ enum NativeEngineBridge {
         }
     }
 
+    static func installFallbackFontIfNeeded(in gameURL: URL) {
+        let fm = FileManager.default
+        let fontsDir = gameURL.appendingPathComponent("Fonts", isDirectory: true)
+        try? fm.createDirectory(at: fontsDir, withIntermediateDirectories: true)
+        let destFont = fontsDir.appendingPathComponent("FallbackFont.ttf")
+        guard !fm.fileExists(atPath: destFont.path) else { return }
+        if let srcFont = Bundle.main.url(forResource: "FallbackFont", withExtension: "ttf", subdirectory: "Fonts")
+            ?? Bundle.main.url(forResource: "FallbackFont", withExtension: "ttf") {
+            try? fm.copyItem(at: srcFont, to: destFont)
+        }
+    }
+
     static func launchMKXPZ(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
+        installFallbackFontIfNeeded(in: gameURL)
         ensureMKXPConfig(in: gameURL)
         // SDL2 on iOS creates its UIWindow/CADisplayLink and pumps UIKit events on the main thread.
         DispatchQueue.main.async {

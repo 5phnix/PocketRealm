@@ -3,6 +3,10 @@ import UniformTypeIdentifiers
 
 struct GamepadMappingView: View {
     @Binding var mappings: [GamepadMapping]
+    var selectedStyle: Binding<ControlStyle>? = nil
+    var directionalStyle: Binding<DirectionalStyle>? = nil
+    var opacity: Binding<Double>? = nil
+    var scale: Binding<Double>? = nil
     var autoDetectAction: (() -> DetectedKeyProfile)? = nil
     var onClose: (() -> Void)? = nil
     @State private var detectedBanner: String?
@@ -24,6 +28,61 @@ struct GamepadMappingView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 14)
                     .padding(.bottom, 10)
+
+                // Live Controller Skin + D-Pad/Stick Switcher (when opened in-game)
+                if let selectedStyle {
+                    VStack(spacing: 8) {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                ForEach(ControlStyle.allCases) { style in
+                                    Button {
+                                        selectedStyle.wrappedValue = style
+                                    } label: {
+                                        Text(style.shortTitle)
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(selectedStyle.wrappedValue == style ? .black : .white)
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 6)
+                                            .background(selectedStyle.wrappedValue == style ? Color.cyan : Color.white.opacity(0.1), in: Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                        }
+
+                        if let directionalStyle {
+                            Picker("Directional", selection: directionalStyle) {
+                                ForEach(DirectionalStyle.allCases) { dir in
+                                    Text(dir.shortTitle).tag(dir)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .padding(.horizontal, 16)
+                        }
+
+                        if let opacity, let scale {
+                            HStack(spacing: 14) {
+                                HStack(spacing: 6) {
+                                    Text("Alpha")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(.white.opacity(0.65))
+                                    Slider(value: opacity, in: 0.2...1.0)
+                                        .tint(.cyan)
+                                }
+                                HStack(spacing: 6) {
+                                    Text("Size")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(.white.opacity(0.65))
+                                    Slider(value: scale, in: 0.7...1.35)
+                                        .tint(.cyan)
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                        }
+                    }
+                    .padding(.bottom, 8)
+                }
 
                 // Quick Layout Presets (Auto-Detect / RPG Maker / Action / Visual Novel)
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -181,7 +240,7 @@ struct GamepadMappingView: View {
                     }
 
                     Button {
-                        dismiss()
+                        if let onClose { onClose() } else { dismiss() }
                     } label: {
                         Text("CLOSE")
                             .font(.subheadline.weight(.bold))

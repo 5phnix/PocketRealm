@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import GameController
 
 @MainActor
 final class MKXPZOverlayWindowManager {
@@ -13,6 +14,7 @@ final class MKXPZOverlayWindowManager {
         gameId: UUID? = nil,
         gameTitle: String? = nil,
         onKey: @escaping (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void,
+        onSaveConfig: ((ControlConfig) -> Void)? = nil,
         onExit: @escaping () -> Void
     ) {
         hide()
@@ -32,6 +34,7 @@ final class MKXPZOverlayWindowManager {
             gameId: gameId,
             gameTitle: gameTitle,
             onKey: onKey,
+            onSaveConfig: onSaveConfig,
             onExit: onExit
         )
         let host = UIHostingController(rootView: rootView)
@@ -57,6 +60,7 @@ private struct MKXPZOverlayView: View {
     let gameId: UUID?
     let gameTitle: String?
     let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
+    let onSaveConfig: ((ControlConfig) -> Void)?
     let onExit: () -> Void
 
     @State private var showPad = true
@@ -64,46 +68,109 @@ private struct MKXPZOverlayView: View {
     @State private var showQuickKeyboard = false
     @State private var showCheatsSheet = false
     @State private var showMappingSheet = false
+    @State private var showLogSheet = false
+    @State private var logText = ""
+    @State private var isEditingLayout = false
+    @State private var rightClickMode = false
+    @State private var isMuted = false
+    @State private var speedMultiplier = 1
+    @State private var controlsFaded = false
+    @State private var fadeWorkItem: DispatchWorkItem?
+    @State private var toastMessage: String?
+    @State private var hasHardwareController = !GCController.controllers().isEmpty
     @StateObject private var dummyWebController = GameWebController()
+
+    private func showToast(_ text: String) {
+        withAnimation { toastMessage = text }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+            withAnimation {
+                if toastMessage == text { toastMessage = nil }
+            }
+        }
+    }
+
+    private func captureGameScreenshot() {
+        guard let gameId else { return }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let sdlWin = scenes.flatMap { $0.windows }.first { NSStringFromClass(type(of: $0)).contains("SDL") }
+        guard let target = sdlWin else { return }
+        let renderer = UIGraphicsImageRenderer(bounds: target.bounds)
+        let img = renderer.image { _ in
+            target.drawHierarchy(in: target.bounds, afterScreenUpdates: false)
+        }
+        if ScreenshotStore.save(img, for: gameId) != nil {
+            showToast("Saved 📸")
+        }
+    }
+
+    private func wakeControls() {
+        if controlsFaded { controlsFaded = false }
+        fadeWorkItem?.cancel()
+        guard config.autoFadeControls && !isEditingLayout else { return }
+        let work = DispatchWorkItem {
+            controlsFaded = true
+        }
+        fadeWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.5, execute: work)
+    }
 
     var body: some View {
         GeometryReader { geo in
             let isLandscape = geo.size.width > geo.size.height
 
             ZStack {
-                // Forward direct taps/drags on empty game area to mkxp-z
+                // Forward direct taps/drags on empty game area to mkxp-z (or send Escape/Right-Click when rightClickMode is active)
                 Color.clear
                     .contentShape(Rectangle())
                     .gesture(
                         DragGesture(minimumDistance: 0)
                             .onChanged { value in
+                                wakeControls()
+                                if rightClickMode || isEditingLayout { return }
                                 let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
                                 let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
                                 NativeEngineBridge.sendTouch(engine: .rpgMakerXP, phase: 0, x: nx, y: ny)
                             }
                             .onEnded { value in
+                                wakeControls()
+                                if isEditingLayout { return }
+                                if rightClickMode {
+                                    onKey(true, 27, "Escape", "Escape")
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                                        onKey(false, 27, "Escape", "Escape")
+                                    }
+                                    return
+                                }
                                 let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
                                 let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
                                 NativeEngineBridge.sendTouch(engine: .rpgMakerXP, phase: 2, x: nx, y: ny)
                             }
                     )
 
-                if showPad && !showCheatsSheet && !showMappingSheet {
+                if showPad && !showCheatsSheet && !showMappingSheet && !showLogSheet && !(hasHardwareController && config.hideOnController && !isEditingLayout) {
                     VirtualGamepadView(
                         config: $config,
                         isLandscape: isLandscape,
-                        isEditingLayout: false,
-                        onKey: onKey
+                        isEditingLayout: isEditingLayout,
+                        onKey: { down, keyCode, key, code in
+                            wakeControls()
+                            onKey(down, keyCode, key, code)
+                        }
                     )
+                    .opacity(controlsFaded && config.autoFadeControls && !isEditingLayout ? 0.14 : 1.0)
+                    .animation(.easeInOut(duration: 0.35), value: controlsFaded)
                 }
 
                 // Quick Keyboard Bar (for shooting, reloading, interacting, F-keys, etc.)
-                if showQuickKeyboard && !showCheatsSheet && !showMappingSheet {
+                if showQuickKeyboard && !showCheatsSheet && !showMappingSheet && !showLogSheet && !isEditingLayout {
                     VStack {
                         Spacer()
                         QuickKeyboardBar(
                             haptics: config.hapticsEnabled,
-                            onKey: onKey,
+                            onKey: { down, keyCode, key, code in
+                                wakeControls()
+                                onKey(down, keyCode, key, code)
+                            },
                             onClose: { showQuickKeyboard = false }
                         )
                         .padding(.horizontal, 16)
@@ -111,48 +178,110 @@ private struct MKXPZOverlayView: View {
                     }
                 }
 
-                // Top collapsible floating pill toolbar (Exit, Rotate, Keyboard, Cheats, Mapping, Pad)
-                if !showCheatsSheet && !showMappingSheet {
+                // Top collapsible floating pill toolbar (or Done Editing pill)
+                if !showCheatsSheet && !showMappingSheet && !showLogSheet {
                     VStack(spacing: 4) {
-                        Button {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
-                                showToolbar.toggle()
+                        if isEditingLayout {
+                            HStack(spacing: 8) {
+                                Button {
+                                    config.portraitOffsets = ControlOffsets()
+                                    config.landscapeOffsets = ControlOffsets()
+                                } label: {
+                                    Text("Reset")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 8)
+                                        .background(Color.red.opacity(0.75), in: Capsule())
+                                }
+                                Button {
+                                    isEditingLayout = false
+                                    onSaveConfig?(config)
+                                    wakeControls()
+                                } label: {
+                                    Label("Done Editing Layout", systemImage: "checkmark.circle.fill")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(.black)
+                                        .padding(.horizontal, 14)
+                                        .padding(.vertical, 8)
+                                        .background(Color.cyan, in: Capsule())
+                                }
                             }
-                        } label: {
-                            Image(systemName: showToolbar ? "chevron.up" : "chevron.down")
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(.white.opacity(0.85))
-                                .frame(width: 30, height: 18)
-                                .background(Color.black.opacity(0.6), in: Capsule())
-                        }
+                        } else {
+                            Button {
+                                withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                                    showToolbar.toggle()
+                                    wakeControls()
+                                }
+                            } label: {
+                                Image(systemName: showToolbar ? "chevron.up" : "chevron.down")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(.white.opacity(0.85))
+                                    .frame(width: 30, height: 18)
+                                    .background(Color.black.opacity(0.6), in: Capsule())
+                            }
 
-                        if showToolbar {
-                            HStack(spacing: 10) {
-                                toolbarIcon("xmark", action: onExit)
-                                toolbarIcon("rotate.right") {
-                                    let next: OrientationMode = config.orientationMode == .landscape ? .portrait : .landscape
-                                    config.orientationMode = next
-                                    AppDelegate.applyOrientation(next)
+                            if showToolbar {
+                                HStack(spacing: 8) {
+                                    toolbarIcon("xmark", action: onExit)
+                                    toolbarIcon("rotate.right") {
+                                        let next: OrientationMode = config.orientationMode == .landscape ? .portrait : .landscape
+                                        config.orientationMode = next
+                                        AppDelegate.applyOrientation(next)
+                                    }
+                                    toolbarIcon("keyboard", active: showQuickKeyboard) {
+                                        showQuickKeyboard.toggle()
+                                    }
+                                    toolbarIcon("wand.and.stars") {
+                                        MKXPZOverlayWindowManager.shared.ensureKeyWindow()
+                                        showCheatsSheet = true
+                                    }
+                                    toolbarIcon("slider.horizontal.3") {
+                                        MKXPZOverlayWindowManager.shared.ensureKeyWindow()
+                                        showMappingSheet = true
+                                    }
+                                    toolbarIcon("arrow.up.and.down.and.arrow.left.and.right") {
+                                        showPad = true
+                                        isEditingLayout = true
+                                        controlsFaded = false
+                                    }
+                                    Button {
+                                        speedMultiplier = speedMultiplier >= 3 ? 1 : speedMultiplier + 1
+                                        let fps = 60 * speedMultiplier
+                                        NativeEngineBridge.evalMKXPZRuby("Graphics.frame_rate = \(fps) if defined?(Graphics) && Graphics.respond_to?(:frame_rate=)") { _, _ in }
+                                    } label: {
+                                        Text("\(speedMultiplier)x")
+                                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(speedMultiplier > 1 ? Color.yellow : Color.white)
+                                            .frame(width: 26, height: 26)
+                                    }
+                                    toolbarIcon(rightClickMode ? "computermouse.fill" : "computermouse", active: rightClickMode) {
+                                        rightClickMode.toggle()
+                                    }
+                                    toolbarIcon(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", active: isMuted) {
+                                        isMuted.toggle()
+                                        let vol = isMuted ? 0 : 100
+                                        NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, \(vol)) if Audio.respond_to?(m) }") { _, _ in }
+                                    }
+                                    if gameId != nil {
+                                        toolbarIcon("camera.fill") {
+                                            captureGameScreenshot()
+                                        }
+                                    }
+                                    toolbarIcon("doc.text") {
+                                        logText = (try? String(contentsOf: EngineLogger.shared.logURL, encoding: .utf8)) ?? "(No log yet)"
+                                        MKXPZOverlayWindowManager.shared.ensureKeyWindow()
+                                        showLogSheet = true
+                                    }
+                                    toolbarIcon(showPad ? "gamecontroller.fill" : "gamecontroller", active: showPad) {
+                                        showPad.toggle()
+                                    }
                                 }
-                                toolbarIcon("keyboard", active: showQuickKeyboard) {
-                                    showQuickKeyboard.toggle()
-                                }
-                                toolbarIcon("wand.and.stars") {
-                                    MKXPZOverlayWindowManager.shared.ensureKeyWindow()
-                                    showCheatsSheet = true
-                                }
-                                toolbarIcon("slider.horizontal.3") {
-                                    MKXPZOverlayWindowManager.shared.ensureKeyWindow()
-                                    showMappingSheet = true
-                                }
-                                toolbarIcon(showPad ? "gamecontroller.fill" : "gamecontroller", active: showPad) {
-                                    showPad.toggle()
-                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 0.8))
                             }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 0.8))
                         }
 
                         Spacer()
@@ -160,7 +289,7 @@ private struct MKXPZOverlayView: View {
                     .padding(.top, max(geo.safeAreaInsets.top, 8) + 2)
                 }
 
-                // In-window modal for Cheat Tool (avoids UIKit .sheet freeze across multiple UIWindows)
+                // In-window modal for Cheat Tool
                 if showCheatsSheet {
                     ZStack {
                         Color.black.opacity(0.65)
@@ -182,16 +311,26 @@ private struct MKXPZOverlayView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 }
 
-                // In-window modal for Gamepad Mapping
+                // In-window modal for Gamepad Mapping (persists per-game custom mappings on close)
                 if showMappingSheet {
                     ZStack {
                         Color.black.opacity(0.65)
                             .ignoresSafeArea()
-                            .onTapGesture { showMappingSheet = false }
+                            .onTapGesture {
+                                onSaveConfig?(config)
+                                showMappingSheet = false
+                            }
 
                         GamepadMappingView(
                             mappings: $config.buttonMappings,
-                            onClose: { showMappingSheet = false }
+                            selectedStyle: $config.style,
+                            directionalStyle: $config.directionalStyle,
+                            opacity: $config.opacity,
+                            scale: $config.scale,
+                            onClose: {
+                                onSaveConfig?(config)
+                                showMappingSheet = false
+                            }
                         )
                         .frame(maxWidth: min(geo.size.width - 28, 560), maxHeight: geo.size.height - 32)
                         .clipShape(RoundedRectangle(cornerRadius: 22))
@@ -200,8 +339,77 @@ private struct MKXPZOverlayView: View {
                     }
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 }
+
+                if showLogSheet {
+                    ZStack {
+                        Color.black.opacity(0.65)
+                            .ignoresSafeArea()
+                            .onTapGesture { showLogSheet = false }
+
+                        NavigationStack {
+                            ScrollView {
+                                Text(logText)
+                                    .font(.system(size: 11, design: .monospaced))
+                                    .foregroundStyle(.white.opacity(0.9))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(14)
+                                    .textSelection(.enabled)
+                            }
+                            .background(Color(red: 0.055, green: 0.055, blue: 0.075))
+                            .navigationTitle("Engine Debug Log")
+                            .navigationBarTitleDisplayMode(.inline)
+                            .toolbar {
+                                ToolbarItem(placement: .topBarLeading) {
+                                    ShareLink(item: EngineLogger.shared.logURL) {
+                                        Image(systemName: "square.and.arrow.up")
+                                    }
+                                }
+                                ToolbarItem(placement: .topBarTrailing) {
+                                    Button {
+                                        showLogSheet = false
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.title3)
+                                            .foregroundStyle(.white.opacity(0.7))
+                                    }
+                                }
+                            }
+                        }
+                        .preferredColorScheme(.dark)
+                        .frame(maxWidth: min(geo.size.width - 28, 560), maxHeight: geo.size.height - 32)
+                        .clipShape(RoundedRectangle(cornerRadius: 22))
+                        .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.14), lineWidth: 1))
+                        .shadow(color: .black.opacity(0.55), radius: 24)
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                }
+
+                if let toastMessage {
+                    VStack {
+                        Spacer()
+                        Text(toastMessage)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(.black.opacity(0.78), in: Capsule())
+                            .padding(.bottom, max(geo.safeAreaInsets.bottom, 16) + 12)
+                    }
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onAppear {
+                hasHardwareController = !GCController.controllers().isEmpty
+                wakeControls()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
+                hasHardwareController = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
+                hasHardwareController = !GCController.controllers().isEmpty
+            }
         }
         .ignoresSafeArea()
     }
@@ -211,7 +419,7 @@ private struct MKXPZOverlayView: View {
             Image(systemName: systemName)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(active ? Color.cyan : Color.white)
-                .frame(width: 28, height: 28)
+                .frame(width: 26, height: 26)
         }
     }
 }

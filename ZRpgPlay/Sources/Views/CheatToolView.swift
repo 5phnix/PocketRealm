@@ -186,14 +186,20 @@ struct CheatToolView: View {
                                     js: "if (window.SceneManager && window.Scene_Save) { SceneManager.push(Scene_Save); return 'Opened Save menu'; } return 'ERR: Load a save first';",
                                     ruby: "raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Save); SceneManager.call(Scene_Save); 'Opened Save menu'"
                                 )
-                                dismiss()
+                                if let onClose { onClose() } else { dismiss() }
                             }
                             cheatButton("Load Menu", icon: "folder.fill", color: .indigo) {
                                 runAction(
                                     js: "if (window.SceneManager && window.Scene_Load) { SceneManager.push(Scene_Load); return 'Opened Load menu'; } return 'ERR: Unavailable';",
                                     ruby: "raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Load); SceneManager.call(Scene_Load); 'Opened Load menu'"
                                 )
-                                dismiss()
+                                if let onClose { onClose() } else { dismiss() }
+                            }
+                            if isMKXPZ {
+                                cheatButton("Title Screen", icon: "arrow.counterclockwise", color: .yellow) {
+                                    run("raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Title); SceneManager.goto(Scene_Title); 'Returned to Title'")
+                                    onClose?()
+                                }
                             }
                         }
 

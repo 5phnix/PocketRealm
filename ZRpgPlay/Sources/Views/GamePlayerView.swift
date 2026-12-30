@@ -41,6 +41,7 @@ struct GamePlayerView: View {
     @State private var controlsFaded = false
     @State private var fadeWorkItem: DispatchWorkItem?
     @State private var useCustomForThisGame: Bool = false
+    @State private var hasAutoLaunchedNative: Bool = false
 
     private var configBinding: Binding<ControlConfig> {
         Binding(
@@ -658,25 +659,7 @@ struct GamePlayerView: View {
                     .padding(.horizontal, 28)
                 if game.engine == .rpgMakerXP && NativeEngineBridge.isMKXPZLinked {
                     Button(isLaunchingNative ? "Launching mkxp-z…" : "Launch Game (mkxp-z)") {
-                        isLaunchingNative = true
-                        nativeEngineStatus = "Starting mkxp-z native engine…"
-                        let gameRoot = store.gameRootURL(for: game)
-                        let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
-                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                        MKXPZOverlayWindowManager.shared.show(
-                            config: configBinding,
-                            gameId: game.id,
-                            gameTitle: game.title,
-                            onKey: handleKey,
-                            onExit: { NativeEngineBridge.stopMKXPZ() }
-                        )
-                        NativeEngineBridge.launchMKXPZ(gameURL: gameRoot, saveURL: saveURL) { code in
-                            MKXPZOverlayWindowManager.shared.hide()
-                            isLaunchingNative = false
-                            nativeEngineStatus = code == 0
-                                ? "Game exited cleanly."
-                                : "mkxp-z exited with code \(code)."
-                        }
+                        launchMKXPZGame()
                     }
                     .disabled(isLaunchingNative)
                     .padding(.horizontal, 22)
@@ -685,19 +668,17 @@ struct GamePlayerView: View {
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                    .onAppear {
+                        if !hasAutoLaunchedNative && !isLaunchingNative {
+                            hasAutoLaunchedNative = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                                if !isLaunchingNative { launchMKXPZGame() }
+                            }
+                        }
+                    }
                 } else if game.engine == .renpy && NativeEngineBridge.isRenPyLinked {
                     Button(isLaunchingNative ? "Launching Ren'Py…" : "Launch Game (Ren'Py 8)") {
-                        isLaunchingNative = true
-                        nativeEngineStatus = "Starting Ren'Py 8 native engine…"
-                        let gameRoot = store.gameRootURL(for: game)
-                        let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
-                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                        NativeEngineBridge.launchRenPy(gameURL: gameRoot, saveURL: saveURL) { code in
-                            isLaunchingNative = false
-                            nativeEngineStatus = code == 0
-                                ? "Visual novel exited cleanly."
-                                : "Ren'Py exited with code \(code)."
-                        }
+                        launchRenPyGame()
                     }
                     .disabled(isLaunchingNative)
                     .padding(.horizontal, 22)
@@ -706,6 +687,14 @@ struct GamePlayerView: View {
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                    .onAppear {
+                        if !hasAutoLaunchedNative && !isLaunchingNative {
+                            hasAutoLaunchedNative = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                                if !isLaunchingNative { launchRenPyGame() }
+                            }
+                        }
+                    }
                 } else if game.engine == .rpgMaker2k && NativeEngineBridge.isEasyRPGLinked {
                     Button(isLaunchingNative ? "Launching EasyRPG…" : "Launch Game (EasyRPG)") {
                         isLaunchingNative = true
@@ -951,6 +940,54 @@ struct GamePlayerView: View {
                                 NativeEngineBridge.sendTouch(engine: game.engine, phase: 2, x: nx, y: ny)
                             }
                     )
+            }
+        }
+    }
+
+    private func launchMKXPZGame() {
+        guard !isLaunchingNative else { return }
+        isLaunchingNative = true
+        nativeEngineStatus = "Starting mkxp-z native engine…"
+        let gameRoot = store.gameRootURL(for: game)
+        let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+        MKXPZOverlayWindowManager.shared.show(
+            config: configBinding,
+            gameId: game.id,
+            gameTitle: game.title,
+            onKey: handleKey,
+            onSaveConfig: { newConfig in
+                store.setCustomConfig(newConfig, enabled: true, for: game)
+                useCustomForThisGame = true
+            },
+            onExit: { NativeEngineBridge.stopMKXPZ() }
+        )
+        NativeEngineBridge.launchMKXPZ(gameURL: gameRoot, saveURL: saveURL) { code in
+            MKXPZOverlayWindowManager.shared.hide()
+            store.backupSavesOnExit(for: game)
+            isLaunchingNative = false
+            if code == 0 {
+                store.closeActiveGame()
+            } else {
+                nativeEngineStatus = "mkxp-z exited with code \(code)."
+            }
+        }
+    }
+
+    private func launchRenPyGame() {
+        guard !isLaunchingNative else { return }
+        isLaunchingNative = true
+        nativeEngineStatus = "Starting Ren'Py 8 native engine…"
+        let gameRoot = store.gameRootURL(for: game)
+        let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+        NativeEngineBridge.launchRenPy(gameURL: gameRoot, saveURL: saveURL) { code in
+            store.backupSavesOnExit(for: game)
+            isLaunchingNative = false
+            if code == 0 {
+                store.closeActiveGame()
+            } else {
+                nativeEngineStatus = "Ren'Py exited with code \(code)."
             }
         }
     }

@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import UIKit
+import ZIPFoundation
 
 @MainActor
 final class AppStore: ObservableObject {
@@ -75,7 +76,10 @@ final class AppStore: ObservableObject {
     }
 
     func saveRootURL(for game: GameEntry) -> URL {
-        savesDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
+        if game.engine == .rpgMakerXP {
+            return gameRootURL(for: game).appendingPathComponent("Saves", isDirectory: true)
+        }
+        return savesDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
     }
 
     func coverImage(for game: GameEntry) -> UIImage? {
@@ -301,6 +305,42 @@ final class AppStore: ObservableObject {
         sessionStartDate = nil
         activeGame = nil
         AppDelegate.applyOrientation(.auto)
+    }
+
+    func backupSavesOnExit(for game: GameEntry) {
+        if controlConfig.autoBackupSaves {
+            autoBackupSaves(for: game)
+        }
+    }
+
+    func listAutoBackups(for game: GameEntry) -> [URL] {
+        let dir = backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
+        guard let items = try? FileManager.default.contentsOfDirectory(
+            at: dir,
+            includingPropertiesForKeys: [.creationDateKey],
+            options: .skipsHiddenFiles
+        ) else { return [] }
+        return items
+            .filter { $0.pathExtension.lowercased() == "zip" }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }
+    }
+
+    func restoreAutoBackup(_ zipURL: URL, for game: GameEntry) throws {
+        let fm = FileManager.default
+        let saveDir = saveRootURL(for: game)
+        try fm.createDirectory(at: saveDir, withIntermediateDirectories: true)
+        let tempDir = fm.temporaryDirectory.appendingPathComponent("restore-\(UUID().uuidString)", isDirectory: true)
+        try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: tempDir) }
+        try fm.unzipItem(at: zipURL, to: tempDir)
+        let files = try fm.contentsOfDirectory(at: tempDir, includingPropertiesForKeys: nil)
+        for src in files {
+            let dest = saveDir.appendingPathComponent(src.lastPathComponent)
+            if fm.fileExists(atPath: dest.path) {
+                try fm.removeItem(at: dest)
+            }
+            try fm.copyItem(at: src, to: dest)
+        }
     }
 
     private func autoBackupSaves(for game: GameEntry) {

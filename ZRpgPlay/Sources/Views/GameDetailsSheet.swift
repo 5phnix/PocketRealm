@@ -224,13 +224,18 @@ struct GameDetailsSheet: View {
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
                     .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
 
-                    // Per-game Battery Save (.srm / .sav) Import & Export
+                    // Per-game Game & Battery Saves Import & Export
                     if liveGame.engine.isNativeEngine {
                         let saveDir = store.saveRootURL(for: liveGame)
-                        let saveFiles = ((try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? [])
-                            .filter { ["srm", "sav", "mcr", "eep", "sra", "fla", "dsv"].contains($0.pathExtension.lowercased()) }
+                        let gameDir = store.gameRootURL(for: liveGame)
+                        let allowedExts: Set<String> = ["srm", "sav", "mcr", "eep", "sra", "fla", "dsv", "rvdata2", "rvdata", "rxdata", "lsd", "rpgsave", "save"]
+                        let dirFiles = ((try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? [])
+                        let rootSaveFiles = ((try? FileManager.default.contentsOfDirectory(at: gameDir, includingPropertiesForKeys: nil)) ?? [])
+                            .filter { $0.lastPathComponent.lowercased().hasPrefix("save") }
+                        let saveFiles = (dirFiles + rootSaveFiles)
+                            .filter { allowedExts.contains($0.pathExtension.lowercased()) }
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Battery Saves (.srm / .sav)")
+                            Text("Game & Battery Saves")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             if let saveActionMessage {
@@ -249,7 +254,16 @@ struct GameDetailsSheet: View {
                                         .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                 }
-                                if let firstSave = saveFiles.first {
+                                if let zipURL = try? GameImporter.exportSavesZip(for: liveGame, saveDir: saveDir) {
+                                    ShareLink(item: zipURL) {
+                                        Label("Export All (.zip)", systemImage: "archivebox")
+                                            .font(.caption.weight(.semibold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 9)
+                                            .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
+                                            .foregroundStyle(.cyan)
+                                    }
+                                } else if let firstSave = saveFiles.first {
                                     ShareLink(item: firstSave) {
                                         Label("Export \(firstSave.lastPathComponent)", systemImage: "square.and.arrow.up")
                                             .font(.caption.weight(.semibold))
@@ -257,6 +271,84 @@ struct GameDetailsSheet: View {
                                             .padding(.vertical, 9)
                                             .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
                                             .foregroundStyle(.cyan)
+                                    }
+                                }
+                            }
+                            if !saveFiles.isEmpty {
+                                Divider().background(Color.white.opacity(0.08))
+                                Text("Save Files (\(saveFiles.count))")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                ForEach(saveFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }).prefix(6), id: \.path) { file in
+                                    let bytes = ((try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+                                    let kb = max(1, bytes / 1024)
+                                    HStack(spacing: 8) {
+                                        Text(file.lastPathComponent)
+                                            .font(.caption2.monospaced())
+                                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                                            .lineLimit(1)
+                                        Spacer()
+                                        Text("\(kb) KB")
+                                            .font(.caption2)
+                                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                        ShareLink(item: file) {
+                                            Image(systemName: "square.and.arrow.up")
+                                                .font(.caption2.weight(.bold))
+                                                .padding(6)
+                                                .background(Color.cyan.opacity(0.18), in: Circle())
+                                                .foregroundStyle(.cyan)
+                                        }
+                                        Button {
+                                            do {
+                                                try FileManager.default.removeItem(at: file)
+                                                saveActionMessage = "Deleted \(file.lastPathComponent)"
+                                            } catch {
+                                                saveActionMessage = "Delete failed: \(error.localizedDescription)"
+                                            }
+                                        } label: {
+                                            Image(systemName: "trash")
+                                                .font(.caption2.weight(.bold))
+                                                .padding(6)
+                                                .background(Color.red.opacity(0.18), in: Circle())
+                                                .foregroundStyle(.red)
+                                        }
+                                    }
+                                }
+                            }
+                            let autoBackups = store.listAutoBackups(for: liveGame)
+                            if !autoBackups.isEmpty {
+                                Divider().background(Color.white.opacity(0.08))
+                                Text("Recent Auto-Backups")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                ForEach(autoBackups.prefix(3), id: \.path) { backup in
+                                    HStack(spacing: 8) {
+                                        Text(backup.lastPathComponent)
+                                            .font(.caption2.monospaced())
+                                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                                            .lineLimit(1)
+                                        Spacer()
+                                        Button("Restore") {
+                                            do {
+                                                try store.restoreAutoBackup(backup, for: liveGame)
+                                                saveActionMessage = "Restored \(backup.lastPathComponent)!"
+                                            } catch {
+                                                saveActionMessage = "Restore failed: \(error.localizedDescription)"
+                                            }
+                                        }
+                                        .font(.caption2.weight(.bold))
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 5)
+                                        .background(Color.green.opacity(0.22), in: Capsule())
+                                        .foregroundStyle(.green)
+
+                                        ShareLink(item: backup) {
+                                            Image(systemName: "square.and.arrow.up")
+                                                .font(.caption2.weight(.bold))
+                                                .padding(6)
+                                                .background(Color.cyan.opacity(0.18), in: Circle())
+                                                .foregroundStyle(.cyan)
+                                        }
                                     }
                                 }
                             }
@@ -268,10 +360,22 @@ struct GameDetailsSheet: View {
 
                     // Per-game mkxp.json Quick Settings (RPG Maker XP / VX / VX Ace)
                     if liveGame.engine == .rpgMakerXP {
+                        let rtpDir = store.rtpDirectory.appendingPathComponent("RPGVXAce", isDirectory: true)
+                        let hasVXAceRTP = FileManager.default.fileExists(atPath: rtpDir.appendingPathComponent("Graphics").path)
+                            || FileManager.default.fileExists(atPath: rtpDir.appendingPathComponent("Audio").path)
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("mkxp-z Engine Settings")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            HStack {
+                                Text("mkxp-z Engine Settings")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                Spacer()
+                                Label(
+                                    hasVXAceRTP ? "VX Ace RTP ✓" : "RTP Missing",
+                                    systemImage: hasVXAceRTP ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
+                                )
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(hasVXAceRTP ? .green : .orange)
+                            }
                             Toggle("Smooth Scaling", isOn: $smoothScaling)
                             Toggle("Frame Skip", isOn: $frameSkip)
                             Picker("Target FPS", selection: $fixedFramerate) {

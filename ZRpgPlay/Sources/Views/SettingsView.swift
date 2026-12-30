@@ -357,7 +357,7 @@ struct SettingsView: View {
                     HStack {
                         Text("Engines")
                         Spacer()
-                        Text("9 Zero-JIT Native + Web").foregroundStyle(AppColors.secondaryText(colorScheme))
+                        Text("Zero-JIT Native + Web").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))
