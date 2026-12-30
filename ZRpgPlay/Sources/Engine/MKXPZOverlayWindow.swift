@@ -101,7 +101,7 @@ private struct MKXPZOverlayView: View {
                     }
                 }
                 .padding(.top, max(geo.safeAreaInsets.top, 12) + 4)
-                .padding(.leading, max(geo.safeAreaInsets.left, 12) + 4)
+                .padding(.leading, max(geo.safeAreaInsets.leading, 12) + 4)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
