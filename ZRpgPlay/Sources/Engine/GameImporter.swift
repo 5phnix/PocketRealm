@@ -195,16 +195,9 @@ struct GameImporter {
     }
 
     static let psxExtensions: Set<String> = ["chd", "pbp", "m3u", "cue", "iso", "bin"]
-    static let gamecubeExtensions: Set<String> = ["rvz", "gcm", "ciso", "gcz"]
-    static let wiiExtensions: Set<String> = ["wbfs", "wad"]
-    static let n64Extensions: Set<String> = ["n64", "z64", "v64"]
-    static let pspExtensions: Set<String> = ["cso"]
-    static let dreamcastExtensions: Set<String> = ["cdi", "gdi"]
-    static let n3dsExtensions: Set<String> = ["3ds", "cci"]
     static let dosExtensions: Set<String> = ["dosz"]
     static let pceExtensions: Set<String> = ["pce"]
-    static let vitaExtensions: Set<String> = ["vpk"]
-    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "n64", "z64", "v64", "cso", "cdi", "gdi", "wbfs", "wad", "3ds", "cci", "dosz", "pce", "vpk", "rvz", "gcm", "ciso", "gcz", "chd", "pbp", "m3u", "cue", "iso", "bin"]
+    static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "dosz", "pce", "chd", "pbp", "m3u", "cue", "iso", "bin"]
 
     static func detectISOEngine(at url: URL) -> GameEngine {
         return .psx

@@ -249,6 +249,7 @@ private struct MKXPZOverlayView: View {
                                         speedMultiplier = speedMultiplier >= 3 ? 1 : speedMultiplier + 1
                                         let fps = 60 * speedMultiplier
                                         NativeEngineBridge.evalMKXPZRuby("Graphics.frame_rate = \(fps) if defined?(Graphics) && Graphics.respond_to?(:frame_rate=)") { _, _ in }
+                                        showToast("Speed: \(speedMultiplier)x")
                                     } label: {
                                         Text("\(speedMultiplier)x")
                                             .font(.system(size: 11, weight: .bold, design: .monospaced))
@@ -257,11 +258,13 @@ private struct MKXPZOverlayView: View {
                                     }
                                     toolbarIcon(rightClickMode ? "computermouse.fill" : "computermouse", active: rightClickMode) {
                                         rightClickMode.toggle()
+                                        showToast(rightClickMode ? "Right-Click Touch ON" : "Normal Touch")
                                     }
                                     toolbarIcon(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", active: isMuted) {
                                         isMuted.toggle()
                                         let vol = isMuted ? 0 : 100
                                         NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, \(vol)) if Audio.respond_to?(m) }") { _, _ in }
+                                        showToast(isMuted ? "Audio Muted" : "Audio Unmuted")
                                     }
                                     if gameId != nil {
                                         toolbarIcon("camera.fill") {
@@ -403,6 +406,9 @@ private struct MKXPZOverlayView: View {
             .onAppear {
                 hasHardwareController = !GCController.controllers().isEmpty
                 wakeControls()
+            }
+            .onDisappear {
+                fadeWorkItem?.cancel()
             }
             .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
                 hasHardwareController = true

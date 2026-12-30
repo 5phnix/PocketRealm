@@ -31,8 +31,6 @@ struct BIOSManagerView: View {
         BIOSItem(id: "nds7", system: "Nintendo DS", filename: "bios7.bin", relativeSubpath: "bios7.bin", note: "Optional for melonDS DSi/NDS"),
         BIOSItem(id: "nds9", system: "Nintendo DS", filename: "bios9.bin", relativeSubpath: "bios9.bin", note: "Optional for melonDS DSi/NDS"),
         BIOSItem(id: "ndsfw", system: "Nintendo DS", filename: "firmware.bin", relativeSubpath: "firmware.bin", note: "Optional for melonDS DSi/NDS"),
-        BIOSItem(id: "dc_boot", system: "Dreamcast", filename: "dc_boot.bin", relativeSubpath: "dc/dc_boot.bin", note: "Optional (full Dreamcast boot animation & compatibility)"),
-        BIOSItem(id: "dc_flash", system: "Dreamcast", filename: "dc_flash.bin", relativeSubpath: "dc/dc_flash.bin", note: "Optional (Dreamcast flash/region data)"),
         BIOSItem(id: "gba", system: "Game Boy Advance", filename: "gba_bios.bin", relativeSubpath: "gba_bios.bin", note: "Optional (mGBA has built-in open-source BIOS)")
     ]
 

@@ -174,7 +174,7 @@ struct SettingsView: View {
                     Button {
                         showBIOSManager = true
                     } label: {
-                        settingsRow(icon: "memorychip", iconColor: .purple, title: "BIOS & RTP Manager", subtitle: "PS1, NDS, Dreamcast, GBA & RPG Maker RTP")
+                        settingsRow(icon: "memorychip", iconColor: .purple, title: "BIOS & RTP Manager", subtitle: "PS1, NDS, GBA & RPG Maker RTP")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 

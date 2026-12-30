@@ -128,9 +128,6 @@ enum CoverScraper {
         case "md", "gen", "smd": return ["Sega - Mega Drive - Genesis"]
         case "sms": return ["Sega - Master System - Mark III"]
         case "gg": return ["Sega - Game Gear"]
-        case "rvz", "gcm", "ciso", "gcz": return ["Nintendo - GameCube"]
-        case "n64", "z64", "v64": return ["Nintendo - Nintendo 64"]
-        case "cso": return ["Sony - PlayStation Portable"]
         default:
             if engine == .retro {
                 return [
