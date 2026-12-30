@@ -58,14 +58,24 @@ struct BIOSManagerView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                if let statusBanner {
-                    Section {
-                        Text(statusBanner)
+            VStack(spacing: 0) {
+                if isImportingRTP || statusBanner != nil {
+                    HStack(spacing: 10) {
+                        if isImportingRTP {
+                            ProgressView()
+                                .controlSize(.small)
+                        }
+                        Text(statusBanner ?? "Importing RTP…")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.green)
+                            .foregroundStyle((statusBanner ?? "").contains("failed") ? Color.red : Color.green)
+                        Spacer()
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground))
                 }
+
+                List {
 
                 Section {
                     Text("BIOS files are stored in Files → On My iPhone → PocketRealm → BIOS.")
@@ -147,6 +157,7 @@ struct BIOSManagerView: View {
                         .id("rtp-\(item.id)-\(refreshToken)")
                     }
                 }
+                }
             }
             .navigationTitle("BIOS & RTP Manager")
             .navigationBarTitleDisplayMode(.inline)
@@ -165,7 +176,11 @@ struct BIOSManagerView: View {
                 case .failure(let err):
                     statusBanner = "File picker failed: \(err.localizedDescription)"
                 case .success(let urls):
-                    guard let src = urls.first, let target = importTarget else { return }
+                    guard let src = urls.first else {
+                        statusBanner = "Import failed: no file selected"
+                        return
+                    }
+                    let target = importTarget ?? .rtp(folder: "RPGVXAce")
                     switch target {
                     case .bios(let subpath):
                         let accessed = src.startAccessingSecurityScopedResource()
@@ -200,33 +215,22 @@ struct BIOSManagerView: View {
     }
 
     private func importRTPZip(from zipURL: URL, intoFolder folderName: String) {
-        let accessed = zipURL.startAccessingSecurityScopedResource()
-        let fm = FileManager.default
-        let tempZip = fm.temporaryDirectory.appendingPathComponent("rtp-src-\(UUID().uuidString).zip")
-        do {
-            try fm.copyItem(at: zipURL, to: tempZip)
-        } catch {
-            if accessed { zipURL.stopAccessingSecurityScopedResource() }
-            statusBanner = "RTP copy failed: \(error.localizedDescription)"
-            return
-        }
-        if accessed { zipURL.stopAccessingSecurityScopedResource() }
-
         isImportingRTP = true
         statusBanner = "Extracting \(folderName) RTP…"
+        EngineLogger.shared.log("[RTP] Starting import from \(zipURL.lastPathComponent) into \(folderName)")
         let rtpDir = rtpDirectory
 
         Task.detached(priority: .userInitiated) {
+            let accessed = zipURL.startAccessingSecurityScopedResource()
+            defer { if accessed { zipURL.stopAccessingSecurityScopedResource() } }
+
             let fm = FileManager.default
             let tempDir = fm.temporaryDirectory.appendingPathComponent("rtp-\(UUID().uuidString)", isDirectory: true)
-            defer {
-                try? fm.removeItem(at: tempDir)
-                try? fm.removeItem(at: tempZip)
-            }
+            defer { try? fm.removeItem(at: tempDir) }
 
             do {
                 try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
-                try fm.unzipItem(at: tempZip, to: tempDir)
+                try fm.unzipItem(at: zipURL, to: tempDir)
 
                 // Unwrap a single wrapper folder (e.g., RPGVXAce_RTP/Graphics/... -> Graphics/...)
                 var sourceRoot = tempDir
@@ -250,12 +254,14 @@ struct BIOSManagerView: View {
                 }
                 try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try fm.moveItem(at: sourceRoot, to: dest)
+                EngineLogger.shared.log("[RTP] Installed \(folderName) RTP successfully")
                 await MainActor.run {
                     isImportingRTP = false
                     refreshToken = UUID()
                     statusBanner = "Installed \(folderName) RTP!"
                 }
             } catch {
+                EngineLogger.shared.log("[RTP] Import failed: \(error.localizedDescription)")
                 await MainActor.run {
                     isImportingRTP = false
                     statusBanner = "RTP import failed: \(error.localizedDescription)"
