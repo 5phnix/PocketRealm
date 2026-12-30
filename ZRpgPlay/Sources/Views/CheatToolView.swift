@@ -538,8 +538,17 @@ struct CheatToolView: View {
     private func loadCatalog() {
         if isMKXPZ {
             let rArr = selectedCategory.rubyArrayName
-            let rb = "raise 'Not loaded' unless \(rArr); \(rArr).compact.select { |x| x.respond_to?(:id) && x.respond_to?(:name) && x.name && !x.name.strip.empty? }.map { |x| x.id.to_s + \"\\t\" + x.name.to_s.tr(\"\\r\\n\\t\", \" \") }.join(\"\\n\")"
+            let catLabel = selectedCategory.rawValue.lowercased()
+            statusMessage = "Loading \(catLabel)..."
+            var finished = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                if !finished && catalogItems.isEmpty {
+                    statusMessage = "ERR: Ruby timeout (open Cheats while in-game)"
+                }
+            }
+            let rb = "raise 'Not loaded yet' unless \(rArr); \(rArr).compact.map { |x| next nil unless x.respond_to?(:id) && x.respond_to?(:name) && x.name; n = x.name.to_s.encode('UTF-8', invalid: :replace, undef: :replace, replace: '?').tr(\"\\r\\n\\t\", \" \").strip; n.empty? ? nil : x.id.to_s + \"\\t\" + n }.compact.join(\"\\n\")"
             NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
+                finished = true
                 if isErr {
                     catalogItems = []
                     statusMessage = "ERR: \(result)"
@@ -551,7 +560,7 @@ struct CheatToolView: View {
                     return CheatCatalogItem(id: id, name: String(parts[1]))
                 }
                 catalogItems = parsed
-                statusMessage = "Loaded \(parsed.count) \(selectedCategory.rawValue.lowercased())"
+                statusMessage = parsed.isEmpty ? "No \(catLabel) found" : "Loaded \(parsed.count) \(catLabel)"
             }
             return
         }

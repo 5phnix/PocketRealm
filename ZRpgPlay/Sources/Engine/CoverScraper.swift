@@ -108,30 +108,6 @@ enum CoverScraper {
         if engine == .psx {
             return ["Sony - PlayStation"]
         }
-        if engine == .gamecube {
-            return ["Nintendo - GameCube"]
-        }
-        if engine == .wii {
-            return ["Nintendo - Wii"]
-        }
-        if engine == .n64 {
-            return ["Nintendo - Nintendo 64"]
-        }
-        if engine == .psp {
-            return ["Sony - PlayStation Portable"]
-        }
-        if engine == .ps2 {
-            return ["Sony - PlayStation 2"]
-        }
-        if engine == .dreamcast {
-            return ["Sega - Dreamcast"]
-        }
-        if engine == .n3ds {
-            return ["Nintendo - Nintendo 3DS"]
-        }
-        if engine == .saturn {
-            return ["Sega - Saturn"]
-        }
         if engine == .arcade {
             return ["FBNeo - Arcade Games"]
         }
@@ -140,9 +116,6 @@ enum CoverScraper {
         }
         if engine == .pce {
             return ["NEC - PC Engine - TurboGrafx 16"]
-        }
-        if engine == .vita {
-            return ["Sony - PlayStation Vita"]
         }
         let ext = (romFilename as NSString?)?.pathExtension.lowercased() ?? ""
         switch ext {

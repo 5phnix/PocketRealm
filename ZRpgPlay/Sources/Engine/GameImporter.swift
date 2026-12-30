@@ -207,30 +207,6 @@ struct GameImporter {
     static let retroExtensions: Set<String> = ["gba", "gbc", "gb", "sfc", "smc", "nes", "nds", "md", "gen", "smd", "sms", "gg", "n64", "z64", "v64", "cso", "cdi", "gdi", "wbfs", "wad", "3ds", "cci", "dosz", "pce", "vpk", "rvz", "gcm", "ciso", "gcz", "chd", "pbp", "m3u", "cue", "iso", "bin"]
 
     static func detectISOEngine(at url: URL) -> GameEngine {
-        guard let handle = try? FileHandle(forReadingFrom: url) else { return .psx }
-        defer { try? handle.close() }
-        let header = (try? handle.read(upToCount: 65536)) ?? Data()
-        if header.count >= 0x20 {
-            // GameCube disc magic at 0x001C: 0xC2339F3D
-            if header[0x1C] == 0xC2 && header[0x1D] == 0x33 && header[0x1E] == 0x9F && header[0x1F] == 0x3D {
-                return .gamecube
-            }
-            // Wii disc magic at 0x0018: 0x5D1C9EA3
-            if header[0x18] == 0x5D && header[0x19] == 0x1C && header[0x1A] == 0x9E && header[0x1B] == 0xA3 {
-                return .wii
-            }
-        }
-        if let text = String(data: header, encoding: .ascii) {
-            if text.contains("PSP GAME") || text.contains("PSP_GAME") || text.contains("UMD_DATA") {
-                return .psp
-            }
-            if text.contains("BOOT2") || text.contains("cdrom0:\\") {
-                return .ps2
-            }
-            if text.contains("SEGA SEGAKATANA") || text.contains("SEGA DREAMCAST") {
-                return .dreamcast
-            }
-        }
         return .psx
     }
 
@@ -245,21 +221,14 @@ struct GameImporter {
 
         let id = UUID()
         let ext = sourceURL.pathExtension.lowercased()
-        let isGameCube = gamecubeExtensions.contains(ext)
-        let isWii = !isGameCube && wiiExtensions.contains(ext)
-        let isN64 = !isGameCube && !isWii && n64Extensions.contains(ext)
-        let isPSP = !isGameCube && !isWii && !isN64 && pspExtensions.contains(ext)
-        let isDreamcast = !isGameCube && !isWii && !isN64 && !isPSP && dreamcastExtensions.contains(ext)
-        let is3DS = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && n3dsExtensions.contains(ext)
-        let isDOS = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && !is3DS && dosExtensions.contains(ext)
-        let isPCE = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && !is3DS && !isDOS && pceExtensions.contains(ext)
-        let isVita = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && !is3DS && !isDOS && !isPCE && vitaExtensions.contains(ext)
-        let isPSX = !isGameCube && !isWii && !isN64 && !isPSP && !isDreamcast && !is3DS && !isDOS && !isPCE && !isVita && psxExtensions.contains(ext)
+        let isDOS = dosExtensions.contains(ext)
+        let isPCE = !isDOS && pceExtensions.contains(ext)
+        let isPSX = !isDOS && !isPCE && psxExtensions.contains(ext)
         let engine: GameEngine
         if ext == "iso" {
             engine = detectISOEngine(at: sourceURL)
         } else {
-            engine = isGameCube ? .gamecube : (isWii ? .wii : (isN64 ? .n64 : (isPSP ? .psp : (isDreamcast ? .dreamcast : (is3DS ? .n3ds : (isDOS ? .dos : (isPCE ? .pce : (isVita ? .vita : (isPSX ? .psx : .retro)))))))))
+            engine = isDOS ? .dos : (isPCE ? .pce : (isPSX ? .psx : .retro))
         }
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
         let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
@@ -404,32 +373,11 @@ struct GameImporter {
             return .renpy
         }
         if let files = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) {
-            if files.contains(where: { gamecubeExtensions.contains($0.pathExtension.lowercased()) }) {
-                return .gamecube
-            }
-            if files.contains(where: { wiiExtensions.contains($0.pathExtension.lowercased()) }) {
-                return .wii
-            }
-            if files.contains(where: { n64Extensions.contains($0.pathExtension.lowercased()) }) {
-                return .n64
-            }
-            if files.contains(where: { pspExtensions.contains($0.pathExtension.lowercased()) }) {
-                return .psp
-            }
-            if files.contains(where: { dreamcastExtensions.contains($0.pathExtension.lowercased()) }) {
-                return .dreamcast
-            }
-            if files.contains(where: { n3dsExtensions.contains($0.pathExtension.lowercased()) }) {
-                return .n3ds
-            }
             if files.contains(where: { dosExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .dos
             }
             if files.contains(where: { pceExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .pce
-            }
-            if files.contains(where: { vitaExtensions.contains($0.pathExtension.lowercased()) }) {
-                return .vita
             }
             if let isoFile = files.first(where: { $0.pathExtension.lowercased() == "iso" }) {
                 return detectISOEngine(at: isoFile)

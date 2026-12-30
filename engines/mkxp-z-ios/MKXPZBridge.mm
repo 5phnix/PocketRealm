@@ -307,6 +307,11 @@ static void zrpg_ruby_block_trampoline(const char *result, int err, void *ctx) {
     void (^block)(NSString *, BOOL) = (__bridge_transfer void (^)(NSString *, BOOL))ctx;
     NSString *str = result ? [NSString stringWithUTF8String:result] : @"";
     if (!str && result) str = [NSString stringWithCString:result encoding:NSISOLatin1StringEncoding];
+    if (err != 0) {
+        mkxp_log([NSString stringWithFormat:@"[mkxp-z] eval_ruby ERR: %@", str ?: @"(nil)"]);
+    } else {
+        mkxp_log([NSString stringWithFormat:@"[mkxp-z] eval_ruby OK (len=%lu)", (unsigned long)(str ? str.length : 0)]);
+    }
     dispatch_async(dispatch_get_main_queue(), ^{
         if (block) block(str ?: @"", err != 0);
     });
@@ -319,6 +324,7 @@ void zrpg_mkxpz_eval_ruby(const char *script, void (^ _Nullable completion)(NSSt
         if (completion) dispatch_async(dispatch_get_main_queue(), ^{ completion(@"Empty script", YES); });
         return;
     }
+    mkxp_log([NSString stringWithFormat:@"[mkxp-z] eval_ruby enqueue (len=%zu)", strlen(script)]);
     void *ctx = completion ? (__bridge_retained void *)[completion copy] : NULL;
     zrpg_mkxpz_enqueue_ruby(script, zrpg_ruby_block_trampoline, ctx);
 #else

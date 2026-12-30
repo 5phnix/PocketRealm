@@ -78,18 +78,10 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
         case .renpy: return .zenGlass
         case .rpgMakerMZ, .rpgMakerMV, .rpgMakerXP, .retro: return .crystalEdge
         case .psx: return .ps1Matte
-        case .gamecube: return .gamecubeIndigo
-        case .wii: return .wiiClassic
-        case .n64: return .n64Charcoal
-        case .psp: return .pspBlack
-        case .ps2: return .ps2DualShock2
-        case .dreamcast: return .dreamcastPearl
-        case .n3ds: return .n3dsPearl
-        case .saturn: return .saturnBlack
         case .arcade: return .arcadeStick
         case .dos: return .zenGlass
         case .pce: return .nesClassic
-        case .vita, .remotePlay: return .vitaCrystal
+        case .remotePlay: return .vitaCrystal
         case .rpgMaker2k: return .handheldWings
         case .flash: return .glassFloat
         case .html5: return .glassFloat

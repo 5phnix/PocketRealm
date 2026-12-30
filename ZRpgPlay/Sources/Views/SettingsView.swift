@@ -25,12 +25,10 @@ struct SettingsView: View {
     @State private var showWebDAVSheet = false
     @State private var showRemotePlaySheet = false
     @State private var showNetplaySheet = false
-    @State private var showJITGuideSheet = false
     @ObservedObject private var cloudSync = CloudSyncManager.shared
     @ObservedObject private var raManager = RetroAchievementsManager.shared
     @ObservedObject private var webdavSync = WebDAVSyncManager.shared
     @ObservedObject private var netplay = NetplayManager.shared
-    @State private var jitActive = JITHelper.isJITEnabled
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
 
@@ -299,25 +297,6 @@ struct SettingsView: View {
                     Divider().background(Color.white.opacity(0.08))
 
                     Button {
-                        jitActive = JITHelper.isJITEnabled
-                        if JITHelper.isStikJITInstalled && !jitActive {
-                            JITHelper.launchStikJIT()
-                        } else {
-                            showJITGuideSheet = true
-                        }
-                    } label: {
-                        settingsRow(
-                            icon: jitActive ? "bolt.circle.fill" : "bolt.badge.clock.fill",
-                            iconColor: jitActive ? .green : .yellow,
-                            title: jitActive ? "JIT Active" : "Enable JIT (1-Tap StikJIT)",
-                            subtitle: jitActive ? "Hardware JIT attached for this session" : (JITHelper.isStikJITInstalled ? "Tap to attach JIT via StikJIT" : "Zero-JIT active · Tap for StikJIT setup")
-                        )
-                    }
-                    .buttonStyle(TactilePressStyle(scale: 0.97))
-
-                    Divider().background(Color.white.opacity(0.08))
-
-                    Button {
                         showSmokeTestSheet = true
                     } label: {
                         settingsRow(icon: "checklist", iconColor: .mint, title: "iPhone Smoke-Test Guide", subtitle: "Verify engines, keys, saves & audio")
@@ -522,9 +501,6 @@ struct SettingsView: View {
             guard case .success(let urls) = result, let url = urls.first else { return }
             restoreBackupZip(from: url)
         }
-        .sheet(isPresented: $showJITGuideSheet) {
-            JITSetupGuideSheet(jitActive: $jitActive)
-        }
         .sheet(isPresented: $showRemotePlaySheet) {
             RemotePlayView()
         }
@@ -557,9 +533,6 @@ struct SettingsView: View {
                     }
                 }
             }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            jitActive = JITHelper.isJITEnabled
         }
         .alert("Backup All", isPresented: Binding(
             get: { backupAlertMessage != nil },
@@ -744,80 +717,5 @@ struct SettingsView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.35))
         }
-    }
-}
-
-private struct JITSetupGuideSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @Binding var jitActive: Bool
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    HStack(spacing: 12) {
-                        Image(systemName: jitActive ? "bolt.circle.fill" : "checkmark.shield.fill")
-                            .font(.title2)
-                            .foregroundStyle(jitActive ? .green : .cyan)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(jitActive ? "JIT is Active" : "Zero-JIT Mode Active")
-                                .font(.headline)
-                            Text(jitActive
-                                 ? "Hardware JIT is attached for this app session."
-                                 : "All 9 built-in engines (PS1, NDS, GBA, SNES, NES, Genesis, RPG Maker, Ren'Py) already run smoothly without JIT.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-
-                Section("1-Tap On-Device JIT (Optional)") {
-                    stepRow(num: "1", title: "Install StikJIT", detail: "Sideload StikJIT via AltStore or SideStore once.")
-                    stepRow(num: "2", title: "Import Pairing File", detail: "Add your device pairing file in StikJIT and enable its local VPN.")
-                    stepRow(num: "3", title: "Tap Enable JIT", detail: "Return to PocketRealm → Settings → Enable JIT for 1-tap activation.")
-                }
-
-                Section {
-                    if JITHelper.isStikJITInstalled {
-                        Button {
-                            dismiss()
-                            JITHelper.launchStikJIT()
-                        } label: {
-                            Label("Enable JIT with StikJIT Now", systemImage: "bolt.fill")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                        }
-                    } else {
-                        Link(destination: JITHelper.stikJITReleaseURL) {
-                            Label("Download StikJIT (GitHub Releases)", systemImage: "arrow.down.circle.fill")
-                                .font(.headline)
-                        }
-                    }
-                }
-            }
-            .navigationTitle("JIT & StikJIT Setup")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-    }
-
-    private func stepRow(num: String, title: String, detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(num)
-                .font(.caption.weight(.bold))
-                .frame(width: 24, height: 24)
-                .background(Color.accentColor.opacity(0.18), in: Circle())
-                .foregroundStyle(Color.accentColor)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text(detail).font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 2)
     }
 }

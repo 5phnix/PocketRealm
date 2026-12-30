@@ -120,7 +120,7 @@ final class AppStore: ObservableObject {
                     self.saveGames()
                     self.isImporting = false
                 }
-                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .wii || entry.engine == .n64 || entry.engine == .psp || entry.engine == .ps2 || entry.engine == .dreamcast || entry.engine == .n3ds || entry.engine == .saturn || entry.engine == .arcade || entry.engine == .dos || entry.engine == .pce || entry.engine == .vita || entry.engine == .retro) {
+                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .arcade || entry.engine == .dos || entry.engine == .pce || entry.engine == .retro) {
                     let romName = url.lastPathComponent
                     if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
                         await MainActor.run {
@@ -142,27 +142,8 @@ final class AppStore: ObservableObject {
             return custom
         }
         var cfg = controlConfig
-        let is3DAnalogConsole: Bool = {
-            switch game.engine {
-            case .gamecube, .wii, .ps2, .n64, .dreamcast, .psp, .n3ds, .vita:
-                return true
-            default:
-                return false
-            }
-        }()
         if cfg.autoLayoutByEngine {
             cfg.style = cfg.engineSkins[game.engine.rawValue] ?? ControlStyle.recommended(for: game.engine)
-        }
-        if is3DAnalogConsole {
-            if cfg.directionalStyle == .dpad {
-                cfg.directionalStyle = .joystick
-            }
-            if cfg.aspectMode == .fit {
-                cfg.aspectMode = .fill
-            }
-            if cfg.resolutionScale < 2 {
-                cfg.resolutionScale = 2
-            }
         }
         if cfg.autoDetectMappings {
             let detected = detectKeyProfile(for: game)
@@ -418,7 +399,7 @@ final class AppStore: ObservableObject {
                     self.saveGames()
                     self.isImporting = false
                 }
-                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .gamecube || entry.engine == .wii || entry.engine == .n64 || entry.engine == .psp || entry.engine == .ps2 || entry.engine == .dreamcast || entry.engine == .n3ds || entry.engine == .saturn || entry.engine == .arcade || entry.engine == .dos || entry.engine == .pce || entry.engine == .vita || entry.engine == .retro) {
+                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .arcade || entry.engine == .dos || entry.engine == .pce || entry.engine == .retro) {
                     let romName = url.lastPathComponent
                     if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
                         await MainActor.run {

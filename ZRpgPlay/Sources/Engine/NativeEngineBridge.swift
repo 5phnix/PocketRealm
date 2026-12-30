@@ -100,56 +100,9 @@ enum NativeEngineBridge {
             return "RPG Maker 2000/2003 game detected! EasyRPG Player bridge is wired; run build-easyrpg-ios.yml to compile & link the ARM64 static lib."
         case .psx:
             if isLibretroLinked {
-                return "PlayStation 1 (PSX) game detected! Put optional scph5501.bin in Files → On My iPhone → PocketRealm → BIOS (built-in HLE fallback works too). PCSX-ReARMed multi-core linking is next."
+                return "PlayStation 1 (PSX) game detected! Put optional scph5501.bin in Files → On My iPhone → PocketRealm → BIOS (built-in HLE fallback works too)."
             }
             return "PlayStation 1 (PSX) game detected (.chd/.pbp/.m3u/.cue/.bin/.iso)! Run build-pcsx-ios.yml to compile PCSX-ReARMed (no-JIT ARM64)."
-        case .gamecube:
-            if isLibretroLinked {
-                return JITHelper.isJITEnabled
-                    ? "GameCube (Dolphin) ready with JIT active!"
-                    : "GameCube (Dolphin) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance."
-            }
-            return "GameCube ROM detected (.rvz/.gcm/.ciso/.gcz)! Run build-dolphin-ios.yml to compile Dolphin."
-        case .wii:
-            if isLibretroLinked {
-                return JITHelper.isJITEnabled
-                    ? "Nintendo Wii (Dolphin) ready with JIT + Touch IR Pointer!"
-                    : "Nintendo Wii (Dolphin) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance."
-            }
-            return "Wii ROM detected (.wbfs/.rvz/.iso)! Powered by Dolphin."
-        case .ps2:
-            if isLibretroLinked {
-                return JITHelper.isJITEnabled
-                    ? "PlayStation 2 (Play!) ready with JIT active!"
-                    : "PlayStation 2 (Play!) ready! Tap Enable JIT (StikJIT) for best 3D performance."
-            }
-            return "PS2 disc detected (.iso/.chd)! Run build-ps2-ios.yml to compile Play!."
-        case .n64:
-            if isLibretroLinked {
-                return JITHelper.isJITEnabled
-                    ? "Nintendo 64 (Mupen64Plus-Next) ready with JIT active!"
-                    : "Nintendo 64 ready! Tap Enable JIT (StikJIT) for smoothest 3D performance."
-            }
-            return "Nintendo 64 ROM detected (.n64/.z64/.v64)! Run build-n64-ios.yml to compile Mupen64Plus-Next."
-        case .psp:
-            if isLibretroLinked {
-                return JITHelper.isJITEnabled
-                    ? "PSP (PPSSPP) ready with JIT active!"
-                    : "PSP (PPSSPP) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance."
-            }
-            return "PSP ROM detected (.cso/.iso)! Run build-psp-ios.yml to compile PPSSPP."
-        case .dreamcast:
-            if isLibretroLinked {
-                let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-                let hasDCBios = docs.map {
-                    FileManager.default.fileExists(atPath: $0.appendingPathComponent("BIOS/dc/dc_boot.bin").path)
-                } ?? false
-                let biosNote = hasDCBios ? "" : " (Optional: add dc_boot.bin in BIOS/dc for full boot animation.)"
-                return (JITHelper.isJITEnabled
-                    ? "Dreamcast (Flycast) ready with JIT active!"
-                    : "Dreamcast (Flycast) ready! Tap Enable JIT (StikJIT) for full-speed 3D performance.") + biosNote
-            }
-            return "Dreamcast ROM detected (.cdi/.gdi/.chd)! Run build-flycast-ios.yml to compile Flycast."
         case .retro:
             if isLibretroLinked {
                 return "libretro frontend is linked and ready!"

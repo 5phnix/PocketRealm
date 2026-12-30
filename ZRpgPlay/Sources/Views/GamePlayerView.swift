@@ -61,7 +61,7 @@ struct GamePlayerView: View {
     }
 
     private var isLibretroEngine: Bool {
-        game.engine == .retro || game.engine == .psx || game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast || game.engine == .n3ds || game.engine == .saturn || game.engine == .arcade || game.engine == .dos || game.engine == .pce || game.engine == .vita
+        game.engine == .retro || game.engine == .psx || game.engine == .arcade || game.engine == .dos || game.engine == .pce
     }
 
     private var isNDSGame: Bool {
@@ -168,22 +168,8 @@ struct GamePlayerView: View {
                                 .fontWeight(.semibold)
                                 .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
                             } else if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                if (game.engine == .gamecube || game.engine == .wii || game.engine == .n64 || game.engine == .psp || game.engine == .ps2 || game.engine == .dreamcast || game.engine == .n3ds) && !JITHelper.isJITEnabled && JITHelper.isStikJITInstalled {
-                                    Button {
-                                        JITHelper.launchStikJIT()
-                                    } label: {
-                                        Label("Enable JIT (1-Tap StikJIT)", systemImage: "bolt.fill")
-                                            .font(.subheadline.weight(.bold))
-                                            .padding(.horizontal, 18)
-                                            .padding(.vertical, 9)
-                                            .background(Color.orange, in: Capsule())
-                                            .foregroundStyle(.white)
-                                    }
-                                    .buttonStyle(TactilePressStyle(scale: 0.95))
-                                }
-
-                                let coreLabel = game.engine == .gamecube ? "GameCube" : (game.engine == .wii ? "Wii" : (game.engine == .n64 ? "N64" : (game.engine == .psp ? "PSP" : (game.engine == .ps2 ? "PS2" : (game.engine == .dreamcast ? "Dreamcast" : (game.engine == .n3ds ? "3DS" : (game.engine == .saturn ? "Saturn" : (game.engine == .arcade ? "Arcade" : (game.engine == .dos ? "DOS" : (game.engine == .pce ? "PC Engine" : (game.engine == .psx ? "PS1" : "Retro")))))))))))
-                                let coreHint = (game.engine == .gamecube || game.engine == .wii) ? "dolphin" : (game.engine == .n64 ? "mupen64" : (game.engine == .psp ? "ppsspp" : (game.engine == .ps2 ? "play" : (game.engine == .dreamcast ? "flycast" : (game.engine == .n3ds ? "citra" : (game.engine == .saturn ? "yabause" : (game.engine == .arcade ? "fbneo" : (game.engine == .dos ? "dosbox" : (game.engine == .pce ? "pce" : (game.engine == .psx ? "pcsx_rearmed" : "mgba"))))))))))
+                                let coreLabel = game.engine == .arcade ? "Arcade" : (game.engine == .dos ? "DOS" : (game.engine == .pce ? "PC Engine" : (game.engine == .psx ? "PS1" : "Retro")))
+                                let coreHint = game.engine == .arcade ? "fbneo" : (game.engine == .dos ? "dosbox" : (game.engine == .pce ? "pce" : (game.engine == .psx ? "pcsx_rearmed" : "mgba")))
                                 let autoSaveExists = FileManager.default.fileExists(
                                     atPath: store.saveRootURL(for: game).appendingPathComponent("state_slot_0.state").path
                                 )
@@ -198,10 +184,6 @@ struct GamePlayerView: View {
                                     if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
                                         NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
                                         NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
-                                        if game.engine == .gamecube || game.engine == .wii {
-                                            let wide = (activeConfig.aspectMode == .fill || activeConfig.aspectMode == .ratio16x9) ? "enabled" : "disabled"
-                                            NativeEngineBridge.setLibretroOption(key: "dolphin_widescreen", value: wide)
-                                        }
                                         NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
                                             isLaunchingNative = false
                                             NativeEngineBridge.installLibretroRumbleHandler(false)
@@ -238,10 +220,6 @@ struct GamePlayerView: View {
                                         if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
                                             NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
                                             NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
-                                            if game.engine == .gamecube || game.engine == .wii {
-                                                let wide = (activeConfig.aspectMode == .fill || activeConfig.aspectMode == .ratio16x9) ? "enabled" : "disabled"
-                                                NativeEngineBridge.setLibretroOption(key: "dolphin_widescreen", value: wide)
-                                            }
                                             NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
                                                 isLaunchingNative = false
                                                 NativeEngineBridge.installLibretroRumbleHandler(false)
@@ -272,7 +250,7 @@ struct GamePlayerView: View {
                                         NativeEngineBridge.stopRenPy()
                                     } else if game.engine == .rpgMaker2k {
                                         NativeEngineBridge.stopEasyRPG()
-                                    } else if game.engine == .retro || game.engine == .psx || game.engine == .gamecube {
+                                    } else if isLibretroEngine {
                                         NativeEngineBridge.stopLibretro()
                                         NativeEngineBridge.setLibretroVideoLayer(nil)
                                     } else {
@@ -532,9 +510,9 @@ struct GamePlayerView: View {
                             if isLaunchingNative && isLibretroEngine {
                                 HStack(spacing: 5) {
                                     Circle()
-                                        .fill(JITHelper.isJITEnabled ? Color.green : Color.orange)
+                                        .fill(Color.green)
                                         .frame(width: 6, height: 6)
-                                    Text(JITHelper.isJITEnabled ? "JIT" : "No-JIT")
+                                    Text("Native")
                                     Text("•")
                                     Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
                                 }

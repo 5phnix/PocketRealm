@@ -20,7 +20,7 @@ enum KeyMappingDetector {
                 reason: "EasyRPG defaults (Enter/Esc/Shift/Z/X)",
                 mappings: GamepadMapping.rpgMakerPreset
             )
-        case .psx, .gamecube, .wii, .n64, .psp, .ps2, .dreamcast, .n3ds, .saturn, .arcade, .dos, .pce, .vita, .remotePlay:
+        case .psx, .arcade, .dos, .pce, .remotePlay:
             return DetectedKeyProfile(
                 profileName: engine.displayName,
                 reason: "A/B/X/Y/L1/R1/L2/R2/Start/Select",
