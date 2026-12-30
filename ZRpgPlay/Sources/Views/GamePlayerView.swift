@@ -103,316 +103,7 @@ struct GamePlayerView: View {
                 Color.black.ignoresSafeArea()
 
                 if game.engine.isNativeEngine {
-                    ZStack {
-                        VStack(spacing: 14) {
-                            Image(systemName: "cpu.fill")
-                                .font(.system(size: 44))
-                                .foregroundStyle(game.engine.badgeColor)
-                            Text(game.engine.displayName)
-                                .font(.title3.weight(.bold))
-                                .foregroundStyle(.white)
-                            Text(nativeEngineStatus ?? NativeEngineBridge.statusMessage(for: game.engine))
-                                .font(.subheadline)
-                                .foregroundStyle(.white.opacity(0.75))
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 28)
-                            if game.engine == .rpgMakerXP && NativeEngineBridge.isMKXPZLinked {
-                                Button(isLaunchingNative ? "Launching mkxp-z…" : "Launch Game (mkxp-z)") {
-                                    isLaunchingNative = true
-                                    nativeEngineStatus = "Starting mkxp-z native engine…"
-                                    let gameRoot = store.gameRootURL(for: game)
-                                    let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
-                                    try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                                    MKXPZOverlayWindowManager.shared.show(
-                                        config: configBinding,
-                                        gameId: game.id,
-                                        gameTitle: game.title,
-                                        onKey: handleKey,
-                                        onExit: { NativeEngineBridge.stopMKXPZ() }
-                                    )
-                                    NativeEngineBridge.launchMKXPZ(gameURL: gameRoot, saveURL: saveURL) { code in
-                                        MKXPZOverlayWindowManager.shared.hide()
-                                        isLaunchingNative = false
-                                        nativeEngineStatus = code == 0
-                                            ? "Game exited cleanly."
-                                            : "mkxp-z exited with code \(code)."
-                                    }
-                                }
-                                .disabled(isLaunchingNative)
-                                .padding(.horizontal, 22)
-                                .padding(.vertical, 11)
-                                .background(game.engine.badgeColor, in: Capsule())
-                                .foregroundStyle(.white)
-                                .fontWeight(.semibold)
-                                .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                            } else if game.engine == .renpy && NativeEngineBridge.isRenPyLinked {
-                                Button(isLaunchingNative ? "Launching Ren'Py…" : "Launch Game (Ren'Py 8)") {
-                                    isLaunchingNative = true
-                                    nativeEngineStatus = "Starting Ren'Py 8 native engine…"
-                                    let gameRoot = store.gameRootURL(for: game)
-                                    let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
-                                    try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                                    NativeEngineBridge.launchRenPy(gameURL: gameRoot, saveURL: saveURL) { code in
-                                        isLaunchingNative = false
-                                        nativeEngineStatus = code == 0
-                                            ? "Visual novel exited cleanly."
-                                            : "Ren'Py exited with code \(code)."
-                                    }
-                                }
-                                .disabled(isLaunchingNative)
-                                .padding(.horizontal, 22)
-                                .padding(.vertical, 11)
-                                .background(game.engine.badgeColor, in: Capsule())
-                                .foregroundStyle(.white)
-                                .fontWeight(.semibold)
-                                .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                            } else if game.engine == .rpgMaker2k && NativeEngineBridge.isEasyRPGLinked {
-                                Button(isLaunchingNative ? "Launching EasyRPG…" : "Launch Game (EasyRPG)") {
-                                    isLaunchingNative = true
-                                    nativeEngineStatus = "Starting EasyRPG Player (RM2k/2k3)…"
-                                    let gameRoot = store.gameRootURL(for: game)
-                                    let saveURL = store.saveRootURL(for: game)
-                                    try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                                    NativeEngineBridge.launchEasyRPG(gameURL: gameRoot, saveURL: saveURL) { code in
-                                        isLaunchingNative = false
-                                        nativeEngineStatus = code == 0
-                                            ? "Game exited cleanly."
-                                            : "EasyRPG exited with code \(code)."
-                                    }
-                                }
-                                .disabled(isLaunchingNative)
-                                .padding(.horizontal, 22)
-                                .padding(.vertical, 11)
-                                .background(game.engine.badgeColor, in: Capsule())
-                                .foregroundStyle(.white)
-                                .fontWeight(.semibold)
-                                .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                            } else if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                let coreLabel = libretroCoreLabel
-                                let coreHint = libretroCoreHint
-                                let autoSaveExists = FileManager.default.fileExists(
-                                    atPath: store.saveRootURL(for: game).appendingPathComponent("state_slot_0.state").path
-                                )
-                                Button(isLaunchingNative ? "Running \(coreLabel)…" : "Launch Game (\(coreLabel))") {
-                                    isLaunchingNative = true
-                                    nativeEngineStatus = "Starting \(coreLabel) core…"
-                                    NativeEngineBridge.installLibretroRumbleHandler(true)
-                                    let gameRoot = store.gameRootURL(for: game)
-                                    let saveURL = store.saveRootURL(for: game)
-                                    try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                                    let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
-                                    if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
-                                        NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
-                                        NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
-                                        NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
-                                            isLaunchingNative = false
-                                            NativeEngineBridge.installLibretroRumbleHandler(false)
-                                            NativeEngineBridge.setLibretroVideoLayer(nil)
-                                            nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
-                                        }
-                                        if activeConfig.autoLoadLastState && autoSaveExists {
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                                                _ = NativeEngineBridge.loadLibretroState(slot: 0)
-                                            }
-                                        }
-                                    } else {
-                                        isLaunchingNative = false
-                                        nativeEngineStatus = "No ROM/disc image found inside game folder."
-                                    }
-                                }
-                                .disabled(isLaunchingNative)
-                                .padding(.horizontal, 22)
-                                .padding(.vertical, 11)
-                                .background(game.engine.badgeColor, in: Capsule())
-                                .foregroundStyle(.white)
-                                .fontWeight(.semibold)
-                                .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-
-                                if autoSaveExists && !isLaunchingNative {
-                                    Button {
-                                        isLaunchingNative = true
-                                        nativeEngineStatus = "Resuming \(coreLabel) auto-save…"
-                                        NativeEngineBridge.installLibretroRumbleHandler(true)
-                                        let gameRoot = store.gameRootURL(for: game)
-                                        let saveURL = store.saveRootURL(for: game)
-                                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                                        let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
-                                        if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
-                                            NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
-                                            NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
-                                            NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
-                                                isLaunchingNative = false
-                                                NativeEngineBridge.installLibretroRumbleHandler(false)
-                                                NativeEngineBridge.setLibretroVideoLayer(nil)
-                                                nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
-                                            }
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                                                _ = NativeEngineBridge.loadLibretroState(slot: 0)
-                                            }
-                                        } else {
-                                            isLaunchingNative = false
-                                        }
-                                    } label: {
-                                        Label("Resume Auto-Save", systemImage: "clock.arrow.circlepath")
-                                            .font(.subheadline.weight(.semibold))
-                                            .padding(.horizontal, 18)
-                                            .padding(.vertical, 9)
-                                            .background(Color.green.opacity(0.25), in: Capsule())
-                                            .overlay(Capsule().strokeBorder(Color.green.opacity(0.6), lineWidth: 1))
-                                            .foregroundStyle(.white)
-                                    }
-                                    .buttonStyle(TactilePressStyle(scale: 0.95))
-                                }
-                            }
-                            Button("Return to Library") {
-                                if isLaunchingNative {
-                                    if game.engine == .renpy {
-                                        NativeEngineBridge.stopRenPy()
-                                    } else if game.engine == .rpgMaker2k {
-                                        NativeEngineBridge.stopEasyRPG()
-                                    } else if isLibretroEngine {
-                                        NativeEngineBridge.stopLibretro()
-                                        NativeEngineBridge.setLibretroVideoLayer(nil)
-                                    } else {
-                                        NativeEngineBridge.stopMKXPZ()
-                                    }
-                                }
-                                store.closeActiveGame()
-                            }
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 10)
-                            .background(Color.white, in: Capsule())
-                            .foregroundStyle(.black)
-                            .padding(.top, 6)
-                        }
-
-                        // Live libretro framebuffer layer + VirtualGamepad overlay
-                        if isLaunchingNative && isLibretroEngine {
-                            if externalDisplay.isExternalDisplayConnected {
-                                VStack(spacing: 10) {
-                                    Image(systemName: "tv.fill")
-                                        .font(.system(size: 38))
-                                        .foregroundStyle(.cyan)
-                                    Text("TV Console Mode (\(externalDisplay.externalResolutionLabel))")
-                                        .font(.headline.weight(.bold))
-                                        .foregroundStyle(.white)
-                                    Text("Video is playing on your TV. Use your iPhone as the controller.")
-                                        .font(.caption)
-                                        .foregroundStyle(.white.opacity(0.65))
-                                }
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(Color.black)
-                                .onAppear {
-                                    externalDisplay.attachExternalView(LibretroVideoHost().ignoresSafeArea())
-                                }
-                            } else {
-                                switch activeConfig.aspectMode {
-                                case .fill:
-                                    LibretroVideoHost()
-                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        .ignoresSafeArea()
-                                case .ratio4x3:
-                                    LibretroVideoHost()
-                                        .aspectRatio(4.0 / 3.0, contentMode: .fit)
-                                        .ignoresSafeArea()
-                                case .ratio16x9:
-                                    LibretroVideoHost()
-                                        .aspectRatio(16.0 / 9.0, contentMode: .fit)
-                                        .ignoresSafeArea()
-                                case .fit, .integer:
-                                    LibretroVideoHost()
-                                        .scaledToFit()
-                                        .ignoresSafeArea()
-                                }
-                            }
-                            if isNDSGame {
-                                Color.clear
-                                    .contentShape(Rectangle())
-                                    .gesture(
-                                        DragGesture(minimumDistance: 0)
-                                            .onChanged { value in
-                                                let nx = (value.location.x / max(1, geo.size.width)) * 2.0 - 1.0
-                                                let ny = (value.location.y / max(1, geo.size.height)) * 2.0 - 1.0
-                                                let px = Int32(max(-32767, min(32767, nx * 32767.0)))
-                                                let py = Int32(max(-32767, min(32767, ny * 32767.0)))
-                                                NativeEngineBridge.setLibretroPointer(down: true, x: px, y: py)
-                                            }
-                                            .onEnded { _ in
-                                                NativeEngineBridge.setLibretroPointer(down: false, x: 0, y: 0)
-                                            }
-                                    )
-                            }
-                            if !shouldHideVirtualPad {
-                                VirtualGamepadView(
-                                    config: configBinding,
-                                    isLandscape: isLandscape,
-                                    isEditingLayout: isEditingLayout,
-                                    onKey: handleKey
-                                )
-                            }
-                            if activeConfig.macroButtonsEnabled && !shouldHideVirtualPad {
-                                VStack(spacing: 8) {
-                                    HStack(spacing: 8) {
-                                        Button("L1+R1") {}
-                                            .font(.caption2.weight(.bold))
-                                            .padding(.horizontal, 10)
-                                            .padding(.vertical, 6)
-                                            .background(.ultraThinMaterial, in: Capsule())
-                                            .foregroundStyle(.white)
-                                            .simultaneousGesture(
-                                                DragGesture(minimumDistance: 0)
-                                                    .onChanged { _ in
-                                                        NativeEngineBridge.sendLibretroButton(down: true, code: "KeyQ")
-                                                        NativeEngineBridge.sendLibretroButton(down: true, code: "KeyW")
-                                                    }
-                                                    .onEnded { _ in
-                                                        NativeEngineBridge.sendLibretroButton(down: false, code: "KeyQ")
-                                                        NativeEngineBridge.sendLibretroButton(down: false, code: "KeyW")
-                                                    }
-                                            )
-                                        Button("A+B") {}
-                                            .font(.caption2.weight(.bold))
-                                            .padding(.horizontal, 10)
-                                            .padding(.vertical, 6)
-                                            .background(.ultraThinMaterial, in: Capsule())
-                                            .foregroundStyle(.white)
-                                            .simultaneousGesture(
-                                                DragGesture(minimumDistance: 0)
-                                                    .onChanged { _ in
-                                                        NativeEngineBridge.sendLibretroButton(down: true, code: "KeyZ")
-                                                        NativeEngineBridge.sendLibretroButton(down: true, code: "KeyX")
-                                                    }
-                                                    .onEnded { _ in
-                                                        NativeEngineBridge.sendLibretroButton(down: false, code: "KeyZ")
-                                                        NativeEngineBridge.sendLibretroButton(down: false, code: "KeyX")
-                                                    }
-                                            )
-                                    }
-                                    Spacer()
-                                }
-                                .padding(.top, 56)
-                            }
-                        }
-
-                        // Direct touch forwarding overlay while a native engine is running
-                        if isLaunchingNative && (game.engine == .rpgMakerXP || game.engine == .renpy) {
-                            Color.clear
-                                .contentShape(Rectangle())
-                                .gesture(
-                                    DragGesture(minimumDistance: 0)
-                                        .onChanged { value in
-                                            let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
-                                            let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
-                                            NativeEngineBridge.sendTouch(engine: game.engine, phase: 0, x: nx, y: ny)
-                                        }
-                                        .onEnded { value in
-                                            let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
-                                            let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
-                                            NativeEngineBridge.sendTouch(engine: game.engine, phase: 2, x: nx, y: ny)
-                                        }
-                                )
-                        }
-                    }
+                    nativeEngineView(isLandscape: isLandscape, geo: geo)
                 } else if let gameURL {
                     if activeConfig.style == .dockedDeck && !isLandscape && !shouldHideVirtualPad {
                         VStack(spacing: 0) {
@@ -957,6 +648,320 @@ struct GamePlayerView: View {
             fadeWorkItem?.cancel()
             hardwareController.stop()
             stopServer()
+        }
+    }
+
+    @ViewBuilder
+    private func nativeEngineView(isLandscape: Bool, geo: GeometryProxy) -> some View {
+        ZStack {
+            VStack(spacing: 14) {
+                Image(systemName: "cpu.fill")
+                    .font(.system(size: 44))
+                    .foregroundStyle(game.engine.badgeColor)
+                Text(game.engine.displayName)
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.white)
+                Text(nativeEngineStatus ?? NativeEngineBridge.statusMessage(for: game.engine))
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 28)
+                if game.engine == .rpgMakerXP && NativeEngineBridge.isMKXPZLinked {
+                    Button(isLaunchingNative ? "Launching mkxp-z…" : "Launch Game (mkxp-z)") {
+                        isLaunchingNative = true
+                        nativeEngineStatus = "Starting mkxp-z native engine…"
+                        let gameRoot = store.gameRootURL(for: game)
+                        let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                        MKXPZOverlayWindowManager.shared.show(
+                            config: configBinding,
+                            gameId: game.id,
+                            gameTitle: game.title,
+                            onKey: handleKey,
+                            onExit: { NativeEngineBridge.stopMKXPZ() }
+                        )
+                        NativeEngineBridge.launchMKXPZ(gameURL: gameRoot, saveURL: saveURL) { code in
+                            MKXPZOverlayWindowManager.shared.hide()
+                            isLaunchingNative = false
+                            nativeEngineStatus = code == 0
+                                ? "Game exited cleanly."
+                                : "mkxp-z exited with code \(code)."
+                        }
+                    }
+                    .disabled(isLaunchingNative)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 11)
+                    .background(game.engine.badgeColor, in: Capsule())
+                    .foregroundStyle(.white)
+                    .fontWeight(.semibold)
+                    .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                } else if game.engine == .renpy && NativeEngineBridge.isRenPyLinked {
+                    Button(isLaunchingNative ? "Launching Ren'Py…" : "Launch Game (Ren'Py 8)") {
+                        isLaunchingNative = true
+                        nativeEngineStatus = "Starting Ren'Py 8 native engine…"
+                        let gameRoot = store.gameRootURL(for: game)
+                        let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                        NativeEngineBridge.launchRenPy(gameURL: gameRoot, saveURL: saveURL) { code in
+                            isLaunchingNative = false
+                            nativeEngineStatus = code == 0
+                                ? "Visual novel exited cleanly."
+                                : "Ren'Py exited with code \(code)."
+                        }
+                    }
+                    .disabled(isLaunchingNative)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 11)
+                    .background(game.engine.badgeColor, in: Capsule())
+                    .foregroundStyle(.white)
+                    .fontWeight(.semibold)
+                    .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                } else if game.engine == .rpgMaker2k && NativeEngineBridge.isEasyRPGLinked {
+                    Button(isLaunchingNative ? "Launching EasyRPG…" : "Launch Game (EasyRPG)") {
+                        isLaunchingNative = true
+                        nativeEngineStatus = "Starting EasyRPG Player (RM2k/2k3)…"
+                        let gameRoot = store.gameRootURL(for: game)
+                        let saveURL = store.saveRootURL(for: game)
+                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                        NativeEngineBridge.launchEasyRPG(gameURL: gameRoot, saveURL: saveURL) { code in
+                            isLaunchingNative = false
+                            nativeEngineStatus = code == 0
+                                ? "Game exited cleanly."
+                                : "EasyRPG exited with code \(code)."
+                        }
+                    }
+                    .disabled(isLaunchingNative)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 11)
+                    .background(game.engine.badgeColor, in: Capsule())
+                    .foregroundStyle(.white)
+                    .fontWeight(.semibold)
+                    .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                } else if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                    let coreLabel = libretroCoreLabel
+                    let coreHint = libretroCoreHint
+                    let autoSaveExists = FileManager.default.fileExists(
+                        atPath: store.saveRootURL(for: game).appendingPathComponent("state_slot_0.state").path
+                    )
+                    Button(isLaunchingNative ? "Running \(coreLabel)…" : "Launch Game (\(coreLabel))") {
+                        isLaunchingNative = true
+                        nativeEngineStatus = "Starting \(coreLabel) core…"
+                        NativeEngineBridge.installLibretroRumbleHandler(true)
+                        let gameRoot = store.gameRootURL(for: game)
+                        let saveURL = store.saveRootURL(for: game)
+                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                        let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
+                        if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
+                            NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
+                            NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
+                            NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
+                                isLaunchingNative = false
+                                NativeEngineBridge.installLibretroRumbleHandler(false)
+                                NativeEngineBridge.setLibretroVideoLayer(nil)
+                                nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
+                            }
+                            if activeConfig.autoLoadLastState && autoSaveExists {
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                                    _ = NativeEngineBridge.loadLibretroState(slot: 0)
+                                }
+                            }
+                        } else {
+                            isLaunchingNative = false
+                            nativeEngineStatus = "No ROM/disc image found inside game folder."
+                        }
+                    }
+                    .disabled(isLaunchingNative)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 11)
+                    .background(game.engine.badgeColor, in: Capsule())
+                    .foregroundStyle(.white)
+                    .fontWeight(.semibold)
+                    .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+
+                    if autoSaveExists && !isLaunchingNative {
+                        Button {
+                            isLaunchingNative = true
+                            nativeEngineStatus = "Resuming \(coreLabel) auto-save…"
+                            NativeEngineBridge.installLibretroRumbleHandler(true)
+                            let gameRoot = store.gameRootURL(for: game)
+                            let saveURL = store.saveRootURL(for: game)
+                            try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                            let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
+                            if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
+                                NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
+                                NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
+                                NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
+                                    isLaunchingNative = false
+                                    NativeEngineBridge.installLibretroRumbleHandler(false)
+                                    NativeEngineBridge.setLibretroVideoLayer(nil)
+                                    nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
+                                }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                                    _ = NativeEngineBridge.loadLibretroState(slot: 0)
+                                }
+                            } else {
+                                isLaunchingNative = false
+                            }
+                        } label: {
+                            Label("Resume Auto-Save", systemImage: "clock.arrow.circlepath")
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 9)
+                                .background(Color.green.opacity(0.25), in: Capsule())
+                                .overlay(Capsule().strokeBorder(Color.green.opacity(0.6), lineWidth: 1))
+                                .foregroundStyle(.white)
+                        }
+                        .buttonStyle(TactilePressStyle(scale: 0.95))
+                    }
+                }
+                Button("Return to Library") {
+                    if isLaunchingNative {
+                        if game.engine == .renpy {
+                            NativeEngineBridge.stopRenPy()
+                        } else if game.engine == .rpgMaker2k {
+                            NativeEngineBridge.stopEasyRPG()
+                        } else if isLibretroEngine {
+                            NativeEngineBridge.stopLibretro()
+                            NativeEngineBridge.setLibretroVideoLayer(nil)
+                        } else {
+                            NativeEngineBridge.stopMKXPZ()
+                        }
+                    }
+                    store.closeActiveGame()
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(Color.white, in: Capsule())
+                .foregroundStyle(.black)
+                .padding(.top, 6)
+            }
+
+            // Live libretro framebuffer layer + VirtualGamepad overlay
+            if isLaunchingNative && isLibretroEngine {
+                if externalDisplay.isExternalDisplayConnected {
+                    VStack(spacing: 10) {
+                        Image(systemName: "tv.fill")
+                            .font(.system(size: 38))
+                            .foregroundStyle(.cyan)
+                        Text("TV Console Mode (\(externalDisplay.externalResolutionLabel))")
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(.white)
+                        Text("Video is playing on your TV. Use your iPhone as the controller.")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.65))
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.black)
+                    .onAppear {
+                        externalDisplay.attachExternalView(LibretroVideoHost().ignoresSafeArea())
+                    }
+                } else {
+                    switch activeConfig.aspectMode {
+                    case .fill:
+                        LibretroVideoHost()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .ignoresSafeArea()
+                    case .ratio4x3:
+                        LibretroVideoHost()
+                            .aspectRatio(4.0 / 3.0, contentMode: .fit)
+                            .ignoresSafeArea()
+                    case .ratio16x9:
+                        LibretroVideoHost()
+                            .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                            .ignoresSafeArea()
+                    case .fit, .integer:
+                        LibretroVideoHost()
+                            .scaledToFit()
+                            .ignoresSafeArea()
+                    }
+                }
+                if isNDSGame {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { value in
+                                    let nx = (value.location.x / max(1, geo.size.width)) * 2.0 - 1.0
+                                    let ny = (value.location.y / max(1, geo.size.height)) * 2.0 - 1.0
+                                    let px = Int32(max(-32767, min(32767, nx * 32767.0)))
+                                    let py = Int32(max(-32767, min(32767, ny * 32767.0)))
+                                    NativeEngineBridge.setLibretroPointer(down: true, x: px, y: py)
+                                }
+                                .onEnded { _ in
+                                    NativeEngineBridge.setLibretroPointer(down: false, x: 0, y: 0)
+                                }
+                        )
+                }
+                if !shouldHideVirtualPad {
+                    VirtualGamepadView(
+                        config: configBinding,
+                        isLandscape: isLandscape,
+                        isEditingLayout: isEditingLayout,
+                        onKey: handleKey
+                    )
+                }
+                if activeConfig.macroButtonsEnabled && !shouldHideVirtualPad {
+                    VStack(spacing: 8) {
+                        HStack(spacing: 8) {
+                            Button("L1+R1") {}
+                                .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .foregroundStyle(.white)
+                                .simultaneousGesture(
+                                    DragGesture(minimumDistance: 0)
+                                        .onChanged { _ in
+                                            NativeEngineBridge.sendLibretroButton(down: true, code: "KeyQ")
+                                            NativeEngineBridge.sendLibretroButton(down: true, code: "KeyW")
+                                        }
+                                        .onEnded { _ in
+                                            NativeEngineBridge.sendLibretroButton(down: false, code: "KeyQ")
+                                            NativeEngineBridge.sendLibretroButton(down: false, code: "KeyW")
+                                        }
+                                )
+                            Button("A+B") {}
+                                .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .foregroundStyle(.white)
+                                .simultaneousGesture(
+                                    DragGesture(minimumDistance: 0)
+                                        .onChanged { _ in
+                                            NativeEngineBridge.sendLibretroButton(down: true, code: "KeyZ")
+                                            NativeEngineBridge.sendLibretroButton(down: true, code: "KeyX")
+                                        }
+                                        .onEnded { _ in
+                                            NativeEngineBridge.sendLibretroButton(down: false, code: "KeyZ")
+                                            NativeEngineBridge.sendLibretroButton(down: false, code: "KeyX")
+                                        }
+                                )
+                        }
+                        Spacer()
+                    }
+                    .padding(.top, 56)
+                }
+            }
+
+            // Direct touch forwarding overlay while a native engine is running
+            if isLaunchingNative && (game.engine == .rpgMakerXP || game.engine == .renpy) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { value in
+                                let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
+                                let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
+                                NativeEngineBridge.sendTouch(engine: game.engine, phase: 0, x: nx, y: ny)
+                            }
+                            .onEnded { value in
+                                let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
+                                let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
+                                NativeEngineBridge.sendTouch(engine: game.engine, phase: 2, x: nx, y: ny)
+                            }
+                    )
+            }
         }
     }
 
