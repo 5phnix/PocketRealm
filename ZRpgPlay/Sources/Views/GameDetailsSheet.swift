@@ -196,6 +196,27 @@ struct GameDetailsSheet: View {
                         }
                         Divider().background(Color.white.opacity(0.08))
                         HStack {
+                            Label("Orientation", systemImage: "rotate.right")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            Spacer()
+                            Picker("Orientation", selection: Binding(
+                                get: { store.effectiveConfig(for: liveGame).orientationMode },
+                                set: { newMode in
+                                    var cfg = store.effectiveConfig(for: liveGame)
+                                    cfg.orientationMode = newMode
+                                    store.updateEffectiveConfig(cfg, for: liveGame)
+                                }
+                            )) {
+                                ForEach(OrientationMode.allCases) { mode in
+                                    Text(mode.shortTitle).tag(mode)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(maxWidth: 210)
+                        }
+                        Divider().background(Color.white.opacity(0.08))
+                        HStack {
                             Text("Folder Size: \(folderSizeText)")
                                 .font(.caption2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
