@@ -42,6 +42,9 @@ final class MKXPZOverlayWindowManager {
         window.rootViewController = host
         window.makeKeyAndVisible()
         overlayWindow = window
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak window] in
+            window?.makeKey()
+        }
     }
 
     func ensureKeyWindow() {

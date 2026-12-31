@@ -669,7 +669,7 @@ struct GamePlayerView: View {
                     .onAppear {
                         if !hasAutoLaunchedNative && !isLaunchingNative {
                             hasAutoLaunchedNative = true
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                                 if !isLaunchingNative { launchMKXPZGame() }
                             }
                         }
@@ -688,7 +688,7 @@ struct GamePlayerView: View {
                     .onAppear {
                         if !hasAutoLaunchedNative && !isLaunchingNative {
                             hasAutoLaunchedNative = true
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                                 if !isLaunchingNative { launchRenPyGame() }
                             }
                         }
