@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SavesView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.colorScheme) private var colorScheme
     @State private var searchText = ""
     @State private var importTargetGame: GameEntry?
     @State private var pendingDeleteSave: URL?
@@ -20,7 +21,7 @@ struct SavesView: View {
         VStack(spacing: 0) {
             Text("Saves")
                 .font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppColors.primaryText(colorScheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 18)
                 .padding(.top, 10)
@@ -29,23 +30,22 @@ struct SavesView: View {
             if !store.games.isEmpty {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                     TextField("Filter games...", text: $searchText)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
                         .autocorrectionDisabled()
                     if !searchText.isEmpty {
                         Button {
                             searchText = ""
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.white.opacity(0.5))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
                     }
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.14), lineWidth: 0.8))
+                .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 12))
                 .padding(.horizontal, 18)
                 .padding(.bottom, 10)
             }
