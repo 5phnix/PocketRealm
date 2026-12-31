@@ -685,11 +685,11 @@ struct LibraryView: View {
 
             Text("No Games Yet")
                 .font(.title3.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppColors.primaryText(colorScheme))
 
-            Text("Import RPG Maker, Ren'Py, PS1, GBA/SNES/NES/NDS, or HTML5 games from the Import tab, or drop folders into Files → PocketRealm → Games.")
+            Text("Import RPG Maker (XP/VX/VXA/MV/MZ), HTML5, or Flash games from the Import tab, or drop folders/.zip files into Files → PocketRealm → Games.")
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12)
 
@@ -723,9 +723,9 @@ struct LibraryView: View {
                     .font(.system(size: 10, weight: .bold))
                     .tracking(1)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
-                Label("1. Zip your RPG Maker, Ren'Py, HTML5, or .swf game", systemImage: "doc.zipper")
+                Label("1. Zip your RPG Maker, HTML5, or .swf game", systemImage: "doc.zipper")
                 Label("2. Import via Files, Wi-Fi Upload, or Games folder", systemImage: "folder.fill")
-                Label("3. Pick any of 9 layouts & press Play", systemImage: "gamecontroller.fill")
+                Label("3. Pick your controller skin & press Play", systemImage: "gamecontroller.fill")
             }
             .font(.caption)
             .foregroundStyle(AppColors.secondaryText(colorScheme))
@@ -733,12 +733,10 @@ struct LibraryView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 14))
 
-            if let discordURL = URL(string: "https://discord.gg/BgtqebFu7q") {
-                Link(destination: discordURL) {
-                    Label("Need help? Join Discord", systemImage: "bubble.left.and.bubble.right.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color(red: 0.345, green: 0.396, blue: 0.949))
-                }
+            Link(destination: SupportLinks.discordURL) {
+                Label("Need help? Join Discord", systemImage: "bubble.left.and.bubble.right.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color(red: 0.345, green: 0.396, blue: 0.949))
             }
         }
         .frame(maxWidth: .infinity)
