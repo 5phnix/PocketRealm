@@ -66,19 +66,19 @@ struct SavesView: View {
                 if store.games.isEmpty {
                     Text("Import a game to manage and back up its save slots here. Saves are also accessible via the Files app under PocketRealm → Saves.")
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.65))
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .padding(20)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
-                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.16), lineWidth: 0.8))
+                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                 } else if filteredGames.isEmpty {
                     Text("No games match \"\(searchText)\".")
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .padding(20)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
-                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.16), lineWidth: 0.8))
+                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                 } else {
                     ForEach(filteredGames) { game in
                         let files = store.saveFiles(for: game)
@@ -87,10 +87,10 @@ struct SavesView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(game.title)
                                         .font(.headline.weight(.semibold))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(AppColors.primaryText(colorScheme))
                                     Text("\(files.count) save file\(files.count == 1 ? "" : "s")")
                                         .font(.caption)
-                                        .foregroundStyle(.white.opacity(0.6))
+                                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
 
                                 Spacer()
@@ -100,20 +100,20 @@ struct SavesView: View {
                                 } label: {
                                     Label("Import", systemImage: "square.and.arrow.down")
                                         .font(.caption.weight(.semibold))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(AppColors.primaryText(colorScheme))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
-                                        .background(Color.white.opacity(0.14), in: Capsule())
+                                        .background(AppColors.surface(colorScheme), in: Capsule())
                                 }
 
                                 if !files.isEmpty, let zipURL = store.exportSavesArchive(for: game) {
                                     ShareLink(item: zipURL) {
                                         Label("Backup", systemImage: "square.and.arrow.up")
                                             .font(.caption.weight(.semibold))
-                                            .foregroundStyle(.white)
+                                            .foregroundStyle(AppColors.primaryText(colorScheme))
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 6)
-                                            .background(Color.white.opacity(0.14), in: Capsule())
+                                            .background(AppColors.surface(colorScheme), in: Capsule())
                                     }
                                 }
                             }
@@ -121,7 +121,7 @@ struct SavesView: View {
                             if files.isEmpty {
                                 Text("No local save files yet.")
                                     .font(.caption)
-                                    .foregroundStyle(.white.opacity(0.5))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
                             } else {
                                 ForEach(files, id: \.path) { file in
                                     let vals = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
@@ -135,11 +135,11 @@ struct SavesView: View {
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(file.lastPathComponent)
                                                 .font(.subheadline)
-                                                .foregroundStyle(.white.opacity(0.9))
+                                                .foregroundStyle(AppColors.primaryText(colorScheme))
                                                 .lineLimit(1)
                                             Text(String(format: "%.1f KB%@", sizeKB, modStr.isEmpty ? "" : " • \(modStr)"))
                                                 .font(.caption2)
-                                                .foregroundStyle(.white.opacity(0.5))
+                                                .foregroundStyle(AppColors.secondaryText(colorScheme))
                                         }
                                         Spacer()
                                         Button(role: .destructive) {
@@ -155,8 +155,8 @@ struct SavesView: View {
                             }
                         }
                         .padding(16)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
-                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.15), lineWidth: 0.8))
+                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                     }
                 }
             }
