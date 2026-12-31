@@ -11,7 +11,7 @@ enum GameImportError: LocalizedError {
         case .invalidArchive:
             return "Could not extract the selected .zip archive."
         case .indexNotFound:
-            return "No supported game found inside this archive (RPG Maker XP/VX/VXA/MV/MZ, HTML5 index.html, or Flash .swf)."
+            return "No supported game found inside this archive (RPG Maker XP/VX/VXA/2K/MV/MZ, Ren'Py, HTML5, Flash .swf, or Retro ROMs)."
         case .installedAsRTP:
             return "Detected RPG Maker VX Ace RTP pack and installed it to RTP/RPGVXAce!"
         }
