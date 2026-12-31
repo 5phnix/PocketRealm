@@ -253,6 +253,29 @@ struct GameDetailsSheet: View {
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                         Divider().background(Color.white.opacity(0.08))
                         HStack {
+                            Label("Screen Filter", systemImage: "tv")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            Spacer()
+                            Picker("Screen Filter", selection: Binding(
+                                get: { store.effectiveConfig(for: liveGame).screenFilter },
+                                set: { newFilter in
+                                    if !liveGame.useCustomConfig {
+                                        store.setUseCustomConfig(true, for: liveGame)
+                                    }
+                                    var cfg = store.effectiveConfig(for: liveGame)
+                                    cfg.screenFilter = newFilter
+                                    store.updateEffectiveConfig(cfg, for: liveGame)
+                                }
+                            )) {
+                                ForEach(ScreenFilter.allCases) { f in
+                                    Text(f.rawValue).tag(f)
+                                }
+                            }
+                            .pickerStyle(.menu)
+                        }
+                        Divider().background(Color.white.opacity(0.08))
+                        HStack {
                             Text("Folder Size: \(folderSizeText)")
                                 .font(.caption2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
