@@ -635,18 +635,22 @@ struct SettingsView: View {
     private func cleanOrphanSaves() {
         let fm = FileManager.default
         let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
-        let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
+        let screenshotsDir = docs.appendingPathComponent("PocketRealm/Screenshots", isDirectory: true)
         let validIds = Set(store.games.map { $0.id.uuidString })
         var removed = 0
-        if let items = try? fm.contentsOfDirectory(at: savesDir, includingPropertiesForKeys: nil) {
-            for item in items where !validIds.contains(item.lastPathComponent) {
-                try? fm.removeItem(at: item)
-                removed += 1
+        for dir in [store.savesDirectory, store.backupsDirectory, screenshotsDir] {
+            if let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
+                for item in items where !validIds.contains(item.lastPathComponent) {
+                    if (try? fm.removeItem(at: item)) != nil {
+                        removed += 1
+                    }
+                }
             }
         }
+        refreshStorageSummary()
         backupAlertMessage = removed == 0
-            ? "No orphan save folders found — your storage is clean!"
-            : "Removed \(removed) orphan save folder(s)."
+            ? "No orphan save or backup folders found — your storage is clean!"
+            : "Removed \(removed) orphan folder(s)."
     }
 
     private func restoreBackupZip(from url: URL) {
