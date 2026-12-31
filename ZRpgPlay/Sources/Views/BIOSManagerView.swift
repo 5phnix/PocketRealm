@@ -106,7 +106,7 @@ struct BIOSManagerView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                 if installed {
-                                    Text(rtpSummary(at: destURL))
+                                    Text("Installed ✓")
                                         .font(.caption2.weight(.semibold))
                                         .foregroundStyle(.green)
                                 }
@@ -121,6 +121,15 @@ struct BIOSManagerView: View {
                         }
                         .padding(.vertical, 2)
                         .id("\(item.id)-\(refreshToken)")
+                        .swipeActions(edge: .trailing) {
+                            if installed {
+                                Button("Remove", role: .destructive) {
+                                    try? FileManager.default.removeItem(at: destURL)
+                                    refreshToken = UUID()
+                                    statusBanner = "Removed \(item.filename)."
+                                }
+                            }
+                        }
                     }
                 }
 
