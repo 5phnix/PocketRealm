@@ -331,7 +331,9 @@ struct GamePlayerView: View {
                             .frame(width: 6, height: 6)
                         Text("Native")
                         Text("•")
-                        Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
+                        Text(sessionSeconds >= 3600
+                             ? String(format: "%d:%02d:%02d", sessionSeconds / 3600, (sessionSeconds % 3600) / 60, sessionSeconds % 60)
+                             : String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
                     }
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.85))
@@ -340,7 +342,7 @@ struct GamePlayerView: View {
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.7))
                     .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
-                        if isLaunchingNative { sessionSeconds += 1 }
+                        if isLaunchingNative && !isCorePaused { sessionSeconds += 1 }
                     }
                 }
 
