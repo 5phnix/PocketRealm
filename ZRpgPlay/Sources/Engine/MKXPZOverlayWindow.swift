@@ -358,7 +358,7 @@ private struct MKXPZOverlayView: View {
                                         }
                                     }
                                     toolbarIcon("doc.text") {
-                                        logText = (try? String(contentsOf: EngineLogger.shared.logURL, encoding: .utf8)) ?? "(No log yet)"
+                                        logText = EngineLogger.shared.readLog()
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showLogSheet = true
                                     }
@@ -449,8 +449,17 @@ private struct MKXPZOverlayView: View {
                             .navigationBarTitleDisplayMode(.inline)
                             .toolbar {
                                 ToolbarItem(placement: .topBarLeading) {
-                                    ShareLink(item: EngineLogger.shared.logURL) {
-                                        Image(systemName: "square.and.arrow.up")
+                                    HStack(spacing: 12) {
+                                        ShareLink(item: EngineLogger.shared.logURL) {
+                                            Image(systemName: "square.and.arrow.up")
+                                        }
+                                        Button {
+                                            EngineLogger.shared.clear()
+                                            logText = "(Log cleared)"
+                                        } label: {
+                                            Image(systemName: "trash")
+                                                .foregroundStyle(.red)
+                                        }
                                     }
                                 }
                                 ToolbarItem(placement: .topBarTrailing) {
