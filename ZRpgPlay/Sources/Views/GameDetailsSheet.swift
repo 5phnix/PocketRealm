@@ -197,7 +197,7 @@ struct GameDetailsSheet: View {
                             }
                             .pickerStyle(.menu)
                         }
-                        Divider().background(Color.white.opacity(0.08))
+                        Divider()
                         HStack {
                             Label("Orientation", systemImage: "rotate.right")
                                 .font(.caption.weight(.bold))
@@ -221,7 +221,7 @@ struct GameDetailsSheet: View {
                             .pickerStyle(.segmented)
                             .frame(maxWidth: 210)
                         }
-                        Divider().background(Color.white.opacity(0.08))
+                        Divider()
                         HStack {
                             Label("Pad Skin", systemImage: "gamecontroller")
                                 .font(.caption.weight(.bold))
@@ -244,14 +244,14 @@ struct GameDetailsSheet: View {
                             }
                             .pickerStyle(.menu)
                         }
-                        Divider().background(Color.white.opacity(0.08))
+                        Divider()
                         Toggle("Per-Game Custom Controls", isOn: Binding(
                             get: { liveGame.useCustomConfig },
                             set: { store.setUseCustomConfig($0, for: liveGame) }
                         ))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
-                        Divider().background(Color.white.opacity(0.08))
+                        Divider()
                         HStack {
                             Label("Screen Filter", systemImage: "tv")
                                 .font(.caption.weight(.bold))
@@ -274,7 +274,7 @@ struct GameDetailsSheet: View {
                             }
                             .pickerStyle(.menu)
                         }
-                        Divider().background(Color.white.opacity(0.08))
+                        Divider()
                         HStack {
                             Text("Folder Size: \(folderSizeText)")
                                 .font(.caption2)
@@ -370,7 +370,7 @@ struct GameDetailsSheet: View {
                         }
 
                         if liveGame.engine == .psx {
-                            Divider().background(Color.white.opacity(0.08))
+                            Divider()
                             Label("PS1 Tip: Drop optional scph5501.bin in Files → On My iPhone → PocketRealm → BIOS. For multi-disc games like FFVII, use an .m3u playlist!", systemImage: "opticaldisc")
                                 .font(.caption2)
                                 .foregroundStyle(.cyan.opacity(0.9))
@@ -448,7 +448,7 @@ struct GameDetailsSheet: View {
                                 }
                             }
                             if !saveFiles.isEmpty {
-                                Divider().background(Color.white.opacity(0.08))
+                                Divider()
                                 Text("Save Files (\(saveFiles.count))")
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
@@ -512,7 +512,7 @@ struct GameDetailsSheet: View {
                             }
                             let autoBackups = store.listAutoBackups(for: liveGame)
                             if !autoBackups.isEmpty {
-                                Divider().background(Color.white.opacity(0.08))
+                                Divider()
                                 Text("Recent Auto-Backups")
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
