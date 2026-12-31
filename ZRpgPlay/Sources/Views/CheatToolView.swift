@@ -332,10 +332,17 @@ struct CheatToolView: View {
                             HStack(spacing: 6) {
                                 ForEach(ItemFilter.allCases) { filter in
                                     let active = selectedFilter == filter
+                                    let count: Int? = {
+                                        guard !catalogItems.isEmpty else { return nil }
+                                        if let cat = filter.category {
+                                            return catalogItems.filter { $0.category == cat }.count
+                                        }
+                                        return catalogItems.count
+                                    }()
                                     Button {
                                         selectedFilter = filter
                                     } label: {
-                                        Text(filter.rawValue)
+                                        Text(count.map { "\(filter.rawValue) (\($0))" } ?? filter.rawValue)
                                             .font(.caption.weight(.bold))
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 5)
@@ -420,7 +427,9 @@ struct CheatToolView: View {
                                         Button("+\(itemQty)") {
                                             let arr = item.category.dataArrayName
                                             let rArr = item.category.rubyArrayName
-                                            let safeName = item.name.replacingOccurrences(of: "'", with: "")
+                                            let safeName = item.name
+                                                .replacingOccurrences(of: "\\", with: "")
+                                                .replacingOccurrences(of: "'", with: "")
                                             runAction(
                                                 js: "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(safeName)'; } return 'ERR: Load a save first';",
                                                 ruby: "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(itemQty)); 'Added \(itemQty)x \(safeName)'"
