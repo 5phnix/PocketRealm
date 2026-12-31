@@ -14,6 +14,9 @@ struct QuickKeyboardBar: View {
     let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
     let onClose: () -> Void
 
+    @State private var shiftLocked = false
+    @State private var ctrlLocked = false
+
     private let rows: [[QuickKeyItem]] = [
         [
             .init(label: "ESC", keyCode: 27, key: "Escape", code: "Escape"),
@@ -53,8 +56,19 @@ struct QuickKeyboardBar: View {
                 Text("Quick Keys")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.white.opacity(0.85))
+                if shiftLocked || ctrlLocked {
+                    Text([ctrlLocked ? "CTRL" : nil, shiftLocked ? "SHIFT" : nil].compactMap { $0 }.joined(separator: "+") + " LOCKED")
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .foregroundStyle(.cyan)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.cyan.opacity(0.2), in: Capsule())
+                }
                 Spacer()
-                Button(action: onClose) {
+                Button {
+                    releaseHeldModifiers()
+                    onClose()
+                } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.75))
@@ -65,20 +79,42 @@ struct QuickKeyboardBar: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(rows[rowIndex]) { item in
+                            let isModifier = item.keyCode == 16 || item.keyCode == 17
+                            let isLocked = (item.keyCode == 16 && shiftLocked) || (item.keyCode == 17 && ctrlLocked)
                             Button {
                                 if haptics { Self.generator.impactOccurred() }
-                                onKey(true, item.keyCode, item.key, item.code)
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-                                    onKey(false, item.keyCode, item.key, item.code)
+                                if item.keyCode == 16 {
+                                    shiftLocked.toggle()
+                                    onKey(shiftLocked, item.keyCode, item.key, item.code)
+                                } else if item.keyCode == 17 {
+                                    ctrlLocked.toggle()
+                                    onKey(ctrlLocked, item.keyCode, item.key, item.code)
+                                } else {
+                                    onKey(true, item.keyCode, item.key, item.code)
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                                        onKey(false, item.keyCode, item.key, item.code)
+                                    }
                                 }
                             } label: {
-                                Text(item.label)
-                                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
-                                    .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                                    .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Color.white.opacity(0.22), lineWidth: 0.7))
+                                HStack(spacing: 3) {
+                                    if isModifier {
+                                        Image(systemName: isLocked ? "lock.fill" : "lock.open")
+                                            .font(.system(size: 9, weight: .bold))
+                                    }
+                                    Text(item.label)
+                                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                                }
+                                .foregroundStyle(isLocked ? .black : .white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(
+                                    (isLocked ? Color.cyan : Color.white.opacity(0.14)),
+                                    in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .stroke(isLocked ? Color.cyan : Color.white.opacity(0.22), lineWidth: 0.7)
+                                )
                             }
                             .buttonStyle(TactilePressStyle(scale: 0.92))
                         }
@@ -86,10 +122,24 @@ struct QuickKeyboardBar: View {
                 }
             }
         }
+        .onDisappear {
+            releaseHeldModifiers()
+        }
         .padding(12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.white.opacity(0.2), lineWidth: 0.8))
         .padding(.horizontal, 12)
         .padding(.bottom, 10)
+    }
+
+    private func releaseHeldModifiers() {
+        if shiftLocked {
+            shiftLocked = false
+            onKey(false, 16, "Shift", "ShiftLeft")
+        }
+        if ctrlLocked {
+            ctrlLocked = false
+            onKey(false, 17, "Control", "ControlLeft")
+        }
     }
 }
