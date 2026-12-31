@@ -53,10 +53,19 @@ struct SavesView: View {
             if let statusBanner {
                 Text(statusBanner)
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(statusBanner.contains("failed") ? .red : .green)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 18)
                     .padding(.bottom, 6)
+                    .onTapGesture { self.statusBanner = nil }
+                    .onAppear {
+                        let current = statusBanner
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                            if self.statusBanner == current {
+                                self.statusBanner = nil
+                            }
+                        }
+                    }
             }
 
             ScrollView(showsIndicators: false) {
