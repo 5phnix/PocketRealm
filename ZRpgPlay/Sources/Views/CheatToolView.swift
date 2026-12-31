@@ -597,12 +597,11 @@ struct CheatToolView: View {
         }
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showFavoritesImporter) {
-            CheatJSONPicker { url in
-                guard let url,
-                      let data = try? Data(contentsOf: url),
+            JSONFileDocumentPicker { url in
+                guard let data = try? Data(contentsOf: url),
                       let imported = try? JSONDecoder().decode([SavedCheat].self, from: data),
                       !imported.isEmpty else {
-                    if url != nil { statusMessage = "ERR: Invalid cheats JSON" }
+                    statusMessage = "ERR: Invalid cheats JSON"
                     return
                 }
                 let existingIds = Set(savedCheats.map(\.id))
@@ -734,27 +733,5 @@ struct CheatToolView: View {
             .background(color.opacity(0.16), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(color.opacity(0.35), lineWidth: 0.8))
         }
-    }
-}
-
-private struct CheatJSONPicker: UIViewControllerRepresentable {
-    let onPick: (URL?) -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
-
-    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .item], asCopy: true)
-        picker.allowsMultipleSelection = false
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
-
-    final class Coordinator: NSObject, UIDocumentPickerDelegate {
-        let onPick: (URL?) -> Void
-        init(onPick: @escaping (URL?) -> Void) { self.onPick = onPick }
-        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { onPick(urls.first) }
-        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { onPick(nil) }
     }
 }
