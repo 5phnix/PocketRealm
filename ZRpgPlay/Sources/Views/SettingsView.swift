@@ -98,12 +98,12 @@ struct SettingsView: View {
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 5)
                                 .background(
-                                    badge.unlocked ? badge.color.opacity(0.16) : Color.white.opacity(0.05),
+                                    badge.unlocked ? badge.color.opacity(0.16) : AppColors.surface(colorScheme),
                                     in: Capsule()
                                 )
                                 .overlay(
                                     Capsule().strokeBorder(
-                                        badge.unlocked ? badge.color.opacity(0.45) : Color.white.opacity(0.08),
+                                        badge.unlocked ? badge.color.opacity(0.45) : AppColors.border(colorScheme),
                                         lineWidth: 0.7
                                     )
                                 )
