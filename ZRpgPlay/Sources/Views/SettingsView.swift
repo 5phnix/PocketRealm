@@ -497,10 +497,25 @@ struct SettingsView: View {
                             }
                         }
                         .disabled(isVerifyingRA)
+                        if raManager.isConfigured {
+                            Button("Sign Out", role: .destructive) {
+                                raManager.signOut()
+                            }
+                        }
                     }
                     Section("Status") {
                         Text(raManager.statusText)
                             .foregroundStyle(.secondary)
+                        if raManager.totalTruePoints > 0 {
+                            Text("RetroRatio / True Points: \(raManager.totalTruePoints)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if !raManager.motto.isEmpty {
+                            Text("\"\(raManager.motto)\"")
+                                .font(.caption.italic())
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .navigationTitle("RetroAchievements")
