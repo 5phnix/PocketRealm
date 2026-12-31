@@ -447,7 +447,8 @@ struct GameImporter {
 
         // RPG Maker XP/VX/VX Ace Game.ini
         let gameIni = root.appendingPathComponent("Game.ini")
-        if let iniText = try? String(contentsOf: gameIni, encoding: .utf8) {
+        if let iniText = (try? String(contentsOf: gameIni, encoding: .utf8))
+            ?? (try? String(contentsOf: gameIni, encoding: .windowsCP1252)) {
             for line in iniText.components(separatedBy: .newlines) {
                 if line.lowercased().hasPrefix("title=") {
                     let val = String(line.dropFirst(6)).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -477,11 +478,13 @@ struct GameImporter {
             }
         }
 
-        // 2. Fallback: first image inside img/titles1/
-        let titlesDir = root.appendingPathComponent("img/titles1")
-        if let files = try? fm.contentsOfDirectory(at: titlesDir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
-            if let img = files.first(where: { exts.contains($0.pathExtension.lowercased()) }) {
-                return img
+        // 2. Fallback: first image inside img/titles1/ or Graphics/Titles1/ or Graphics/Titles/
+        for dirRel in ["img/titles1", "Graphics/Titles1", "Graphics/Titles"] {
+            let titlesDir = root.appendingPathComponent(dirRel)
+            if let files = try? fm.contentsOfDirectory(at: titlesDir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
+                if let img = files.first(where: { exts.contains($0.pathExtension.lowercased()) }) {
+                    return img
+                }
             }
         }
 
