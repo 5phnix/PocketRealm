@@ -79,6 +79,12 @@ final class GameControllerBridge: ObservableObject {
         pad.buttonOptions?.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ShiftLeft") }
         pad.leftShoulder.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyQ") }
         pad.rightShoulder.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyW") }
+        pad.leftTrigger.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyE") }
+        pad.rightTrigger.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyR") }
+        pad.dpad.up.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowUp") }
+        pad.dpad.down.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowDown") }
+        pad.dpad.left.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowLeft") }
+        pad.dpad.right.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowRight") }
         pad.leftThumbstick.valueChangedHandler = { [weak self] _, x, y in
             self?.onPlayer2Analog?(0, Int32(x * 32767.0), Int32(-y * 32767.0))
         }
