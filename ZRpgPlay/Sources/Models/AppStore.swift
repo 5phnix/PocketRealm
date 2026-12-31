@@ -119,14 +119,22 @@ final class AppStore: ObservableObject {
                     try? FileManager.default.removeItem(at: tempURL)
                     throw NSError(domain: "PocketRealm", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Server returned HTTP \(http.statusCode)."])
                 }
-                let rawName = url.lastPathComponent
+                let rawName = response.suggestedFilename ?? url.lastPathComponent
                 let destName = rawName.isEmpty || rawName == "/" ? "downloaded.zip" : rawName
                 let destTemp = FileManager.default.temporaryDirectory.appendingPathComponent(destName)
                 try? FileManager.default.removeItem(at: destTemp)
                 try FileManager.default.moveItem(at: tempURL, to: destTemp)
                 defer { try? FileManager.default.removeItem(at: destTemp) }
-                let entry = try GameImporter.importZip(from: destTemp, gamesDirectory: targetDir)
-                await self.finishGameImport(entry, sourceFilename: url.lastPathComponent)
+                let ext = destTemp.pathExtension.lowercased()
+                let entry: GameEntry
+                if ext == "swf" {
+                    entry = try GameImporter.importFlashSWF(from: destTemp, gamesDirectory: targetDir)
+                } else if GameImporter.retroExtensions.contains(ext) {
+                    entry = try GameImporter.importRetroROM(from: destTemp, gamesDirectory: targetDir)
+                } else {
+                    entry = try GameImporter.importZip(from: destTemp, gamesDirectory: targetDir)
+                }
+                await self.finishGameImport(entry, sourceFilename: destName)
             } catch {
                 await MainActor.run {
                     self.importError = "Download failed: \(error.localizedDescription)"
