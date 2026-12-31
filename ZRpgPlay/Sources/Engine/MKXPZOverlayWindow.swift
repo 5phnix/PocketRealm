@@ -314,11 +314,14 @@ private struct MKXPZOverlayView: View {
                                 HStack(spacing: 8) {
                                     toolbarIcon("xmark", action: onExit)
                                     toolbarIcon("rotate.right") {
+                                        wakeControls()
                                         let next: OrientationMode = config.orientationMode == .landscape ? .portrait : .landscape
                                         config.orientationMode = next
+                                        onSaveConfig?(config)
                                         AppDelegate.applyOrientation(next)
                                     }
                                     toolbarIcon("keyboard", active: showQuickKeyboard) {
+                                        wakeControls()
                                         showQuickKeyboard.toggle()
                                     }
                                     toolbarIcon("wand.and.stars") {
@@ -335,6 +338,7 @@ private struct MKXPZOverlayView: View {
                                         controlsFaded = false
                                     }
                                     Button {
+                                        wakeControls()
                                         speedMultiplier = speedMultiplier >= 3 ? 1 : speedMultiplier + 1
                                         let fps = 60 * speedMultiplier
                                         NativeEngineBridge.evalMKXPZRuby("Graphics.frame_rate = \(fps) if defined?(Graphics) && Graphics.respond_to?(:frame_rate=)") { _, _ in }
@@ -346,10 +350,12 @@ private struct MKXPZOverlayView: View {
                                             .frame(width: 26, height: 26)
                                     }
                                     toolbarIcon(rightClickMode ? "computermouse.fill" : "computermouse", active: rightClickMode) {
+                                        wakeControls()
                                         rightClickMode.toggle()
                                         showToast(rightClickMode ? "Right-Click Touch ON" : "Normal Touch")
                                     }
                                     toolbarIcon(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", active: isMuted) {
+                                        wakeControls()
                                         isMuted.toggle()
                                         let vol = isMuted ? 0 : 100
                                         NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, \(vol)) if Audio.respond_to?(m) }") { _, _ in }
