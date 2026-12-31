@@ -49,6 +49,14 @@ struct AssignSkinView: View {
                             } label: {
                                 Label("Apply \(assignedStyle.shortTitle) to All Engines", systemImage: "square.stack.3d.up.fill")
                             }
+                            if !store.controlConfig.engineSkins.isEmpty {
+                                Button(role: .destructive) {
+                                    store.controlConfig.engineSkins.removeAll()
+                                    importStatus = "Reset all engine skins to recommended defaults."
+                                } label: {
+                                    Label("Reset All Engine Skins", systemImage: "arrow.counterclockwise")
+                                }
+                            }
                         } label: {
                             HStack(spacing: 4) {
                                 Text(selectedEngine.rawValue)
