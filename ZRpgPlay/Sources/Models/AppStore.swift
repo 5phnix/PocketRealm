@@ -384,22 +384,27 @@ final class AppStore: ObservableObject {
 
     func scanGamesFolder() {
         let existing = Set(games.map { $0.relativeFolderPath })
-        let found = GameImporter.scanFolderForGames(gamesDirectory: gamesDirectory, existingRelativePaths: existing)
-        if !found.isEmpty {
-            games.insert(contentsOf: found, at: 0)
-            saveGames()
-            scanMessage = "Added \(found.count) new game\(found.count == 1 ? "" : "s") from Files."
-            Task.detached(priority: .utility) {
-                for entry in found where entry.coverRelativePath == nil {
-                    if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine) {
-                        await MainActor.run {
-                            self.setCustomCover(artData, for: entry)
-                        }
+        let targetDir = gamesDirectory
+        isImporting = true
+        Task.detached(priority: .userInitiated) {
+            let found = GameImporter.scanFolderForGames(gamesDirectory: targetDir, existingRelativePaths: existing)
+            await MainActor.run {
+                self.isImporting = false
+                if !found.isEmpty {
+                    self.games.insert(contentsOf: found, at: 0)
+                    self.saveGames()
+                    self.scanMessage = "Added \(found.count) new game\(found.count == 1 ? "" : "s") from Files."
+                } else {
+                    self.scanMessage = "No new games or .zip archives found in Games folder."
+                }
+            }
+            for entry in found where entry.coverRelativePath == nil {
+                if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine) {
+                    await MainActor.run {
+                        self.setCustomCover(artData, for: entry)
                     }
                 }
             }
-        } else {
-            scanMessage = "No new unzipped games found in Games folder."
         }
     }
 
