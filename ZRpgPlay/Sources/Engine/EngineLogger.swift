@@ -8,6 +8,11 @@ final class EngineLogger {
 
     private let queue = DispatchQueue(label: "com.pocketrealm.enginelogger")
     private let maxBytes = 512 * 1024
+    private static let dateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm:ss.SSS"
+        return f
+    }()
 
     var logURL: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
@@ -16,9 +21,10 @@ final class EngineLogger {
     }
 
     func log(_ message: String) {
-        let ts = Self.timestamp()
-        let line = "[\(ts)] \(message)\n"
+        let now = Date()
         queue.async { [url = logURL, maxBytes] in
+            let ts = Self.dateFormatter.string(from: now)
+            let line = "[\(ts)] \(message)\n"
             guard let data = line.data(using: .utf8) else { return }
             let fm = FileManager.default
             if !fm.fileExists(atPath: url.path) {
@@ -45,7 +51,10 @@ final class EngineLogger {
 
     func readLog() -> String {
         queue.sync {
-            (try? String(contentsOf: logURL, encoding: .utf8)) ?? "(No engine logs recorded yet.)"
+            guard let text = try? String(contentsOf: logURL, encoding: .utf8), !text.isEmpty else {
+                return "(No engine logs recorded yet.)"
+            }
+            return text
         }
     }
 
@@ -53,12 +62,6 @@ final class EngineLogger {
         queue.async { [url = logURL] in
             try? FileManager.default.removeItem(at: url)
         }
-    }
-
-    private static func timestamp() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm:ss.SSS"
-        return f.string(from: Date())
     }
 }
 
