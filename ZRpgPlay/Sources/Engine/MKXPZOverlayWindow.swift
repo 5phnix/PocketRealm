@@ -430,6 +430,7 @@ private struct MKXPZOverlayView: View {
                                             .foregroundStyle(speedMultiplier > 1 ? Color.yellow : Color.white)
                                             .frame(width: 26, height: 26)
                                     }
+                                    .accessibilityLabel("Game Speed \(speedMultiplier)x")
                                     toolbarIcon(touchMode == 0 ? "computermouse" : "computermouse.fill", label: "Touch Mode", active: touchMode != 0) {
                                         wakeControls()
                                         touchMode = (touchMode + 1) % 3
