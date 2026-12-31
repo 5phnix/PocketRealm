@@ -116,7 +116,12 @@ struct ThemeSheetView: View {
 
                     Button {
                         withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
-                            store.themeConfig = ThemeConfig()
+                            let nick = store.themeConfig.nickname
+                            let joined = store.themeConfig.joinedDate
+                            var defaults = ThemeConfig()
+                            defaults.nickname = nick
+                            defaults.joinedDate = joined
+                            store.themeConfig = defaults
                         }
                     } label: {
                         Text("Reset Theme to Defaults")
