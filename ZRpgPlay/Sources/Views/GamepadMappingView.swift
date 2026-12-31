@@ -64,15 +64,15 @@ struct GamepadMappingView: View {
                         if let opacity, let scale {
                             HStack(spacing: 14) {
                                 HStack(spacing: 6) {
-                                    Text("Alpha")
-                                        .font(.caption2.weight(.semibold))
+                                    Text("Alpha \(Int(opacity.wrappedValue * 100))%")
+                                        .font(.caption2.weight(.semibold).monospacedDigit())
                                         .foregroundStyle(.white.opacity(0.65))
                                     Slider(value: opacity, in: 0.2...1.0)
                                         .tint(.cyan)
                                 }
                                 HStack(spacing: 6) {
-                                    Text("Size")
-                                        .font(.caption2.weight(.semibold))
+                                    Text("Size \(Int(scale.wrappedValue * 100))%")
+                                        .font(.caption2.weight(.semibold).monospacedDigit())
                                         .foregroundStyle(.white.opacity(0.65))
                                     Slider(value: scale, in: 0.7...1.35)
                                         .tint(.cyan)
