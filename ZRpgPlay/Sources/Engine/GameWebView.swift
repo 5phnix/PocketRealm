@@ -7,7 +7,9 @@ final class GameWebController: ObservableObject {
 
     func sendKey(down: Bool, keyCode: Int, key: String, code: String = "") {
         let eventType = down ? "keydown" : "keyup"
-        let js = "if (window.__zrpgDispatchKey) { window.__zrpgDispatchKey('\(eventType)', \(keyCode), '\(key)', '\(code)'); }"
+        let safeKey = key.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+        let safeCode = code.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+        let js = "if (window.__zrpgDispatchKey) { window.__zrpgDispatchKey('\(eventType)', \(keyCode), '\(safeKey)', '\(safeCode)'); }"
         DispatchQueue.main.async { [weak self] in
             self?.webView?.evaluateJavaScript(js, completionHandler: nil)
         }
@@ -191,5 +193,10 @@ struct GameWebView: UIViewRepresentable {
         if uiView.url == nil {
             uiView.load(URLRequest(url: url))
         }
+    }
+
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
+        uiView.stopLoading()
+        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "zrpgLog")
     }
 }
