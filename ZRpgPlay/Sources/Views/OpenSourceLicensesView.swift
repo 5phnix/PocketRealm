@@ -21,6 +21,8 @@ struct OpenSourceLicensesView: View {
         .init(name: "CPython 3.13", license: "PSF-2.0", role: "Embedded Python framework (PEP 730 iOS)", copyright: "Copyright (C) Python Software Foundation", url: "https://www.python.org"),
         .init(name: "pygame_sdl2", license: "LGPLv2.1+ / zlib", role: "Ren'Py SDL2 graphics & input bindings", copyright: "Copyright (C) Tom Rothamel", url: "https://github.com/renpy/pygame_sdl2"),
         .init(name: "mGBA", license: "MPL-2.0", role: "Game Boy / GBC / GBA emulator core", copyright: "Copyright (C) Jeffrey Pfau", url: "https://mgba.io"),
+        .init(name: "EasyRPG Player", license: "GPLv3+", role: "RPG Maker 2000/2003 native engine", copyright: "Copyright (C) EasyRPG authors", url: "https://easyrpg.org"),
+        .init(name: "Snes9x", license: "Non-commercial / MIT-style", role: "Super Nintendo (SNES) emulator core", copyright: "Copyright (C) Snes9x team", url: "https://github.com/snes9xgit/snes9x"),
         .init(name: "liblcf", license: "MIT", role: "RPG Maker 2000/2003 reader for EasyRPG", copyright: "Copyright (C) EasyRPG authors", url: "https://github.com/EasyRPG/liblcf"),
         .init(name: "Ruby (MRI 3.3)", license: "Ruby / BSD-2-Clause", role: "RGSS scripting runtime for mkxp-z", copyright: "Copyright (C) Yukihiro Matsumoto", url: "https://www.ruby-lang.org"),
         .init(name: "SDL2", license: "zlib", role: "Windowing, input, and event forwarding", copyright: "Copyright (C) Sam Lantinga", url: "https://www.libsdl.org"),
