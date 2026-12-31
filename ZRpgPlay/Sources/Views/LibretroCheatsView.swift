@@ -124,7 +124,16 @@ struct LibretroCheatsView: View {
             onlineStatus = "Searching libretro-database…"
         }
         do {
-            let (data, _) = try await URLSession.shared.data(from: searchURL)
+            var req = URLRequest(url: searchURL, timeoutInterval: 10)
+            req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else {
+                await MainActor.run {
+                    isFetchingOnline = false
+                    onlineStatus = "GitHub search unavailable (try again later)."
+                }
+                return
+            }
             struct SearchResp: Codable { struct Item: Codable { let path: String }; let items: [Item] }
             let decoded = try JSONDecoder().decode(SearchResp.self, from: data)
             guard let path = decoded.items.first?.path,
@@ -136,7 +145,7 @@ struct LibretroCheatsView: View {
                 }
                 return
             }
-            let (chtData, _) = try await URLSession.shared.data(from: rawURL)
+            let (chtData, _) = try await URLSession.shared.data(for: URLRequest(url: rawURL, timeoutInterval: 10))
             let text = String(data: chtData, encoding: .utf8) ?? ""
             var parsed: [Int: (desc: String, code: String)] = [:]
             for line in text.components(separatedBy: .newlines) {
@@ -159,12 +168,16 @@ struct LibretroCheatsView: View {
             }
             await MainActor.run {
                 isFetchingOnline = false
+                let existingCodes = Set(cheats.map(\.code))
+                let fresh = imported.filter { !existingCodes.contains($0.code) }.prefix(40)
                 if imported.isEmpty {
                     onlineStatus = "Found \(path), but 0 valid codes."
+                } else if fresh.isEmpty {
+                    onlineStatus = "Cheats from \(path) are already added."
                 } else {
-                    cheats.append(contentsOf: imported.prefix(40))
+                    cheats.append(contentsOf: fresh)
                     saveAndApply()
-                    onlineStatus = "Imported \(min(40, imported.count)) cheats from \(path)!"
+                    onlineStatus = "Imported \(fresh.count) cheats from \(path)!"
                 }
             }
         } catch {
