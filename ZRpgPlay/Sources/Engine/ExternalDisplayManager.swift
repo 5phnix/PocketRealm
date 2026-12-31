@@ -18,7 +18,9 @@ final class ExternalDisplayManager: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.refreshConnectedDisplay()
+            DispatchQueue.main.async {
+                self?.refreshConnectedDisplay()
+            }
         }
         disconnectObserver = NotificationCenter.default.addObserver(
             forName: UIScene.didDisconnectNotification,
