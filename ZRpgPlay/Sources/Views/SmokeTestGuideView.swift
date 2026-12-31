@@ -10,6 +10,7 @@ struct SmokeTestItem: Identifiable {
 struct SmokeTestGuideView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("zrpg.smokeTest.checked.v1") private var checkedRaw: String = ""
+    @State private var copiedReport = false
 
     private let items: [SmokeTestItem] = [
         SmokeTestItem(id: "mv_encrypt", title: "Encrypted RPG Maker MV/MZ Game", detail: "Confirm title screen loads, no 'Header is wrong' error, and .rpgmvo/.rpgmvm audio plays cleanly.", category: "Core Engines"),
@@ -98,6 +99,21 @@ struct SmokeTestGuideView: View {
             .navigationTitle("Smoke-Test Guide")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(copiedReport ? "Copied!" : "Copy Report") {
+                        let lines = items.map { item in
+                            let mark = checkedSet.contains(item.id) ? "✓" : " "
+                            return "[\(mark)] \(item.title)"
+                        }
+                        let header = "PocketRealm v\(appVersion) (\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)) Smoke Test: \(checkedSet.count)/\(items.count)"
+                        UIPasteboard.general.string = ([header] + lines).joined(separator: "\n")
+                        copiedReport = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                            copiedReport = false
+                        }
+                    }
+                    .font(.caption.weight(.semibold))
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                 }
