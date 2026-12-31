@@ -524,6 +524,10 @@ struct SettingsView: View {
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                         SecureField("Password", text: $webdavSync.password)
+                        Button(webdavSync.isSyncing ? "Testing…" : "Test Connection") {
+                            Task { await webdavSync.testConnection() }
+                        }
+                        .disabled(webdavSync.isSyncing)
                         Button(webdavSync.isSyncing ? "Uploading…" : "Upload Saves Backup") {
                             Task { await webdavSync.uploadBackupZip() }
                         }
