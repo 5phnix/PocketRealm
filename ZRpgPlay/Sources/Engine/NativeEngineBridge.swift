@@ -195,6 +195,14 @@ enum NativeEngineBridge {
         var detectedExecName: String? = nil
         if let rootEntries = try? fm.contentsOfDirectory(at: gameURL, includingPropertiesForKeys: nil) {
             if let archive = rootEntries.first(where: { archiveExts.contains($0.pathExtension.lowercased()) }) {
+                let ext = archive.pathExtension.lowercased()
+                if !fm.fileExists(atPath: dataURL.appendingPathComponent("System.rxdata").path) &&
+                   !fm.fileExists(atPath: dataURL.appendingPathComponent("System.rvdata").path) &&
+                   !fm.fileExists(atPath: dataURL.appendingPathComponent("System.rvdata2").path) {
+                    if ext == "rgssad" { rgssVersion = 1 }
+                    else if ext == "rgss2a" { rgssVersion = 2 }
+                    else if ext == "rgss3a" { rgssVersion = 3 }
+                }
                 let base = archive.deletingPathExtension().lastPathComponent
                 if !base.isEmpty {
                     detectedExecName = base
