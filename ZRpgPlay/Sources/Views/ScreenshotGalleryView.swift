@@ -73,51 +73,7 @@ struct ScreenshotGalleryView: View {
                         LazyVGrid(columns: columns, spacing: 12) {
                             ForEach(shots, id: \.self) { url in
                                 if let uiImage = UIImage(contentsOfFile: url.path) {
-                                    VStack(spacing: 6) {
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .fill(Color.black.opacity(0.25))
-                                            .frame(height: 118)
-                                            .overlay {
-                                                Image(uiImage: uiImage)
-                                                    .resizable()
-                                                    .scaledToFill()
-                                            }
-                                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                                            .onTapGesture {
-                                                previewImage = uiImage
-                                            }
-
-                                        HStack(spacing: 10) {
-                                            ShareLink(item: url) {
-                                                Label("Share", systemImage: "square.and.arrow.up")
-                                                    .font(.caption2.weight(.semibold))
-                                            }
-                                            Button {
-                                                if let pngData = uiImage.pngData() {
-                                                    store.setCustomCover(pngData, for: game)
-                                                    coverStatusMessage = "Set screenshot as game cover ✓"
-                                                }
-                                            } label: {
-                                                Image(systemName: "photo.badge.checkmark")
-                                                    .font(.caption2.weight(.semibold))
-                                                    .foregroundStyle(.cyan)
-                                            }
-                                            .accessibilityLabel("Set as Game Cover")
-                                            Spacer()
-                                            Button(role: .destructive) {
-                                                try? FileManager.default.removeItem(at: url)
-                                                shots.removeAll { $0 == url }
-                                            } label: {
-                                                Image(systemName: "trash")
-                                                    .font(.caption2)
-                                                    .foregroundStyle(.red)
-                                            }
-                                        }
-                                        .padding(.horizontal, 4)
-                                    }
-                                    .padding(8)
-                                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
-                                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppColors.border(colorScheme), lineWidth: 0.7))
+                                    screenshotCard(url: url, uiImage: uiImage)
                                 }
                             }
                         }
@@ -204,5 +160,54 @@ struct ScreenshotGalleryView: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func screenshotCard(url: URL, uiImage: UIImage) -> some View {
+        VStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.black.opacity(0.25))
+                .frame(height: 118)
+                .overlay {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .onTapGesture {
+                    previewImage = uiImage
+                }
+
+            HStack(spacing: 10) {
+                ShareLink(item: url) {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                        .font(.caption2.weight(.semibold))
+                }
+                Button {
+                    if let pngData = uiImage.pngData() {
+                        store.setCustomCover(pngData, for: game)
+                        coverStatusMessage = "Set screenshot as game cover ✓"
+                    }
+                } label: {
+                    Image(systemName: "photo.badge.checkmark")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.cyan)
+                }
+                .accessibilityLabel("Set as Game Cover")
+                Spacer()
+                Button(role: .destructive) {
+                    try? FileManager.default.removeItem(at: url)
+                    shots.removeAll { $0 == url }
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.caption2)
+                        .foregroundStyle(.red)
+                }
+            }
+            .padding(.horizontal, 4)
+        }
+        .padding(8)
+        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppColors.border(colorScheme), lineWidth: 0.7))
     }
 }
