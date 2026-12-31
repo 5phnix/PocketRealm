@@ -24,6 +24,44 @@ final class WebDAVSyncManager: ObservableObject {
         }
     }
 
+    private static let timeFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.dateFormat = "HH:mm"
+        return df
+    }()
+
+    func testConnection() async {
+        let baseStr = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let baseURL = URL(string: baseStr),
+              let scheme = baseURL.scheme?.lowercased(),
+              scheme == "http" || scheme == "https" else {
+            await MainActor.run { statusText = "Invalid WebDAV URL (use http:// or https://)" }
+            return
+        }
+        await MainActor.run {
+            isSyncing = true
+            statusText = "Testing WebDAV connection…"
+        }
+        var req = URLRequest(url: baseURL, timeoutInterval: 10)
+        req.httpMethod = "OPTIONS"
+        applyAuthHeader(to: &req)
+        do {
+            let (_, resp) = try await URLSession.shared.data(for: req)
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            await MainActor.run {
+                isSyncing = false
+                statusText = (200..<400).contains(code)
+                    ? "Connected ✓ (HTTP \(code))"
+                    : "Server responded HTTP \(code)"
+            }
+        } catch {
+            await MainActor.run {
+                isSyncing = false
+                statusText = "Connection failed: \(error.localizedDescription)"
+            }
+        }
+    }
+
     func uploadBackupZip() async {
         let baseStr = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let baseURL = URL(string: baseStr) else {
@@ -52,16 +90,17 @@ final class WebDAVSyncManager: ObservableObject {
             try fm.zipItem(at: savesDir, to: zipURL)
             let data = try Data(contentsOf: zipURL)
             let dest = baseURL.appendingPathComponent("PocketRealm-Saves.zip")
-            var req = URLRequest(url: dest)
+            var req = URLRequest(url: dest, timeoutInterval: 30)
             req.httpMethod = "PUT"
             req.httpBody = data
             applyAuthHeader(to: &req)
             let (_, resp) = try await URLSession.shared.data(for: req)
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            let stamp = Self.timeFormatter.string(from: Date())
             await MainActor.run {
                 isSyncing = false
                 statusText = (200..<300).contains(code)
-                    ? "Uploaded PocketRealm-Saves.zip (HTTP \(code))"
+                    ? "Uploaded at \(stamp) (HTTP \(code))"
                     : "WebDAV error HTTP \(code)"
             }
         } catch {
