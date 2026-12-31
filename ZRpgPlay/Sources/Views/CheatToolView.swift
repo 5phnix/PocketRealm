@@ -678,6 +678,19 @@ struct CheatToolView: View {
                     .font(.caption2)
                     .foregroundStyle(.white.opacity(0.6))
                 Spacer()
+                if !partyActors.isEmpty {
+                    Button("Heal All") {
+                        runAction(
+                            js: "if (window.$gameParty) { $gameParty.members().forEach(function(a){ a.recoverAll(); }); return 'Healed entire party!'; } return 'ERR: Unavailable';",
+                            ruby: "raise 'Unavailable' unless $game_party; $game_party.members.each(&:recover_all); 'Healed entire party!'"
+                        )
+                    }
+                    .font(.caption2.weight(.bold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.green.opacity(0.25), in: Capsule())
+                    .foregroundStyle(.green)
+                }
                 Button("Load Party") { loadPartyActors() }
                     .font(.caption2.weight(.bold))
                     .padding(.horizontal, 10)
@@ -686,6 +699,7 @@ struct CheatToolView: View {
                     .foregroundStyle(.black)
             }
             ForEach(partyActors) { actor in
+                let safeActorName = actor.name.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "")
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(actor.name)
@@ -699,8 +713,8 @@ struct CheatToolView: View {
                     HStack(spacing: 8) {
                         Button("Heal") {
                             runAction(
-                                js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { a.recoverAll(); return 'Healed \(actor.name)'; } return 'ERR: Unavailable';",
-                                ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; a.recover_all; 'Healed \(actor.name)'"
+                                js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { a.recoverAll(); return 'Healed \(safeActorName)'; } return 'ERR: Unavailable';",
+                                ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; a.recover_all; 'Healed \(safeActorName)'"
                             )
                         }
                         .font(.caption2.weight(.bold))
