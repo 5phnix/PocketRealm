@@ -282,17 +282,46 @@ struct GameDetailsSheet: View {
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 ForEach(saveFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }).prefix(6), id: \.path) { file in
-                                    let bytes = ((try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+                                    let attrs = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+                                    let bytes = attrs?.fileSize ?? 0
                                     let kb = max(1, bytes / 1024)
+                                    let modStr = attrs?.contentModificationDate.map {
+                                        let df = DateFormatter()
+                                        df.dateFormat = "dd MMM HH:mm"
+                                        return df.string(from: $0)
+                                    } ?? ""
                                     HStack(spacing: 8) {
-                                        Text(file.lastPathComponent)
-                                            .font(.caption2.monospaced())
-                                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                                            .lineLimit(1)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(file.lastPathComponent)
+                                                .font(.caption2.monospaced())
+                                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                                                .lineLimit(1)
+                                            Text(modStr.isEmpty ? "\(kb) KB" : "\(kb) KB · \(modStr)")
+                                                .font(.system(size: 10))
+                                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                        }
                                         Spacer()
-                                        Text("\(kb) KB")
-                                            .font(.caption2)
-                                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                        Button {
+                                            let base = file.deletingPathExtension().lastPathComponent
+                                            let ext = file.pathExtension
+                                            let copyURL = file.deletingLastPathComponent().appendingPathComponent("\(base)_bak.\(ext)")
+                                            do {
+                                                if FileManager.default.fileExists(atPath: copyURL.path) {
+                                                    try FileManager.default.removeItem(at: copyURL)
+                                                }
+                                                try FileManager.default.copyItem(at: file, to: copyURL)
+                                                saveRefreshTick += 1
+                                                saveActionMessage = "Duplicated → \(copyURL.lastPathComponent)"
+                                            } catch {
+                                                saveActionMessage = "Duplicate failed: \(error.localizedDescription)"
+                                            }
+                                        } label: {
+                                            Image(systemName: "doc.on.doc")
+                                                .font(.caption2.weight(.bold))
+                                                .padding(6)
+                                                .background(Color.white.opacity(0.1), in: Circle())
+                                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                                        }
                                         ShareLink(item: file) {
                                             Image(systemName: "square.and.arrow.up")
                                                 .font(.caption2.weight(.bold))

@@ -4,6 +4,7 @@ import ZIPFoundation
 enum GameImportError: LocalizedError {
     case invalidArchive
     case indexNotFound
+    case installedAsRTP
 
     var errorDescription: String? {
         switch self {
@@ -11,6 +12,8 @@ enum GameImportError: LocalizedError {
             return "Could not extract the selected .zip archive."
         case .indexNotFound:
             return "No RPG Maker MV/MZ or HTML5 index.html found inside this archive."
+        case .installedAsRTP:
+            return "Detected RPG Maker VX Ace RTP pack and installed it to RTP/RPGVXAce!"
         }
     }
 }
@@ -38,11 +41,50 @@ struct GameImporter {
         }
 
         guard let gameRoot = locateGameRoot(inside: destFolder) else {
+            if tryInstallRTPPack(from: destFolder, gamesDirectory: gamesDirectory) {
+                try? fm.removeItem(at: destFolder)
+                throw GameImportError.installedAsRTP
+            }
             try? fm.removeItem(at: destFolder)
             throw GameImportError.indexNotFound
         }
 
         return makeEntry(id: id, fallbackTitle: baseName, gameRoot: gameRoot, gamesDirectory: gamesDirectory)
+    }
+
+    private static func tryInstallRTPPack(from folder: URL, gamesDirectory: URL) -> Bool {
+        let fm = FileManager.default
+        var root = folder
+        for _ in 0..<2 {
+            let items = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey]))?
+                .filter { !$0.lastPathComponent.hasPrefix(".") && $0.lastPathComponent != "__MACOSX" } ?? []
+            if items.count == 1, let only = items.first,
+               (try? only.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
+               only.lastPathComponent.caseInsensitiveCompare("Graphics") != .orderedSame,
+               only.lastPathComponent.caseInsensitiveCompare("Audio") != .orderedSame {
+                root = only
+            } else {
+                break
+            }
+        }
+        let hasGraphics = fm.fileExists(atPath: root.appendingPathComponent("Graphics").path)
+        let hasAudio = fm.fileExists(atPath: root.appendingPathComponent("Audio").path)
+        let hasData = fm.fileExists(atPath: root.appendingPathComponent("Data").path)
+        guard hasGraphics && hasAudio && !hasData else { return false }
+
+        let rtpDest = gamesDirectory.deletingLastPathComponent()
+            .appendingPathComponent("RTP", isDirectory: true)
+            .appendingPathComponent("RPGVXAce", isDirectory: true)
+        do {
+            if fm.fileExists(atPath: rtpDest.path) {
+                try fm.removeItem(at: rtpDest)
+            }
+            try fm.createDirectory(at: rtpDest.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.moveItem(at: root, to: rtpDest)
+            return true
+        } catch {
+            return false
+        }
     }
 
     static func scanFolderForGames(gamesDirectory: URL, existingRelativePaths: Set<String>) -> [GameEntry] {

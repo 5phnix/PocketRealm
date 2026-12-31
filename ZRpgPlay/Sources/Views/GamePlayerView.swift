@@ -701,6 +701,7 @@ struct GamePlayerView: View {
                         let saveURL = store.saveRootURL(for: game)
                         try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
                         NativeEngineBridge.launchEasyRPG(gameURL: gameRoot, saveURL: saveURL) { code in
+                            store.backupSavesOnExit(for: game)
                             isLaunchingNative = false
                             nativeEngineStatus = code == 0
                                 ? "Game exited cleanly."
@@ -732,6 +733,7 @@ struct GamePlayerView: View {
                             NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
                             NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
                             NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
+                                store.backupSavesOnExit(for: game)
                                 isLaunchingNative = false
                                 NativeEngineBridge.installLibretroRumbleHandler(false)
                                 NativeEngineBridge.setLibretroVideoLayer(nil)

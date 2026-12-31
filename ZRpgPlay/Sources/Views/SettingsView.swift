@@ -354,6 +354,15 @@ struct SettingsView: View {
 
                     Divider().background(Color.white.opacity(0.08))
 
+                    Button {
+                        clearTempCache()
+                    } label: {
+                        settingsRow(icon: "sparkles.rectangle.stack.fill", iconColor: .teal, title: "Clear Temp Cache", subtitle: "Remove temporary zip/export files")
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
+
                     HStack {
                         Text("Engines")
                         Spacer()
@@ -571,6 +580,22 @@ struct SettingsView: View {
         } catch {
             backupAlertMessage = "Backup failed: \(error.localizedDescription)"
         }
+    }
+
+    private func clearTempCache() {
+        let fm = FileManager.default
+        let tmp = fm.temporaryDirectory
+        var removed = 0
+        if let items = try? fm.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil) {
+            for item in items {
+                if (try? fm.removeItem(at: item)) != nil {
+                    removed += 1
+                }
+            }
+        }
+        backupAlertMessage = removed == 0
+            ? "Temp cache is already clean."
+            : "Cleared \(removed) temporary cache item\(removed == 1 ? "" : "s")."
     }
 
     private func cleanOrphanSaves() {

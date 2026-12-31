@@ -122,12 +122,23 @@ struct CheatToolView: View {
                     // Saved Favorite Cheats
                     if !savedCheats.isEmpty {
                         card(title: "Saved Favorite Cheats") {
-                            if gameId != nil {
-                                Picker("Scope", selection: $showAllGameCheats) {
-                                    Text("This Game").tag(false)
-                                    Text("All Games").tag(true)
+                            HStack {
+                                if gameId != nil {
+                                    Picker("Scope", selection: $showAllGameCheats) {
+                                        Text("This Game").tag(false)
+                                        Text("All Games").tag(true)
+                                    }
+                                    .pickerStyle(.segmented)
                                 }
-                                .pickerStyle(.segmented)
+                                if let favURL = exportFavoritesURL() {
+                                    ShareLink(item: favURL) {
+                                        Image(systemName: "square.and.arrow.up")
+                                            .font(.caption.weight(.bold))
+                                            .foregroundStyle(.cyan)
+                                            .padding(7)
+                                            .background(Color.cyan.opacity(0.16), in: Circle())
+                                    }
+                                }
                             }
                             if savedCheats.count > 2 {
                                 TextField("Search favorite cheats…", text: $savedSearch)
@@ -219,6 +230,10 @@ struct CheatToolView: View {
                                 cheatButton("Title Screen", icon: "arrow.counterclockwise", color: .yellow) {
                                     run("raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Title); SceneManager.goto(Scene_Title); 'Returned to Title'")
                                     onClose?()
+                                }
+                                cheatButton("Give All \(selectedCategory.rawValue) +\(itemQty)", icon: "bag.fill.badge.plus", color: .green) {
+                                    let rArr = selectedCategory.rubyArrayName
+                                    run("raise 'Not ready' unless $game_party && \(rArr); count = 0; \(rArr).compact.each { |x| next unless x.respond_to?(:name) && x.name && !x.name.strip.empty?; $game_party.gain_item(x, \(itemQty)); count += 1 }; \"Gave \(itemQty)x of \#{count} \(selectedCategory.rawValue.lowercased())\"")
                                 }
                             }
                         }
@@ -647,6 +662,13 @@ struct CheatToolView: View {
         if let data = try? JSONEncoder().encode(savedCheats) {
             UserDefaults.standard.set(data, forKey: savedCheatsKey)
         }
+    }
+
+    private func exportFavoritesURL() -> URL? {
+        guard let data = try? JSONEncoder().encode(savedCheats) else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("PocketRealm-Cheats.json")
+        try? data.write(to: url, options: .atomic)
+        return url
     }
 
     private func card<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {

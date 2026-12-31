@@ -69,6 +69,7 @@ private struct MKXPZOverlayView: View {
     @State private var showPad = true
     @State private var showToolbar = true
     @State private var showQuickKeyboard = false
+    @State private var typedTextInput = ""
     @State private var showCheatsSheet = false
     @State private var showMappingSheet = false
     @State private var showLogSheet = false
@@ -82,6 +83,30 @@ private struct MKXPZOverlayView: View {
     @State private var toastMessage: String?
     @State private var hasHardwareController = !GCController.controllers().isEmpty
     @StateObject private var dummyWebController = GameWebController()
+
+    private func sendTypedString(_ text: String) {
+        let chars = Array(text.uppercased())
+        for (idx, ch) in chars.enumerated() {
+            let delay = Double(idx) * 0.03
+            let code: String?
+            if ch >= "A" && ch <= "Z" {
+                code = "Key\(ch)"
+            } else if ch >= "0" && ch <= "9" {
+                code = "Digit\(ch)"
+            } else if ch == " " {
+                code = "Space"
+            } else {
+                code = nil
+            }
+            guard let code else { continue }
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                onKey(true, 0, String(ch), code)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.015) {
+                    onKey(false, 0, String(ch), code)
+                }
+            }
+        }
+    }
 
     private func showToast(_ text: String) {
         withAnimation { toastMessage = text }
@@ -164,10 +189,34 @@ private struct MKXPZOverlayView: View {
                     .animation(.easeInOut(duration: 0.35), value: controlsFaded)
                 }
 
-                // Quick Keyboard Bar (for shooting, reloading, interacting, F-keys, etc.)
+                // Quick Keyboard Bar + System Text Entry (for naming, passwords, F-keys, shooting, etc.)
                 if showQuickKeyboard && !showCheatsSheet && !showMappingSheet && !showLogSheet && !isEditingLayout {
-                    VStack {
+                    VStack(spacing: 8) {
                         Spacer()
+                        HStack(spacing: 8) {
+                            TextField("Type text for name/password...", text: $typedTextInput)
+                                .font(.caption)
+                                .autocorrectionDisabled()
+                                .textInputAutocapitalization(.never)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 10))
+                                .foregroundStyle(.white)
+                            Button("Send") {
+                                let txt = typedTextInput
+                                guard !txt.isEmpty else { return }
+                                sendTypedString(txt)
+                                typedTextInput = ""
+                                showToast("Sent \(txt.count) keys")
+                            }
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(Color.cyan, in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.black)
+                        }
+                        .padding(.horizontal, 16)
+
                         QuickKeyboardBar(
                             haptics: config.hapticsEnabled,
                             onKey: { down, keyCode, key, code in

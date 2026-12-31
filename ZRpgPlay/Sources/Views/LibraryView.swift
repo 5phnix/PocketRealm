@@ -1,6 +1,12 @@
 import SwiftUI
 import PhotosUI
 
+private enum LibrarySortMode: String, CaseIterable {
+    case recent = "Recent"
+    case name = "Name"
+    case playtime = "Playtime"
+}
+
 struct LibraryView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.colorScheme) private var colorScheme
@@ -22,6 +28,7 @@ struct LibraryView: View {
     @State private var showNewCollectionAlert: Bool = false
     @State private var newCollectionName: String = ""
     @State private var isListView: Bool = false
+    @State private var sortMode: LibrarySortMode = .recent
     @StateObject private var updateChecker = UpdateChecker.shared
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
@@ -35,7 +42,19 @@ struct LibraryView: View {
         }
         return GameEngine.allCases.compactMap { engine in
             let list = filtered.filter { $0.engine == engine }
-                .sorted { ($0.isFavorite ? 1 : 0) > ($1.isFavorite ? 1 : 0) }
+                .sorted { lhs, rhs in
+                    if lhs.isFavorite != rhs.isFavorite {
+                        return lhs.isFavorite
+                    }
+                    switch sortMode {
+                    case .recent:
+                        return (lhs.lastPlayedAt ?? lhs.addedAt) > (rhs.lastPlayedAt ?? rhs.addedAt)
+                    case .name:
+                        return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+                    case .playtime:
+                        return lhs.totalPlaytimeSeconds > rhs.totalPlaytimeSeconds
+                    }
+                }
             return list.isEmpty ? nil : (engine, list)
         }
     }
@@ -271,6 +290,22 @@ struct LibraryView: View {
                     .background(Color(.secondarySystemFill), in: Circle())
             }
             .buttonStyle(.plain)
+
+            Menu {
+                ForEach(LibrarySortMode.allCases, id: \.rawValue) { mode in
+                    Button {
+                        sortMode = mode
+                    } label: {
+                        Label(mode.rawValue, systemImage: sortMode == mode ? "checkmark" : "arrow.up.arrow.down")
+                    }
+                }
+            } label: {
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(store.themeConfig.accent.startColor)
+                    .frame(width: 32, height: 32)
+                    .background(Color(.secondarySystemFill), in: Circle())
+            }
 
             Button(action: openControllers) {
                 Image(systemName: "gamecontroller")
