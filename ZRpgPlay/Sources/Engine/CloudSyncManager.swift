@@ -17,6 +17,7 @@ final class CloudSyncManager: ObservableObject {
 
     /// Mirrors `Documents/PocketRealm/Saves` with iCloud Drive (or local `PocketRealm/CloudMirror` if sideloaded without iCloud entitlement).
     func syncNow() {
+        guard !isSyncing else { return }
         isSyncing = true
         lastSyncStatus = "Syncing saves…"
 
