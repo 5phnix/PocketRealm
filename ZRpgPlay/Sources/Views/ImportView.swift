@@ -386,7 +386,8 @@ struct ImportView: View {
 
     private var alertTitle: String {
         switch activeAlert {
-        case .error: return "Import Failed"
+        case .error(let msg):
+            return msg.contains("installed it to RTP/") ? "RTP Installed ✓" : "Import Failed"
         case .scan: return "Library Scan"
         case .urlPrompt: return "Import from URL"
         case .none: return ""
