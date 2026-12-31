@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotosUI
 import UniformTypeIdentifiers
 
@@ -509,26 +510,22 @@ struct GameDetailsSheet: View {
             .sheet(isPresented: $showGallery) {
                 ScreenshotGalleryView(game: liveGame)
             }
-            .fileImporter(
-                isPresented: $showSaveImporter,
-                allowedContentTypes: [.item],
-                allowsMultipleSelection: false
-            ) { result in
-                guard case .success(let urls) = result, let src = urls.first else { return }
-                let accessed = src.startAccessingSecurityScopedResource()
-                defer { if accessed { src.stopAccessingSecurityScopedResource() } }
-                let saveDir = store.saveRootURL(for: liveGame)
-                let dest = saveDir.appendingPathComponent(src.lastPathComponent)
-                do {
-                    try FileManager.default.createDirectory(at: saveDir, withIntermediateDirectories: true)
-                    if FileManager.default.fileExists(atPath: dest.path) {
-                        try FileManager.default.removeItem(at: dest)
+            .sheet(isPresented: $showSaveImporter) {
+                SaveFileDocumentPicker { src in
+                    guard let src else { return }
+                    let saveDir = store.saveRootURL(for: liveGame)
+                    let dest = saveDir.appendingPathComponent(src.lastPathComponent)
+                    do {
+                        try FileManager.default.createDirectory(at: saveDir, withIntermediateDirectories: true)
+                        if FileManager.default.fileExists(atPath: dest.path) {
+                            try FileManager.default.removeItem(at: dest)
+                        }
+                        try FileManager.default.copyItem(at: src, to: dest)
+                        saveRefreshTick += 1
+                        saveActionMessage = "Imported \(src.lastPathComponent)!"
+                    } catch {
+                        saveActionMessage = "Import failed: \(error.localizedDescription)"
                     }
-                    try FileManager.default.copyItem(at: src, to: dest)
-                    saveRefreshTick += 1
-                    saveActionMessage = "Imported \(src.lastPathComponent)!"
-                } catch {
-                    saveActionMessage = "Import failed: \(error.localizedDescription)"
                 }
             }
             .alert("Rename Game", isPresented: $showRenameAlert) {
@@ -612,5 +609,27 @@ struct GameDetailsSheet: View {
             let files = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
             return files.isEmpty ? "Game folder is empty" : "Game files verified (\(files.count) items) ✓"
         }
+    }
+}
+
+private struct SaveFileDocumentPicker: UIViewControllerRepresentable {
+    let onPick: (URL?) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item, .data], asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onPick: (URL?) -> Void
+        init(onPick: @escaping (URL?) -> Void) { self.onPick = onPick }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { onPick(urls.first) }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { onPick(nil) }
     }
 }
