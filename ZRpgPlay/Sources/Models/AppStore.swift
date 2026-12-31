@@ -102,7 +102,8 @@ final class AppStore: ObservableObject {
 
     func downloadAndImportZip(from urlString: String) {
         guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)),
-              url.scheme == "http" || url.scheme == "https" else {
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https" else {
             importError = "Please enter a valid http:// or https:// .zip URL."
             return
         }
@@ -113,18 +114,24 @@ final class AppStore: ObservableObject {
 
         Task.detached(priority: .userInitiated) {
             do {
-                let (tempURL, _) = try await URLSession.shared.download(from: url)
-                let destTemp = FileManager.default.temporaryDirectory.appendingPathComponent("\(url.lastPathComponent.isEmpty ? "downloaded.zip" : url.lastPathComponent)")
+                let (tempURL, response) = try await URLSession.shared.download(from: url)
+                if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+                    try? FileManager.default.removeItem(at: tempURL)
+                    throw NSError(domain: "PocketRealm", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Server returned HTTP \(http.statusCode)."])
+                }
+                let rawName = url.lastPathComponent
+                let destName = rawName.isEmpty || rawName == "/" ? "downloaded.zip" : rawName
+                let destTemp = FileManager.default.temporaryDirectory.appendingPathComponent(destName)
                 try? FileManager.default.removeItem(at: destTemp)
                 try FileManager.default.moveItem(at: tempURL, to: destTemp)
+                defer { try? FileManager.default.removeItem(at: destTemp) }
                 let entry = try GameImporter.importZip(from: destTemp, gamesDirectory: targetDir)
-                try? FileManager.default.removeItem(at: destTemp)
                 await MainActor.run {
                     self.games.insert(entry, at: 0)
                     self.saveGames()
                     self.isImporting = false
                 }
-                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .arcade || entry.engine == .dos || entry.engine == .pce || entry.engine == .retro) {
+                if entry.coverRelativePath == nil {
                     let romName = url.lastPathComponent
                     if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
                         await MainActor.run {
