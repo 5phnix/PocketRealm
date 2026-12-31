@@ -496,6 +496,7 @@ final class AppStore: ObservableObject {
         try? FileManager.default.removeItem(at: backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true))
         try? FileManager.default.removeItem(at: ScreenshotStore.directory(for: game.id))
         try? FileManager.default.removeItem(at: coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg"))
+        keyProfileCache.removeValue(forKey: game.id)
         games.removeAll { $0.id == game.id }
         saveGames()
     }
@@ -576,8 +577,7 @@ final class AppStore: ObservableObject {
             themeConfig = decoded
         }
         if let data = UserDefaults.standard.data(forKey: collectionsKey),
-           let decoded = try? JSONDecoder().decode([String].self, from: data),
-           !decoded.isEmpty {
+           let decoded = try? JSONDecoder().decode([String].self, from: data) {
             collections = decoded
         }
     }
