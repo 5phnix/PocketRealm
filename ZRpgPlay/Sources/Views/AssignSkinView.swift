@@ -27,13 +27,27 @@ struct AssignSkinView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Menu {
                             ForEach(GameEngine.allCases) { eng in
+                                let hasCustom = store.controlConfig.engineSkins[eng.rawValue] != nil
                                 Button {
                                     withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
                                         selectedEngine = eng
                                     }
                                 } label: {
-                                    Label(eng.displayName, systemImage: selectedEngine == eng ? "checkmark" : "gamecontroller")
+                                    Label(
+                                        hasCustom ? "\(eng.displayName) (Custom)" : eng.displayName,
+                                        systemImage: selectedEngine == eng ? "checkmark" : (hasCustom ? "star.fill" : "gamecontroller")
+                                    )
                                 }
+                            }
+                            Divider()
+                            Button {
+                                let styleToApply = assignedStyle
+                                for eng in GameEngine.allCases {
+                                    store.controlConfig.engineSkins[eng.rawValue] = styleToApply
+                                }
+                                importStatus = "Applied \(styleToApply.shortTitle) skin to all engines ✓"
+                            } label: {
+                                Label("Apply \(assignedStyle.shortTitle) to All Engines", systemImage: "square.stack.3d.up.fill")
                             }
                         } label: {
                             HStack(spacing: 4) {
