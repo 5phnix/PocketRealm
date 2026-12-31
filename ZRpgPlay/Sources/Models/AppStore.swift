@@ -300,6 +300,9 @@ final class AppStore: ObservableObject {
             if controlConfig.autoBackupSaves {
                 autoBackupSaves(for: active)
             }
+            if controlConfig.autoSyncOnExit {
+                syncSavesOnExit()
+            }
         }
         sessionStartDate = nil
         activeGame = nil
@@ -311,6 +314,18 @@ final class AppStore: ObservableObject {
     func backupSavesOnExit(for game: GameEntry) {
         if controlConfig.autoBackupSaves {
             autoBackupSaves(for: game)
+        }
+        if controlConfig.autoSyncOnExit {
+            syncSavesOnExit()
+        }
+    }
+
+    private func syncSavesOnExit() {
+        Task { @MainActor in
+            CloudSyncManager.shared.syncNow()
+            if !WebDAVSyncManager.shared.serverURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                await WebDAVSyncManager.shared.uploadBackupZip()
+            }
         }
     }
 

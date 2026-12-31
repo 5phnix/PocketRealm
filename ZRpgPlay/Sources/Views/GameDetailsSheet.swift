@@ -16,6 +16,7 @@ struct GameDetailsSheet: View {
     @State private var boxartStatusMessage: String?
     @State private var showSaveImporter = false
     @State private var pendingDeleteSaveFile: URL?
+    @State private var pendingRestoreBackup: URL?
     @State private var saveActionMessage: String?
     @State private var saveRefreshTick = 0
     @State private var draftTitle = ""
@@ -404,13 +405,7 @@ struct GameDetailsSheet: View {
                                             .lineLimit(1)
                                         Spacer()
                                         Button("Restore") {
-                                            do {
-                                                try store.restoreAutoBackup(backup, for: liveGame)
-                                                saveRefreshTick += 1
-                                                saveActionMessage = "Restored \(backup.lastPathComponent)!"
-                                            } catch {
-                                                saveActionMessage = "Restore failed: \(error.localizedDescription)"
-                                            }
+                                            pendingRestoreBackup = backup
                                         }
                                         .font(.caption2.weight(.bold))
                                         .padding(.horizontal, 10)
@@ -561,6 +556,26 @@ struct GameDetailsSheet: View {
             } message: {
                 Text(pendingDeleteSaveFile?.lastPathComponent ?? "This save file will be permanently removed.")
             }
+            .alert("Restore Auto-Backup?", isPresented: Binding(
+                get: { pendingRestoreBackup != nil },
+                set: { if !$0 { pendingRestoreBackup = nil } }
+            )) {
+                Button("Restore", role: .destructive) {
+                    if let backup = pendingRestoreBackup {
+                        do {
+                            try store.restoreAutoBackup(backup, for: liveGame)
+                            saveRefreshTick += 1
+                            saveActionMessage = "Restored \(backup.lastPathComponent)!"
+                        } catch {
+                            saveActionMessage = "Restore failed: \(error.localizedDescription)"
+                        }
+                    }
+                    pendingRestoreBackup = nil
+                }
+                Button("Cancel", role: .cancel) { pendingRestoreBackup = nil }
+            } message: {
+                Text(restoreConfirmationMessage(for: pendingRestoreBackup))
+            }
             .alert("Search Boxart", isPresented: $showBoxartSearchAlert) {
                 TextField("Game Title", text: $draftBoxartQuery)
                 Button("Fetch") {
@@ -615,6 +630,33 @@ struct GameDetailsSheet: View {
                 }
             }
         }
+    }
+
+    private func restoreConfirmationMessage(for backup: URL?) -> String {
+        guard let backup else { return "This will overwrite your current save files." }
+        let saveDir = store.saveRootURL(for: liveGame)
+        let currentSaves = (try? FileManager.default.contentsOfDirectory(
+            at: saveDir,
+            includingPropertiesForKeys: [.contentModificationDateKey],
+            options: .skipsHiddenFiles
+        )) ?? []
+        let newestCurrentDate = currentSaves
+            .compactMap { try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate }
+            .max()
+        let backupDate = (try? backup.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey]))
+            .flatMap { $0.contentModificationDate ?? $0.creationDate }
+
+        let currentText: String
+        if currentSaves.isEmpty {
+            currentText = "Current saves: none"
+        } else if let newestCurrentDate {
+            currentText = "Current saves: \(currentSaves.count) file(s), newest \(Self.saveDateFormatter.string(from: newestCurrentDate))"
+        } else {
+            currentText = "Current saves: \(currentSaves.count) file(s)"
+        }
+
+        let backupDateText = backupDate.map { " (\(Self.saveDateFormatter.string(from: $0)))" } ?? ""
+        return "Restore \(backup.lastPathComponent)\(backupDateText)?\n\n\(currentText).\nThis will overwrite matching current save files."
     }
 
     private func verifyGameFiles() -> String {

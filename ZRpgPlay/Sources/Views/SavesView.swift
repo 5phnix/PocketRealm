@@ -142,6 +142,11 @@ struct SavesView: View {
                                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                         }
                                         Spacer()
+                                        ShareLink(item: file) {
+                                            Image(systemName: "square.and.arrow.up")
+                                                .font(.caption)
+                                                .foregroundStyle(.cyan.opacity(0.9))
+                                        }
                                         Button(role: .destructive) {
                                             pendingDeleteSave = file
                                         } label: {

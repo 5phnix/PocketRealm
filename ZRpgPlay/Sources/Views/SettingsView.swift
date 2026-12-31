@@ -181,6 +181,10 @@ struct SettingsView: View {
 
                     Divider().background(Color.white.opacity(0.08))
 
+                    settingsToggleRow(icon: "icloud.and.arrow.up.fill", color: .cyan, title: "Auto-Sync Saves on Exit", subtitle: "Sync iCloud & WebDAV after closing a game", isOn: $store.controlConfig.autoSyncOnExit)
+
+                    Divider().background(Color.white.opacity(0.08))
+
                     Button {
                         showBIOSManager = true
                     } label: {
