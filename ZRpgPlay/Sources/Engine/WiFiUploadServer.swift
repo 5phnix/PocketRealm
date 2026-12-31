@@ -167,9 +167,9 @@ final class WiFiUploadServer: ObservableObject {
         <body>
           <div class="card">
             <h1>POCKETREALM</h1>
-            <p>Upload an RPG Maker (XP/VX/VXA/MV/MZ), HTML5, or Flash <b>.zip</b> game directly to your iPhone over WiFi.</p>
-            <input id="file" type="file" accept=".zip" hidden />
-            <div class="drop" onclick="document.getElementById('file').click()" id="dropLabel">Tap to choose a .zip file</div>
+            <p>Upload a game <b>.zip</b>, Flash <b>.swf</b>, or Retro ROM directly to your iPhone over WiFi.</p>
+            <input id="file" type="file" accept=".zip,.swf,.gba,.gbc,.gb,.nds,.nes,.sfc,.smc,.chd,.pbp,.iso,.dosz,.pce" hidden />
+            <div class="drop" onclick="document.getElementById('file').click()" id="dropLabel">Tap or drag &amp; drop a game file here</div>
             <button onclick="upload()">Upload to iPhone</button>
             <div id="status"></div>
           </div>
@@ -177,12 +177,24 @@ final class WiFiUploadServer: ObservableObject {
             const fileInput = document.getElementById('file');
             const label = document.getElementById('dropLabel');
             const status = document.getElementById('status');
+            let droppedFile = null;
             fileInput.onchange = () => {
-              label.textContent = fileInput.files[0] ? fileInput.files[0].name : 'Tap to choose a .zip file';
+              droppedFile = null;
+              label.textContent = fileInput.files[0] ? fileInput.files[0].name : 'Tap or drag & drop a game file here';
+            };
+            label.ondragover = (e) => { e.preventDefault(); label.style.borderColor = '#eb529e'; };
+            label.ondragleave = () => { label.style.borderColor = '#6e5cfa'; };
+            label.ondrop = (e) => {
+              e.preventDefault();
+              label.style.borderColor = '#6e5cfa';
+              if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                droppedFile = e.dataTransfer.files[0];
+                label.textContent = droppedFile.name;
+              }
             };
             function upload() {
-              const f = fileInput.files[0];
-              if (!f) { status.textContent = 'Select a .zip file first.'; return; }
+              const f = droppedFile || fileInput.files[0];
+              if (!f) { status.textContent = 'Select or drop a game file first.'; return; }
               const xhr = new XMLHttpRequest();
               xhr.open('POST', '/upload');
               xhr.setRequestHeader('X-Filename', encodeURIComponent(f.name));
