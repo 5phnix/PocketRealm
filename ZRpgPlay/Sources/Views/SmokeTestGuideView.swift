@@ -18,9 +18,13 @@ struct SmokeTestGuideView: View {
         SmokeTestItem(id: "quicksave", title: "Quick Save & Quick Load", detail: "Use Quick Save & Quick Load in Pause Menu and confirm Slot 1 restores cleanly.", category: "Saves"),
         SmokeTestItem(id: "autobackup", title: "Auto-Backup Saves on Exit", detail: "Exit a game with saves and verify a timestamped .zip appears under Files → On My iPhone → PocketRealm → Backups.", category: "Saves"),
         SmokeTestItem(id: "mkxpz", title: "RPG Maker XP / VX / VX Ace (mkxp-z)", detail: "Launch an XP/VX/VXA game, confirm mkxp.json generates, and test virtual pad + direct touch.", category: "Native Engines"),
-        SmokeTestItem(id: "renpy", title: "Ren'Py 8 Visual Novel", detail: "Launch a Ren'Py 8 game with Zen Glass layout and test tap-to-advance + Skip.", category: "Native Engines"),
+        SmokeTestItem(id: "cheats", title: "Cheat Tool (Items, Gold & God Mode)", detail: "Open Cheats in-game, load Items/Weapons/Armors, give an item, and verify God Mode persists.", category: "Gameplay"),
         SmokeTestItem(id: "diag", title: "Diagnostic Report Export", detail: "Open Debug Log inside a game and tap 'Report' to copy/share a Discord-ready diagnostic log.", category: "Support")
     ]
+
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.0"
+    }
 
     private var checkedSet: Set<String> {
         Set(checkedRaw.split(separator: ",").map(String.init))
@@ -52,7 +56,7 @@ struct SmokeTestGuideView: View {
                     .padding(.vertical, 4)
                 }
 
-                Section("Real-Device Checklist (v2.7.0)") {
+                Section("Real-Device Checklist (v\(appVersion))") {
                     ForEach(items) { item in
                         let isDone = checkedSet.contains(item.id)
                         Button {
