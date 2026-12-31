@@ -24,6 +24,10 @@ struct PrivacyPolicyView: View {
                         title: "Screenshots",
                         body: "Screenshots are saved locally inside PocketRealm → Screenshots and are only shared if you choose Share."
                     )
+                    policyCard(
+                        title: "Optional Sync & Online Services",
+                        body: "iCloud Drive, WebDAV Save Sync, RetroAchievements, and GitHub update/boxart lookups only run when you configure or trigger them."
+                    )
                 }
                 .padding(16)
             }
