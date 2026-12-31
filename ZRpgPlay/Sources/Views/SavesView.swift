@@ -178,6 +178,7 @@ struct SavesView: View {
                                                 .font(.caption)
                                                 .foregroundStyle(.cyan.opacity(0.9))
                                         }
+                                        .accessibilityLabel("Export \(file.lastPathComponent)")
                                         Button(role: .destructive) {
                                             pendingDeleteSave = file
                                         } label: {
@@ -185,6 +186,7 @@ struct SavesView: View {
                                                 .font(.caption)
                                                 .foregroundStyle(.red.opacity(0.85))
                                         }
+                                        .accessibilityLabel("Delete \(file.lastPathComponent)")
                                     }
                                     .padding(.vertical, 4)
                                 }
