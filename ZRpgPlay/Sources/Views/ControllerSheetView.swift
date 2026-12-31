@@ -142,9 +142,19 @@ struct ControllerSheetView: View {
 
                         Divider().padding(.vertical, 4)
 
-                        Text("Physical Controller Button Remapper")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
+                        HStack {
+                            Text("Physical Controller Button Remapper")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            if !store.controlConfig.physicalRemap.isEmpty {
+                                Button("Reset") {
+                                    store.controlConfig.physicalRemap.removeAll()
+                                }
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.cyan)
+                            }
+                        }
 
                         ForEach(["A", "B", "X", "Y", "L1", "R1", "L2", "R2", "Start", "Select"], id: \.self) { phys in
                             let defaultSlot: GamepadSlot = {
@@ -170,7 +180,7 @@ struct ControllerSheetView: View {
                                     set: { store.controlConfig.physicalRemap[phys] = $0 }
                                 )) {
                                     ForEach(GamepadSlot.allCases) { slot in
-                                        Text(slot.rawValue).tag(slot)
+                                        Text(slot.rawValue.replacingOccurrences(of: "BUTTON_", with: "")).tag(slot)
                                     }
                                 }
                                 .pickerStyle(.menu)
