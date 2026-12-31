@@ -300,7 +300,7 @@ struct GameDetailsSheet: View {
                                         .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                 }
-                                if let zipURL = try? GameImporter.exportSavesZip(for: liveGame, saveDir: saveDir) {
+                                if !dirFiles.isEmpty, let zipURL = try? GameImporter.exportSavesZip(for: liveGame, saveDir: saveDir) {
                                     ShareLink(item: zipURL) {
                                         Label("Export All (.zip)", systemImage: "archivebox")
                                             .font(.caption.weight(.semibold))
