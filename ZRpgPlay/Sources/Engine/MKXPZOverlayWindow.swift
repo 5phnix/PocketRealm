@@ -609,6 +609,12 @@ private struct MKXPZOverlayView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onAppear {
                 hasHardwareController = !GCController.controllers().isEmpty
+                isMuted = config.startMuted
+                if isMuted {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, 0) if Audio.respond_to?(m) }") { _, _ in }
+                    }
+                }
                 wakeControls()
             }
             .onDisappear {
