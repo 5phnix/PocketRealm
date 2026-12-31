@@ -498,9 +498,13 @@ private struct MKXPZOverlayView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
                 hasHardwareController = true
+                showToast("Controller Connected 🎮")
             }
             .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
                 hasHardwareController = !GCController.controllers().isEmpty
+                if !hasHardwareController {
+                    showToast("Controller Disconnected")
+                }
             }
             .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
                 sessionSeconds += 1

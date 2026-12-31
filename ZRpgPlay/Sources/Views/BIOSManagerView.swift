@@ -105,6 +105,11 @@ struct BIOSManagerView: View {
                                 Text(item.note)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
+                                if installed {
+                                    Text(rtpSummary(at: destURL))
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(.green)
+                                }
                             }
                             Spacer()
                             Button(installed ? "Replace" : "Import") {
@@ -144,6 +149,11 @@ struct BIOSManagerView: View {
                                 Text(item.note)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
+                                if installed {
+                                    Text(rtpSummary(at: destURL))
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(.green)
+                                }
                             }
                             Spacer()
                             Button(installed ? "Replace" : (isImportingRTP ? "Importing…" : "Import .zip")) {
@@ -203,6 +213,16 @@ struct BIOSManagerView: View {
             let lower = name.lowercased()
             return lower == "graphics" || lower == "audio" || lower.hasSuffix(".rtp")
         }
+    }
+
+    private func rtpSummary(at folderURL: URL) -> String {
+        let fm = FileManager.default
+        let hasGraphics = fm.fileExists(atPath: folderURL.appendingPathComponent("Graphics").path)
+        let hasAudio = fm.fileExists(atPath: folderURL.appendingPathComponent("Audio").path)
+        if hasGraphics && hasAudio { return "Ready · Graphics ✓ Audio ✓" }
+        if hasGraphics { return "Ready · Graphics ✓" }
+        if hasAudio { return "Ready · Audio ✓" }
+        return "Installed ✓"
     }
 
     private func importRTPZip(from zipURL: URL, intoFolder folderName: String) {
