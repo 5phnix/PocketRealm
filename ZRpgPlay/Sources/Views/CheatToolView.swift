@@ -334,9 +334,6 @@ struct CheatToolView: View {
                                     let active = selectedFilter == filter
                                     Button {
                                         selectedFilter = filter
-                                        if !isMKXPZ, let cat = filter.category {
-                                            loadWebCatalog(for: cat)
-                                        }
                                     } label: {
                                         Text(filter.rawValue)
                                             .font(.caption.weight(.bold))
@@ -827,30 +824,39 @@ struct CheatToolView: View {
             }
             return
         }
-        loadWebCatalog(for: selectedFilter.category ?? .items)
+        loadWebAllCatalog()
     }
 
-    private func loadWebCatalog(for category: ItemCategory) {
-        let arr = category.dataArrayName
+    private func loadWebAllCatalog() {
         let js = """
-        if (!window.\(arr)) return "[]";
+        var sets = [['Items', window.$dataItems], ['Weapons', window.$dataWeapons], ['Armors', window.$dataArmors]];
         var out = [];
-        for (var i = 1; i < \(arr).length; i++) {
-          var obj = \(arr)[i];
-          if (obj && obj.name && String(obj.name).trim().length > 0) {
-            out.push({ id: i, name: String(obj.name) });
+        for (var s = 0; s < sets.length; s++) {
+          var tag = sets[s][0], arr = sets[s][1];
+          if (!arr) continue;
+          for (var i = 1; i < arr.length; i++) {
+            var obj = arr[i];
+            if (obj && obj.name && String(obj.name).trim().length > 0) {
+              out.push({ id: i, name: String(obj.name).trim(), cat: tag });
+            }
           }
         }
         return JSON.stringify(out);
         """
+        isLoadingCatalog = true
         webController.evalCheat(js) { result in
+            isLoadingCatalog = false
+            struct WebItem: Codable { let id: Int; let name: String; let cat: String }
             guard let data = result.data(using: .utf8),
-                  let decoded = try? JSONDecoder().decode([CheatCatalogItem].self, from: data) else {
+                  let decoded = try? JSONDecoder().decode([WebItem].self, from: data) else {
                 catalogItems = []
                 return
             }
-            catalogItems = decoded.map { CheatCatalogItem(id: $0.id, name: $0.name, category: category) }
-            statusMessage = "\(decoded.count) \(category.rawValue.lowercased()) ready"
+            catalogItems = decoded.compactMap { row in
+                guard let cat = ItemCategory(rawValue: row.cat) else { return nil }
+                return CheatCatalogItem(id: row.id, name: row.name, category: cat)
+            }
+            statusMessage = catalogItems.isEmpty ? "No items found" : "\(catalogItems.count) items ready"
         }
     }
 
