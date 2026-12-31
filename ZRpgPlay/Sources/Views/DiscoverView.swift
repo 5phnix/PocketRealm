@@ -66,6 +66,7 @@ struct DiscoverView: View {
                             .background(Color(.secondarySystemFill), in: Circle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Refresh Indie Catalog")
                 }
             }
             .padding(.horizontal, 16)
