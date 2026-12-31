@@ -1,6 +1,4 @@
 import SwiftUI
-import UIKit
-import UniformTypeIdentifiers
 
 struct SavedCheat: Codable, Identifiable, Equatable {
     var id: UUID = UUID()
