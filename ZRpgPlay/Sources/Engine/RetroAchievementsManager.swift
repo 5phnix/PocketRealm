@@ -46,7 +46,7 @@ final class RetroAchievementsManager: ObservableObject {
         }
 
         do {
-            let (data, response) = try await URLSession.shared.data(from: url)
+            let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10))
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                 await MainActor.run { statusText = "Verification failed (check API key)" }
                 return

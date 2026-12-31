@@ -19,6 +19,14 @@ final class NetplayManager: ObservableObject {
         stop()
         do {
             let listener = try NWListener(using: .udp, on: port)
+            listener.stateUpdateHandler = { [weak self] state in
+                if case .failed(let err) = state {
+                    DispatchQueue.main.async {
+                        self?.isHosting = false
+                        self?.statusText = "Host failed: \(err.localizedDescription)"
+                    }
+                }
+            }
             listener.newConnectionHandler = { [weak self] conn in
                 self?.setupConnection(conn, isHost: true)
             }
@@ -76,8 +84,8 @@ final class NetplayManager: ObservableObject {
                     }
                 }
             }
-            if error == nil {
-                self?.receiveLoop(on: conn)
+            if let self, self.connection === conn, error == nil {
+                self.receiveLoop(on: conn)
             }
         }
     }
