@@ -104,8 +104,11 @@ struct GameDetailsSheet: View {
                     // Primary Actions
                     HStack(spacing: 10) {
                         Button {
+                            let target = liveGame
                             dismiss()
-                            store.launch(liveGame)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                                store.launch(target)
+                            }
                         } label: {
                             Label("Play Now", systemImage: "play.fill")
                                 .font(.subheadline.weight(.bold))
