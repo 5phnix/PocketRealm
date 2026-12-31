@@ -92,26 +92,31 @@ private struct MKXPZOverlayView: View {
         let txt = typedTextInput
         guard !txt.isEmpty else { return }
         wakeControls()
-        sendTypedString(txt)
+        let sent = sendTypedString(txt)
         typedTextInput = ""
-        showToast("Sent \(txt.count) keys")
+        showToast(sent > 0 ? "Sent \(sent) keys" : "No supported keys")
     }
 
-    private func sendTypedString(_ text: String) {
+    @discardableResult
+    private func sendTypedString(_ text: String) -> Int {
+        let punctuation: [Character: String] = [
+            " ": "Space", "-": "Minus", "=": "Equal", ".": "Period",
+            ",": "Comma", "/": "Slash", ";": "Semicolon", "'": "Quote"
+        ]
         let chars = Array(text.uppercased())
-        for (idx, ch) in chars.enumerated() {
-            let delay = Double(idx) * 0.03
+        var sentCount = 0
+        for ch in chars {
             let code: String?
             if ch >= "A" && ch <= "Z" {
                 code = "Key\(ch)"
             } else if ch >= "0" && ch <= "9" {
                 code = "Digit\(ch)"
-            } else if ch == " " {
-                code = "Space"
             } else {
-                code = nil
+                code = punctuation[ch]
             }
             guard let code else { continue }
+            let delay = Double(sentCount) * 0.03
+            sentCount += 1
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 onKey(true, 0, String(ch), code)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.015) {
@@ -119,6 +124,7 @@ private struct MKXPZOverlayView: View {
                 }
             }
         }
+        return sentCount
     }
 
     private func showToast(_ text: String) {
