@@ -152,14 +152,14 @@ struct SettingsView: View {
                     }
                     .padding(.vertical, 2)
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button(action: openTheme) {
                         settingsRow(icon: "paintpalette", iconColor: .orange, title: "Theme", subtitle: "\(store.themeConfig.accent.rawValue) • \(store.themeConfig.gamesPerRow) per row")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showAssignSkinSheet = true
@@ -168,22 +168,22 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button(action: openControllers) {
                         settingsRow(icon: "gamecontroller", iconColor: .cyan, title: "Controllers", subtitle: "\(store.controlConfig.style.shortTitle) • \(store.controlConfig.directionalStyle.shortTitle)")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     settingsToggleRow(icon: "externaldrive.badge.checkmark", color: .green, title: "Auto-Backup Saves", subtitle: "Save .zip snapshot on exit", isOn: $store.controlConfig.autoBackupSaves)
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     settingsToggleRow(icon: "icloud.and.arrow.up.fill", color: .cyan, title: "Auto-Sync Saves on Exit", subtitle: "Sync iCloud & WebDAV after closing a game", isOn: $store.controlConfig.autoSyncOnExit)
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showBIOSManager = true
@@ -192,7 +192,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         cloudSync.syncNow()
@@ -202,7 +202,7 @@ struct SettingsView: View {
                     .disabled(cloudSync.isSyncing)
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showRASheet = true
@@ -211,7 +211,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showWebDAVSheet = true
@@ -220,7 +220,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showRemotePlaySheet = true
@@ -229,7 +229,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showNetplaySheet = true
@@ -238,23 +238,23 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     settingsToggleRow(icon: "waveform", color: .purple, title: "Haptic Feedback", subtitle: nil, isOn: $store.controlConfig.hapticsEnabled)
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     settingsToggleRow(icon: "sparkles", color: .yellow, title: "Auto-Fade Controls", subtitle: nil, isOn: $store.controlConfig.autoFadeControls)
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     settingsToggleRow(icon: "keyboard", color: .blue, title: "Extra Keys (Menu / Shift / F5)", subtitle: nil, isOn: $store.controlConfig.showExtraKeys)
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     settingsToggleRow(icon: "dot.radiowaves.left.and.right", color: .indigo, title: "Hide Pad on Bluetooth", subtitle: nil, isOn: $store.controlConfig.hideOnController)
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     settingsToggleRow(icon: "speaker.slash.fill", color: .red, title: "Start Games Muted", subtitle: "Launch with audio muted by default", isOn: $store.controlConfig.startMuted)
                 }
@@ -266,7 +266,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showAboutSheet = true
@@ -275,7 +275,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showLicensesSheet = true
@@ -284,7 +284,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showPrivacySheet = true
@@ -293,7 +293,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showTipJarSheet = true
@@ -302,7 +302,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         updateChecker.checkIfNeeded(force: true)
@@ -311,7 +311,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showSmokeTestSheet = true
@@ -320,7 +320,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         engineLogText = EngineLogger.shared.readLog()
@@ -331,7 +331,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         createBackupAllZip()
@@ -351,7 +351,7 @@ struct SettingsView: View {
                         }
                     }
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         showRestoreBackupPicker = true
@@ -360,7 +360,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         cleanOrphanSaves()
@@ -369,7 +369,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     Button {
                         clearTempCache()
@@ -378,7 +378,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
 
                     HStack {
                         Text("Engines")
@@ -386,21 +386,21 @@ struct SettingsView: View {
                         Text("Zero-JIT Native + Web").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
                     HStack {
                         Text("Games Installed")
                         Spacer()
                         Text("\(store.games.count)").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
                     HStack {
                         Text("Total Playtime")
                         Spacer()
                         Text(store.totalPlaytimeFormatted).foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider()
                     HStack {
                         Text("Storage Used")
                         Spacer()
