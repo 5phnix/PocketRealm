@@ -189,9 +189,19 @@ struct ControllerSheetView: View {
 
                         Divider().padding(.vertical, 4)
 
-                        Text("On-Screen Button Visibility")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
+                        HStack {
+                            Text("On-Screen Button Visibility")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            if !store.controlConfig.hiddenSlots.isEmpty {
+                                Button("Show All") {
+                                    store.controlConfig.hiddenSlots.removeAll()
+                                }
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.cyan)
+                            }
+                        }
 
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
                             ForEach([GamepadSlot.l1, .r1, .l2, .r2, .x, .y, .a, .b, .select, .start], id: \.self) { slot in
@@ -203,7 +213,7 @@ struct ControllerSheetView: View {
                                         store.controlConfig.hiddenSlots.append(slot.rawValue)
                                     }
                                 } label: {
-                                    Text(slot.rawValue)
+                                    Text(slot.rawValue.replacingOccurrences(of: "BUTTON_", with: ""))
                                         .font(.caption2.weight(.bold))
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 6)
