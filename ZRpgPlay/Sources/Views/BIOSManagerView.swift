@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 import ZIPFoundation
 
@@ -167,24 +168,14 @@ struct BIOSManagerView: View {
                         .fontWeight(.semibold)
                 }
             }
-            .fileImporter(
-                isPresented: $showFileImporter,
-                allowedContentTypes: [.item],
-                allowsMultipleSelection: false
-            ) { result in
-                switch result {
-                case .failure(let err):
-                    statusBanner = "File picker failed: \(err.localizedDescription)"
-                case .success(let urls):
-                    guard let src = urls.first else {
-                        statusBanner = "Import failed: no file selected"
-                        return
-                    }
+            .sheet(isPresented: $showFileImporter) {
+                BIOSDocumentPicker(
+                    contentTypes: [.item, .zip, .archive, .data]
+                ) { url in
+                    guard let src = url else { return }
                     let target = importTarget ?? .rtp(folder: "RPGVXAce")
                     switch target {
                     case .bios(let subpath):
-                        let accessed = src.startAccessingSecurityScopedResource()
-                        defer { if accessed { src.stopAccessingSecurityScopedResource() } }
                         let dest = biosDirectory.appendingPathComponent(subpath)
                         do {
                             try FileManager.default.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -267,6 +258,40 @@ struct BIOSManagerView: View {
                     statusBanner = "RTP import failed: \(error.localizedDescription)"
                 }
             }
+        }
+    }
+}
+
+private struct BIOSDocumentPicker: UIViewControllerRepresentable {
+    let contentTypes: [UTType]
+    let onPick: (URL?) -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onPick: onPick)
+    }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: contentTypes, asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onPick: (URL?) -> Void
+
+        init(onPick: @escaping (URL?) -> Void) {
+            self.onPick = onPick
+        }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            onPick(urls.first)
+        }
+
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            onPick(nil)
         }
     }
 }
