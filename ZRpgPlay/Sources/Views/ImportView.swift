@@ -52,6 +52,7 @@ struct ImportView: View {
                         .background(Color(.secondarySystemFill), in: Circle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Import File")
                 Button {
                     store.scanGamesFolder()
                 } label: {
@@ -62,6 +63,7 @@ struct ImportView: View {
                         .background(Color(.secondarySystemFill), in: Circle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Scan Games Folder")
             }
             .padding(.horizontal, 16)
             .padding(.top, 10)

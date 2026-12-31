@@ -21,7 +21,7 @@ struct LibraryView: View {
     @State private var selectedCollection: String? = nil
     @State private var showNewCollectionAlert: Bool = false
     @State private var newCollectionName: String = ""
-    @State private var isListView: Bool = false
+    @AppStorage("zrpg.library.isListView.v1") private var isListView: Bool = false
     @ObservedObject private var updateChecker = UpdateChecker.shared
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
