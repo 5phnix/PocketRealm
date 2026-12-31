@@ -20,6 +20,24 @@ struct CheatCatalogItem: Codable, Identifiable {
     }
 }
 
+struct CheatActorInfo: Identifiable {
+    let id: Int
+    let name: String
+    let level: Int
+    let hp: Int
+    let mhp: Int
+    let mp: Int
+    let mmp: Int
+}
+
+struct CheatSystemEntry: Identifiable {
+    let id: Int
+    let name: String
+    let isSwitch: Bool
+    var boolValue: Bool = false
+    var intValue: Int = 0
+}
+
 enum ItemCategory: String, Codable, CaseIterable, Identifiable {
     case items = "Items"
     case weapons = "Weapons"
@@ -140,6 +158,11 @@ struct CheatToolView: View {
     @State private var itemQty: Int = 1
     @State private var isLoadingCatalog = false
     @State private var loadRequestID = UUID()
+    @State private var partyActors: [CheatActorInfo] = []
+    @State private var systemEntries: [CheatSystemEntry] = []
+    @State private var systemSearch: String = ""
+
+    private static let successFeedback = UINotificationFeedbackGenerator()
 
     private let savedCheatsKey = "zrpg.savedCheats.v1"
 
@@ -422,6 +445,26 @@ struct CheatToolView: View {
                                                 .foregroundStyle(.white.opacity(0.5))
                                         }
                                         Spacer(minLength: 8)
+                                        Button {
+                                            let rArr = item.category.rubyArrayName
+                                            let arr = item.category.dataArrayName
+                                            let safeName = item.name
+                                                .replacingOccurrences(of: "\\", with: "")
+                                                .replacingOccurrences(of: "'", with: "")
+                                            let script = isMKXPZ
+                                                ? "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(itemQty)); 'Added \(itemQty)x \(safeName)'"
+                                                : "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(safeName)'; } return 'ERR: Load a save first';"
+                                            savedCheats.append(SavedCheat(name: "+\(itemQty) \(item.name)", script: script, gameId: gameId, gameTitle: gameTitle))
+                                            persistSavedCheats()
+                                            Self.successFeedback.notificationOccurred(.success)
+                                            statusMessage = "Pinned +\(itemQty) \(item.name)"
+                                        } label: {
+                                            Image(systemName: "star")
+                                                .font(.caption.weight(.bold))
+                                                .padding(7)
+                                                .background(Color.yellow.opacity(0.16), in: RoundedRectangle(cornerRadius: 9))
+                                                .foregroundStyle(.yellow)
+                                        }
                                         Button("+\(itemQty)") {
                                             let arr = item.category.dataArrayName
                                             let rArr = item.category.rubyArrayName
@@ -585,8 +628,145 @@ struct CheatToolView: View {
             }
         }
 
+        // Party Member / Actor Editor
+        card(title: "Party Members") {
+            HStack {
+                Text(partyActors.isEmpty ? "Load active party to edit individual actors" : "\(partyActors.count) party member\(partyActors.count == 1 ? "" : "s")")
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.6))
+                Spacer()
+                Button("Load Party") { loadPartyActors() }
+                    .font(.caption2.weight(.bold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.cyan, in: Capsule())
+                    .foregroundStyle(.black)
+            }
+            ForEach(partyActors) { actor in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text(actor.name)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white)
+                        Spacer()
+                        Text("Lv \(actor.level) • HP \(actor.hp)/\(actor.mhp)")
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(.white.opacity(0.65))
+                    }
+                    HStack(spacing: 8) {
+                        Button("Heal") {
+                            runAction(
+                                js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { a.recoverAll(); return 'Healed \(actor.name)'; } return 'ERR: Unavailable';",
+                                ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; a.recover_all; 'Healed \(actor.name)'"
+                            )
+                        }
+                        .font(.caption2.weight(.bold))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Color.pink.opacity(0.25), in: Capsule())
+                        .foregroundStyle(.pink)
+
+                        Button("+10 Lv") {
+                            runAction(
+                                js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { a.changeLevel(a.level + 10, false); a.recoverAll(); return '\(actor.name) Lv ' + a.level; } return 'ERR: Unavailable';",
+                                ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; a.change_level(a.level + 10, false) if a.respond_to?(:change_level); a.recover_all; \"\(actor.name) Lv #{a.level}\""
+                            )
+                        }
+                        .font(.caption2.weight(.bold))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Color.orange.opacity(0.25), in: Capsule())
+                        .foregroundStyle(.orange)
+
+                        Button("+50 Stats") {
+                            runAction(
+                                js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { for (var p = 0; p < 8; p++) a.addParam(p, 50); a.recoverAll(); return '\(actor.name) stats +50'; } return 'ERR: Unavailable';",
+                                ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; (0..7).each { |p| a.add_param(p, 50) if a.respond_to?(:add_param) }; a.recover_all; '\(actor.name) stats +50'"
+                            )
+                        }
+                        .font(.caption2.weight(.bold))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Color.red.opacity(0.25), in: Capsule())
+                        .foregroundStyle(.red)
+                    }
+                }
+                .padding(10)
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+            }
+        }
+
         // Switches & Variables
         card(title: "Switches & Variables") {
+            HStack {
+                Text(systemEntries.isEmpty ? "Load named switches & variables" : "\(systemEntries.count) named entries")
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.6))
+                Spacer()
+                Button("Load Names") { loadSystemEntries() }
+                    .font(.caption2.weight(.bold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color.cyan, in: Capsule())
+                    .foregroundStyle(.black)
+            }
+            if !systemEntries.isEmpty {
+                TextField("Filter switch or variable name...", text: $systemSearch)
+                    .font(.caption)
+                    .padding(8)
+                    .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+                let matchedSys = systemEntries.filter {
+                    let q = systemSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+                    return q.isEmpty || $0.name.localizedCaseInsensitiveContains(q) || String($0.id) == q
+                }
+                ScrollView {
+                    LazyVStack(spacing: 6) {
+                        ForEach(matchedSys.prefix(80)) { entry in
+                            HStack(spacing: 8) {
+                                Text("\(entry.isSwitch ? "SW" : "VAR") #\(entry.id) \(entry.name)")
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                                Spacer()
+                                if entry.isSwitch {
+                                    Button(entry.boolValue ? "ON" : "OFF") {
+                                        let next = !entry.boolValue
+                                        runAction(
+                                            js: "if (window.$gameSwitches) { $gameSwitches.setValue(\(entry.id), \(next)); return 'Switch \(entry.id) = \(next ? "ON" : "OFF")'; } return 'ERR: Not ready';",
+                                            ruby: "raise 'Not ready' unless $game_switches; $game_switches[\(entry.id)] = \(next ? "true" : "false"); 'Switch \(entry.id) = \(next ? "ON" : "OFF")'"
+                                        )
+                                        if let idx = systemEntries.firstIndex(where: { $0.id == entry.id && $0.isSwitch }) {
+                                            systemEntries[idx].boolValue = next
+                                        }
+                                    }
+                                    .font(.caption2.weight(.bold))
+                                    .padding(.horizontal, 10).padding(.vertical, 4)
+                                    .background(entry.boolValue ? Color.green.opacity(0.75) : Color.red.opacity(0.55), in: Capsule())
+                                    .foregroundStyle(.white)
+                                } else {
+                                    Text("\(entry.intValue)")
+                                        .font(.caption2.monospaced())
+                                        .foregroundStyle(.cyan)
+                                    Button("+10") {
+                                        let next = entry.intValue + 10
+                                        runAction(
+                                            js: "if (window.$gameVariables) { $gameVariables.setValue(\(entry.id), \(next)); return 'Var \(entry.id) = \(next)'; } return 'ERR: Not ready';",
+                                            ruby: "raise 'Not ready' unless $game_variables; $game_variables[\(entry.id)] = \(next); 'Var \(entry.id) = \(next)'"
+                                        )
+                                        if let idx = systemEntries.firstIndex(where: { $0.id == entry.id && !$0.isSwitch }) {
+                                            systemEntries[idx].intValue = next
+                                        }
+                                    }
+                                    .font(.caption2.weight(.bold))
+                                    .padding(.horizontal, 8).padding(.vertical, 4)
+                                    .background(Color.cyan.opacity(0.8), in: Capsule())
+                                    .foregroundStyle(.black)
+                                }
+                            }
+                            .padding(.horizontal, 8).padding(.vertical, 5)
+                            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+                        }
+                    }
+                }
+                .frame(height: 170)
+            }
             HStack(spacing: 8) {
                 TextField("Switch #", text: $switchIDInput)
                     .keyboardType(.numberPad)
@@ -867,6 +1047,94 @@ struct CheatToolView: View {
         }
     }
 
+    private func loadPartyActors() {
+        if isMKXPZ {
+            let rb = """
+            raise 'Not in-game' unless $game_party
+            $game_party.members.map do |a|
+              n = a.name.to_s.tr("\\r\\n\\t", " ").strip
+              "#{a.id}\\t#{n}\\t#{a.level}\\t#{a.hp}\\t#{a.mhp}\\t#{a.mp}\\t#{a.mmp}"
+            end.join("\\n")
+            """
+            NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
+                if isErr { self.statusMessage = "ERR: \(result)"; return }
+                self.partyActors = result.split(separator: "\n").compactMap { line in
+                    let p = line.split(separator: "\t")
+                    guard p.count >= 7, let id = Int(p[0]), let lv = Int(p[2]),
+                          let hp = Int(p[3]), let mhp = Int(p[4]),
+                          let mp = Int(p[5]), let mmp = Int(p[6]) else { return nil }
+                    return CheatActorInfo(id: id, name: String(p[1]), level: lv, hp: hp, mhp: mhp, mp: mp, mmp: mmp)
+                }
+                self.statusMessage = "Loaded \(self.partyActors.count) party members"
+            }
+            return
+        }
+        let js = """
+        if (!window.$gameParty) return "[]";
+        return JSON.stringify($gameParty.members().map(function(a) {
+          return { id: a.actorId(), name: String(a.name()), lv: a.level, hp: a.hp, mhp: a.mhp, mp: a.mp, mmp: a.mmp };
+        }));
+        """
+        webController.evalCheat(js) { result in
+            struct WebActor: Codable { let id: Int; let name: String; let lv: Int; let hp: Int; let mhp: Int; let mp: Int; let mmp: Int }
+            guard let data = result.data(using: .utf8),
+                  let decoded = try? JSONDecoder().decode([WebActor].self, from: data) else { return }
+            self.partyActors = decoded.map { CheatActorInfo(id: $0.id, name: $0.name, level: $0.lv, hp: $0.hp, mhp: $0.mhp, mp: $0.mp, mmp: $0.mmp) }
+            self.statusMessage = "Loaded \(self.partyActors.count) party members"
+        }
+    }
+
+    private func loadSystemEntries() {
+        if isMKXPZ {
+            let rb = """
+            raise 'Not ready' unless $data_system && $game_switches && $game_variables
+            out = []
+            ($data_system.switches || []).each_with_index do |n, i|
+              next if i == 0 || !n
+              s = n.to_s.tr("\\r\\n\\t", " ").strip
+              out << "S\\t#{i}\\t#{$game_switches[i] ? 1 : 0}\\t#{s}" unless s.empty?
+            end
+            ($data_system.variables || []).each_with_index do |n, i|
+              next if i == 0 || !n
+              s = n.to_s.tr("\\r\\n\\t", " ").strip
+              out << "V\\t#{i}\\t#{$game_variables[i].to_i}\\t#{s}" unless s.empty?
+            end
+            out.join("\\n")
+            """
+            NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
+                if isErr { self.statusMessage = "ERR: \(result)"; return }
+                self.systemEntries = result.split(separator: "\n").compactMap { line in
+                    let p = line.split(separator: "\t", maxSplits: 3)
+                    guard p.count == 4, let id = Int(p[1]), let val = Int(p[2]) else { return nil }
+                    let isSw = p[0] == "S"
+                    return CheatSystemEntry(id: id, name: String(p[3]), isSwitch: isSw, boolValue: val != 0, intValue: val)
+                }
+                self.statusMessage = "Loaded \(self.systemEntries.count) switches & vars"
+            }
+            return
+        }
+        let js = """
+        if (!window.$dataSystem || !window.$gameSwitches || !window.$gameVariables) return "[]";
+        var out = [];
+        for (var i = 1; i < $dataSystem.switches.length; i++) {
+          var sn = $dataSystem.switches[i];
+          if (sn && String(sn).trim()) out.push({ id: i, n: String(sn).trim(), sw: true, v: $gameSwitches.value(i) ? 1 : 0 });
+        }
+        for (var j = 1; j < $dataSystem.variables.length; j++) {
+          var vn = $dataSystem.variables[j];
+          if (vn && String(vn).trim()) out.push({ id: j, n: String(vn).trim(), sw: false, v: Number($gameVariables.value(j)) || 0 });
+        }
+        return JSON.stringify(out);
+        """
+        webController.evalCheat(js) { result in
+            struct WebSys: Codable { let id: Int; let n: String; let sw: Bool; let v: Int }
+            guard let data = result.data(using: .utf8),
+                  let decoded = try? JSONDecoder().decode([WebSys].self, from: data) else { return }
+            self.systemEntries = decoded.map { CheatSystemEntry(id: $0.id, name: $0.n, isSwitch: $0.sw, boolValue: $0.v != 0, intValue: $0.v) }
+            self.statusMessage = "Loaded \(self.systemEntries.count) switches & vars"
+        }
+    }
+
     private func runAction(js: String, ruby: String) {
         run(isMKXPZ ? ruby : js)
     }
@@ -874,11 +1142,13 @@ struct CheatToolView: View {
     private func run(_ script: String) {
         if isMKXPZ {
             NativeEngineBridge.evalMKXPZRuby(script) { result, isErr in
+                if !isErr { Self.successFeedback.notificationOccurred(.success) }
                 statusMessage = isErr ? "ERR: \(result)" : (result.isEmpty ? "OK" : result)
             }
             return
         }
         webController.evalCheat(script) { result in
+            if !result.hasPrefix("ERR") { Self.successFeedback.notificationOccurred(.success) }
             statusMessage = result
         }
     }
