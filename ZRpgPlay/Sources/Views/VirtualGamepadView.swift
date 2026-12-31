@@ -80,7 +80,7 @@ struct VirtualGamepadView: View {
             VStack(spacing: isLandscape ? 8 : 14) {
                 // Top Shoulder Triggers + Screw / Seam Header
                 HStack(spacing: 8) {
-                    if let l2, style == .ps1Matte || style == .titaniumPro || style == .gamecubeIndigo {
+                    if let l2, style == .ps1Matte || style == .ps2DualShock2 || style == .titaniumPro || style == .gamecubeIndigo {
                         HardwareShoulderButton(label: style == .gamecubeIndigo ? "Z" : "L2", spec: spec, binding: l2, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
                     if let l1 {
@@ -106,7 +106,7 @@ struct VirtualGamepadView: View {
                     if let r1 {
                         HardwareShoulderButton(label: (style == .gbaIndigo || style == .snesClassic || style == .pspBlack || style == .ndsOnyx || style == .gamecubeIndigo) ? "R" : "R1", spec: spec, binding: r1, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
-                    if let r2, style == .ps1Matte || style == .titaniumPro {
+                    if let r2, style == .ps1Matte || style == .ps2DualShock2 || style == .titaniumPro {
                         HardwareShoulderButton(label: "R2", spec: spec, binding: r2, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
                 }
