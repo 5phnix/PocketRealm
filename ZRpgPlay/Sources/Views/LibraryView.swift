@@ -181,11 +181,18 @@ struct LibraryView: View {
                                                 )
                                         }
                                         VStack(alignment: .leading, spacing: 3) {
-                                            Text(game.title)
-                                                .font(.subheadline.weight(.semibold))
-                                                .foregroundStyle(AppColors.primaryText(colorScheme))
-                                                .lineLimit(1)
-                                            Text("\(game.engine.displayName) • \(game.formattedPlaytime)")
+                                            HStack(spacing: 4) {
+                                                if game.isFavorite {
+                                                    Image(systemName: "star.fill")
+                                                        .font(.caption2)
+                                                        .foregroundStyle(.orange)
+                                                }
+                                                Text(game.title)
+                                                    .font(.subheadline.weight(.semibold))
+                                                    .foregroundStyle(AppColors.primaryText(colorScheme))
+                                                    .lineLimit(1)
+                                            }
+                                            Text("\(game.engine.displayName) • \(game.formattedPlaytime) • \(game.lastPlayedLabel)")
                                                 .font(.caption2)
                                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                         }
