@@ -669,34 +669,41 @@ struct SettingsView: View {
     }
 
     private func restoreBackupZip(from url: URL) {
-        let accessed = url.startAccessingSecurityScopedResource()
-        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-        let fm = FileManager.default
-        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
-        let tempDir = fm.temporaryDirectory.appendingPathComponent("PocketRealmRestore-\(UUID().uuidString.prefix(6))", isDirectory: true)
-        defer { try? fm.removeItem(at: tempDir) }
-        do {
-            try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
-            try fm.unzipItem(at: url, to: tempDir)
-            let restoredRoot = fm.fileExists(atPath: tempDir.appendingPathComponent("PocketRealm").path)
-                ? tempDir.appendingPathComponent("PocketRealm")
-                : tempDir
-            let destRoot = docs.appendingPathComponent("PocketRealm", isDirectory: true)
-            try fm.createDirectory(at: destRoot, withIntermediateDirectories: true)
-            if let items = try? fm.contentsOfDirectory(at: restoredRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
-                for item in items where item.lastPathComponent != "__MACOSX" {
-                    let target = destRoot.appendingPathComponent(item.lastPathComponent)
-                    if fm.fileExists(atPath: target.path) {
-                        try? fm.removeItem(at: target)
+        backupAlertMessage = "Restoring backup… Please wait."
+        Task.detached(priority: .userInitiated) {
+            let accessed = url.startAccessingSecurityScopedResource()
+            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+            let fm = FileManager.default
+            let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+            let tempDir = fm.temporaryDirectory.appendingPathComponent("PocketRealmRestore-\(UUID().uuidString.prefix(6))", isDirectory: true)
+            defer { try? fm.removeItem(at: tempDir) }
+            do {
+                try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
+                try fm.unzipItem(at: url, to: tempDir)
+                let restoredRoot = fm.fileExists(atPath: tempDir.appendingPathComponent("PocketRealm").path)
+                    ? tempDir.appendingPathComponent("PocketRealm")
+                    : tempDir
+                let destRoot = docs.appendingPathComponent("PocketRealm", isDirectory: true)
+                try fm.createDirectory(at: destRoot, withIntermediateDirectories: true)
+                if let items = try? fm.contentsOfDirectory(at: restoredRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
+                    for item in items where item.lastPathComponent != "__MACOSX" {
+                        let target = destRoot.appendingPathComponent(item.lastPathComponent)
+                        if fm.fileExists(atPath: target.path) {
+                            try? fm.removeItem(at: target)
+                        }
+                        try fm.copyItem(at: item, to: target)
                     }
-                    try fm.copyItem(at: item, to: target)
+                }
+                await MainActor.run {
+                    store.scanGamesFolder()
+                    refreshStorageSummary()
+                    backupAlertMessage = "Backup restored! Restart or scan to see all restored saves and games."
+                }
+            } catch {
+                await MainActor.run {
+                    backupAlertMessage = "Restore failed: \(error.localizedDescription)"
                 }
             }
-            store.scanGamesFolder()
-            refreshStorageSummary()
-            backupAlertMessage = "Backup restored! Restart or scan to see all restored saves and games."
-        } catch {
-            backupAlertMessage = "Restore failed: \(error.localizedDescription)"
         }
     }
 
