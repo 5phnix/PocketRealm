@@ -1,6 +1,7 @@
 import Foundation
 import Network
 import Darwin
+import UIKit
 
 final class WiFiUploadServer: ObservableObject {
     @Published var isRunning: Bool = false
@@ -38,12 +39,14 @@ final class WiFiUploadServer: ObservableObject {
                     let port = listener.port?.rawValue ?? 8080
                     DispatchQueue.main.async {
                         self.isRunning = true
+                        UIApplication.shared.isIdleTimerDisabled = true
                         self.serverURLString = "http://\(ip):\(port)"
                         self.lastStatus = "Open on your PC browser to upload .zip games"
                     }
                 case .failed(let error):
                     DispatchQueue.main.async {
                         self.isRunning = false
+                        UIApplication.shared.isIdleTimerDisabled = false
                         self.lastStatus = "Failed: \(error.localizedDescription)"
                     }
                 default:
@@ -69,6 +72,7 @@ final class WiFiUploadServer: ObservableObject {
         listener = nil
         DispatchQueue.main.async {
             self.isRunning = false
+            UIApplication.shared.isIdleTimerDisabled = false
             self.serverURLString = ""
             self.lastStatus = ""
         }
