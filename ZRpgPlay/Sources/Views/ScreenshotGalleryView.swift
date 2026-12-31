@@ -14,7 +14,7 @@ enum ScreenshotStore {
     static func save(_ image: UIImage, for gameID: UUID) -> URL? {
         let dir = directory(for: gameID)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let stamp = Int(Date().timeIntervalSince1970)
+        let stamp = Int(Date().timeIntervalSince1970 * 1000)
         let fileURL = dir.appendingPathComponent("shot_\(stamp).png")
         guard let data = image.pngData() else { return nil }
         do {
@@ -44,6 +44,7 @@ struct ScreenshotGalleryView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var shots: [URL] = []
     @State private var previewImage: UIImage? = nil
+    @State private var showClearAllConfirm = false
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
@@ -112,12 +113,31 @@ struct ScreenshotGalleryView: View {
                 }
             }
             .background(AppColors.canvas(colorScheme).ignoresSafeArea())
-            .navigationTitle("Screenshots")
+            .navigationTitle(shots.isEmpty ? "Screenshots" : "Screenshots (\(shots.count))")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if !shots.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Clear All", role: .destructive) {
+                            showClearAllConfirm = true
+                        }
+                        .foregroundStyle(.red)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                 }
+            }
+            .alert("Clear All Screenshots?", isPresented: $showClearAllConfirm) {
+                Button("Delete All", role: .destructive) {
+                    for url in shots {
+                        try? FileManager.default.removeItem(at: url)
+                    }
+                    shots.removeAll()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This will permanently remove all \(shots.count) screenshots for \(game.title).")
             }
             .onAppear {
                 shots = ScreenshotStore.list(for: game.id)
