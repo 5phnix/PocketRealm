@@ -33,6 +33,7 @@ struct GameDetailsSheet: View {
     @State private var mkxpStatusMessage: String?
     @State private var folderSizeText = "…"
     @State private var verifyMessage: String?
+    @State private var redetectMessage: String?
     @State private var gameNotes: String = ""
 
     private var liveGame: GameEntry {
@@ -255,7 +256,8 @@ struct GameDetailsSheet: View {
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Spacer()
                             Button("Re-Detect") {
-                                _ = store.applyAutoDetectedMappings(for: liveGame)
+                                let detected = store.applyAutoDetectedMappings(for: liveGame)
+                                redetectMessage = "Applied \(detected.profileName) ✓"
                             }
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.cyan)
@@ -266,6 +268,11 @@ struct GameDetailsSheet: View {
                         Text(profile.reason)
                             .font(.caption)
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        if let redetectMessage {
+                            Text(redetectMessage)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.green)
+                        }
 
                         if !liveGame.collections.isEmpty {
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -536,6 +543,18 @@ struct GameDetailsSheet: View {
             .navigationTitle("Game Details")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        let target = liveGame
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                            store.launch(target)
+                        }
+                    } label: {
+                        Label("Play", systemImage: "play.fill")
+                            .font(.caption.weight(.bold))
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                 }
