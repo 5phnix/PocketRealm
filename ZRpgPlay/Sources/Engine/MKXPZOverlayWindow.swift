@@ -88,6 +88,15 @@ private struct MKXPZOverlayView: View {
     @State private var hasHardwareController = !GCController.controllers().isEmpty
     @StateObject private var dummyWebController = GameWebController()
 
+    private func submitTypedText() {
+        let txt = typedTextInput
+        guard !txt.isEmpty else { return }
+        wakeControls()
+        sendTypedString(txt)
+        typedTextInput = ""
+        showToast("Sent \(txt.count) keys")
+    }
+
     private func sendTypedString(_ text: String) {
         let chars = Array(text.uppercased())
         for (idx, ch) in chars.enumerated() {
@@ -202,24 +211,26 @@ private struct MKXPZOverlayView: View {
                                 .font(.caption)
                                 .autocorrectionDisabled()
                                 .textInputAutocapitalization(.never)
+                                .submitLabel(.send)
+                                .onSubmit {
+                                    submitTypedText()
+                                }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
                                 .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(.white)
                             Button("Send") {
-                                let txt = typedTextInput
-                                guard !txt.isEmpty else { return }
-                                sendTypedString(txt)
-                                typedTextInput = ""
-                                showToast("Sent \(txt.count) keys")
+                                submitTypedText()
                             }
+                            .disabled(typedTextInput.isEmpty)
                             .font(.caption.weight(.bold))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(Color.cyan, in: RoundedRectangle(cornerRadius: 10))
+                            .background(typedTextInput.isEmpty ? Color.cyan.opacity(0.4) : Color.cyan, in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.black)
 
                             Button("QS") {
+                                wakeControls()
                                 onKey(true, 116, "F5", "F5")
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
                                     onKey(false, 116, "F5", "F5")
@@ -233,6 +244,7 @@ private struct MKXPZOverlayView: View {
                             .foregroundStyle(.white)
 
                             Button("QL") {
+                                wakeControls()
                                 onKey(true, 120, "F9", "F9")
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
                                     onKey(false, 120, "F9", "F9")
