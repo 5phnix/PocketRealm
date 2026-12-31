@@ -134,7 +134,7 @@ struct GamepadMappingView: View {
                     VStack(spacing: 10) {
                         ForEach(mappings) { item in
                             HStack(spacing: 12) {
-                                Text(item.slot.rawValue)
+                                Text(item.slot.displayName)
                                     .font(.system(size: 13, weight: .semibold, design: .monospaced))
                                     .foregroundStyle(.white.opacity(0.88))
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -186,7 +186,7 @@ struct GamepadMappingView: View {
                         if !missingSlots.isEmpty {
                             Menu {
                                 ForEach(missingSlots) { slot in
-                                    Button("Add \(slot.rawValue)") {
+                                    Button("Add \(slot.displayName)") {
                                         mappings.append(GamepadMapping(slot: slot, binding: .enter))
                                     }
                                 }
