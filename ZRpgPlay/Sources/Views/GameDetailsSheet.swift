@@ -831,6 +831,12 @@ struct GameDetailsSheet: View {
         case .flash:
             return fm.fileExists(atPath: root.appendingPathComponent("game.swf").path)
                 ? "game.swf verified ✓" : "Missing game.swf"
+        case .psx, .retro, .dos, .pce, .arcade:
+            let files = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
+            let roms = files.filter { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) || $0.pathExtension.lowercased() == "zip" }
+            return roms.isEmpty
+                ? "No ROM / disc image found in folder"
+                : "Verified \(roms.count) ROM/disc file(s) (\(roms.first?.lastPathComponent ?? "")) ✓"
         default:
             let files = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
             return files.isEmpty ? "Game folder is empty" : "Game files verified (\(files.count) items) ✓"
