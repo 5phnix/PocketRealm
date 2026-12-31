@@ -40,11 +40,13 @@ enum ScreenshotStore {
 
 struct ScreenshotGalleryView: View {
     let game: GameEntry
+    @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var shots: [URL] = []
     @State private var previewImage: UIImage? = nil
     @State private var showClearAllConfirm = false
+    @State private var coverStatusMessage: String?
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
@@ -85,11 +87,22 @@ struct ScreenshotGalleryView: View {
                                                 previewImage = uiImage
                                             }
 
-                                        HStack {
+                                        HStack(spacing: 10) {
                                             ShareLink(item: url) {
                                                 Label("Share", systemImage: "square.and.arrow.up")
                                                     .font(.caption2.weight(.semibold))
                                             }
+                                            Button {
+                                                if let pngData = uiImage.pngData() {
+                                                    store.setCustomCover(pngData, for: game)
+                                                    coverStatusMessage = "Set screenshot as game cover ✓"
+                                                }
+                                            } label: {
+                                                Image(systemName: "photo.badge.checkmark")
+                                                    .font(.caption2.weight(.semibold))
+                                                    .foregroundStyle(.cyan)
+                                            }
+                                            .accessibilityLabel("Set as Game Cover")
                                             Spacer()
                                             Button(role: .destructive) {
                                                 try? FileManager.default.removeItem(at: url)
@@ -117,11 +130,15 @@ struct ScreenshotGalleryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !shots.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItemGroup(placement: .topBarLeading) {
                         Button("Clear All", role: .destructive) {
                             showClearAllConfirm = true
                         }
                         .foregroundStyle(.red)
+                        ShareLink(items: shots) {
+                            Image(systemName: "square.and.arrow.up.on.square")
+                        }
+                        .accessibilityLabel("Share All Screenshots")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -141,6 +158,22 @@ struct ScreenshotGalleryView: View {
             }
             .onAppear {
                 shots = ScreenshotStore.list(for: game.id)
+            }
+            .overlay(alignment: .bottom) {
+                if let coverStatusMessage {
+                    Text(coverStatusMessage)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Color.green.opacity(0.9), in: Capsule())
+                        .padding(.bottom, 20)
+                        .onAppear {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                                coverStatusMessage = nil
+                            }
+                        }
+                }
             }
             .overlay {
                 if let img = previewImage {
