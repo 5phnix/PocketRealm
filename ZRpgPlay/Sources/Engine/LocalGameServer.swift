@@ -274,7 +274,7 @@ final class LocalGameServer {
             return
         }
 
-        send(status: "200 OK", mime: mime, data: data, extraHeaders: "Accept-Ranges: bytes\r\n", connection: connection)
+        send(status: "200 OK", mime: mime, data: data, extraHeaders: "Accept-Ranges: bytes\r\n", headOnly: method == "HEAD", connection: connection)
     }
 
     private func handleFSBridge(endpoint: String, body: Data, connection: NWConnection) {
@@ -480,10 +480,12 @@ final class LocalGameServer {
         send(status: status, mime: "application/json; charset=utf-8", data: data, connection: connection)
     }
 
-    private func send(status: String, mime: String, data: Data, extraHeaders: String = "", connection: NWConnection) {
-        let header = "HTTP/1.1 \(status)\r\nContent-Type: \(mime)\r\nContent-Length: \(data.count)\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nCache-Control: no-cache\r\n\(extraHeaders)Connection: close\r\n\r\n"
+    private func send(status: String, mime: String, data: Data, extraHeaders: String = "", headOnly: Bool = false, connection: NWConnection) {
+        let header = "HTTP/1.1 \(status)\r\nContent-Type: \(mime)\r\nContent-Length: \(data.count)\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, HEAD, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nCache-Control: no-cache\r\n\(extraHeaders)Connection: close\r\n\r\n"
         var packet = Data(header.utf8)
-        packet.append(data)
+        if !headOnly {
+            packet.append(data)
+        }
         connection.send(content: packet, completion: .contentProcessed { _ in
             connection.cancel()
         })
