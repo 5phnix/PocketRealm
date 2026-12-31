@@ -546,9 +546,15 @@ struct SettingsView: View {
                         Button(netplay.isHosting ? "Stop Hosting" : "Host P2 Session") {
                             if netplay.isHosting { netplay.stop() } else { netplay.startHosting() }
                         }
+                        if netplay.isHosting, let ip = WiFiUploadServer.localIPAddress() {
+                            Text("Your IP: \(ip) · UDP 55435")
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.green)
+                        }
                     }
                     Section("Join as Player 2") {
                         TextField("Host IP (e.g. 192.168.1.100)", text: $netplay.hostIP)
+                            .keyboardType(.URL)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                         Button(netplay.isConnected ? "Disconnect" : "Connect to Host") {
