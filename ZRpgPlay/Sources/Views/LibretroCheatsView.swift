@@ -15,8 +15,18 @@ struct LibretroCheatsView: View {
     @State private var cheats: [LibretroCheatCode] = []
     @State private var newName: String = ""
     @State private var newCode: String = ""
+    @State private var searchText: String = ""
     @State private var onlineStatus: String?
     @State private var isFetchingOnline = false
+
+    private var filteredIndices: [Int] {
+        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return Array(cheats.indices) }
+        return cheats.indices.filter {
+            cheats[$0].name.localizedCaseInsensitiveContains(q)
+                || cheats[$0].code.localizedCaseInsensitiveContains(q)
+        }
+    }
 
     private var storageKey: String { "zrpg.libretroCheats.\(gameId.uuidString)" }
 
@@ -25,10 +35,22 @@ struct LibretroCheatsView: View {
             Form {
                 Section("Add Cheat Code") {
                     TextField("Cheat Name (e.g. Infinite Health)", text: $newName)
-                    TextField("Code (GameShark / Action Replay / CWCheat)", text: $newCode)
-                        .font(.system(.body, design: .monospaced))
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.characters)
+                    HStack {
+                        TextField("Code (GameShark / Action Replay / CWCheat)", text: $newCode)
+                            .font(.system(.body, design: .monospaced))
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.characters)
+                        if UIPasteboard.general.hasStrings {
+                            Button("Paste") {
+                                if let clip = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines) {
+                                    newCode = clip
+                                }
+                            }
+                            .font(.caption.weight(.semibold))
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                    }
                     Button("Add & Enable Cheat") {
                         let trimmedCode = newCode.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !trimmedCode.isEmpty else { return }
@@ -57,29 +79,50 @@ struct LibretroCheatsView: View {
                     }
                 }
 
-                Section("Active Cheats (\(cheats.filter(\.enabled).count)/\(cheats.count))") {
+                Section {
                     if cheats.isEmpty {
                         Text("No cheat codes saved for \(gameTitle).")
                             .foregroundStyle(.secondary)
                     } else {
-                        ForEach($cheats) { $cheat in
-                            Toggle(isOn: $cheat.enabled) {
+                        if cheats.count > 5 {
+                            TextField("Search cheats...", text: $searchText)
+                                .autocorrectionDisabled()
+                        }
+                        ForEach(filteredIndices, id: \.self) { idx in
+                            Toggle(isOn: $cheats[idx].enabled) {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(cheat.name)
+                                    Text(cheats[idx].name)
                                         .font(.subheadline.weight(.semibold))
-                                    Text(cheat.code)
+                                    Text(cheats[idx].code)
                                         .font(.caption.monospaced())
                                         .foregroundStyle(.secondary)
                                         .lineLimit(2)
                                 }
                             }
-                            .onChange(of: cheat.enabled) { _ in
+                            .onChange(of: cheats[idx].enabled) { _ in
                                 saveAndApply()
                             }
                         }
                         .onDelete { offsets in
-                            cheats.remove(atOffsets: offsets)
+                            let toRemove = IndexSet(offsets.map { filteredIndices[$0] })
+                            cheats.remove(atOffsets: toRemove)
                             saveAndApply()
+                        }
+                    }
+                } header: {
+                    HStack {
+                        Text("Active Cheats (\(cheats.filter(\.enabled).count)/\(cheats.count))")
+                        Spacer()
+                        if !cheats.isEmpty {
+                            let anyEnabled = cheats.contains(where: \.enabled)
+                            Button(anyEnabled ? "Disable All" : "Enable All") {
+                                let target = !anyEnabled
+                                for i in cheats.indices {
+                                    cheats[i].enabled = target
+                                }
+                                saveAndApply()
+                            }
+                            .font(.caption2.weight(.semibold))
                         }
                     }
                 }
