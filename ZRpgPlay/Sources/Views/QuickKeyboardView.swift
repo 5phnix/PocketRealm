@@ -73,6 +73,7 @@ struct QuickKeyboardBar: View {
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.75))
                 }
+                .accessibilityLabel("Close Quick Keys")
             }
 
             ForEach(0..<rows.count, id: \.self) { rowIndex in
@@ -117,6 +118,7 @@ struct QuickKeyboardBar: View {
                                 )
                             }
                             .buttonStyle(TactilePressStyle(scale: 0.92))
+                            .accessibilityLabel(isModifier ? (isLocked ? "Unlock \(item.label)" : "Lock \(item.label)") : item.label)
                         }
                     }
                 }
