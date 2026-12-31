@@ -25,7 +25,7 @@ enum CoverScraper {
                                   let url = URL(string: "https://thumbnails.libretro.com/\(escSys)/\(folder)/\(escName)") else {
                                 continue
                             }
-                            if let (data, resp) = try? await URLSession.shared.data(from: url),
+                            if let (data, resp) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 6)),
                                let http = resp as? HTTPURLResponse, http.statusCode == 200,
                                data.count > 1024 {
                                 return data
@@ -39,6 +39,7 @@ enum CoverScraper {
         // Fallback for PC / RPG Maker / Ren'Py / indie / console games via Steam Store Search
         for rawCandidate in candidates {
             let clean = cleanGameTitle(rawCandidate)
+                .replacingOccurrences(of: "_", with: " ")
                 .replacingOccurrences(of: " - ", with: " ")
                 .replacingOccurrences(of: ":", with: " ")
                 .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
@@ -48,7 +49,7 @@ enum CoverScraper {
                   let searchURL = URL(string: "https://store.steampowered.com/api/storesearch/?term=\(escTerm)&l=english&cc=us") else {
                 continue
             }
-            if let (jsonData, resp) = try? await URLSession.shared.data(from: searchURL),
+            if let (jsonData, resp) = try? await URLSession.shared.data(for: URLRequest(url: searchURL, timeoutInterval: 6)),
                let http = resp as? HTTPURLResponse, http.statusCode == 200,
                let root = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
                let items = root["items"] as? [[String: Any]],
@@ -62,7 +63,7 @@ enum CoverScraper {
                 }
                 for imgURLStr in imageCandidates {
                     if let imgURL = URL(string: imgURLStr),
-                       let (imgData, imgResp) = try? await URLSession.shared.data(from: imgURL),
+                       let (imgData, imgResp) = try? await URLSession.shared.data(for: URLRequest(url: imgURL, timeoutInterval: 6)),
                        let imgHttp = imgResp as? HTTPURLResponse, imgHttp.statusCode == 200,
                        imgData.count > 1024 {
                         return imgData
