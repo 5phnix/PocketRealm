@@ -31,6 +31,7 @@ struct RootTabView: View {
     @State private var showControllerSheet = false
     @State private var showDiscordPrompt = false
     @AppStorage("zrpg.hideDiscordPrompt.v1") private var hideDiscordPrompt = false
+    @ObservedObject private var updateChecker = UpdateChecker.shared
 
     private static let tabFeedback = UIImpactFeedbackGenerator(style: .light)
 
@@ -126,8 +127,16 @@ struct RootTabView: View {
                     }
                 } label: {
                     VStack(spacing: 3) {
-                        Image(systemName: tab.icon)
-                            .font(.system(size: 19, weight: isSelected ? .semibold : .regular))
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: tab.icon)
+                                .font(.system(size: 19, weight: isSelected ? .semibold : .regular))
+                            if tab == .settings, updateChecker.availableUpdate != nil, !updateChecker.dismissed {
+                                Circle()
+                                    .fill(Color.cyan)
+                                    .frame(width: 7, height: 7)
+                                    .offset(x: 4, y: -2)
+                            }
+                        }
                         Text(tab.displayTitle)
                             .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
                     }
@@ -137,6 +146,7 @@ struct RootTabView: View {
                     .padding(.bottom, 6)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(tab.displayTitle)
             }
         }
         .background(.ultraThinMaterial)
