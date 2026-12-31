@@ -32,6 +32,7 @@ struct SettingsView: View {
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
     @State private var storageSummary = "Calculating…"
+    @State private var isVerifyingRA = false
 
     private static let joinedDateFormatter: DateFormatter = {
         let df = DateFormatter()
@@ -469,9 +470,14 @@ struct SettingsView: View {
                         SecureField("Web API Key", text: $raManager.apiKey)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
-                        Button("Verify & Connect") {
-                            Task { await raManager.verifyCredentials() }
+                        Button(isVerifyingRA ? "Verifying…" : "Verify & Connect") {
+                            isVerifyingRA = true
+                            Task {
+                                await raManager.verifyCredentials()
+                                await MainActor.run { isVerifyingRA = false }
+                            }
                         }
+                        .disabled(isVerifyingRA)
                     }
                     Section("Status") {
                         Text(raManager.statusText)
@@ -492,6 +498,7 @@ struct SettingsView: View {
                 Form {
                     Section("WebDAV Server") {
                         TextField("https://dav.example.com/PocketRealm", text: $webdavSync.serverURL)
+                            .keyboardType(.URL)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                         TextField("Username", text: $webdavSync.username)
