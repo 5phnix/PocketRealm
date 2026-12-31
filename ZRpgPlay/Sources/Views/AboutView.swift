@@ -6,8 +6,9 @@ struct AboutView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var showLicenses = false
     @State private var appeared = false
+    @State private var copiedVersion = false
 
-    private let engines = ["RPG Maker MZ", "RPG Maker MV", "XP / VX / VXA", "Ren'Py 8", "PlayStation 1 (PSX)", "HTML5", "Flash (.swf)", "EasyRPG 2K/2K3 (WIP)"]
+    private let engines = ["RPG Maker MZ", "RPG Maker MV", "XP / VX / VXA (mkxp-z)", "EasyRPG 2K/2K3", "Ren'Py 8", "PlayStation 1", "NDS / GBA / SNES / NES", "Arcade / DOS / PCE", "HTML5", "Flash (.swf)"]
 
     private var appVersionLabel: String {
         let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.0"
@@ -37,12 +38,21 @@ struct AboutView: View {
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
-                        Text(appVersionLabel)
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(AppColors.surface(colorScheme), in: Capsule())
-                            .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        Button {
+                            UIPasteboard.general.string = "PocketRealm \(appVersionLabel) (\(UIDevice.current.systemName) \(UIDevice.current.systemVersion))"
+                            copiedVersion = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                                copiedVersion = false
+                            }
+                        } label: {
+                            Text(copiedVersion ? "Copied Version Info ✓" : appVersionLabel)
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(AppColors.surface(colorScheme), in: Capsule())
+                                .foregroundStyle(copiedVersion ? .green : AppColors.secondaryText(colorScheme))
+                        }
+                        .buttonStyle(.plain)
                     }
                     .padding(.vertical, 10)
 
