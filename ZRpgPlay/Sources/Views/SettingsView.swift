@@ -354,7 +354,7 @@ struct SettingsView: View {
                     Button {
                         cleanOrphanSaves()
                     } label: {
-                        settingsRow(icon: "trash.circle.fill", iconColor: .orange, title: "Clean Orphan Save Folders", subtitle: "Remove leftover saves from deleted games")
+                        settingsRow(icon: "trash.circle.fill", iconColor: .orange, title: "Clean Orphan Save Folders", subtitle: "Remove leftover saves, backups & screenshots")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -390,6 +390,7 @@ struct SettingsView: View {
                     }
                     .font(.subheadline)
                     .onAppear { refreshStorageSummary() }
+                    .onChange(of: store.games.count) { _ in refreshStorageSummary() }
                 }
             }
             .padding(.horizontal, 16)
