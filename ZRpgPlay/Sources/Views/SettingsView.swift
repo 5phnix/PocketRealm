@@ -137,12 +137,15 @@ struct SettingsView: View {
                             appearanceIconPill("moon.fill", active: store.themeConfig.appearance == .dark) {
                                 store.themeConfig.appearance = .dark
                             }
+                            .accessibilityLabel("Dark Mode")
                             appearanceIconPill("sun.max.fill", active: store.themeConfig.appearance == .light) {
                                 store.themeConfig.appearance = .light
                             }
+                            .accessibilityLabel("Light Mode")
                             appearanceIconPill("circle.lefthalf.filled", active: store.themeConfig.appearance == .system) {
                                 store.themeConfig.appearance = .system
                             }
+                            .accessibilityLabel("System Appearance")
                         }
                         .padding(3)
                         .background(Color.white.opacity(0.08), in: Capsule())
@@ -192,6 +195,7 @@ struct SettingsView: View {
                     } label: {
                         settingsRow(icon: "icloud.and.arrow.up", iconColor: .blue, title: "iCloud / Mirror Save Sync", subtitle: cloudSync.lastSyncStatus)
                     }
+                    .disabled(cloudSync.isSyncing)
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
                     Divider().background(Color.white.opacity(0.08))
