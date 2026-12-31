@@ -18,6 +18,12 @@ struct GameDetailsSheet: View {
     @State private var saveRefreshTick = 0
     @State private var draftTitle = ""
     @State private var selectedPhotoItem: PhotosPickerItem?
+
+    private static let saveDateFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.dateFormat = "dd MMM HH:mm"
+        return df
+    }()
     @State private var smoothScaling = true
     @State private var frameSkip = false
     @State private var fixedFramerate = 60
@@ -324,9 +330,7 @@ struct GameDetailsSheet: View {
                                     let bytes = attrs?.fileSize ?? 0
                                     let kb = max(1, bytes / 1024)
                                     let modStr = attrs?.contentModificationDate.map {
-                                        let df = DateFormatter()
-                                        df.dateFormat = "dd MMM HH:mm"
-                                        return df.string(from: $0)
+                                        Self.saveDateFormatter.string(from: $0)
                                     } ?? ""
                                     HStack(spacing: 8) {
                                         VStack(alignment: .leading, spacing: 2) {
