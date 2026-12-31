@@ -117,7 +117,7 @@ struct VirtualGamepadView: View {
                     Group {
                         if config.directionalStyle == .joystick || style == .gamecubeIndigo || style == .n64Charcoal {
                             AnalogStickControl(deadzone: config.stickDeadzone, sensitivity: config.stickSensitivity, haptics: config.hapticsEnabled, onKey: onKey)
-                        } else if style == .ps1Matte || style == .pspBlack {
+                        } else if style == .ps1Matte || style == .pspBlack || style == .ps2DualShock2 || style == .vitaCrystal {
                             HardwareSonyDPad(spec: spec, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                         } else {
                             HardwareRibbedDPad(spec: spec, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
@@ -162,7 +162,7 @@ struct VirtualGamepadView: View {
                     if let bStart {
                         HardwareSystemPill(label: "START", spec: spec, accent: false, binding: bStart, haptics: config.hapticsEnabled, strength: config.hapticStrength, onKey: onKey)
                     }
-                    if style == .gamecubeIndigo || style == .ps1Matte {
+                    if style == .gamecubeIndigo || style == .ps1Matte || style == .ps2DualShock2 || style == .vitaCrystal {
                         AnalogStickControl(analogIndex: 1, deadzone: config.stickDeadzone, sensitivity: config.stickSensitivity, haptics: config.hapticsEnabled, onKey: onKey)
                             .scaleEffect(0.48)
                             .frame(width: 58, height: 58)
