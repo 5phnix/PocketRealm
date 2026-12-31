@@ -51,6 +51,21 @@ struct AssignSkinView: View {
                     }
                     Spacer()
 
+                    if store.controlConfig.engineSkins[selectedEngine.rawValue] != nil {
+                        Button {
+                            withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                store.controlConfig.engineSkins.removeValue(forKey: selectedEngine.rawValue)
+                                importStatus = "Reset \(selectedEngine.rawValue) skin to recommended default."
+                            }
+                        } label: {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(.white.opacity(0.85))
+                                .frame(width: 34, height: 34)
+                                .background(Color.white.opacity(0.1), in: Circle())
+                        }
+                    }
+
                     Button {
                         showSkinImporter = true
                     } label: {
