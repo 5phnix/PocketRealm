@@ -513,7 +513,7 @@ struct SettingsView: View {
         }
         .fileImporter(
             isPresented: $showRestoreBackupPicker,
-            allowedContentTypes: [.zip],
+            allowedContentTypes: [.zip, .archive, .data, .item],
             allowsMultipleSelection: false
         ) { result in
             guard case .success(let urls) = result, let url = urls.first else { return }
