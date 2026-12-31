@@ -29,7 +29,7 @@ struct LibraryView: View {
     @State private var newCollectionName: String = ""
     @State private var isListView: Bool = false
     @State private var sortMode: LibrarySortMode = .recent
-    @StateObject private var updateChecker = UpdateChecker.shared
+    @ObservedObject private var updateChecker = UpdateChecker.shared
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -130,11 +130,26 @@ struct LibraryView: View {
                     .padding(.horizontal, 4)
                     engineFilterPills
                     if groupedGames.isEmpty {
-                        Text("No games match \"\(searchText)\".")
-                            .font(.subheadline)
-                            .foregroundStyle(AppColors.secondaryText(colorScheme))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 48)
+                        VStack(spacing: 10) {
+                            Text(searchText.isEmpty ? "No games match the selected filter." : "No games match \"\(searchText)\".")
+                                .font(.subheadline)
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            Button("Reset Filters") {
+                                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                    searchText = ""
+                                    selectedEngineFilter = nil
+                                    favoritesOnly = false
+                                    selectedCollection = nil
+                                }
+                            }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(store.themeConfig.accent.gradient, in: Capsule())
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 40)
                     } else if isListView {
                         LazyVStack(spacing: 10) {
                             ForEach(groupedGames.flatMap(\.games)) { game in
