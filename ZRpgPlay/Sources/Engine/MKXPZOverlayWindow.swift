@@ -436,24 +436,25 @@ private struct MKXPZOverlayView: View {
                                         let label = touchMode == 0 ? "Normal Touch" : (touchMode == 1 ? "Right-Click Touch ON" : "Trackpad Mouse ON")
                                         showToast(label)
                                     }
-                                    toolbarIcon(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", active: isMuted) {
+                                    toolbarIcon(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", label: isMuted ? "Unmute Audio" : "Mute Audio", active: isMuted) {
                                         wakeControls()
                                         isMuted.toggle()
+                                        AppDelegate.configureAudioSession(mixWithOthers: isMuted)
                                         let vol = isMuted ? 0 : 100
                                         NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, \(vol)) if Audio.respond_to?(m) }") { _, _ in }
                                         showToast(isMuted ? "Audio Muted" : "Audio Unmuted")
                                     }
                                     if gameId != nil {
-                                        toolbarIcon("camera.fill") {
+                                        toolbarIcon("camera.fill", label: "Screenshot") {
                                             captureGameScreenshot()
                                         }
                                     }
-                                    toolbarIcon("doc.text") {
+                                    toolbarIcon("doc.text", label: "Engine Log") {
                                         logText = EngineLogger.shared.readLog()
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showLogSheet = true
                                     }
-                                    toolbarIcon(showPad ? "gamecontroller.fill" : "gamecontroller", active: showPad) {
+                                    toolbarIcon(showPad ? "gamecontroller.fill" : "gamecontroller", label: showPad ? "Hide Virtual Pad" : "Show Virtual Pad", active: showPad) {
                                         showPad.toggle()
                                     }
                                 }
