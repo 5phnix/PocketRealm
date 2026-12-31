@@ -147,6 +147,7 @@ struct RootTabView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.displayTitle)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
         .background(.ultraThinMaterial)
