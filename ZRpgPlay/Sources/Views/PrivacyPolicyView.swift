@@ -21,8 +21,8 @@ struct PrivacyPolicyView: View {
                         body: "When you enable Wi-Fi Upload, a temporary HTTP server runs only on your local network so you can send files directly from your PC browser."
                     )
                     policyCard(
-                        title: "Photos Permission",
-                        body: "PocketRealm only requests Photos write access when you tap Screenshot to save a game moment."
+                        title: "Screenshots",
+                        body: "Screenshots are saved locally inside PocketRealm → Screenshots and are only shared if you choose Share."
                     )
                 }
                 .padding(16)

@@ -24,15 +24,16 @@ final class ExternalDisplayManager: ObservableObject {
             forName: UIScene.didDisconnectNotification,
             object: nil,
             queue: .main
-        ) { [weak self] _ in
-            self?.refreshConnectedDisplay()
+        ) { [weak self] note in
+            let disconnectedScene = note.object as? UIScene
+            self?.refreshConnectedDisplay(excluding: disconnectedScene)
         }
     }
 
-    func refreshConnectedDisplay() {
+    func refreshConnectedDisplay(excluding disconnectedScene: UIScene? = nil) {
         let externalScene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
-            .first { $0.session.role == .windowExternalDisplayNonInteractive }
+            .first { $0 !== disconnectedScene && $0.session.role == .windowExternalDisplayNonInteractive }
 
         if let scene = externalScene {
             isExternalDisplayConnected = true
@@ -51,6 +52,7 @@ final class ExternalDisplayManager: ObservableObject {
             .first(where: { $0.session.role == .windowExternalDisplayNonInteractive }) else {
             return
         }
+        detachExternalView()
         let window = UIWindow(windowScene: scene)
         let host = UIHostingController(rootView: rootView)
         host.view.backgroundColor = .black
