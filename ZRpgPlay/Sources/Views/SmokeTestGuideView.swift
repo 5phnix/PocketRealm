@@ -18,7 +18,9 @@ struct SmokeTestGuideView: View {
         SmokeTestItem(id: "quicksave", title: "Quick Save & Quick Load", detail: "Use Quick Save & Quick Load in Pause Menu and confirm Slot 1 restores cleanly.", category: "Saves"),
         SmokeTestItem(id: "autobackup", title: "Auto-Backup Saves on Exit", detail: "Exit a game with saves and verify a timestamped .zip appears under Files → On My iPhone → PocketRealm → Backups.", category: "Saves"),
         SmokeTestItem(id: "mkxpz", title: "RPG Maker XP / VX / VX Ace (mkxp-z)", detail: "Launch an XP/VX/VXA game, confirm mkxp.json generates, and test virtual pad + direct touch.", category: "Native Engines"),
-        SmokeTestItem(id: "cheats", title: "Cheat Tool (Items, Gold & God Mode)", detail: "Open Cheats in-game, load Items/Weapons/Armors, give an item, and verify God Mode persists.", category: "Gameplay"),
+        SmokeTestItem(id: "cheats", title: "Cheat Studio (Items, Party & Switches)", detail: "Open Cheats in-game, pin items, edit party stats/levels, toggle named switches, and verify God Mode.", category: "Gameplay"),
+        SmokeTestItem(id: "trackpad", title: "Trackpad Mode & Hold-Lock Keys", detail: "In mkxp-z, switch mouse mode to Trackpad for drag cursor + tap-to-click, and toggle SHIFT/CTRL hold locks.", category: "Controls"),
+        SmokeTestItem(id: "orientation", title: "Portrait ↔ Landscape Orientation Switch", detail: "Rotate device between portrait and landscape while playing mkxp-z and confirm smooth resize without crash.", category: "Native Engines"),
         SmokeTestItem(id: "diag", title: "Diagnostic Report Export", detail: "Open Debug Log inside a game and tap 'Report' to copy/share a Discord-ready diagnostic log.", category: "Support")
     ]
 
