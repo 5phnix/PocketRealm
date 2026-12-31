@@ -96,6 +96,7 @@ struct GameDetailsSheet: View {
                                 .padding(8)
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.85))
+                        .accessibilityLabel(liveGame.isFavorite ? "Remove from Favorites" : "Add to Favorites")
                     }
                     .padding(16)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
