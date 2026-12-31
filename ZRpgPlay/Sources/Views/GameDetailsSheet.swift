@@ -203,6 +203,9 @@ struct GameDetailsSheet: View {
                             Picker("Orientation", selection: Binding(
                                 get: { store.effectiveConfig(for: liveGame).orientationMode },
                                 set: { newMode in
+                                    if !liveGame.useCustomConfig {
+                                        store.setUseCustomConfig(true, for: liveGame)
+                                    }
                                     var cfg = store.effectiveConfig(for: liveGame)
                                     cfg.orientationMode = newMode
                                     store.updateEffectiveConfig(cfg, for: liveGame)
@@ -224,6 +227,9 @@ struct GameDetailsSheet: View {
                             Picker("Pad Skin", selection: Binding(
                                 get: { store.effectiveConfig(for: liveGame).style },
                                 set: { newStyle in
+                                    if !liveGame.useCustomConfig {
+                                        store.setUseCustomConfig(true, for: liveGame)
+                                    }
                                     var cfg = store.effectiveConfig(for: liveGame)
                                     cfg.style = newStyle
                                     store.updateEffectiveConfig(cfg, for: liveGame)
@@ -235,6 +241,13 @@ struct GameDetailsSheet: View {
                             }
                             .pickerStyle(.menu)
                         }
+                        Divider().background(Color.white.opacity(0.08))
+                        Toggle("Per-Game Custom Controls", isOn: Binding(
+                            get: { liveGame.useCustomConfig },
+                            set: { store.setUseCustomConfig($0, for: liveGame) }
+                        ))
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                         Divider().background(Color.white.opacity(0.08))
                         HStack {
                             Text("Folder Size: \(folderSizeText)")
