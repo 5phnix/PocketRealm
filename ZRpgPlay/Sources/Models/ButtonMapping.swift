@@ -73,6 +73,7 @@ enum GamepadSlot: String, Codable, CaseIterable, Identifiable {
     case select = "BUTTON_SELECT"
 
     var id: String { rawValue }
+    var displayName: String { rawValue.replacingOccurrences(of: "BUTTON_", with: "") }
 }
 
 struct GamepadMapping: Codable, Equatable, Identifiable {

@@ -180,7 +180,7 @@ struct ControllerSheetView: View {
                                     set: { store.controlConfig.physicalRemap[phys] = $0 }
                                 )) {
                                     ForEach(GamepadSlot.allCases) { slot in
-                                        Text(slot.rawValue.replacingOccurrences(of: "BUTTON_", with: "")).tag(slot)
+                                        Text(slot.displayName).tag(slot)
                                     }
                                 }
                                 .pickerStyle(.menu)
@@ -213,7 +213,7 @@ struct ControllerSheetView: View {
                                         store.controlConfig.hiddenSlots.append(slot.rawValue)
                                     }
                                 } label: {
-                                    Text(slot.rawValue.replacingOccurrences(of: "BUTTON_", with: ""))
+                                    Text(slot.displayName)
                                         .font(.caption2.weight(.bold))
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 6)
