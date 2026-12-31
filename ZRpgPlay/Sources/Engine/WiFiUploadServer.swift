@@ -16,6 +16,7 @@ final class WiFiUploadServer: ObservableObject {
 
     init(uploadDir: URL) {
         self.uploadDir = uploadDir
+        try? FileManager.default.removeItem(at: uploadDir)
         try? FileManager.default.createDirectory(at: uploadDir, withIntermediateDirectories: true)
     }
 
