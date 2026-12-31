@@ -108,6 +108,11 @@ struct GameImporter {
                         try? fm.removeItem(at: child)
                         discovered.append(wrapped)
                     }
+                } else if ext == "zip" {
+                    if let imported = try? importZip(from: child, gamesDirectory: gamesDirectory) {
+                        try? fm.removeItem(at: child)
+                        discovered.append(imported)
+                    }
                 } else if retroExtensions.contains(ext) {
                     if let wrapped = try? importRetroROM(from: child, gamesDirectory: gamesDirectory) {
                         try? fm.removeItem(at: child)
