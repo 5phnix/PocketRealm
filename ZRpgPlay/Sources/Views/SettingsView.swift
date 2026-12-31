@@ -627,6 +627,7 @@ struct SettingsView: View {
                 }
             }
         }
+        backupAllURL = nil
         backupAlertMessage = removed == 0
             ? "Temp cache is already clean."
             : "Cleared \(removed) temporary cache item\(removed == 1 ? "" : "s")."
@@ -659,6 +660,7 @@ struct SettingsView: View {
         let fm = FileManager.default
         let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
         let tempDir = fm.temporaryDirectory.appendingPathComponent("PocketRealmRestore-\(UUID().uuidString.prefix(6))", isDirectory: true)
+        defer { try? fm.removeItem(at: tempDir) }
         do {
             try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
             try fm.unzipItem(at: url, to: tempDir)
@@ -667,8 +669,8 @@ struct SettingsView: View {
                 : tempDir
             let destRoot = docs.appendingPathComponent("PocketRealm", isDirectory: true)
             try fm.createDirectory(at: destRoot, withIntermediateDirectories: true)
-            if let items = try? fm.contentsOfDirectory(at: restoredRoot, includingPropertiesForKeys: nil) {
-                for item in items {
+            if let items = try? fm.contentsOfDirectory(at: restoredRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
+                for item in items where item.lastPathComponent != "__MACOSX" {
                     let target = destRoot.appendingPathComponent(item.lastPathComponent)
                     if fm.fileExists(atPath: target.path) {
                         try? fm.removeItem(at: target)
@@ -676,11 +678,10 @@ struct SettingsView: View {
                     try fm.copyItem(at: item, to: target)
                 }
             }
-            try? fm.removeItem(at: tempDir)
             store.scanGamesFolder()
+            refreshStorageSummary()
             backupAlertMessage = "Backup restored! Restart or scan to see all restored saves and games."
         } catch {
-            try? fm.removeItem(at: tempDir)
             backupAlertMessage = "Restore failed: \(error.localizedDescription)"
         }
     }
