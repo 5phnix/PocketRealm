@@ -15,6 +15,15 @@ struct CheatCatalogItem: Codable, Identifiable {
     let name: String
 }
 
+enum CheatSectionTab: String, CaseIterable, Identifiable {
+    case items = "Items"
+    case quick = "Quick"
+    case gold = "Gold/Var"
+    case saved = "Saved"
+
+    var id: String { rawValue }
+}
+
 enum ItemCategory: String, CaseIterable, Identifiable {
     case items = "Items"
     case weapons = "Weapons"
@@ -97,6 +106,7 @@ struct CheatToolView: View {
 
     // Visual Item / Weapon / Armor Giver state
     @State private var selectedCategory: ItemCategory = .items
+    @State private var activeTab: CheatSectionTab = .items
     @State private var catalogItems: [CheatCatalogItem] = []
     @State private var itemSearch: String = ""
     @State private var itemQty: Int = 1
@@ -118,13 +128,15 @@ struct CheatToolView: View {
 
     private var filteredItems: [CheatCatalogItem] {
         let q = itemSearch.trimmingCharacters(in: .whitespacesAndNewlines)
-        return q.isEmpty ? catalogItems : catalogItems.filter { $0.name.localizedCaseInsensitiveContains(q) }
+        return q.isEmpty ? catalogItems : catalogItems.filter {
+            $0.name.localizedCaseInsensitiveContains(q) || String($0.id) == q
+        }
     }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // Sticky status pill so feedback/errors are always visible while scrolling
+                // Sticky status pill + section tabs
                 Text(statusMessage)
                     .font(.caption.monospaced().weight(.semibold))
                     .foregroundStyle(statusMessage.hasPrefix("ERR") ? Color.red : Color.green)
@@ -133,11 +145,21 @@ struct CheatToolView: View {
                     .padding(.vertical, 9)
                     .background(Color.white.opacity(0.06))
 
+                Picker("Section", selection: $activeTab) {
+                    ForEach(CheatSectionTab.allCases) { tab in
+                        Text(tab.rawValue).tag(tab)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color(red: 0.055, green: 0.055, blue: 0.075))
+
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
 
-                    // Saved Favorite Cheats
-                    if !savedCheats.isEmpty {
+                    // Tab 4: Saved Favorite Cheats
+                    if activeTab == .saved && !savedCheats.isEmpty {
                         card(title: "Saved Favorite Cheats") {
                             HStack {
                                 if gameId != nil {
@@ -211,7 +233,8 @@ struct CheatToolView: View {
                         }
                     }
 
-                    // Quick One-Tap Cheats
+                    // Tab 2: Quick One-Tap Cheats & Toggles
+                    if activeTab == .quick {
                     card(title: "Quick Cheats") {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                             cheatButton("Full Heal", icon: "heart.fill", color: .pink) {
@@ -320,12 +343,15 @@ struct CheatToolView: View {
                             }
                         ))
                     }
+                    }
 
-                    // Visual Item / Weapon / Armor Giver
+                    // Tab 1: Visual Item / Weapon / Armor Giver (Front & Center)
+                    if activeTab == .items {
                     card(title: "Item / Weapon / Armor Giver") {
                         Picker("Category", selection: $selectedCategory) {
                             ForEach(ItemCategory.allCases) { cat in
-                                Text(cat.rawValue).tag(cat)
+                                let cachedCount = mkxpzCheats.catalog(for: cat, gameId: gameId)?.count
+                                Text(cachedCount.map { "\(cat.rawValue) (\($0))" } ?? cat.rawValue).tag(cat)
                             }
                         }
                         .pickerStyle(.segmented)
@@ -333,7 +359,7 @@ struct CheatToolView: View {
 
                         HStack(spacing: 8) {
                             HStack(spacing: 6) {
-                                TextField("Search name...", text: $itemSearch)
+                                TextField("Search name or #id...", text: $itemSearch)
                                     .autocorrectionDisabled()
                                 if !itemSearch.isEmpty {
                                     Button {
@@ -428,11 +454,13 @@ struct CheatToolView: View {
                                     }
                                 }
                             }
-                            .frame(height: 240)
+                            .frame(height: 320)
                         }
                     }
+                    }
 
-                    // Gold Editor
+                    // Tab 3: Gold, Speed, Switches & Variables
+                    if activeTab == .gold {
                     card(title: "Gold") {
                         HStack(spacing: 8) {
                             ForEach([1000, 10000, 100000], id: \.self) { amt in
@@ -555,6 +583,8 @@ struct CheatToolView: View {
                     }
 
                     // Custom JS / Ruby Command + Save to Favorites
+                    }
+                    if activeTab == .saved {
                     card(title: isMKXPZ ? "Custom Ruby Command" : "Custom JS Command") {
                         TextField("Favorite label (e.g. Max Potions)", text: $customNameInput)
                             .font(.caption)
@@ -601,6 +631,7 @@ struct CheatToolView: View {
                                     .background(Color.yellow, in: RoundedRectangle(cornerRadius: 12))
                             }
                         }
+                    }
                     }
                 }
                 .padding(16)
