@@ -31,7 +31,8 @@ struct RootTabView: View {
     @State private var showControllerSheet = false
     @State private var showDiscordPrompt = false
     @AppStorage("zrpg.hideDiscordPrompt.v1") private var hideDiscordPrompt = false
-    @Namespace private var dockNamespace
+
+    private static let tabFeedback = UIImpactFeedbackGenerator(style: .light)
 
     private var baseCanvas: Color {
         AppColors.canvas(colorScheme)
@@ -119,8 +120,10 @@ struct RootTabView: View {
             ForEach(MainTab.allCases, id: \.self) { tab in
                 let isSelected = selectedTab == tab
                 Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    selectedTab = tab
+                    if selectedTab != tab {
+                        Self.tabFeedback.impactOccurred()
+                        selectedTab = tab
+                    }
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.icon)
