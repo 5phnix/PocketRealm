@@ -1,13 +1,16 @@
 import Foundation
 import ReplayKit
+import UIKit
 
-final class ScreenRecorderManager: ObservableObject {
+final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewControllerDelegate {
     static let shared = ScreenRecorderManager()
 
     @Published var isRecording: Bool = false
     @Published var statusMessage: String?
 
-    private init() {}
+    private override init() {
+        super.init()
+    }
 
     func toggleRecording() {
         let recorder = RPScreenRecorder.shared()
@@ -18,11 +21,25 @@ final class ScreenRecorderManager: ObservableObject {
         if isRecording {
             recorder.stopRecording { [weak self] preview, error in
                 DispatchQueue.main.async {
-                    self?.isRecording = false
+                    guard let self else { return }
+                    self.isRecording = false
                     if let error {
-                        self?.statusMessage = "Record error: \(error.localizedDescription)"
-                    } else if preview != nil {
-                        self?.statusMessage = "Clip saved!"
+                        self.statusMessage = "Record error: \(error.localizedDescription)"
+                    } else if let preview {
+                        preview.previewControllerDelegate = self
+                        if let scene = UIApplication.shared.connectedScenes
+                            .compactMap({ $0 as? UIWindowScene })
+                            .first(where: { $0.activationState == .foregroundActive }),
+                           let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController {
+                            var top = root
+                            while let presented = top.presentedViewController {
+                                top = presented
+                            }
+                            top.present(preview, animated: true)
+                            self.statusMessage = "Preview ready to save!"
+                        } else {
+                            self.statusMessage = "Clip recorded!"
+                        }
                     }
                 }
             }
@@ -38,5 +55,9 @@ final class ScreenRecorderManager: ObservableObject {
                 }
             }
         }
+    }
+
+    func previewControllerDidFinish(_ previewController: RPPreviewViewController) {
+        previewController.dismiss(animated: true)
     }
 }
