@@ -381,7 +381,7 @@ struct ImportView: View {
             case .error(let msg), .scan(let msg):
                 Text(msg)
             case .urlPrompt:
-                Text("Paste a direct link to an RPG Maker (XP/VX/VXA/MV/MZ), HTML5, or Flash .zip archive.")
+                Text("Paste a direct link to a .zip archive, Flash .swf, or Retro ROM.")
             }
         }
         .onChange(of: store.importError) { err in
