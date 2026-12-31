@@ -217,6 +217,26 @@ struct GameDetailsSheet: View {
                         }
                         Divider().background(Color.white.opacity(0.08))
                         HStack {
+                            Label("Pad Skin", systemImage: "gamecontroller")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            Spacer()
+                            Picker("Pad Skin", selection: Binding(
+                                get: { store.effectiveConfig(for: liveGame).style },
+                                set: { newStyle in
+                                    var cfg = store.effectiveConfig(for: liveGame)
+                                    cfg.style = newStyle
+                                    store.updateEffectiveConfig(cfg, for: liveGame)
+                                }
+                            )) {
+                                ForEach(ControlStyle.allCases) { style in
+                                    Text(style.rawValue).tag(style)
+                                }
+                            }
+                            .pickerStyle(.menu)
+                        }
+                        Divider().background(Color.white.opacity(0.08))
+                        HStack {
                             Text("Folder Size: \(folderSizeText)")
                                 .font(.caption2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
