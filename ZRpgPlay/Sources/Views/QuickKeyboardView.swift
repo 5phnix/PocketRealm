@@ -45,7 +45,7 @@ struct QuickKeyboardBar: View {
         ]
     ]
 
-    private let generator = UIImpactFeedbackGenerator(style: .light)
+    private static let generator = UIImpactFeedbackGenerator(style: .light)
 
     var body: some View {
         VStack(spacing: 8) {
@@ -66,7 +66,7 @@ struct QuickKeyboardBar: View {
                     HStack(spacing: 6) {
                         ForEach(rows[rowIndex]) { item in
                             Button {
-                                if haptics { generator.impactOccurred() }
+                                if haptics { Self.generator.impactOccurred() }
                                 onKey(true, item.keyCode, item.key, item.code)
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
                                     onKey(false, item.keyCode, item.key, item.code)

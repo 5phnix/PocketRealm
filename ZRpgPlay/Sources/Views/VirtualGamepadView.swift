@@ -1108,7 +1108,7 @@ private struct DualPillSquareButton: View {
                     .onChanged { _ in
                         guard !pressed else { return }
                         pressed = true
-                        if haptics { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+                        if haptics { HapticEngine.trigger(enabled: true, strength: .medium) }
                         onKey(true, binding.keyCode, binding.key, binding.code)
                     }
                     .onEnded { _ in
@@ -1152,7 +1152,7 @@ private struct CrystalPillShoulder: View {
                     .onChanged { _ in
                         guard !pressed else { return }
                         pressed = true
-                        if haptics { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                        if haptics { HapticEngine.trigger(enabled: true, strength: .light) }
                         onKey(true, binding.keyCode, binding.key, binding.code)
                     }
                     .onEnded { _ in
@@ -1196,7 +1196,7 @@ private struct CrystalMicroPill: View {
                     .onChanged { _ in
                         guard !pressed else { return }
                         pressed = true
-                        if haptics { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                        if haptics { HapticEngine.trigger(enabled: true, strength: .light) }
                         onKey(true, keyCode, key, code)
                     }
                     .onEnded { _ in
@@ -1239,7 +1239,7 @@ private struct CrystalArcButton: View {
                     .onChanged { _ in
                         guard !pressed else { return }
                         pressed = true
-                        if haptics { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+                        if haptics { HapticEngine.trigger(enabled: true, strength: .medium) }
                         onKey(true, binding.keyCode, binding.key, binding.code)
                     }
                     .onEnded { _ in
