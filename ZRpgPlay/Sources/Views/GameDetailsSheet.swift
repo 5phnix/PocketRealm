@@ -405,6 +405,7 @@ struct GameDetailsSheet: View {
                                         Button("Restore") {
                                             do {
                                                 try store.restoreAutoBackup(backup, for: liveGame)
+                                                saveRefreshTick += 1
                                                 saveActionMessage = "Restored \(backup.lastPathComponent)!"
                                             } catch {
                                                 saveActionMessage = "Restore failed: \(error.localizedDescription)"
