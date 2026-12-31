@@ -160,12 +160,18 @@ struct DiscoverView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 110)
             }
+            .refreshable {
+                fetchCatalog()
+            }
         }
         .onAppear { fetchCatalog() }
     }
 
     private func catalogCard(_ item: CatalogGame) -> some View {
         let tint = Color(hex: item.accentHex) ?? .purple
+        let alreadyInstalled = store.games.contains {
+            $0.title.localizedCaseInsensitiveCompare(item.title) == .orderedSame
+        }
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -179,9 +185,19 @@ struct DiscoverView: View {
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(tint.opacity(0.45), lineWidth: 0.8))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(AppColors.primaryText(colorScheme))
+                    HStack(spacing: 6) {
+                        Text(item.title)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                        if alreadyInstalled {
+                            Text("Installed ✓")
+                                .font(.system(size: 9, weight: .bold, design: .rounded))
+                                .foregroundStyle(.green)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Color.green.opacity(0.16), in: Capsule())
+                        }
+                    }
                     Text("\(item.author) • \(item.genre)")
                         .font(.caption2)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
