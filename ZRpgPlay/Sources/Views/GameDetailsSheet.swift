@@ -150,21 +150,19 @@ struct GameDetailsSheet: View {
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
 
-                        if liveGame.engine == .psx || liveGame.engine == .arcade || liveGame.engine == .dos || liveGame.engine == .pce || liveGame.engine == .retro {
-                            Button {
-                                draftBoxartQuery = liveGame.title
-                                showBoxartSearchAlert = true
-                            } label: {
-                                Label("Boxart", systemImage: "sparkles")
-                                    .font(.caption.weight(.semibold))
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 10)
-                                    .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.45), lineWidth: 0.8))
-                                    .foregroundStyle(.cyan)
-                            }
-                            .buttonStyle(TactilePressStyle(scale: 0.95))
+                        Button {
+                            draftBoxartQuery = liveGame.title
+                            showBoxartSearchAlert = true
+                        } label: {
+                            Label("Boxart", systemImage: "sparkles")
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 10)
+                                .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
+                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.45), lineWidth: 0.8))
+                                .foregroundStyle(.cyan)
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.95))
                     }
 
                     // Manual Engine Override & Verify Card
