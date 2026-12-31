@@ -120,8 +120,10 @@ final class WiFiUploadServer: ObservableObject {
             if method == "POST" && path == "/upload" {
                 let rawName = lines.first(where: { $0.lowercased().hasPrefix("x-filename:") })
                     .map { String($0.split(separator: ":", maxSplits: 1).last ?? "").trimmingCharacters(in: .whitespaces) }
-                let fileName = (rawName?.removingPercentEncoding ?? "uploaded-game.zip")
-                let safeName = fileName.hasSuffix(".zip") ? fileName : "\(fileName).zip"
+                let decodedName = rawName?.removingPercentEncoding ?? "uploaded-game.zip"
+                let baseName = URL(fileURLWithPath: decodedName).lastPathComponent
+                let cleanName = baseName.isEmpty ? "uploaded-game.zip" : baseName
+                let safeName = cleanName.lowercased().hasSuffix(".zip") ? cleanName : "\(cleanName).zip"
                 let tempURL = self.uploadDir.appendingPathComponent("\(UUID().uuidString.prefix(6))-\(safeName)")
 
                 do {
@@ -161,7 +163,7 @@ final class WiFiUploadServer: ObservableObject {
         <body>
           <div class="card">
             <h1>POCKETREALM</h1>
-            <p>Upload an RPG Maker MV / MZ or HTML5 <b>.zip</b> game directly to your iPhone over WiFi.</p>
+            <p>Upload an RPG Maker (XP/VX/VXA/MV/MZ), HTML5, or Flash <b>.zip</b> game directly to your iPhone over WiFi.</p>
             <input id="file" type="file" accept=".zip" hidden />
             <div class="drop" onclick="document.getElementById('file').click()" id="dropLabel">Tap to choose a .zip file</div>
             <button onclick="upload()">Upload to iPhone</button>
@@ -174,16 +176,28 @@ final class WiFiUploadServer: ObservableObject {
             fileInput.onchange = () => {
               label.textContent = fileInput.files[0] ? fileInput.files[0].name : 'Tap to choose a .zip file';
             };
-            async function upload() {
+            function upload() {
               const f = fileInput.files[0];
               if (!f) { status.textContent = 'Select a .zip file first.'; return; }
+              const xhr = new XMLHttpRequest();
+              xhr.open('POST', '/upload');
+              xhr.setRequestHeader('X-Filename', encodeURIComponent(f.name));
+              xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                  const pct = Math.round((e.loaded / e.total) * 100);
+                  const mbLoaded = (e.loaded / (1024 * 1024)).toFixed(1);
+                  const mbTotal = (e.total / (1024 * 1024)).toFixed(1);
+                  status.textContent = 'Uploading ' + pct + '% (' + mbLoaded + ' / ' + mbTotal + ' MB)...';
+                }
+              };
+              xhr.onload = () => {
+                status.textContent = xhr.status >= 200 && xhr.status < 300
+                  ? 'Uploaded! PocketRealm is importing it now.'
+                  : 'Upload failed (' + xhr.status + ').';
+              };
+              xhr.onerror = () => { status.textContent = 'Upload failed: network error.'; };
               status.textContent = 'Uploading ' + f.name + '...';
-              const res = await fetch('/upload', {
-                method: 'POST',
-                headers: { 'X-Filename': encodeURIComponent(f.name) },
-                body: f
-              });
-              status.textContent = res.ok ? 'Uploaded! PocketRealm is importing it now.' : 'Upload failed.';
+              xhr.send(f);
             }
           </script>
         </body>
