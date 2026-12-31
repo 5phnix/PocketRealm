@@ -86,6 +86,16 @@ struct DiscoverView: View {
                         TextField("Search free indie games…", text: $searchText)
                             .font(.system(size: 14))
                             .foregroundStyle(AppColors.primaryText(colorScheme))
+                            .autocorrectionDisabled()
+                        if !searchText.isEmpty {
+                            Button {
+                                searchText = ""
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            }
+                        }
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 9)
@@ -115,8 +125,35 @@ struct DiscoverView: View {
                     }
 
                     // Cards
-                    ForEach(filtered) { item in
-                        catalogCard(item)
+                    if filtered.isEmpty {
+                        VStack(spacing: 10) {
+                            Text("No matching indie games")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                            Text("Try clearing your search or switching the genre filter.")
+                                .font(.caption)
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                .multilineTextAlignment(.center)
+                            Button("Reset Filters") {
+                                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                    searchText = ""
+                                    selectedGenre = "All"
+                                }
+                            }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(store.themeConfig.accent.gradient, in: Capsule())
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(24)
+                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.7))
+                    } else {
+                        ForEach(filtered) { item in
+                            catalogCard(item)
+                        }
                     }
                 }
                 .padding(.horizontal, 16)
