@@ -8,6 +8,8 @@ struct SavesView: View {
     @State private var saveRefreshTick = 0
     @State private var statusBanner: String?
 
+    private static let relativeFormatter = RelativeDateTimeFormatter()
+
     private var filteredGames: [GameEntry] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return store.games }
@@ -125,7 +127,7 @@ struct SavesView: View {
                                     let vals = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
                                     let sizeKB = Double(vals?.fileSize ?? 0) / 1024.0
                                     let modStr = vals?.contentModificationDate.map {
-                                        RelativeDateTimeFormatter().localizedString(for: $0, relativeTo: Date())
+                                        Self.relativeFormatter.localizedString(for: $0, relativeTo: Date())
                                     } ?? ""
                                     HStack {
                                         Image(systemName: "doc.fill")

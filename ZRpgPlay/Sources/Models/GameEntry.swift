@@ -139,11 +139,15 @@ struct GameEntry: Identifiable, Codable, Equatable {
         return String(format: "%.1fh", hours)
     }
 
-    var lastPlayedLabel: String {
-        guard let last = lastPlayedAt else { return "Never played" }
+    private static let relativeFormatter: RelativeDateTimeFormatter = {
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .short
-        return formatter.localizedString(for: last, relativeTo: Date())
+        return formatter
+    }()
+
+    var lastPlayedLabel: String {
+        guard let last = lastPlayedAt else { return "Never played" }
+        return Self.relativeFormatter.localizedString(for: last, relativeTo: Date())
     }
 
     static func randomPaletteHex() -> [String] {
