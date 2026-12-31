@@ -815,6 +815,20 @@ struct CheatToolView: View {
                                     .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(Color.cyan.opacity(0.8), in: Capsule())
                                     .foregroundStyle(.black)
+                                    Button("+100") {
+                                        let next = entry.intValue + 100
+                                        runAction(
+                                            js: "if (window.$gameVariables) { $gameVariables.setValue(\(entry.id), \(next)); return 'Var \(entry.id) = \(next)'; } return 'ERR: Not ready';",
+                                            ruby: "raise 'Not ready' unless $game_variables; $game_variables[\(entry.id)] = \(next); 'Var \(entry.id) = \(next)'"
+                                        )
+                                        if let idx = systemEntries.firstIndex(where: { $0.id == entry.id && !$0.isSwitch }) {
+                                            systemEntries[idx].intValue = next
+                                        }
+                                    }
+                                    .font(.caption2.weight(.bold))
+                                    .padding(.horizontal, 8).padding(.vertical, 4)
+                                    .background(Color.white.opacity(0.16), in: Capsule())
+                                    .foregroundStyle(.cyan)
                                 }
                             }
                             .padding(.horizontal, 8).padding(.vertical, 5)
