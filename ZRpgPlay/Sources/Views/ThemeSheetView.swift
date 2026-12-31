@@ -11,7 +11,7 @@ struct ThemeSheetView: View {
                     // Accent Color Swatches
                     sectionCard(title: "Theme Colors") {
                         Picker("Appearance", selection: $store.themeConfig.appearance) {
-                            ForEach(AppAppearance.allCases) { mode in
+                            ForEach(AppearanceMode.allCases) { mode in
                                 Text(mode.rawValue).tag(mode)
                             }
                         }

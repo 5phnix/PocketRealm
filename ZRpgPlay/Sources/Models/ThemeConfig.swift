@@ -41,6 +41,8 @@ enum AccentTheme: String, Codable, CaseIterable, Identifiable {
     case emerald = "Emerald"     // Mint -> Teal
     case sunset = "Sunset"       // Coral -> Amber
     case violet = "Violet"       // Purple -> Magenta
+    case crimson = "Crimson"     // Ruby -> Rose
+    case gold = "Gold"           // Amber -> Bronze
 
     var id: String { rawValue }
 
@@ -51,6 +53,8 @@ enum AccentTheme: String, Codable, CaseIterable, Identifiable {
         case .emerald: return Color(red: 0.16, green: 0.80, blue: 0.56)
         case .sunset: return Color(red: 0.96, green: 0.44, blue: 0.36)
         case .violet: return Color(red: 0.68, green: 0.32, blue: 0.96)
+        case .crimson: return Color(red: 0.92, green: 0.18, blue: 0.34)
+        case .gold: return Color(red: 0.98, green: 0.75, blue: 0.20)
         }
     }
 
@@ -61,6 +65,8 @@ enum AccentTheme: String, Codable, CaseIterable, Identifiable {
         case .emerald: return Color(red: 0.08, green: 0.58, blue: 0.72)
         case .sunset: return Color(red: 0.98, green: 0.68, blue: 0.24)
         case .violet: return Color(red: 0.94, green: 0.30, blue: 0.58)
+        case .crimson: return Color(red: 0.65, green: 0.10, blue: 0.28)
+        case .gold: return Color(red: 0.88, green: 0.45, blue: 0.12)
         }
     }
 
