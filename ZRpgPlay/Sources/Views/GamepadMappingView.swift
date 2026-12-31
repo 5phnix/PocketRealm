@@ -258,6 +258,16 @@ struct GamepadMappingView: View {
             .navigationTitle("Gamepad Mapping")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        mappings = GamepadMapping.defaults
+                        detectedBanner = "Reset to default mappings ✓"
+                    } label: {
+                        Text("Reset")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.orange)
+                    }
+                }
                 if let onClose {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(action: onClose) {
