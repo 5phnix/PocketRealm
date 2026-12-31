@@ -706,6 +706,7 @@ struct SettingsView: View {
             }
         }
         backupAllURL = nil
+        refreshStorageSummary()
         backupAlertMessage = removed == 0
             ? "Temp cache is already clean."
             : "Cleared \(removed) temporary cache item\(removed == 1 ? "" : "s")."
