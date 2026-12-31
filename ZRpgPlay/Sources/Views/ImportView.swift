@@ -241,18 +241,18 @@ struct ImportView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Multi-Disc .m3u Builder")
                                 .font(.subheadline.weight(.bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Select Disc 1, Disc 2… (.chd/.cue/.iso) to merge into one entry")
                                 .font(.caption2)
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .foregroundStyle(.white.opacity(0.35))
+                            .foregroundStyle(AppColors.secondaryText(colorScheme).opacity(0.6))
                     }
                     .padding(14)
-                    .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -261,7 +261,7 @@ struct ImportView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Save Backups")
                             .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.white.opacity(0.85))
+                            .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.85))
                             .padding(.top, 4)
 
                         ForEach(store.games) { game in
@@ -275,11 +275,11 @@ struct ImportView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(game.title)
                                         .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(AppColors.primaryText(colorScheme))
                                         .lineLimit(1)
                                     Text("\(files.count) save file\(files.count == 1 ? "" : "s") • \(game.formattedPlaytime)")
                                         .font(.caption2)
-                                        .foregroundStyle(.white.opacity(0.55))
+                                        .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
 
                                 Spacer()
@@ -291,10 +291,10 @@ struct ImportView: View {
                                     } label: {
                                         Text("Restore")
                                             .font(.caption2.weight(.semibold))
-                                            .foregroundStyle(.white.opacity(0.9))
+                                            .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.9))
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 6)
-                                            .background(Color.white.opacity(0.12), in: Capsule())
+                                            .background(AppColors.surface(colorScheme), in: Capsule())
                                     }
 
                                     if !files.isEmpty, let zipURL = store.exportSavesArchive(for: game) {
@@ -310,8 +310,8 @@ struct ImportView: View {
                                 }
                             }
                             .padding(12)
-                            .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.7))
+                            .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.7))
                         }
                     }
                 }
