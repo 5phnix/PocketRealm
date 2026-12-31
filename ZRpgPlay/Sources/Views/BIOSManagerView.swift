@@ -106,7 +106,9 @@ struct BIOSManagerView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                 if installed {
-                                    Text("Installed ✓")
+                                    let sizeStr = (try? FileManager.default.attributesOfItem(atPath: destURL.path)[.size] as? Int64)
+                                        .map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
+                                    Text(sizeStr.map { "Installed ✓ • \($0)" } ?? "Installed ✓")
                                         .font(.caption2.weight(.semibold))
                                         .foregroundStyle(.green)
                                 }
@@ -191,6 +193,15 @@ struct BIOSManagerView: View {
             .navigationTitle("BIOS & RTP Manager")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        refreshToken = UUID()
+                        statusBanner = "Refreshed BIOS & RTP status ✓"
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .accessibilityLabel("Refresh BIOS & RTP Status")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
