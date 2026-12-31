@@ -34,38 +34,42 @@ struct CoreOptionsSheetView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     List {
-                        if let statusMessage {
-                            Text(statusMessage)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.green)
-                        }
-                        ForEach(filteredOptions) { option in
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(option.desc)
-                                    .font(.subheadline.weight(.semibold))
-                                Text(option.key)
-                                    .font(.caption2.monospaced())
-                                    .foregroundStyle(.secondary)
-                                if !option.values.isEmpty {
-                                    Picker(option.desc, selection: Binding(
-                                        get: { option.value },
-                                        set: { newVal in
-                                            NativeEngineBridge.setLibretroOption(key: option.key, value: newVal)
-                                            if let idx = options.firstIndex(where: { $0.key == option.key }) {
-                                                options[idx].value = newVal
-                                            }
-                                            statusMessage = "\(option.desc) → \(newVal)"
-                                        }
-                                    )) {
-                                        ForEach(option.values, id: \.self) { val in
-                                            Text(val).tag(val)
-                                        }
-                                    }
-                                    .pickerStyle(.menu)
-                                    .labelsHidden()
-                                }
+                        Section {
+                            if let statusMessage {
+                                Text(statusMessage)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.green)
                             }
-                            .padding(.vertical, 4)
+                            ForEach(filteredOptions) { option in
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text(option.desc)
+                                        .font(.subheadline.weight(.semibold))
+                                    Text(option.key)
+                                        .font(.caption2.monospaced())
+                                        .foregroundStyle(.secondary)
+                                    if !option.values.isEmpty {
+                                        Picker(option.desc, selection: Binding(
+                                            get: { option.value },
+                                            set: { newVal in
+                                                NativeEngineBridge.setLibretroOption(key: option.key, value: newVal)
+                                                if let idx = options.firstIndex(where: { $0.key == option.key }) {
+                                                    options[idx].value = newVal
+                                                }
+                                                statusMessage = "\(option.desc) → \(newVal)"
+                                            }
+                                        )) {
+                                            ForEach(option.values, id: \.self) { val in
+                                                Text(val).tag(val)
+                                            }
+                                        }
+                                        .pickerStyle(.menu)
+                                        .labelsHidden()
+                                    }
+                                }
+                                .padding(.vertical, 4)
+                            }
+                        } header: {
+                            Text(gameTitle)
                         }
                     }
                     .searchable(text: $searchText, prompt: "Filter resolution, widescreen, audio…")
@@ -74,12 +78,22 @@ struct CoreOptionsSheetView: View {
             .navigationTitle(options.isEmpty ? "Core Options" : "Core Options (\(options.count))")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItemGroup(placement: .topBarLeading) {
                     Button {
                         options = NativeEngineBridge.getLibretroOptions()
                         statusMessage = options.isEmpty ? nil : "Refreshed \(options.count) options"
                     } label: {
                         Image(systemName: "arrow.clockwise")
+                    }
+                    if !options.isEmpty {
+                        Button {
+                            let dump = options.map { "\($0.key)=\($0.value)" }.joined(separator: "\n")
+                            UIPasteboard.general.string = dump
+                            statusMessage = "Copied \(options.count) options ✓"
+                        } label: {
+                            Image(systemName: "doc.on.doc")
+                        }
+                        .accessibilityLabel("Copy All Core Options")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
