@@ -127,7 +127,9 @@ final class WiFiUploadServer: ObservableObject {
                 let decodedName = rawName?.removingPercentEncoding ?? "uploaded-game.zip"
                 let baseName = URL(fileURLWithPath: decodedName).lastPathComponent
                 let cleanName = baseName.isEmpty ? "uploaded-game.zip" : baseName
-                let safeName = cleanName.lowercased().hasSuffix(".zip") ? cleanName : "\(cleanName).zip"
+                let ext = URL(fileURLWithPath: cleanName).pathExtension.lowercased()
+                let isSupportedExt = ext == "zip" || ext == "swf" || GameImporter.retroExtensions.contains(ext)
+                let safeName = isSupportedExt ? cleanName : "\(cleanName).zip"
                 let tempURL = self.uploadDir.appendingPathComponent("\(UUID().uuidString.prefix(6))-\(safeName)")
 
                 do {
