@@ -18,6 +18,8 @@ final class RetroAchievementsManager: ObservableObject {
     }
     @Published var statusText: String = "Not connected"
     @Published var totalPoints: Int = 0
+    @Published var totalTruePoints: Int = 0
+    @Published var motto: String = ""
 
     private init() {
         username = UserDefaults.standard.string(forKey: "zrpg.ra.username") ?? ""
@@ -32,6 +34,15 @@ final class RetroAchievementsManager: ObservableObject {
         !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    func signOut() {
+        username = ""
+        apiKey = ""
+        totalPoints = 0
+        totalTruePoints = 0
+        motto = ""
+        statusText = "Not connected"
+    }
+
     func verifyCredentials() async {
         let user = username.trimmingCharacters(in: .whitespacesAndNewlines)
         let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -39,6 +50,7 @@ final class RetroAchievementsManager: ObservableObject {
             await MainActor.run { statusText = "Enter username and Web API Key" }
             return
         }
+        await MainActor.run { statusText = "Verifying…" }
         guard let encodedUser = user.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let encodedKey = key.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let url = URL(string: "https://retroachievements.org/API/API_GetUserProfile.php?u=\(encodedUser)&y=\(encodedKey)") else {
@@ -54,6 +66,8 @@ final class RetroAchievementsManager: ObservableObject {
             let profile = try JSONDecoder().decode(RAUserProfile.self, from: data)
             await MainActor.run {
                 self.totalPoints = profile.TotalPoints ?? 0
+                self.totalTruePoints = profile.TotalTruePoints ?? 0
+                self.motto = profile.Motto ?? ""
                 self.statusText = "Connected: \(profile.User ?? user) (\(self.totalPoints) pts)"
             }
         } catch {
