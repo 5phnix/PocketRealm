@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct ZRpgPlayApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var store = AppStore()
     @State private var showSplash = true
 
@@ -24,6 +25,11 @@ struct ZRpgPlayApp: App {
             .onOpenURL { url in
                 showSplash = false
                 store.importGameArchive(from: url)
+            }
+            .onChange(of: scenePhase) { newPhase in
+                if newPhase == .background, let active = store.activeGame {
+                    store.backupSavesOnExit(for: active)
+                }
             }
         }
     }
