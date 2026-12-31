@@ -16,6 +16,7 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
         case "CTRL_LEFT": return "SKIP"
         case "PAGE_UP": return "PGU"
         case "PAGE_DOWN": return "PGD"
+        case "BACKSPACE": return "BKSP"
         default: return label.count > 4 ? String(label.prefix(3)) : label
         }
     }
@@ -40,15 +41,18 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
     static let shiftLeft = KeyBinding(label: "SHIFT_LEFT", keyCode: 16, key: "Shift", code: "ShiftLeft")
     static let ctrlLeft = KeyBinding(label: "CTRL_LEFT", keyCode: 17, key: "Control", code: "ControlLeft")
     static let tab = KeyBinding(label: "TAB", keyCode: 9, key: "Tab", code: "Tab")
+    static let backspace = KeyBinding(label: "BACKSPACE", keyCode: 8, key: "Backspace", code: "Backspace")
     static let pageUp = KeyBinding(label: "PAGE_UP", keyCode: 33, key: "PageUp", code: "PageUp")
     static let pageDown = KeyBinding(label: "PAGE_DOWN", keyCode: 34, key: "PageDown", code: "PageDown")
+    static let f1 = KeyBinding(label: "F1", keyCode: 112, key: "F1", code: "F1")
     static let f5 = KeyBinding(label: "F5", keyCode: 116, key: "F5", code: "F5")
+    static let f8 = KeyBinding(label: "F8", keyCode: 119, key: "F8", code: "F8")
     static let f9 = KeyBinding(label: "F9", keyCode: 120, key: "F9", code: "F9")
     static let f12 = KeyBinding(label: "F12", keyCode: 123, key: "F12", code: "F12")
 
     static let allKeys: [KeyBinding] = [
         .enter, .escape, .space, .z, .x, .c, .d, .r, .q, .w, .e, .a, .s,
-        .shiftLeft, .ctrlLeft, .tab, .pageUp, .pageDown, .f5, .f9, .f12
+        .shiftLeft, .ctrlLeft, .tab, .backspace, .pageUp, .pageDown, .f1, .f5, .f8, .f9, .f12
     ]
 
     static func binding(forKeyCode code: Int) -> KeyBinding? {
