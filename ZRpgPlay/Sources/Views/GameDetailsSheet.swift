@@ -122,7 +122,8 @@ struct GameDetailsSheet: View {
                         Button {
                             showGallery = true
                         } label: {
-                            Label("Gallery", systemImage: "photo.on.rectangle")
+                            let shotCount = ScreenshotStore.list(for: liveGame.id).count
+                            Label(shotCount > 0 ? "Gallery (\(shotCount))" : "Gallery", systemImage: "photo.on.rectangle")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
