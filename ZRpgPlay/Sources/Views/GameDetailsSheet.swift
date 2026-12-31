@@ -558,9 +558,15 @@ struct GameDetailsSheet: View {
 
                     // Per-game mkxp.json Quick Settings (RPG Maker XP / VX / VX Ace)
                     if liveGame.engine == .rpgMakerXP {
-                        let rtpDir = store.rtpDirectory.appendingPathComponent("RPGVXAce", isDirectory: true)
-                        let hasVXAceRTP = FileManager.default.fileExists(atPath: rtpDir.appendingPathComponent("Graphics").path)
-                            || FileManager.default.fileExists(atPath: rtpDir.appendingPathComponent("Audio").path)
+                        let fm = FileManager.default
+                        let gameRoot = store.gameRootURL(for: liveGame)
+                        let hasBundled = fm.fileExists(atPath: gameRoot.appendingPathComponent("Graphics/Tilesets").path)
+                        let hasSharedRTP = ["RPGVXAce", "RPGVX", "RPGXP"].contains { name in
+                            let dir = store.rtpDirectory.appendingPathComponent(name, isDirectory: true)
+                            return fm.fileExists(atPath: dir.appendingPathComponent("Graphics").path)
+                                || fm.fileExists(atPath: dir.appendingPathComponent("Audio").path)
+                        }
+                        let hasAnyRTP = hasBundled || hasSharedRTP
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
                                 Text("mkxp-z Engine Settings")
@@ -568,11 +574,11 @@ struct GameDetailsSheet: View {
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 Spacer()
                                 Label(
-                                    hasVXAceRTP ? "VX Ace RTP ✓" : "RTP Missing",
-                                    systemImage: hasVXAceRTP ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
+                                    hasSharedRTP ? "RTP ✓" : (hasBundled ? "Bundled ✓" : "RTP Missing"),
+                                    systemImage: hasAnyRTP ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
                                 )
                                 .font(.caption2.weight(.bold))
-                                .foregroundStyle(hasVXAceRTP ? .green : .orange)
+                                .foregroundStyle(hasAnyRTP ? .green : .orange)
                             }
                             Toggle("Smooth Scaling", isOn: $smoothScaling)
                             Toggle("Frame Skip", isOn: $frameSkip)
