@@ -463,13 +463,19 @@ private struct MKXPZOverlayView: View {
                             .onTapGesture { showLogSheet = false }
 
                         NavigationStack {
-                            ScrollView {
-                                Text(logText)
-                                    .font(.system(size: 11, design: .monospaced))
-                                    .foregroundStyle(.white.opacity(0.9))
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(14)
-                                    .textSelection(.enabled)
+                            ScrollViewReader { proxy in
+                                ScrollView {
+                                    Text(logText)
+                                        .font(.system(size: 11, design: .monospaced))
+                                        .foregroundStyle(.white.opacity(0.9))
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(14)
+                                        .textSelection(.enabled)
+                                    Color.clear.frame(height: 1).id("logBottom")
+                                }
+                                .onAppear {
+                                    proxy.scrollTo("logBottom", anchor: .bottom)
+                                }
                             }
                             .background(Color(red: 0.055, green: 0.055, blue: 0.075))
                             .navigationTitle("Engine Debug Log")
@@ -479,6 +485,17 @@ private struct MKXPZOverlayView: View {
                                     HStack(spacing: 12) {
                                         ShareLink(item: EngineLogger.shared.logURL) {
                                             Image(systemName: "square.and.arrow.up")
+                                        }
+                                        Button {
+                                            UIPasteboard.general.string = logText
+                                            showToast("Log Copied")
+                                        } label: {
+                                            Image(systemName: "doc.on.doc")
+                                        }
+                                        Button {
+                                            logText = EngineLogger.shared.readLog()
+                                        } label: {
+                                            Image(systemName: "arrow.clockwise")
                                         }
                                         Button {
                                             EngineLogger.shared.clear()
