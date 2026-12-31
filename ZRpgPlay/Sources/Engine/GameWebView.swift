@@ -40,9 +40,11 @@ final class GameWebController: ObservableObject {
             css = "canvas { image-rendering: auto !important; filter: none !important; }"
         case .crisp:
             css = "canvas { image-rendering: pixelated !important; image-rendering: crisp-edges !important; filter: contrast(1.04) !important; }"
-        case .smooth:
-            css = "canvas { image-rendering: auto !important; filter: saturate(1.06) brightness(1.02) !important; }"
-        case .warmCRT, .lcdGrid, .hdSmooth, .dmgGreen, .sharpBilinear:
+        case .smooth, .hdSmooth:
+            css = "canvas { image-rendering: auto !important; filter: saturate(1.06) brightness(1.02) contrast(1.04) !important; }"
+        case .dmgGreen:
+            css = "canvas { image-rendering: pixelated !important; filter: sepia(0.9) hue-rotate(42deg) saturate(1.35) contrast(1.06) !important; }"
+        case .warmCRT, .lcdGrid, .sharpBilinear:
             css = "canvas { image-rendering: pixelated !important; filter: contrast(1.08) saturate(1.08) !important; }"
         }
         let js = """
