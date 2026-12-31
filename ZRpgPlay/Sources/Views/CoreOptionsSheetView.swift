@@ -5,6 +5,7 @@ struct CoreOptionsSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var options: [CoreOptionItem] = []
     @State private var searchText: String = ""
+    @State private var statusMessage: String?
 
     private var filteredOptions: [CoreOptionItem] {
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -33,6 +34,11 @@ struct CoreOptionsSheetView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     List {
+                        if let statusMessage {
+                            Text(statusMessage)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.green)
+                        }
                         ForEach(filteredOptions) { option in
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(option.desc)
@@ -48,6 +54,7 @@ struct CoreOptionsSheetView: View {
                                             if let idx = options.firstIndex(where: { $0.key == option.key }) {
                                                 options[idx].value = newVal
                                             }
+                                            statusMessage = "\(option.desc) → \(newVal)"
                                         }
                                     )) {
                                         ForEach(option.values, id: \.self) { val in
@@ -64,12 +71,13 @@ struct CoreOptionsSheetView: View {
                     .searchable(text: $searchText, prompt: "Filter resolution, widescreen, audio…")
                 }
             }
-            .navigationTitle("Core Options")
+            .navigationTitle(options.isEmpty ? "Core Options" : "Core Options (\(options.count))")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         options = NativeEngineBridge.getLibretroOptions()
+                        statusMessage = options.isEmpty ? nil : "Refreshed \(options.count) options"
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
