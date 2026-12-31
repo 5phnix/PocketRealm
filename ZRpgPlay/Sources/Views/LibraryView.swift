@@ -21,8 +21,16 @@ struct LibraryView: View {
     @State private var selectedCollection: String? = nil
     @State private var showNewCollectionAlert: Bool = false
     @State private var newCollectionName: String = ""
+    @State private var gamePendingRTPCheck: GameEntry?
+    @State private var showRTPManagerSheet: Bool = false
     @AppStorage("zrpg.library.isListView.v1") private var isListView: Bool = false
+    @AppStorage("zrpg.library.pinFavorites.v1") private var pinFavoritesSection: Bool = true
     @ObservedObject private var updateChecker = UpdateChecker.shared
+
+    private var pinnedFavoriteGames: [GameEntry] {
+        guard pinFavoritesSection && !favoritesOnly else { return [] }
+        return groupedGames.flatMap(\.games).filter(\.isFavorite)
+    }
 
     private var groupedGames: [(engine: GameEngine, games: [GameEntry])] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -147,7 +155,7 @@ struct LibraryView: View {
                         LazyVStack(spacing: 10) {
                             ForEach(groupedGames.flatMap(\.games)) { game in
                                 Button {
-                                    store.launch(game)
+                                    attemptLaunch(game)
                                 } label: {
                                     HStack(spacing: 12) {
                                         if let cover = store.coverImage(for: game) {
@@ -190,6 +198,30 @@ struct LibraryView: View {
                             }
                         }
                     } else {
+                        if !pinnedFavoriteGames.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "star.fill")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(.orange)
+                                    Text("Favorites")
+                                        .font(.headline.weight(.bold))
+                                        .foregroundStyle(AppColors.primaryText(colorScheme))
+                                    Text("\(pinnedFavoriteGames.count)")
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(AppColors.surface(colorScheme), in: Capsule())
+                                    Spacer()
+                                }
+                                LazyVGrid(columns: gridColumns, spacing: 14) {
+                                    ForEach(pinnedFavoriteGames) { game in
+                                        gameCard(game)
+                                    }
+                                }
+                            }
+                        }
                         ForEach(groupedGames, id: \.engine) { group in
                             engineSection(engine: group.engine, games: group.games)
                         }
@@ -239,6 +271,28 @@ struct LibraryView: View {
         .sheet(item: $selectedGameDetails) { game in
             GameDetailsSheet(game: game)
                 .environmentObject(store)
+        }
+        .sheet(isPresented: $showRTPManagerSheet) {
+            BIOSManagerView()
+                .environmentObject(store)
+        }
+        .alert("VX Ace RTP Missing", isPresented: Binding(
+            get: { gamePendingRTPCheck != nil },
+            set: { if !$0 { gamePendingRTPCheck = nil } }
+        )) {
+            Button("Launch Anyway") {
+                if let g = gamePendingRTPCheck {
+                    store.launch(g)
+                }
+                gamePendingRTPCheck = nil
+            }
+            Button("Open RTP Manager") {
+                gamePendingRTPCheck = nil
+                showRTPManagerSheet = true
+            }
+            Button("Cancel", role: .cancel) { gamePendingRTPCheck = nil }
+        } message: {
+            Text("This RPG Maker XP/VX/VX Ace game may need the shared RPGVXAce RTP pack (Graphics & Audio) if it wasn't bundled inside the game folder.")
         }
         .photosPicker(
             isPresented: Binding(
@@ -305,6 +359,12 @@ struct LibraryView: View {
                     } label: {
                         Label(mode.rawValue, systemImage: store.themeConfig.sortBy == mode ? "checkmark" : "arrow.up.arrow.down")
                     }
+                }
+                Divider()
+                Button {
+                    pinFavoritesSection.toggle()
+                } label: {
+                    Label("Pin Favorites Section", systemImage: pinFavoritesSection ? "checkmark" : "star")
                 }
             } label: {
                 Image(systemName: "arrow.up.arrow.down")
@@ -409,7 +469,7 @@ struct LibraryView: View {
         let radius = max(12, CGFloat(store.themeConfig.cardCornerRadius))
 
         return Button {
-            store.launch(game)
+            attemptLaunch(game)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 ZStack(alignment: .topLeading) {
@@ -488,9 +548,22 @@ struct LibraryView: View {
         }
     }
 
+    private func attemptLaunch(_ game: GameEntry) {
+        if game.engine == .rpgMakerXP {
+            let rtpDir = store.rtpDirectory.appendingPathComponent("RPGVXAce", isDirectory: true)
+            let hasRTP = FileManager.default.fileExists(atPath: rtpDir.appendingPathComponent("Graphics").path)
+                || FileManager.default.fileExists(atPath: rtpDir.appendingPathComponent("Audio").path)
+            if !hasRTP {
+                gamePendingRTPCheck = game
+                return
+            }
+        }
+        store.launch(game)
+    }
+
     @ViewBuilder
     private func gameContextMenu(for game: GameEntry) -> some View {
-        Button { store.launch(game) } label: {
+        Button { attemptLaunch(game) } label: {
             Label("Play", systemImage: "play.fill")
         }
         Button { selectedGameDetails = game } label: {
@@ -536,7 +609,7 @@ struct LibraryView: View {
 
     private func continuePlayingBanner(_ game: GameEntry) -> some View {
         Button {
-            store.launch(game)
+            attemptLaunch(game)
         } label: {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottomLeading) {

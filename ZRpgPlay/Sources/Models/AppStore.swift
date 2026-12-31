@@ -449,38 +449,51 @@ final class AppStore: ObservableObject {
     }
 
     func importGameArchive(from url: URL) {
+        importGameArchives(from: [url])
+    }
+
+    func importGameArchives(from urls: [URL]) {
+        guard !urls.isEmpty else { return }
         isImporting = true
         importError = nil
         let targetDir = gamesDirectory
-        let ext = url.pathExtension.lowercased()
-        let isSWF = ext == "swf"
-        let isRetroROM = GameImporter.retroExtensions.contains(ext)
 
         Task.detached(priority: .userInitiated) {
-            do {
-                let entry: GameEntry
-                if isSWF {
-                    entry = try GameImporter.importFlashSWF(from: url, gamesDirectory: targetDir)
-                } else if isRetroROM {
-                    entry = try GameImporter.importRetroROM(from: url, gamesDirectory: targetDir)
-                } else {
-                    entry = try GameImporter.importZip(from: url, gamesDirectory: targetDir)
+            var errors: [String] = []
+            for url in urls {
+                let ext = url.pathExtension.lowercased()
+                let isSWF = ext == "swf"
+                let isRetroROM = GameImporter.retroExtensions.contains(ext)
+                do {
+                    let entry: GameEntry
+                    if isSWF {
+                        entry = try GameImporter.importFlashSWF(from: url, gamesDirectory: targetDir)
+                    } else if isRetroROM {
+                        entry = try GameImporter.importRetroROM(from: url, gamesDirectory: targetDir)
+                    } else {
+                        entry = try GameImporter.importZip(from: url, gamesDirectory: targetDir)
+                    }
+                    await self.finishGameImport(entry, sourceFilename: url.lastPathComponent, clearImporting: false)
+                } catch {
+                    errors.append("\(url.lastPathComponent): \(error.localizedDescription)")
                 }
-                await self.finishGameImport(entry, sourceFilename: url.lastPathComponent)
-            } catch {
-                await MainActor.run {
-                    self.importError = error.localizedDescription
-                    self.isImporting = false
+            }
+            await MainActor.run {
+                self.isImporting = false
+                if !errors.isEmpty {
+                    self.importError = errors.joined(separator: "\n")
                 }
             }
         }
     }
 
-    private func finishGameImport(_ entry: GameEntry, sourceFilename: String) async {
+    private func finishGameImport(_ entry: GameEntry, sourceFilename: String, clearImporting: Bool = true) async {
         await MainActor.run {
             self.games.insert(entry, at: 0)
             self.saveGames()
-            self.isImporting = false
+            if clearImporting {
+                self.isImporting = false
+            }
         }
         if entry.coverRelativePath == nil,
            let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: sourceFilename) {

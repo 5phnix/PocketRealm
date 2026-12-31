@@ -4,6 +4,11 @@ import UniformTypeIdentifiers
 enum ImportPickerMode {
     case game
     case saveRestore(GameEntry)
+
+    var isGame: Bool {
+        if case .game = self { return true }
+        return false
+    }
 }
 
 enum ImportAlertMode: Identifiable {
@@ -310,14 +315,16 @@ struct ImportView: View {
         .fileImporter(
             isPresented: $showPicker,
             allowedContentTypes: pickerModeAllowedTypes,
-            allowsMultipleSelection: false
+            allowsMultipleSelection: pickerMode.isGame
         ) { result in
-            guard case .success(let urls) = result, let url = urls.first else { return }
+            guard case .success(let urls) = result, !urls.isEmpty else { return }
             switch pickerMode {
             case .game:
-                store.importGameArchive(from: url)
+                store.importGameArchives(from: urls)
             case .saveRestore(let targetGame):
-                store.restoreSavesArchive(from: url, for: targetGame)
+                if let url = urls.first {
+                    store.restoreSavesArchive(from: url, for: targetGame)
+                }
             }
         }
         .overlay {
