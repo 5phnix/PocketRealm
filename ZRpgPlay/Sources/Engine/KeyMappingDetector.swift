@@ -58,8 +58,23 @@ enum KeyMappingDetector {
                 reason: "Standard advance/skip/rollback keys",
                 mappings: GamepadMapping.visualNovelPreset
             )
-        case .html5, .flash:
+        case .html5:
             return detectHTML5(at: gameRoot)
+        case .flash:
+            return DetectedKeyProfile(
+                profileName: "Flash (SWF)",
+                reason: "Action/arcade defaults (Space, Z, X, C, Enter, Esc)",
+                mappings: [
+                    GamepadMapping(slot: .l1, binding: .q),
+                    GamepadMapping(slot: .r1, binding: .e),
+                    GamepadMapping(slot: .x, binding: .c),
+                    GamepadMapping(slot: .y, binding: .shiftLeft),
+                    GamepadMapping(slot: .a, binding: .space),
+                    GamepadMapping(slot: .b, binding: .z),
+                    GamepadMapping(slot: .start, binding: .enter),
+                    GamepadMapping(slot: .select, binding: .escape)
+                ]
+            )
         }
     }
 
