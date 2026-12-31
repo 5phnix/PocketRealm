@@ -635,7 +635,7 @@ struct GamePlayerView: View {
 
     if snapshotToast {
         VStack {
-            Text("Screenshot saved to Photos")
+            Label("Screenshot saved to Gallery ✓", systemImage: "camera.fill")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
@@ -644,6 +644,7 @@ struct GamePlayerView: View {
                 .padding(.top, 56)
             Spacer()
         }
+        .allowsHitTesting(false)
         .transition(.opacity)
     }
 
