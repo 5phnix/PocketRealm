@@ -1563,10 +1563,14 @@ struct GamePlayerView: View {
 
                     HStack(spacing: 10) {
                         Button {
-                            webController.reload()
+                            if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                                NativeEngineBridge.resetLibretro()
+                            } else {
+                                webController.reload()
+                            }
                             showPauseMenu = false
                         } label: {
-                            Label("Reload", systemImage: "arrow.clockwise")
+                            Label(isLibretroEngine ? "Reset" : "Reload", systemImage: "arrow.clockwise")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
