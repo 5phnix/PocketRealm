@@ -331,8 +331,8 @@ private struct MKXPZOverlayView: View {
 
                             if showToolbar {
                                 HStack(spacing: 8) {
-                                    toolbarIcon("xmark", action: onExit)
-                                    toolbarIcon("rotate.right") {
+                                    toolbarIcon("xmark", label: "Exit Game", action: onExit)
+                                    toolbarIcon("rotate.right", label: "Rotate Screen") {
                                         wakeControls()
                                         let next: OrientationMode = config.orientationMode == .landscape ? .portrait : .landscape
                                         config.orientationMode = next
@@ -567,12 +567,13 @@ private struct MKXPZOverlayView: View {
         .ignoresSafeArea()
     }
 
-    private func toolbarIcon(_ systemName: String, active: Bool = false, action: @escaping () -> Void) -> some View {
+    private func toolbarIcon(_ systemName: String, label: String? = nil, active: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(active ? Color.cyan : Color.white)
                 .frame(width: 26, height: 26)
         }
+        .accessibilityLabel(label ?? systemName)
     }
 }
