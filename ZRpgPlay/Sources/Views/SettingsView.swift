@@ -391,6 +391,13 @@ struct SettingsView: View {
                     .font(.subheadline)
                     Divider().background(Color.white.opacity(0.08))
                     HStack {
+                        Text("Total Playtime")
+                        Spacer()
+                        Text(store.totalPlaytimeFormatted).foregroundStyle(AppColors.secondaryText(colorScheme))
+                    }
+                    .font(.subheadline)
+                    Divider().background(Color.white.opacity(0.08))
+                    HStack {
                         Text("Storage Used")
                         Spacer()
                         Text(storageSummary).foregroundStyle(AppColors.secondaryText(colorScheme))
@@ -403,6 +410,10 @@ struct SettingsView: View {
             .padding(.horizontal, 16)
             .padding(.top, 6)
             .padding(.bottom, 110)
+        }
+        .refreshable {
+            refreshStorageSummary()
+            updateChecker.checkIfNeeded(force: true)
         }
         }
         .sheet(isPresented: $showAboutSheet) {
