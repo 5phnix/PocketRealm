@@ -354,13 +354,17 @@ struct GameImporter {
         let swfDest = destFolder.appendingPathComponent("game.swf")
         try fm.copyItem(at: sourceURL, to: swfDest)
 
+        let escapedTitle = baseName
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
         let html = """
         <!DOCTYPE html>
         <html lang="en">
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-          <title>\(baseName)</title>
+          <title>\(escapedTitle)</title>
           <style>
             html,body{margin:0;padding:0;background:#000;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
             ruffle-player{width:100vw;height:100vh;display:block}
@@ -370,7 +374,7 @@ struct GameImporter {
         <body>
           <script>
             window.RufflePlayer = window.RufflePlayer || {};
-            window.RufflePlayer.config = { publicPath: "/__ruffle/" };
+            window.RufflePlayer.config = { publicPath: "/__ruffle/", letterbox: "on", quality: "high" };
             window.addEventListener("load", () => {
               const ruffle = window.RufflePlayer.newest();
               const player = ruffle.createPlayer();
