@@ -24,7 +24,9 @@ struct QuickKeyboardBar: View {
             .init(label: "R", keyCode: 82, key: "r", code: "KeyR"),
             .init(label: "PGU", keyCode: 33, key: "PageUp", code: "PageUp"),
             .init(label: "PGD", keyCode: 34, key: "PageDown", code: "PageDown"),
+            .init(label: "F1", keyCode: 112, key: "F1", code: "F1"),
             .init(label: "F5", keyCode: 116, key: "F5", code: "F5"),
+            .init(label: "F8", keyCode: 119, key: "F8", code: "F8"),
             .init(label: "F9", keyCode: 120, key: "F9", code: "F9"),
             .init(label: "F12", keyCode: 123, key: "F12", code: "F12")
         ],
@@ -37,6 +39,7 @@ struct QuickKeyboardBar: View {
             .init(label: "Z", keyCode: 90, key: "z", code: "KeyZ"),
             .init(label: "X", keyCode: 88, key: "x", code: "KeyX"),
             .init(label: "C", keyCode: 67, key: "c", code: "KeyC"),
+            .init(label: "BKSP", keyCode: 8, key: "Backspace", code: "Backspace"),
             .init(label: "SPACE", keyCode: 32, key: " ", code: "Space"),
             .init(label: "ENTER", keyCode: 13, key: "Enter", code: "Enter")
         ]
