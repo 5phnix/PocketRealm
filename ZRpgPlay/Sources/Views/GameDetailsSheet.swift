@@ -13,6 +13,7 @@ struct GameDetailsSheet: View {
     @State private var showRenameAlert = false
     @State private var showBoxartSearchAlert = false
     @State private var draftBoxartQuery = ""
+    @State private var boxartStatusMessage: String?
     @State private var showSaveImporter = false
     @State private var saveActionMessage: String?
     @State private var saveRefreshTick = 0
@@ -163,6 +164,13 @@ struct GameDetailsSheet: View {
                                 .foregroundStyle(.cyan)
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
+                    }
+
+                    if let boxartStatusMessage {
+                        Text(boxartStatusMessage)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(boxartStatusMessage.contains("✓") ? .green : AppColors.secondaryText(colorScheme))
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
                     // Manual Engine Override & Verify Card
@@ -541,11 +549,18 @@ struct GameDetailsSheet: View {
             .alert("Search Boxart", isPresented: $showBoxartSearchAlert) {
                 TextField("Game Title", text: $draftBoxartQuery)
                 Button("Fetch") {
-                    let q = draftBoxartQuery
+                    let q = draftBoxartQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !q.isEmpty else { return }
+                    boxartStatusMessage = "Searching boxart…"
                     Task {
                         if let art = await CoverScraper.fetchBoxart(title: q, engine: liveGame.engine) {
                             await MainActor.run {
                                 store.setCustomCover(art, for: liveGame)
+                                boxartStatusMessage = "Updated boxart ✓"
+                            }
+                        } else {
+                            await MainActor.run {
+                                boxartStatusMessage = "No matching boxart found for \"\(q)\"."
                             }
                         }
                     }
