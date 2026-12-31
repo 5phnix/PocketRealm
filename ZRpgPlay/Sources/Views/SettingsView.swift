@@ -253,6 +253,10 @@ struct SettingsView: View {
                     Divider().background(Color.white.opacity(0.08))
 
                     settingsToggleRow(icon: "dot.radiowaves.left.and.right", color: .indigo, title: "Hide Pad on Bluetooth", subtitle: nil, isOn: $store.controlConfig.hideOnController)
+
+                    Divider().background(Color.white.opacity(0.08))
+
+                    settingsToggleRow(icon: "speaker.slash.fill", color: .red, title: "Start Games Muted", subtitle: "Launch with audio muted by default", isOn: $store.controlConfig.startMuted)
                 }
 
                 // About Section
