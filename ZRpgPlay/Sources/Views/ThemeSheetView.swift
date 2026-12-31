@@ -42,6 +42,8 @@ struct ThemeSheetView: View {
                                         }
                                     }
                                     .buttonStyle(TactilePressStyle(scale: 0.9))
+                                    .accessibilityLabel("\(theme.rawValue) Theme")
+                                    .accessibilityAddTraits(selected ? .isSelected : [])
                                 }
                             }
                             .padding(.horizontal, 4)
