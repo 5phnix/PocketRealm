@@ -20,6 +20,7 @@ struct GameDetailsSheet: View {
     @State private var smoothScaling = true
     @State private var frameSkip = false
     @State private var fixedFramerate = 60
+    @State private var mkxpStatusMessage: String?
     @State private var folderSizeText = "…"
     @State private var verifyMessage: String?
 
@@ -451,20 +452,44 @@ struct GameDetailsSheet: View {
                                 Text("60 FPS").tag(60)
                             }
                             .pickerStyle(.segmented)
-                            Button("Save mkxp.json") {
-                                let root = store.gameRootURL(for: liveGame)
-                                NativeEngineBridge.updateMKXPSettings(
-                                    in: root,
-                                    smoothScaling: smoothScaling,
-                                    frameSkip: frameSkip,
-                                    fixedFramerate: fixedFramerate
-                                )
+                            if let mkxpStatusMessage {
+                                Text(mkxpStatusMessage)
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.green)
                             }
-                            .font(.caption.weight(.bold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                            .background(Color.cyan.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(.cyan)
+                            HStack(spacing: 10) {
+                                Button("Save mkxp.json") {
+                                    let root = store.gameRootURL(for: liveGame)
+                                    NativeEngineBridge.updateMKXPSettings(
+                                        in: root,
+                                        smoothScaling: smoothScaling,
+                                        frameSkip: frameSkip,
+                                        fixedFramerate: fixedFramerate
+                                    )
+                                    mkxpStatusMessage = "Saved mkxp.json ✓"
+                                }
+                                .font(.caption.weight(.bold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .background(Color.cyan.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
+                                .foregroundStyle(.cyan)
+
+                                Button("Reset") {
+                                    let root = store.gameRootURL(for: liveGame)
+                                    try? FileManager.default.removeItem(at: root.appendingPathComponent("mkxp.json"))
+                                    NativeEngineBridge.ensureMKXPConfig(in: root)
+                                    let s = NativeEngineBridge.readMKXPSettings(in: root)
+                                    smoothScaling = s.smoothScaling
+                                    frameSkip = s.frameSkip
+                                    fixedFramerate = s.fixedFramerate
+                                    mkxpStatusMessage = "Reset mkxp.json to defaults ✓"
+                                }
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 9)
+                                .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                            }
                         }
                         .padding(16)
                         .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
