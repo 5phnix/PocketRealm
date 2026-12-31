@@ -44,8 +44,20 @@ final class MKXPZCheatSession: ObservableObject {
     static let shared = MKXPZCheatSession()
     @Published var godModeEnabled = false
     private var godTimer: Timer?
+    private var cachedGameId: UUID?
+    private var catalogCache: [ItemCategory: [CheatCatalogItem]] = [:]
 
     private init() {}
+
+    func catalog(for category: ItemCategory, gameId: UUID?) -> [CheatCatalogItem]? {
+        guard cachedGameId == gameId else { return nil }
+        return catalogCache[category]
+    }
+
+    func storeCatalog(_ map: [ItemCategory: [CheatCatalogItem]], gameId: UUID?) {
+        cachedGameId = gameId
+        catalogCache = map
+    }
 
     func setGodMode(_ on: Bool) {
         godModeEnabled = on
@@ -88,6 +100,8 @@ struct CheatToolView: View {
     @State private var catalogItems: [CheatCatalogItem] = []
     @State private var itemSearch: String = ""
     @State private var itemQty: Int = 1
+    @State private var isLoadingCatalog = false
+    @State private var loadRequestID = UUID()
 
     private let savedCheatsKey = "zrpg.savedCheats.v1"
 
@@ -333,11 +347,23 @@ struct CheatToolView: View {
                             }
                             .padding(9)
                             .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-                            Button("Load") { loadCatalog() }
-                                .font(.caption.weight(.bold))
-                                .padding(.horizontal, 12).padding(.vertical, 9)
-                                .background(Color.cyan.opacity(0.8), in: RoundedRectangle(cornerRadius: 10))
-                                .foregroundStyle(.black)
+                            Button {
+                                loadCatalog(forceRefresh: true)
+                            } label: {
+                                if isLoadingCatalog {
+                                    ProgressView()
+                                        .tint(.black)
+                                        .scaleEffect(0.75)
+                                        .frame(width: 36, height: 16)
+                                } else {
+                                    Text("Load")
+                                        .font(.caption.weight(.bold))
+                                }
+                            }
+                            .disabled(isLoadingCatalog)
+                            .padding(.horizontal, 12).padding(.vertical, 9)
+                            .background(Color.cyan.opacity(0.8), in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.black)
                         }
 
                         HStack(spacing: 8) {
@@ -617,32 +643,66 @@ struct CheatToolView: View {
         }
     }
 
-    private func loadCatalog() {
+    private func loadCatalog(forceRefresh: Bool = false) {
         if isMKXPZ {
-            let rArr = selectedCategory.rubyArrayName
+            if !forceRefresh, let cached = mkxpzCheats.catalog(for: selectedCategory, gameId: gameId) {
+                catalogItems = cached
+                isLoadingCatalog = false
+                statusMessage = cached.isEmpty
+                    ? "No \(selectedCategory.rawValue.lowercased()) found"
+                    : "Loaded \(cached.count) \(selectedCategory.rawValue.lowercased()) (cached)"
+                return
+            }
+            let reqID = UUID()
+            loadRequestID = reqID
+            isLoadingCatalog = true
             let catLabel = selectedCategory.rawValue.lowercased()
-            statusMessage = "Loading \(catLabel)..."
-            var finished = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                if !finished && catalogItems.isEmpty {
-                    statusMessage = "ERR: Ruby timeout (open Cheats while in-game)"
+            statusMessage = "Loading items, weapons & armors..."
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+                if self.loadRequestID == reqID && self.isLoadingCatalog {
+                    self.isLoadingCatalog = false
+                    self.statusMessage = "ERR: Ruby timeout (open Cheats while in-game and tap Load)"
                 }
             }
-            let rb = "raise 'Not loaded yet' unless \(rArr); \(rArr).compact.map { |x| next nil unless x.respond_to?(:id) && x.respond_to?(:name) && x.name; n = x.name.to_s.encode('UTF-8', invalid: :replace, undef: :replace, replace: '?').tr(\"\\r\\n\\t\", \" \").strip; n.empty? ? nil : x.id.to_s + \"\\t\" + n }.compact.join(\"\\n\")"
+            let rb = """
+            raise 'Not loaded yet' unless $data_items || $data_weapons || $data_armors
+            out = []
+            [['I', $data_items], ['W', $data_weapons], ['A', $data_armors]].each do |tag, arr|
+              next unless arr
+              arr.each do |x|
+                next unless x && x.respond_to?(:id) && x.respond_to?(:name) && x.name
+                n = x.name.to_s
+                n = n.encode('UTF-8', invalid: :replace, undef: :replace, replace: '?') unless n.valid_encoding?
+                n = n.tr("\\r\\n\\t", " ").strip
+                out << "#{tag}\\t#{x.id}\\t#{n}" unless n.empty?
+              end
+            end
+            out.join("\\n")
+            """
             NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
-                finished = true
+                guard self.loadRequestID == reqID else { return }
+                self.isLoadingCatalog = false
                 if isErr {
-                    catalogItems = []
-                    statusMessage = "ERR: \(result)"
+                    self.catalogItems = []
+                    self.statusMessage = "ERR: \(result)"
                     return
                 }
-                let parsed: [CheatCatalogItem] = result.split(separator: "\n").compactMap { line in
-                    let parts = line.split(separator: "\t", maxSplits: 1)
-                    guard parts.count == 2, let id = Int(parts[0]) else { return nil }
-                    return CheatCatalogItem(id: id, name: String(parts[1]))
+                var grouped: [ItemCategory: [CheatCatalogItem]] = [.items: [], .weapons: [], .armors: []]
+                for line in result.split(separator: "\n") {
+                    let parts = line.split(separator: "\t", maxSplits: 2)
+                    guard parts.count == 3, let id = Int(parts[1]) else { continue }
+                    let item = CheatCatalogItem(id: id, name: String(parts[2]))
+                    switch parts[0] {
+                    case "I": grouped[.items, default: []].append(item)
+                    case "W": grouped[.weapons, default: []].append(item)
+                    case "A": grouped[.armors, default: []].append(item)
+                    default: break
+                    }
                 }
-                catalogItems = parsed
-                statusMessage = parsed.isEmpty ? "No \(catLabel) found" : "Loaded \(parsed.count) \(catLabel)"
+                self.mkxpzCheats.storeCatalog(grouped, gameId: self.gameId)
+                let active = grouped[self.selectedCategory] ?? []
+                self.catalogItems = active
+                self.statusMessage = active.isEmpty ? "No \(catLabel) found" : "Loaded \(active.count) \(catLabel)"
             }
             return
         }
