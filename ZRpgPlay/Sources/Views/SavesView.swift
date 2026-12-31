@@ -82,18 +82,40 @@ struct SavesView: View {
                 } else {
                     ForEach(filteredGames) { game in
                         let files = store.saveFiles(for: game)
+                        let totalBytes = files.reduce(Int64(0)) { acc, u in
+                            acc + Int64((try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+                        }
+                        let totalSizeStr = totalBytes > 0
+                            ? " • " + ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file)
+                            : ""
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(game.title)
                                         .font(.headline.weight(.semibold))
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
-                                    Text("\(files.count) save file\(files.count == 1 ? "" : "s")")
+                                    Text("\(files.count) save file\(files.count == 1 ? "" : "s")\(totalSizeStr)")
                                         .font(.caption)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
 
                                 Spacer()
+
+                                if !files.isEmpty {
+                                    Button {
+                                        if store.createManualSaveBackup(for: game) {
+                                            statusBanner = "Saved snapshot for \(game.title) ✓"
+                                        }
+                                    } label: {
+                                        Image(systemName: "clock.arrow.circlepath")
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(.green)
+                                            .padding(.horizontal, 9)
+                                            .padding(.vertical, 6)
+                                            .background(Color.green.opacity(0.14), in: Capsule())
+                                    }
+                                    .accessibilityLabel("Create Save Snapshot")
+                                }
 
                                 Button {
                                     importTargetGame = game
@@ -168,6 +190,9 @@ struct SavesView: View {
             .padding(.horizontal, 18)
             .padding(.top, 6)
             .padding(.bottom, 110)
+        }
+        .refreshable {
+            saveRefreshTick += 1
         }
         }
         .sheet(item: $importTargetGame) { game in
