@@ -530,6 +530,8 @@ final class AppStore: ObservableObject {
         try? FileManager.default.removeItem(at: backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true))
         try? FileManager.default.removeItem(at: ScreenshotStore.directory(for: game.id))
         try? FileManager.default.removeItem(at: coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg"))
+        UserDefaults.standard.removeObject(forKey: "zrpg.gameNotes.\(game.id.uuidString)")
+        UserDefaults.standard.removeObject(forKey: "zrpg.libretroCheats.\(game.id.uuidString)")
         keyProfileCache.removeValue(forKey: game.id)
         games.removeAll { $0.id == game.id }
         saveGames()
