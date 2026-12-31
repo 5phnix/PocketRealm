@@ -489,6 +489,13 @@ final class AppStore: ObservableObject {
             try? FileManager.default.removeItem(at: root)
         }
         try? FileManager.default.removeItem(at: saveRootURL(for: game))
+        try? FileManager.default.removeItem(at: backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true))
+        try? FileManager.default.removeItem(at: ScreenshotStore.directory(for: game.id))
+        try? FileManager.default.removeItem(at: coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg"))
+        for i in collections.indices {
+            collections[i].gameIDs.removeAll { $0 == game.id }
+        }
+        saveCollections()
         games.removeAll { $0.id == game.id }
         saveGames()
     }
