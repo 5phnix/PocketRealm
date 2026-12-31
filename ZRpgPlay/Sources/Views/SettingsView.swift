@@ -323,7 +323,7 @@ struct SettingsView: View {
                         copiedEngineLog = false
                         showEngineLogSheet = true
                     } label: {
-                        settingsRow(icon: "doc.text.magnifyingglass", iconColor: .orange, title: "Engine Debug Log", subtitle: "View & copy mkxp-z / engine diagnostic logs")
+                        settingsRow(icon: "doc.text.magnifyingglass", iconColor: .orange, title: "Engine Debug Log", subtitle: "View & copy logs (\(EngineLogger.shared.logFileSizeFormatted()))")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
