@@ -191,10 +191,16 @@ struct GameImporter {
                     continue
                 }
                 let lower = fileURL.lastPathComponent.lowercased()
+                if fileURL.path.contains("__MACOSX") || lower.hasPrefix("._") {
+                    continue
+                }
                 if lower == "index.html" {
                     return fileURL.deletingLastPathComponent()
                 }
                 if lower == "game.ini" && isRPGMakerXPFolder(fileURL.deletingLastPathComponent()) {
+                    return fileURL.deletingLastPathComponent()
+                }
+                if lower == "rpg_rt.ldb" {
                     return fileURL.deletingLastPathComponent()
                 }
                 if lower == "renpy" {
