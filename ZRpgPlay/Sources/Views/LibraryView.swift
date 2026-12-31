@@ -185,9 +185,7 @@ struct LibraryView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .contextMenu {
-                                    Button("Details") { selectedGameDetails = game }
-                                    Button(game.isFavorite ? "Unfavorite" : "Favorite") { store.toggleFavorite(for: game) }
-                                    Button("Delete", role: .destructive) { gamePendingDelete = game }
+                                    gameContextMenu(for: game)
                                 }
                             }
                         }
@@ -486,48 +484,53 @@ struct LibraryView: View {
         }
         .buttonStyle(TactilePressStyle(scale: 0.95))
         .contextMenu {
-            Button { store.launch(game) } label: {
-                Label("Play", systemImage: "play.fill")
-            }
-            Button { selectedGameDetails = game } label: {
-                Label("Game Details & Gallery", systemImage: "info.circle")
-            }
-            Button { store.toggleFavorite(for: game) } label: {
-                Label(game.isFavorite ? "Unfavorite" : "Favorite", systemImage: game.isFavorite ? "star.slash" : "star.fill")
-            }
-            Menu {
-                ForEach(store.collections, id: \.self) { col in
-                    let inCol = game.collections.contains(col)
-                    Button {
-                        store.toggleGame(game, inCollection: col)
-                    } label: {
-                        Label(col, systemImage: inCol ? "checkmark.circle.fill" : "folder")
-                    }
-                }
-                Divider()
+            gameContextMenu(for: game)
+        }
+    }
+
+    @ViewBuilder
+    private func gameContextMenu(for game: GameEntry) -> some View {
+        Button { store.launch(game) } label: {
+            Label("Play", systemImage: "play.fill")
+        }
+        Button { selectedGameDetails = game } label: {
+            Label("Game Details & Gallery", systemImage: "info.circle")
+        }
+        Button { store.toggleFavorite(for: game) } label: {
+            Label(game.isFavorite ? "Unfavorite" : "Favorite", systemImage: game.isFavorite ? "star.slash" : "star.fill")
+        }
+        Menu {
+            ForEach(store.collections, id: \.self) { col in
+                let inCol = game.collections.contains(col)
                 Button {
-                    newCollectionName = ""
-                    showNewCollectionAlert = true
+                    store.toggleGame(game, inCollection: col)
                 } label: {
-                    Label("New Collection…", systemImage: "folder.badge.plus")
+                    Label(col, systemImage: inCol ? "checkmark.circle.fill" : "folder")
                 }
-            } label: {
-                Label("Collections", systemImage: "folder")
             }
+            Divider()
             Button {
-                renameDraft = game.title
-                gamePendingRename = game
+                newCollectionName = ""
+                showNewCollectionAlert = true
             } label: {
-                Label("Rename", systemImage: "pencil")
+                Label("New Collection…", systemImage: "folder.badge.plus")
             }
-            Button {
-                gamePendingCover = game
-            } label: {
-                Label("Change Cover", systemImage: "photo")
-            }
-            Button(role: .destructive) { gamePendingDelete = game } label: {
-                Label("Delete Game", systemImage: "trash")
-            }
+        } label: {
+            Label("Collections", systemImage: "folder")
+        }
+        Button {
+            renameDraft = game.title
+            gamePendingRename = game
+        } label: {
+            Label("Rename", systemImage: "pencil")
+        }
+        Button {
+            gamePendingCover = game
+        } label: {
+            Label("Change Cover", systemImage: "photo")
+        }
+        Button(role: .destructive) { gamePendingDelete = game } label: {
+            Label("Delete Game", systemImage: "trash")
         }
     }
 
