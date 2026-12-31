@@ -149,7 +149,7 @@ struct ImportView: View {
                             Text("WiFi Upload")
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
-                            Text("Transfer .zip games from your PC browser on the same WiFi.")
+                            Text("Transfer .zip, .swf, or ROMs from your PC browser on the same WiFi.")
                                 .font(.caption2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
