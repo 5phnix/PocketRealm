@@ -796,7 +796,7 @@ struct SettingsView: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 6)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
+        .background(AppColors.surface(colorScheme).opacity(0.55), in: RoundedRectangle(cornerRadius: 6))
     }
 
     private func settingsIconBadge(_ systemName: String, color: Color) -> some View {
@@ -811,9 +811,9 @@ struct SettingsView: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(active ? .white : .white.opacity(0.55))
+                .foregroundStyle(active ? AppColors.primaryText(colorScheme) : AppColors.secondaryText(colorScheme))
                 .frame(width: 26, height: 24)
-                .background(active ? Color.white.opacity(0.22) : Color.clear, in: Circle())
+                .background(active ? AppColors.card(colorScheme) : Color.clear, in: Circle())
         }
         .buttonStyle(.plain)
     }
