@@ -5,6 +5,8 @@ struct TactilePressStyle: ButtonStyle {
     var scale: CGFloat = 0.93
     var haptics: Bool = true
 
+    private static let feedback = UIImpactFeedbackGenerator(style: .light)
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? scale : 1.0)
@@ -12,7 +14,7 @@ struct TactilePressStyle: ButtonStyle {
             .animation(.spring(response: 0.22, dampingFraction: 0.65), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { isPressed in
                 if isPressed && haptics {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Self.feedback.impactOccurred()
                 }
             }
     }
@@ -21,6 +23,8 @@ struct TactilePressStyle: ButtonStyle {
 struct GlowPressStyle: ButtonStyle {
     var tint: Color = .cyan
 
+    private static let feedback = UIImpactFeedbackGenerator(style: .medium)
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
@@ -28,7 +32,7 @@ struct GlowPressStyle: ButtonStyle {
             .animation(.spring(response: 0.24, dampingFraction: 0.62), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { isPressed in
                 if isPressed {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Self.feedback.impactOccurred()
                 }
             }
     }
