@@ -113,6 +113,20 @@ struct ThemeSheetView: View {
                             .pickerStyle(.segmented)
                         }
                     }
+
+                    Button {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+                            store.themeConfig = ThemeConfig()
+                        }
+                    } label: {
+                        Text("Reset Theme to Defaults")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Color.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.96))
                 }
                 .padding(16)
             }
