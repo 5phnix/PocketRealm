@@ -220,9 +220,8 @@ struct GameImporter {
             return true
         }
         if fm.fileExists(atPath: url.appendingPathComponent("Game.ini").path),
-           fm.fileExists(atPath: url.appendingPathComponent("Game.rgss3a").path) ||
-           fm.fileExists(atPath: url.appendingPathComponent("Game.rgss2a").path) ||
-           fm.fileExists(atPath: url.appendingPathComponent("Game.rgssad").path) {
+           let entries = try? fm.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: .skipsHiddenFiles),
+           entries.contains(where: { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) }) {
             return true
         }
         return false
