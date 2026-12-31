@@ -612,9 +612,12 @@ struct LibraryView: View {
                     filterPill(title: "★ Favorites", isSelected: favoritesOnly) {
                         favoritesOnly.toggle()
                     }
-                    ForEach(GameEngine.allCases) { engine in
+                    let installedEngines = GameEngine.allCases.filter { eng in
+                        store.games.contains { $0.engine == eng }
+                    }
+                    ForEach(installedEngines) { engine in
                         filterPill(title: engine.rawValue, isSelected: selectedEngineFilter == engine) {
-                            selectedEngineFilter = engine
+                            selectedEngineFilter = (selectedEngineFilter == engine) ? nil : engine
                         }
                     }
                 }
