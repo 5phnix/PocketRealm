@@ -214,6 +214,32 @@ private struct MKXPZOverlayView: View {
                             .padding(.vertical, 7)
                             .background(Color.cyan, in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.black)
+
+                            Button("QS") {
+                                onKey(true, 116, "F5", "F5")
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                                    onKey(false, 116, "F5", "F5")
+                                }
+                                showToast("Quick Save (F5)")
+                            }
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.white)
+
+                            Button("QL") {
+                                onKey(true, 120, "F9", "F9")
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                                    onKey(false, 120, "F9", "F9")
+                                }
+                                showToast("Quick Load (F9)")
+                            }
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(Color.orange.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.white)
                         }
                         .padding(.horizontal, 16)
 

@@ -31,6 +31,7 @@ struct SettingsView: View {
     @ObservedObject private var netplay = NetplayManager.shared
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
+    @State private var storageSummary = "Calculating…"
 
     private var joinedFormatted: String {
         let df = DateFormatter()
@@ -376,6 +377,14 @@ struct SettingsView: View {
                         Text("\(store.games.count)").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
+                    Divider().background(Color.white.opacity(0.08))
+                    HStack {
+                        Text("Storage Used")
+                        Spacer()
+                        Text(storageSummary).foregroundStyle(AppColors.secondaryText(colorScheme))
+                    }
+                    .font(.subheadline)
+                    .onAppear { refreshStorageSummary() }
                 }
             }
             .padding(.horizontal, 16)
@@ -579,6 +588,27 @@ struct SettingsView: View {
             backupAlertMessage = "Backup ready! Tap 'Share Backup (.zip)' below to save it to Files or iCloud."
         } catch {
             backupAlertMessage = "Backup failed: \(error.localizedDescription)"
+        }
+    }
+
+    private func refreshStorageSummary() {
+        let dirs = [store.gamesDirectory, store.savesDirectory, store.backupsDirectory, store.rtpDirectory]
+        Task.detached(priority: .utility) {
+            let fm = FileManager.default
+            var totalBytes: Int64 = 0
+            for dir in dirs {
+                if let e = fm.enumerator(at: dir, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]) {
+                    for case let url as URL in e {
+                        if let sz = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+                            totalBytes += Int64(sz)
+                        }
+                    }
+                }
+            }
+            let formatted = ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file)
+            await MainActor.run {
+                storageSummary = formatted
+            }
         }
     }
 

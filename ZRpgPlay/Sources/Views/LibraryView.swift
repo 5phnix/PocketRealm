@@ -669,22 +669,36 @@ struct LibraryView: View {
                 .font(.title3.weight(.bold))
                 .foregroundStyle(.white)
 
-            Text("Import an RPG Maker MZ, MV, or HTML5 game archive from the Import tab, or drop folders into Files → PocketRealm → Games.")
+            Text("Import RPG Maker, Ren'Py, PS1, GBA/SNES/NES/NDS, or HTML5 games from the Import tab, or drop folders into Files → PocketRealm → Games.")
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12)
 
-            Button(action: openImport) {
-                Label("Go to Import", systemImage: "tray.and.arrow.down.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 12)
-                    .background(store.themeConfig.accent.gradient, in: Capsule())
-                    .shadow(color: store.themeConfig.accent.startColor.opacity(0.4), radius: 12, y: 5)
+            HStack(spacing: 10) {
+                Button(action: openImport) {
+                    Label("Go to Import", systemImage: "tray.and.arrow.down.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(store.themeConfig.accent.gradient, in: Capsule())
+                        .shadow(color: store.themeConfig.accent.startColor.opacity(0.4), radius: 12, y: 5)
+                }
+                .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
+
+                Button {
+                    store.scanGamesFolder()
+                } label: {
+                    Label("Scan Files", systemImage: "folder.badge.gearshape")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .background(Color.white.opacity(0.12), in: Capsule())
+                }
+                .buttonStyle(TactilePressStyle(scale: 0.96))
             }
-            .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("QUICK START")

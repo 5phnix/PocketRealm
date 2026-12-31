@@ -20,6 +20,8 @@ struct GameDetailsSheet: View {
     @State private var smoothScaling = true
     @State private var frameSkip = false
     @State private var fixedFramerate = 60
+    @State private var folderSizeText = "…"
+    @State private var verifyMessage: String?
 
     private var liveGame: GameEntry {
         store.games.first(where: { $0.id == game.id }) ?? game
@@ -157,21 +159,40 @@ struct GameDetailsSheet: View {
                         }
                     }
 
-                    // Manual Engine Override Card
-                    HStack {
-                        Label("Engine", systemImage: "cpu")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(AppColors.secondaryText(colorScheme))
-                        Spacer()
-                        Picker("Engine", selection: Binding(
-                            get: { liveGame.engine },
-                            set: { store.updateEngine($0, for: liveGame) }
-                        )) {
-                            ForEach(GameEngine.allCases) { eng in
-                                Text(eng.displayName).tag(eng)
+                    // Manual Engine Override & Verify Card
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Label("Engine", systemImage: "cpu")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            Spacer()
+                            Picker("Engine", selection: Binding(
+                                get: { liveGame.engine },
+                                set: { store.updateEngine($0, for: liveGame) }
+                            )) {
+                                ForEach(GameEngine.allCases) { eng in
+                                    Text(eng.displayName).tag(eng)
+                                }
                             }
+                            .pickerStyle(.menu)
                         }
-                        .pickerStyle(.menu)
+                        Divider().background(Color.white.opacity(0.08))
+                        HStack {
+                            Text("Folder Size: \(folderSizeText)")
+                                .font(.caption2)
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            Spacer()
+                            Button("Verify Files") {
+                                verifyMessage = verifyGameFiles()
+                            }
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.cyan)
+                        }
+                        if let verifyMessage {
+                            Text(verifyMessage)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(verifyMessage.contains("✓") ? .green : .orange)
+                        }
                     }
                     .padding(14)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
@@ -502,13 +523,54 @@ struct GameDetailsSheet: View {
                 }
             }
             .onAppear {
+                let root = store.gameRootURL(for: liveGame)
                 if liveGame.engine == .rpgMakerXP {
-                    let s = NativeEngineBridge.readMKXPSettings(in: store.gameRootURL(for: liveGame))
+                    let s = NativeEngineBridge.readMKXPSettings(in: root)
                     smoothScaling = s.smoothScaling
                     frameSkip = s.frameSkip
                     fixedFramerate = s.fixedFramerate
                 }
+                Task.detached(priority: .utility) {
+                    let fm = FileManager.default
+                    var total: Int64 = 0
+                    if let e = fm.enumerator(at: root, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]) {
+                        for case let u as URL in e {
+                            if let sz = try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+                                total += Int64(sz)
+                            }
+                        }
+                    }
+                    let formatted = ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
+                    await MainActor.run { folderSizeText = formatted }
+                }
             }
+        }
+    }
+
+    private func verifyGameFiles() -> String {
+        let fm = FileManager.default
+        let root = store.gameRootURL(for: liveGame)
+        switch liveGame.engine {
+        case .rpgMakerXP:
+            let hasData = fm.fileExists(atPath: root.appendingPathComponent("Data/Scripts.rvdata2").path)
+                || fm.fileExists(atPath: root.appendingPathComponent("Data/Scripts.rvdata").path)
+                || fm.fileExists(atPath: root.appendingPathComponent("Data/Scripts.rxdata").path)
+            return hasData ? "Core RPG Maker scripts & data verified ✓" : "Missing Data/Scripts.* in game folder"
+        case .rpgMakerMV, .rpgMakerMZ, .html5:
+            return fm.fileExists(atPath: root.appendingPathComponent("index.html").path)
+                ? "index.html verified ✓" : "Missing index.html"
+        case .rpgMaker2k:
+            return fm.fileExists(atPath: root.appendingPathComponent("RPG_RT.ldb").path)
+                ? "RPG_RT.ldb verified ✓" : "Missing RPG_RT.ldb"
+        case .renpy:
+            return fm.fileExists(atPath: root.appendingPathComponent("game").path)
+                ? "Ren'Py game/ directory verified ✓" : "Missing game/ directory"
+        case .flash:
+            return fm.fileExists(atPath: root.appendingPathComponent("game.swf").path)
+                ? "game.swf verified ✓" : "Missing game.swf"
+        default:
+            let files = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+            return files.isEmpty ? "Game folder is empty" : "Game files verified (\(files.count) items) ✓"
         }
     }
 }

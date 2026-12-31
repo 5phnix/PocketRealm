@@ -1,4 +1,6 @@
 import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
 
 struct SavedCheat: Codable, Identifiable, Equatable {
     var id: UUID = UUID()
@@ -79,6 +81,7 @@ struct CheatToolView: View {
     @State private var savedCheats: [SavedCheat] = []
     @State private var savedSearch: String = ""
     @State private var showAllGameCheats: Bool = false
+    @State private var showFavoritesImporter: Bool = false
 
     // Visual Item / Weapon / Armor Giver state
     @State private var selectedCategory: ItemCategory = .items
@@ -139,6 +142,15 @@ struct CheatToolView: View {
                                             .background(Color.cyan.opacity(0.16), in: Circle())
                                     }
                                 }
+                                Button {
+                                    showFavoritesImporter = true
+                                } label: {
+                                    Image(systemName: "square.and.arrow.down")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(.green)
+                                        .padding(7)
+                                        .background(Color.green.opacity(0.16), in: Circle())
+                                }
                             }
                             if savedCheats.count > 2 {
                                 TextField("Search favorite cheats…", text: $savedSearch)
@@ -198,6 +210,12 @@ struct CheatToolView: View {
                                 runAction(
                                     js: "$gameParty && $gameParty.members().forEach(a => { a.changeLevel(99, false); a.recoverAll(); }); return 'Party set to Lv 99';",
                                     ruby: "raise 'Not ready' unless $game_party; $game_party.members.each { |a| a.change_level(99, false) if a.respond_to?(:change_level); a.recover_all }; 'Party set to Lv 99'"
+                                )
+                            }
+                            cheatButton("+100 Stats", icon: "flame.fill", color: .red) {
+                                runAction(
+                                    js: "$gameParty && $gameParty.members().forEach(a => { for (let p = 0; p < 8; p++) a.addParam(p, 100); a.recoverAll(); }); return 'Party stats +100';",
+                                    ruby: "raise 'Not ready' unless $game_party; $game_party.members.each { |a| (0..7).each { |p| a.add_param(p, 100) if a.respond_to?(:add_param) }; a.recover_all }; 'Party stats +100'"
                                 )
                             }
                             cheatButton("TP Max", icon: "bolt.circle.fill", color: .cyan) {
@@ -578,6 +596,22 @@ struct CheatToolView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $showFavoritesImporter) {
+            CheatJSONPicker { url in
+                guard let url,
+                      let data = try? Data(contentsOf: url),
+                      let imported = try? JSONDecoder().decode([SavedCheat].self, from: data),
+                      !imported.isEmpty else {
+                    if url != nil { statusMessage = "ERR: Invalid cheats JSON" }
+                    return
+                }
+                let existingIds = Set(savedCheats.map(\.id))
+                let fresh = imported.filter { !existingIds.contains($0.id) }
+                savedCheats.append(contentsOf: fresh)
+                persistSavedCheats()
+                statusMessage = "Imported \(fresh.count) favorite cheat\(fresh.count == 1 ? "" : "s")"
+            }
+        }
         .onAppear {
             loadSavedCheats()
             loadCatalog()
@@ -700,5 +734,27 @@ struct CheatToolView: View {
             .background(color.opacity(0.16), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(color.opacity(0.35), lineWidth: 0.8))
         }
+    }
+}
+
+private struct CheatJSONPicker: UIViewControllerRepresentable {
+    let onPick: (URL?) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .item], asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onPick: (URL?) -> Void
+        init(onPick: @escaping (URL?) -> Void) { self.onPick = onPick }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { onPick(urls.first) }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { onPick(nil) }
     }
 }
