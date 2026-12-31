@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             if mixWithOthers {
                 try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
             } else {
-                try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+                try session.setCategory(.playback, mode: .default, options: [])
             }
             try session.setActive(true)
         } catch {
@@ -43,11 +43,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             orientationLock = .landscape
         }
 
-        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
         if #available(iOS 16.0, *) {
             let prefs = UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: orientationLock)
             scene.requestGeometryUpdate(prefs) { _ in }
         }
-        scene.windows.first?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        for win in scene.windows {
+            win.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        }
     }
 }
