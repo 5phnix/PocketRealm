@@ -205,7 +205,8 @@ enum KeyMappingDetector {
     private static func detectRPGMakerNative(at root: URL) -> DetectedKeyProfile {
         let fm = FileManager.default
         let isXP = fm.fileExists(atPath: root.appendingPathComponent("Data/System.rxdata").path) ||
-                   fm.fileExists(atPath: root.appendingPathComponent("data/System.rxdata").path)
+                   fm.fileExists(atPath: root.appendingPathComponent("data/System.rxdata").path) ||
+                   ((try? fm.contentsOfDirectory(atPath: root.path))?.contains(where: { $0.lowercased().hasSuffix(".rgssad") }) ?? false)
 
         let scriptText = extractNativeScriptText(at: root).lowercased()
         let hasActionTools =
