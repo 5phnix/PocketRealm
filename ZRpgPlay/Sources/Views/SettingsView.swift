@@ -589,9 +589,18 @@ struct SettingsView: View {
                             if netplay.isHosting { netplay.stop() } else { netplay.startHosting() }
                         }
                         if netplay.isHosting, let ip = WiFiUploadServer.localIPAddress() {
-                            Text("Your IP: \(ip) · UDP 55435")
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.green)
+                            Button {
+                                UIPasteboard.general.string = ip
+                            } label: {
+                                HStack {
+                                    Text("Your IP: \(ip) · UDP 55435")
+                                        .font(.caption.monospaced())
+                                        .foregroundStyle(.green)
+                                    Spacer()
+                                    Label("Copy", systemImage: "doc.on.doc")
+                                        .font(.caption2.weight(.semibold))
+                                }
+                            }
                         }
                     }
                     Section("Join as Player 2") {
