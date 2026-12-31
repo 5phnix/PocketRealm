@@ -126,19 +126,7 @@ final class AppStore: ObservableObject {
                 try FileManager.default.moveItem(at: tempURL, to: destTemp)
                 defer { try? FileManager.default.removeItem(at: destTemp) }
                 let entry = try GameImporter.importZip(from: destTemp, gamesDirectory: targetDir)
-                await MainActor.run {
-                    self.games.insert(entry, at: 0)
-                    self.saveGames()
-                    self.isImporting = false
-                }
-                if entry.coverRelativePath == nil {
-                    let romName = url.lastPathComponent
-                    if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
-                        await MainActor.run {
-                            self.setCustomCover(artData, for: entry)
-                        }
-                    }
-                }
+                await finishGameImport(entry, sourceFilename: url.lastPathComponent)
             } catch {
                 await MainActor.run {
                     self.importError = "Download failed: \(error.localizedDescription)"
@@ -456,24 +444,26 @@ final class AppStore: ObservableObject {
                 } else {
                     entry = try GameImporter.importZip(from: url, gamesDirectory: targetDir)
                 }
-                await MainActor.run {
-                    self.games.insert(entry, at: 0)
-                    self.saveGames()
-                    self.isImporting = false
-                }
-                if entry.coverRelativePath == nil && (entry.engine == .psx || entry.engine == .arcade || entry.engine == .dos || entry.engine == .pce || entry.engine == .retro) {
-                    let romName = url.lastPathComponent
-                    if let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: romName) {
-                        await MainActor.run {
-                            self.setCustomCover(artData, for: entry)
-                        }
-                    }
-                }
+                await finishGameImport(entry, sourceFilename: url.lastPathComponent)
             } catch {
                 await MainActor.run {
                     self.importError = error.localizedDescription
                     self.isImporting = false
                 }
+            }
+        }
+    }
+
+    private func finishGameImport(_ entry: GameEntry, sourceFilename: String) async {
+        await MainActor.run {
+            self.games.insert(entry, at: 0)
+            self.saveGames()
+            self.isImporting = false
+        }
+        if entry.coverRelativePath == nil,
+           let artData = await CoverScraper.fetchBoxart(title: entry.title, engine: entry.engine, romFilename: sourceFilename) {
+            await MainActor.run {
+                self.setCustomCover(artData, for: entry)
             }
         }
     }
