@@ -90,6 +90,18 @@ struct ImportView: View {
                     Text("Import Games & ROMs")
                         .font(.headline.weight(.semibold))
                         .foregroundStyle(AppColors.primaryText(colorScheme))
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(["ZIP", "RPG Maker", "Ren'Py", "HTML5", "SWF", "NDS", "GBA", "SNES", "NES", "PS1", "M3U"], id: \.self) { fmt in
+                                Text(fmt)
+                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(AppColors.surface(colorScheme), in: Capsule())
+                            }
+                        }
+                    }
                 }
                 .padding(.vertical, 6)
 
@@ -202,6 +214,11 @@ struct ImportView: View {
                     .buttonStyle(.plain)
 
                     Button {
+                        if zipURLInput.isEmpty,
+                           let clip = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           clip.lowercased().hasPrefix("http://") || clip.lowercased().hasPrefix("https://") {
+                            zipURLInput = clip
+                        }
                         activeAlert = .urlPrompt
                     } label: {
                         utilityTile(
