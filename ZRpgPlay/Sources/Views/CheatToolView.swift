@@ -724,8 +724,8 @@ struct CheatToolView: View {
 
                         Button("+10 Lv") {
                             runAction(
-                                js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { a.changeLevel(a.level + 10, false); a.recoverAll(); return '\(actor.name) Lv ' + a.level; } return 'ERR: Unavailable';",
-                                ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; a.change_level(a.level + 10, false) if a.respond_to?(:change_level); a.recover_all; \"\(actor.name) Lv #{a.level}\""
+                                js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { a.changeLevel(a.level + 10, false); a.recoverAll(); return '\(safeActorName) Lv ' + a.level; } return 'ERR: Unavailable';",
+                                ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; a.change_level(a.level + 10, false) if a.respond_to?(:change_level); a.recover_all; \"\(safeActorName) Lv #{a.level}\""
                             )
                         }
                         .font(.caption2.weight(.bold))
@@ -735,8 +735,8 @@ struct CheatToolView: View {
 
                         Button("+50 Stats") {
                             runAction(
-                                js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { for (var p = 0; p < 8; p++) a.addParam(p, 50); a.recoverAll(); return '\(actor.name) stats +50'; } return 'ERR: Unavailable';",
-                                ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; (0..7).each { |p| a.add_param(p, 50) if a.respond_to?(:add_param) }; a.recover_all; '\(actor.name) stats +50'"
+                                js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { for (var p = 0; p < 8; p++) a.addParam(p, 50); a.recoverAll(); return '\(safeActorName) stats +50'; } return 'ERR: Unavailable';",
+                                ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; (0..7).each { |p| a.add_param(p, 50) if a.respond_to?(:add_param) }; a.recover_all; '\(safeActorName) stats +50'"
                             )
                         }
                         .font(.caption2.weight(.bold))
