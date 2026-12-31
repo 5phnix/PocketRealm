@@ -45,12 +45,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
+        for win in scene.windows {
+            win.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            win.rootViewController?.presentedViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        }
         if #available(iOS 16.0, *) {
             let prefs = UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: orientationLock)
             scene.requestGeometryUpdate(prefs) { _ in }
-        }
-        for win in scene.windows {
-            win.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
         }
     }
 }

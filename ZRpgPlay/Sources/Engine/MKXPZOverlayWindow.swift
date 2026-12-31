@@ -26,6 +26,7 @@ final class MKXPZOverlayWindowManager {
 
         let window = UIWindow(windowScene: activeScene)
         window.frame = activeScene.coordinateSpace.bounds
+        window.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         window.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.normal.rawValue + 20)
         window.backgroundColor = .clear
 

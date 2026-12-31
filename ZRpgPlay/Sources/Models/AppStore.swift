@@ -275,14 +275,18 @@ final class AppStore: ObservableObject {
 
     func launch(_ game: GameEntry) {
         sessionStartDate = Date()
+        let targetMode: OrientationMode
         if let idx = games.firstIndex(where: { $0.id == game.id }) {
             games[idx].lastPlayedAt = Date()
             saveGames()
             activeGame = games[idx]
-            AppDelegate.applyOrientation(effectiveConfig(for: games[idx]).orientationMode)
+            targetMode = effectiveConfig(for: games[idx]).orientationMode
         } else {
             activeGame = game
-            AppDelegate.applyOrientation(controlConfig.orientationMode)
+            targetMode = controlConfig.orientationMode
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            AppDelegate.applyOrientation(targetMode)
         }
     }
 
@@ -299,7 +303,9 @@ final class AppStore: ObservableObject {
         }
         sessionStartDate = nil
         activeGame = nil
-        AppDelegate.applyOrientation(.auto)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            AppDelegate.applyOrientation(.auto)
+        }
     }
 
     func backupSavesOnExit(for game: GameEntry) {
