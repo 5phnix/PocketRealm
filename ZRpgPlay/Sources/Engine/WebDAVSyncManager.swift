@@ -37,21 +37,25 @@ final class WebDAVSyncManager: ObservableObject {
         let fm = FileManager.default
         let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
         let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
+        let saveItems = (try? fm.contentsOfDirectory(at: savesDir, includingPropertiesForKeys: nil)) ?? []
+        guard fm.fileExists(atPath: savesDir.path), !saveItems.isEmpty else {
+            await MainActor.run {
+                isSyncing = false
+                statusText = "No local saves to upload"
+            }
+            return
+        }
         let zipURL = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Saves.zip")
         try? fm.removeItem(at: zipURL)
+        defer { try? fm.removeItem(at: zipURL) }
         do {
-            if fm.fileExists(atPath: savesDir.path) {
-                try fm.zipItem(at: savesDir, to: zipURL)
-            }
-            let data = (try? Data(contentsOf: zipURL)) ?? Data()
+            try fm.zipItem(at: savesDir, to: zipURL)
+            let data = try Data(contentsOf: zipURL)
             let dest = baseURL.appendingPathComponent("PocketRealm-Saves.zip")
             var req = URLRequest(url: dest)
             req.httpMethod = "PUT"
             req.httpBody = data
-            if !username.isEmpty {
-                let creds = "\(username):\(password)".data(using: .utf8)?.base64EncodedString() ?? ""
-                req.setValue("Basic \(creds)", forHTTPHeaderField: "Authorization")
-            }
+            applyAuthHeader(to: &req)
             let (_, resp) = try await URLSession.shared.data(for: req)
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
             await MainActor.run {
@@ -83,13 +87,11 @@ final class WebDAVSyncManager: ObservableObject {
         let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
         let zipURL = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Download.zip")
         try? fm.removeItem(at: zipURL)
+        defer { try? fm.removeItem(at: zipURL) }
         do {
             var req = URLRequest(url: baseURL.appendingPathComponent("PocketRealm-Saves.zip"))
             req.httpMethod = "GET"
-            if !username.isEmpty {
-                let creds = "\(username):\(password)".data(using: .utf8)?.base64EncodedString() ?? ""
-                req.setValue("Basic \(creds)", forHTTPHeaderField: "Authorization")
-            }
+            applyAuthHeader(to: &req)
             let (data, resp) = try await URLSession.shared.data(for: req)
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
             guard (200..<300).contains(code), !data.isEmpty else {
@@ -125,5 +127,11 @@ final class WebDAVSyncManager: ObservableObject {
                 statusText = "Restore failed: \(error.localizedDescription)"
             }
         }
+    }
+
+    private func applyAuthHeader(to req: inout URLRequest) {
+        guard !username.isEmpty else { return }
+        let creds = "\(username):\(password)".data(using: .utf8)?.base64EncodedString() ?? ""
+        req.setValue("Basic \(creds)", forHTTPHeaderField: "Authorization")
     }
 }
