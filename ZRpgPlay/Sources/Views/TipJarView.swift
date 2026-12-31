@@ -7,7 +7,7 @@ struct TipJarView: View {
     @State private var copiedSource = false
 
     private let perks: [(icon: String, title: String, detail: String)] = [
-        ("bolt.fill", "Early-Access Beta IPAs", "Try new engines (EasyRPG, mGBA, SNES) before public releases."),
+        ("bolt.fill", "Early-Access Beta IPAs", "Try new Cheat Studio upgrades, touch modes, and engine optimizations early."),
         ("crown.fill", "Discord Supporter Role", "Special badge & supporter chat inside the PocketRealm Discord."),
         ("ladybug.fill", "Priority Bug Fixes", "Submit Diagnostic Reports to jump to the front of the fix queue."),
         ("checkmark.seal.fill", "Vote on the Roadmap", "Help decide which engine or controller skin gets built next.")
