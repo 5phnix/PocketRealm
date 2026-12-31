@@ -324,7 +324,8 @@ private struct MKXPZOverlayView: View {
                                 }
                                 .foregroundStyle(.white.opacity(0.85))
                                 .padding(.horizontal, showToolbar ? 0 : 8)
-                                .frame(minWidth: 30, height: 18)
+                                .frame(minWidth: 30)
+                                .frame(height: 18)
                                 .background(Color.black.opacity(0.6), in: Capsule())
                             }
 
