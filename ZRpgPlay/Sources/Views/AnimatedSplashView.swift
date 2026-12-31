@@ -72,6 +72,13 @@ struct AnimatedSplashView: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.55))
                         .tracking(2.4)
+
+                    if let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+                        Text("v\(ver)")
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.35))
+                            .padding(.top, 2)
+                    }
                 }
                 .offset(y: textOffset)
                 .opacity(textOpacity)
