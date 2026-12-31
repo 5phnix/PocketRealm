@@ -81,7 +81,7 @@ struct GameDetailsSheet: View {
                                     .padding(.vertical, 3)
                                     .background(liveGame.engine.badgeColor.opacity(0.2), in: Capsule())
                                     .foregroundStyle(liveGame.engine.badgeColor)
-                                Text(liveGame.formattedPlaytime)
+                                Text("\(liveGame.formattedPlaytime) • \(liveGame.lastPlayedLabel)")
                                     .font(.caption2)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             }
