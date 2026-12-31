@@ -603,6 +603,7 @@ struct GamePlayerView: View {
                                 .font(.system(size: 10, design: .monospaced))
                                 .foregroundStyle(line.contains("ERR") || line.contains("404") ? Color.red : Color.yellow)
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                                .textSelection(.enabled)
                         }
                     }
                 }
