@@ -181,6 +181,27 @@ struct GamePlayerView: View {
                     }
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
+                } else if activeConfig.screenFilter == .lcdGrid {
+                    Canvas { context, size in
+                        var y: CGFloat = 0
+                        while y < size.height {
+                            context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.14)))
+                            y += 4
+                        }
+                        var x: CGFloat = 0
+                        while x < size.width {
+                            context.fill(Path(CGRect(x: x, y: 0, width: 1, height: size.height)), with: .color(.black.opacity(0.10)))
+                            x += 4
+                        }
+                    }
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                } else if activeConfig.screenFilter == .dmgGreen {
+                    Color(red: 0.45, green: 0.58, blue: 0.15)
+                        .opacity(0.20)
+                        .blendMode(.multiply)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
                 } else if activeConfig.screenFilter == .crisp {
                     Rectangle()
                         .strokeBorder(Color.white.opacity(0.04), lineWidth: 1)
