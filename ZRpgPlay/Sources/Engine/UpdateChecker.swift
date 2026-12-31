@@ -22,7 +22,6 @@ final class UpdateChecker: ObservableObject {
         if !force && (now - last) < 86_400 { // once every 24h
             return
         }
-        UserDefaults.standard.set(now, forKey: lastCheckKey)
         if force {
             checkStatusMessage = "Checking GitHub Releases…"
         }
@@ -42,6 +41,7 @@ final class UpdateChecker: ObservableObject {
                     }
                     return
                 }
+                UserDefaults.standard.set(now, forKey: self.lastCheckKey)
                 let latestVer = rawTag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
                 let currentVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
                 if Self.isNewer(latestVer, than: currentVer) {
