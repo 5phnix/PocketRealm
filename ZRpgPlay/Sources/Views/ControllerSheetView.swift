@@ -5,6 +5,8 @@ struct ControllerSheetView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @State private var showMappingSheet = false
+    @State private var connectedControllers: [GCController] = GCController.controllers()
+    @State private var resetFeedback: String?
 
     var body: some View {
         NavigationStack {
@@ -21,10 +23,15 @@ struct ControllerSheetView: View {
                                 .foregroundStyle(.white)
                         }
 
-                        if let controller = GCController.controllers().first {
+                        if let controller = connectedControllers.first {
                             Text(controller.vendorName ?? "Controller Connected")
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
+                            if connectedControllers.count > 1 {
+                                Text("\(connectedControllers.count) controllers connected")
+                                    .font(.caption2)
+                                    .foregroundStyle(.white.opacity(0.7))
+                            }
                             if let battery = controller.battery {
                                 Text("Ready • Battery \(Int(battery.batteryLevel * 100))%")
                                     .font(.caption)
@@ -221,10 +228,14 @@ struct ControllerSheetView: View {
 
                         Button {
                             store.controlConfig.resetOffsets()
+                            resetFeedback = "Dragged positions reset ✓"
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                resetFeedback = nil
+                            }
                         } label: {
-                            Text("Reset Dragged Positions")
+                            Text(resetFeedback ?? "Reset Dragged Positions")
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(resetFeedback != nil ? .green : .white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
                                 .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
@@ -249,6 +260,12 @@ struct ControllerSheetView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
+            connectedControllers = GCController.controllers()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
+            connectedControllers = GCController.controllers()
+        }
         .sheet(isPresented: $showMappingSheet) {
             GamepadMappingView(mappings: $store.controlConfig.buttonMappings)
         }
