@@ -34,6 +34,15 @@ struct RemotePlayView: View {
                                     .buttonStyle(.bordered)
                                     .controlSize(.small)
                                 }
+                                Button {
+                                    recentHostsRaw = ""
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Clear Recent Hosts")
                             }
                         }
                     }
