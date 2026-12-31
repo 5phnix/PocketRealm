@@ -412,11 +412,7 @@ final class AppStore: ObservableObject {
         Task.detached(priority: .userInitiated) {
             do {
                 let entry = try GameImporter.createM3UPlaylist(from: urls, title: baseTitle, gamesDirectory: targetDir)
-                await MainActor.run {
-                    self.games.insert(entry, at: 0)
-                    self.saveGames()
-                    self.isImporting = false
-                }
+                await finishGameImport(entry, sourceFilename: urls.first?.lastPathComponent ?? baseTitle)
             } catch {
                 await MainActor.run {
                     self.importError = error.localizedDescription
