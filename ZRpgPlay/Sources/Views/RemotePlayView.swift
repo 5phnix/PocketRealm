@@ -22,15 +22,20 @@ struct RemotePlayView: View {
 
                 Section("Launch") {
                     Button {
+                        let cleanHost = hostIP.trimmingCharacters(in: .whitespacesAndNewlines)
                         let scheme = streamMode.contains("Chiaki") ? "chiaki://" : "moonlight://"
-                        if let url = URL(string: "\(scheme)\(hostIP)"), UIApplication.shared.canOpenURL(url) {
+                        if !cleanHost.isEmpty,
+                           let url = URL(string: "\(scheme)\(cleanHost)"),
+                           UIApplication.shared.canOpenURL(url) {
                             UIApplication.shared.open(url)
                             statusText = "Launching \(streamMode)…"
                         } else {
-                            statusText = "Install Chiaki or Moonlight on iOS for 60 FPS hardware-decoded PS4/PC streaming."
+                            statusText = cleanHost.isEmpty
+                                ? "Enter a valid host IP address first."
+                                : "Install Chiaki or Moonlight on iOS for 60 FPS hardware-decoded PS4/PC streaming."
                         }
                     } label: {
-                        Label("Connect to \(hostIP)", systemImage: "play.tv.fill")
+                        Label("Connect to \(hostIP.trimmingCharacters(in: .whitespacesAndNewlines))", systemImage: "play.tv.fill")
                             .fontWeight(.semibold)
                     }
                 }
