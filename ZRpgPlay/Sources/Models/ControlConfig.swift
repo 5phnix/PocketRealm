@@ -180,6 +180,7 @@ struct ControlConfig: Codable, Equatable {
     var autoLayoutByEngine: Bool = true
     var autoDetectMappings: Bool = true
     var autoBackupSaves: Bool = true
+    var autoSyncOnExit: Bool = false
     var autoLoadLastState: Bool = false
     var showActionLabels: Bool = true
     var preferredSpeed: Double = 1.0
@@ -220,6 +221,7 @@ struct ControlConfig: Codable, Equatable {
         autoLayoutByEngine = try c.decodeIfPresent(Bool.self, forKey: .autoLayoutByEngine) ?? true
         autoDetectMappings = try c.decodeIfPresent(Bool.self, forKey: .autoDetectMappings) ?? true
         autoBackupSaves = try c.decodeIfPresent(Bool.self, forKey: .autoBackupSaves) ?? true
+        autoSyncOnExit = try c.decodeIfPresent(Bool.self, forKey: .autoSyncOnExit) ?? false
         autoLoadLastState = try c.decodeIfPresent(Bool.self, forKey: .autoLoadLastState) ?? false
         showActionLabels = try c.decodeIfPresent(Bool.self, forKey: .showActionLabels) ?? true
         preferredSpeed = try c.decodeIfPresent(Double.self, forKey: .preferredSpeed) ?? 1.0

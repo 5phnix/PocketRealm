@@ -79,7 +79,11 @@ private struct MKXPZOverlayView: View {
     @State private var showLogSheet = false
     @State private var logText = ""
     @State private var isEditingLayout = false
-    @State private var rightClickMode = false
+    @State private var touchMode: Int = 0 // 0 = Normal, 1 = Right-Click, 2 = Trackpad
+    @State private var trackpadPos: CGPoint = CGPoint(x: 0.5, y: 0.5)
+    @State private var lastDragLoc: CGPoint? = nil
+    @State private var shiftLocked = false
+    @State private var ctrlLocked = false
     @State private var isMuted = false
     @State private var speedMultiplier = 1
     @State private var controlsFaded = false
@@ -167,14 +171,25 @@ private struct MKXPZOverlayView: View {
             let isLandscape = geo.size.width > geo.size.height
 
             ZStack {
-                // Forward direct taps/drags on empty game area to mkxp-z (or send Escape/Right-Click when rightClickMode is active)
+                // Forward direct taps/drags on empty game area to mkxp-z (Normal / Right-Click / Trackpad)
                 Color.clear
                     .contentShape(Rectangle())
                     .gesture(
                         DragGesture(minimumDistance: 0)
                             .onChanged { value in
                                 wakeControls()
-                                if rightClickMode || isEditingLayout { return }
+                                if isEditingLayout || touchMode == 1 { return }
+                                if touchMode == 2 {
+                                    if let prev = lastDragLoc {
+                                        let dx = (value.location.x - prev.x) / max(1, geo.size.width)
+                                        let dy = (value.location.y - prev.y) / max(1, geo.size.height)
+                                        trackpadPos.x = max(0, min(1, trackpadPos.x + dx))
+                                        trackpadPos.y = max(0, min(1, trackpadPos.y + dy))
+                                        NativeEngineBridge.sendTouch(engine: .rpgMakerXP, phase: 0, x: Float(trackpadPos.x), y: Float(trackpadPos.y))
+                                    }
+                                    lastDragLoc = value.location
+                                    return
+                                }
                                 let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
                                 let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
                                 NativeEngineBridge.sendTouch(engine: .rpgMakerXP, phase: 0, x: nx, y: ny)
@@ -182,10 +197,23 @@ private struct MKXPZOverlayView: View {
                             .onEnded { value in
                                 wakeControls()
                                 if isEditingLayout { return }
-                                if rightClickMode {
+                                if touchMode == 1 {
                                     onKey(true, 27, "Escape", "Escape")
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
                                         onKey(false, 27, "Escape", "Escape")
+                                    }
+                                    return
+                                }
+                                if touchMode == 2 {
+                                    lastDragLoc = nil
+                                    let dist = hypot(value.translation.width, value.translation.height)
+                                    if dist < 8 {
+                                        let fx = Float(trackpadPos.x)
+                                        let fy = Float(trackpadPos.y)
+                                        NativeEngineBridge.sendTouch(engine: .rpgMakerXP, phase: 0, x: fx, y: fy)
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
+                                            NativeEngineBridge.sendTouch(engine: .rpgMakerXP, phase: 2, x: fx, y: fy)
+                                        }
                                     }
                                     return
                                 }
@@ -194,6 +222,15 @@ private struct MKXPZOverlayView: View {
                                 NativeEngineBridge.sendTouch(engine: .rpgMakerXP, phase: 2, x: nx, y: ny)
                             }
                     )
+
+                if touchMode == 2 {
+                    Circle()
+                        .fill(Color.cyan.opacity(0.85))
+                        .frame(width: 12, height: 12)
+                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                        .position(x: trackpadPos.x * geo.size.width, y: trackpadPos.y * geo.size.height)
+                        .allowsHitTesting(false)
+                }
 
                 if showPad && !showCheatsSheet && !showMappingSheet && !showLogSheet && !(hasHardwareController && config.hideOnController && !isEditingLayout) {
                     VirtualGamepadView(
@@ -235,6 +272,30 @@ private struct MKXPZOverlayView: View {
                             .padding(.vertical, 7)
                             .background(typedTextInput.isEmpty ? Color.cyan.opacity(0.4) : Color.cyan, in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.black)
+
+                            Button(shiftLocked ? "SHIFT🔒" : "SHIFT") {
+                                wakeControls()
+                                shiftLocked.toggle()
+                                onKey(shiftLocked, 16, "Shift", "ShiftLeft")
+                                showToast(shiftLocked ? "Shift Hold Locked" : "Shift Released")
+                            }
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 7)
+                            .background(shiftLocked ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.white)
+
+                            Button(ctrlLocked ? "CTRL🔒" : "CTRL") {
+                                wakeControls()
+                                ctrlLocked.toggle()
+                                onKey(ctrlLocked, 17, "Control", "ControlLeft")
+                                showToast(ctrlLocked ? "Ctrl Hold Locked" : "Ctrl Released")
+                            }
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 7)
+                            .background(ctrlLocked ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.white)
 
                             Button("QS") {
                                 wakeControls()
@@ -369,10 +430,11 @@ private struct MKXPZOverlayView: View {
                                             .foregroundStyle(speedMultiplier > 1 ? Color.yellow : Color.white)
                                             .frame(width: 26, height: 26)
                                     }
-                                    toolbarIcon(rightClickMode ? "computermouse.fill" : "computermouse", active: rightClickMode) {
+                                    toolbarIcon(touchMode == 0 ? "computermouse" : "computermouse.fill", label: "Touch Mode", active: touchMode != 0) {
                                         wakeControls()
-                                        rightClickMode.toggle()
-                                        showToast(rightClickMode ? "Right-Click Touch ON" : "Normal Touch")
+                                        touchMode = (touchMode + 1) % 3
+                                        let label = touchMode == 0 ? "Normal Touch" : (touchMode == 1 ? "Right-Click Touch ON" : "Trackpad Mouse ON")
+                                        showToast(label)
                                     }
                                     toolbarIcon(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", active: isMuted) {
                                         wakeControls()
