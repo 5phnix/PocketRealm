@@ -125,6 +125,7 @@ struct BIOSManagerView: View {
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
+                            .accessibilityLabel("\(installed ? "Replace" : "Import") \(item.filename)")
                         }
                         .padding(.vertical, 2)
                         .id("\(item.id)-\(refreshToken)")
@@ -179,6 +180,7 @@ struct BIOSManagerView: View {
                             .disabled(isImportingRTP)
                             .buttonStyle(.bordered)
                             .controlSize(.small)
+                            .accessibilityLabel("\(installed ? "Replace" : "Import") \(item.engine) RTP")
                         }
                         .padding(.vertical, 2)
                         .id("rtp-\(item.id)-\(refreshToken)")
