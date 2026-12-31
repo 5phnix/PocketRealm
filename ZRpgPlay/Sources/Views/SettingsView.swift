@@ -591,13 +591,21 @@ struct SettingsView: View {
             return
         }
         let zipURL = fm.temporaryDirectory.appendingPathComponent("PocketRealm-FullBackup.zip")
-        try? fm.removeItem(at: zipURL)
-        do {
-            try fm.zipItem(at: prDir, to: zipURL)
-            backupAllURL = zipURL
-            backupAlertMessage = "Backup ready! Tap 'Share Backup (.zip)' below to save it to Files or iCloud."
-        } catch {
-            backupAlertMessage = "Backup failed: \(error.localizedDescription)"
+        backupAlertMessage = "Creating backup archive… Please wait."
+        Task.detached(priority: .userInitiated) {
+            let bgFM = FileManager.default
+            try? bgFM.removeItem(at: zipURL)
+            do {
+                try bgFM.zipItem(at: prDir, to: zipURL)
+                await MainActor.run {
+                    backupAllURL = zipURL
+                    backupAlertMessage = "Backup ready! Tap 'Share Backup (.zip)' below to save it to Files or iCloud."
+                }
+            } catch {
+                await MainActor.run {
+                    backupAlertMessage = "Backup failed: \(error.localizedDescription)"
+                }
+            }
         }
     }
 
