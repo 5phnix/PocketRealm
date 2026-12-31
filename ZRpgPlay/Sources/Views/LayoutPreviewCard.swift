@@ -50,6 +50,19 @@ struct LayoutPreviewCard: View {
 
             // Toolbar indicator preview
             toolbarPreview
+
+            if style != .touchOnly {
+                VStack {
+                    Spacer()
+                    Text(style.shortTitle)
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.75))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.black.opacity(0.55), in: Capsule())
+                        .padding(.bottom, 6)
+                }
+            }
         }
         .frame(height: 118)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
