@@ -33,7 +33,11 @@ final class NetplayManager: ObservableObject {
             listener.start(queue: .main)
             self.listener = listener
             isHosting = true
-            statusText = "Hosting P2 on UDP port 55435"
+            if let ip = Self.localWiFiIPAddress() {
+                statusText = "Hosting P2 at \(ip):55435"
+            } else {
+                statusText = "Hosting P2 on UDP port 55435"
+            }
         } catch {
             statusText = "Host error: \(error.localizedDescription)"
         }
@@ -88,6 +92,28 @@ final class NetplayManager: ObservableObject {
                 self.receiveLoop(on: conn)
             }
         }
+    }
+
+    private static func localWiFiIPAddress() -> String? {
+        var address: String?
+        var ifaddr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddr) == 0, let firstAddr = ifaddr else { return nil }
+        defer { freeifaddrs(ifaddr) }
+        for ptr in sequence(first: firstAddr, next: { $0.pointee.ifa_next }) {
+            let interface = ptr.pointee
+            let family = interface.ifa_addr.pointee.sa_family
+            if family == UInt8(AF_INET) {
+                let name = String(cString: interface.ifa_name)
+                if name == "en0" {
+                    var hostname = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+                    getnameinfo(interface.ifa_addr, socklen_t(interface.ifa_addr.pointee.sa_len),
+                                &hostname, socklen_t(hostname.count), nil, 0, NI_NUMERICHOST)
+                    address = String(cString: hostname)
+                    break
+                }
+            }
+        }
+        return address
     }
 
     func stop() {
