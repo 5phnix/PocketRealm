@@ -105,7 +105,7 @@ struct ImportView: View {
                             Text("Files")
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
-                            Text("Import RPG Maker, Ren'Py, PS1 (.chd/.pbp), GBA/SNES/NES/NDS/Genesis, DOS/PCE, HTML5 .zip, or Flash .swf.")
+                            Text("Import RPG Maker (XP/VX/VXA/MV/MZ), HTML5 .zip, Flash .swf, or Retro ROMs.")
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.62))
                                 .multilineTextAlignment(.leading)
@@ -324,7 +324,7 @@ struct ImportView: View {
                     Color.black.opacity(0.6).ignoresSafeArea()
                     VStack(spacing: 12) {
                         ProgressView().tint(.white)
-                        Text("Extracting game archive...")
+                        Text("Importing game archive...")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.white)
                     }
