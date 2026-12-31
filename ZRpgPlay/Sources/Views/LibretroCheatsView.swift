@@ -130,6 +130,15 @@ struct LibretroCheatsView: View {
             .navigationTitle("Cheats")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if !cheats.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Clear All", role: .destructive) {
+                            cheats.removeAll()
+                            saveAndApply()
+                        }
+                        .foregroundStyle(.red)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
