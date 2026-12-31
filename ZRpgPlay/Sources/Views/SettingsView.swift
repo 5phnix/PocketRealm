@@ -33,10 +33,14 @@ struct SettingsView: View {
     @State private var backupAlertMessage: String?
     @State private var storageSummary = "Calculating…"
 
-    private var joinedFormatted: String {
+    private static let joinedDateFormatter: DateFormatter = {
         let df = DateFormatter()
         df.dateFormat = "dd MMM yyyy"
-        return df.string(from: store.themeConfig.joinedDate)
+        return df
+    }()
+
+    private var joinedFormatted: String {
+        Self.joinedDateFormatter.string(from: store.themeConfig.joinedDate)
     }
 
     var body: some View {
