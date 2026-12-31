@@ -28,11 +28,15 @@ struct ControllerSheetView: View {
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
                             if connectedControllers.count > 1 {
-                                Text("\(connectedControllers.count) controllers connected")
-                                    .font(.caption2)
-                                    .foregroundStyle(.white.opacity(0.7))
-                            }
-                            if let battery = controller.battery {
+                                VStack(spacing: 4) {
+                                    ForEach(Array(connectedControllers.enumerated()), id: \.offset) { idx, pad in
+                                        let bat = pad.battery.map { " • \(Int($0.batteryLevel * 100))%" } ?? ""
+                                        Text("P\(idx + 1): \(pad.vendorName ?? "Controller")\(bat)")
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundStyle(.white.opacity(0.75))
+                                    }
+                                }
+                            } else if let battery = controller.battery {
                                 Text("Ready • Battery \(Int(battery.batteryLevel * 100))%")
                                     .font(.caption)
                                     .foregroundStyle(.green)
@@ -49,6 +53,16 @@ struct ControllerSheetView: View {
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.6))
                                 .multilineTextAlignment(.center)
+                            Button("Scan for Controllers") {
+                                GCController.startWirelessControllerDiscovery {
+                                    connectedControllers = GCController.controllers()
+                                }
+                            }
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(Color.white.opacity(0.12), in: Capsule())
+                            .foregroundStyle(.white)
                         }
                     }
                     .frame(maxWidth: .infinity)
