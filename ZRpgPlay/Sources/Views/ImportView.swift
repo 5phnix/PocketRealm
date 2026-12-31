@@ -123,19 +123,19 @@ struct ImportView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Files")
                                 .font(.headline.weight(.bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Import RPG Maker (XP/VX/VXA/MV/MZ), HTML5 .zip, Flash .swf, or Retro ROMs.")
                                 .font(.caption)
-                                .foregroundStyle(.white.opacity(0.62))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 .multilineTextAlignment(.leading)
                         }
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .foregroundStyle(.white.opacity(0.35))
+                            .foregroundStyle(AppColors.secondaryText(colorScheme).opacity(0.6))
                     }
                     .padding(16)
-                    .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.09), lineWidth: 0.8))
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.96))
 
@@ -144,14 +144,14 @@ struct ImportView: View {
                     HStack {
                         Image(systemName: "wifi")
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(wifiServer.isRunning ? Color.green : Color.white.opacity(0.8))
+                            .foregroundStyle(wifiServer.isRunning ? Color.green : AppColors.primaryText(colorScheme).opacity(0.8))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("WiFi Upload")
                                 .font(.subheadline.weight(.bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Transfer .zip games from your PC browser on the same WiFi.")
                                 .font(.caption2)
-                                .foregroundStyle(.white.opacity(0.58))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
                         Spacer()
                         Toggle("", isOn: Binding(
@@ -192,12 +192,12 @@ struct ImportView: View {
                     if !wifiServer.lastStatus.isEmpty {
                         Text(wifiServer.lastStatus)
                             .font(.caption2)
-                            .foregroundStyle(.white.opacity(0.6))
+                            .foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                 }
                 .padding(16)
-                .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
+                .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
 
                 // 2-Column Utility Tiles (Manic EMU style)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
