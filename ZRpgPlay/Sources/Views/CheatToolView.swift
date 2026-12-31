@@ -513,7 +513,7 @@ struct CheatToolView: View {
                                 }
                             } label: {
                                 HStack {
-                                    Label("More Tools (Gold, Speed, Switches, Saved)", systemImage: "wrench.and.screwdriver.fill")
+                                    Label("More Tools (Gold, Party, Switches, Saved)", systemImage: "wrench.and.screwdriver.fill")
                                         .font(.caption.weight(.bold))
                                         .foregroundStyle(.white.opacity(0.85))
                                     Spacer()
@@ -639,6 +639,34 @@ struct CheatToolView: View {
                             .padding(.vertical, 10)
                             .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
                     }
+                }
+            }
+            HStack(spacing: 10) {
+                Button {
+                    runAction(
+                        js: "if (window.$gameSystem) { $gameSystem.enableSave(); $gameSystem.enableMenu(); return 'Save & Menu unlocked!'; } return 'ERR: Load a save first';",
+                        ruby: "raise 'Load a save first' unless $game_system; $game_system.save_disabled = false if $game_system.respond_to?(:save_disabled=); $game_system.menu_disabled = false if $game_system.respond_to?(:menu_disabled=); 'Save & Menu unlocked!'"
+                    )
+                } label: {
+                    Text("Unlock Save & Menu")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.cyan)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(Color.cyan.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+                }
+                Button {
+                    runAction(
+                        js: "if (window.$gameSystem) { $gameSystem.disableEncounter(); return 'Random encounters disabled'; } return 'ERR: Load a save first';",
+                        ruby: "raise 'Load a save first' unless $game_system; $game_system.encounter_disabled = true if $game_system.respond_to?(:encounter_disabled=); 'Random encounters disabled'"
+                    )
+                } label: {
+                    Text("No Encounters")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.orange)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(Color.orange.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
                 }
             }
         }
