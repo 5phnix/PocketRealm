@@ -166,6 +166,15 @@ struct BIOSManagerView: View {
                         }
                         .padding(.vertical, 2)
                         .id("rtp-\(item.id)-\(refreshToken)")
+                        .swipeActions(edge: .trailing) {
+                            if installed {
+                                Button("Remove", role: .destructive) {
+                                    try? FileManager.default.removeItem(at: destURL)
+                                    refreshToken = UUID()
+                                    statusBanner = "Removed \(item.folderName) RTP."
+                                }
+                            }
+                        }
                     }
                 }
                 }
