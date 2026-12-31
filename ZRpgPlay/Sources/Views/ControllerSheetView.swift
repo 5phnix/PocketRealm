@@ -131,6 +131,8 @@ struct ControllerSheetView: View {
                         .pickerStyle(.segmented)
 
                         Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
+                        Toggle("Show Action Labels (OK / ESC / RUN)", isOn: $store.controlConfig.showActionLabels)
+                        Toggle("Auto-Detect Key Mappings", isOn: $store.controlConfig.autoDetectMappings)
                         Toggle("Swap Physical A↔B / X↔Y", isOn: $store.controlConfig.swapPhysicalABXY)
                         Toggle("Compact Portrait Grip", isOn: $store.controlConfig.compactPortraitGrip)
                         Toggle("Macro Combo Buttons (L1+R1 / A+B)", isOn: $store.controlConfig.macroButtonsEnabled)
