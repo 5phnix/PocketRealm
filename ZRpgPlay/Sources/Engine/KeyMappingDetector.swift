@@ -230,6 +230,8 @@ enum KeyMappingDetector {
             scriptText.contains("shoot") ||
             scriptText.contains("bullet") ||
             scriptText.contains("ammo") ||
+            scriptText.contains("reload") ||
+            scriptText.contains("flashlight") ||
             scriptText.contains("input.trigger?(:x)") ||
             scriptText.contains("input.trigger?(:y)") ||
             scriptText.contains("input.trigger?(:z)") ||
