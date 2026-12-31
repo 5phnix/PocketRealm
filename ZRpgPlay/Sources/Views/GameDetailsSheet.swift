@@ -33,6 +33,7 @@ struct GameDetailsSheet: View {
     @State private var mkxpStatusMessage: String?
     @State private var folderSizeText = "…"
     @State private var verifyMessage: String?
+    @State private var gameNotes: String = ""
 
     private var liveGame: GameEntry {
         store.games.first(where: { $0.id == game.id }) ?? game
@@ -209,6 +210,37 @@ struct GameDetailsSheet: View {
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(verifyMessage.contains("✓") ? .green : .orange)
                         }
+                    }
+                    .padding(14)
+                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
+                    // Per-Game Notes / Puzzle Memo
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Label("Game Notes", systemImage: "note.text")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            Spacer()
+                            if !gameNotes.isEmpty {
+                                Button("Clear") {
+                                    gameNotes = ""
+                                    UserDefaults.standard.removeObject(forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)")
+                                }
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.red.opacity(0.85))
+                            }
+                        }
+                        TextEditor(text: $gameNotes)
+                            .font(.caption)
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                            .scrollContentBackground(.hidden)
+                            .frame(height: 76)
+                            .padding(8)
+                            .background(Color.black.opacity(colorScheme == .dark ? 0.25 : 0.05), in: RoundedRectangle(cornerRadius: 10))
+                            .onChange(of: gameNotes) { newValue in
+                                UserDefaults.standard.set(newValue, forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)")
+                            }
                     }
                     .padding(14)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
@@ -608,6 +640,7 @@ struct GameDetailsSheet: View {
                 }
             }
             .onAppear {
+                gameNotes = UserDefaults.standard.string(forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)") ?? ""
                 let root = store.gameRootURL(for: liveGame)
                 if liveGame.engine == .rpgMakerXP {
                     let s = NativeEngineBridge.readMKXPSettings(in: root)
