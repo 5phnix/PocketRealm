@@ -161,6 +161,7 @@ struct CheatToolView: View {
     @State private var partyActors: [CheatActorInfo] = []
     @State private var systemEntries: [CheatSystemEntry] = []
     @State private var systemSearch: String = ""
+    @State private var sortItemsAlphabetically = false
 
     private static let successFeedback = UINotificationFeedbackGenerator()
 
@@ -182,10 +183,13 @@ struct CheatToolView: View {
             catalogItems.filter { $0.category == cat }
         } ?? catalogItems
         let q = itemSearch.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty else { return catFiltered }
-        return catFiltered.filter {
+        let matched = q.isEmpty ? catFiltered : catFiltered.filter {
             $0.name.localizedCaseInsensitiveContains(q) || String($0.id) == q
         }
+        if sortItemsAlphabetically {
+            return matched.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        }
+        return matched
     }
 
     private var activeGiveAllCategory: ItemCategory {
@@ -429,6 +433,17 @@ struct CheatToolView: View {
                                     .font(.caption2.weight(.semibold))
                                     .foregroundStyle(.white.opacity(0.55))
                                 Spacer()
+                                Button {
+                                    sortItemsAlphabetically.toggle()
+                                } label: {
+                                    Label(sortItemsAlphabetically ? "A–Z" : "#ID", systemImage: "arrow.up.arrow.down")
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(sortItemsAlphabetically ? .cyan : .white.opacity(0.75))
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(Color.white.opacity(0.08), in: Capsule())
+                                }
+                                .buttonStyle(.plain)
                             }
                             .padding(.horizontal, 4)
 
