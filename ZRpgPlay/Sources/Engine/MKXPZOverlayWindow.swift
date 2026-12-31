@@ -610,6 +610,14 @@ private struct MKXPZOverlayView: View {
             .onAppear {
                 hasHardwareController = !GCController.controllers().isEmpty
                 isMuted = config.startMuted
+                let prefSpeed = max(1, min(3, Int(config.preferredSpeed.rounded())))
+                speedMultiplier = prefSpeed
+                if prefSpeed > 1 {
+                    let fps = 60 * prefSpeed
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        NativeEngineBridge.evalMKXPZRuby("Graphics.frame_rate = \(fps) if defined?(Graphics) && Graphics.respond_to?(:frame_rate=)") { _, _ in }
+                    }
+                }
                 if isMuted {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                         NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, 0) if Audio.respond_to?(m) }") { _, _ in }
