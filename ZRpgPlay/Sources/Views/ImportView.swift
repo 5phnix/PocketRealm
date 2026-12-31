@@ -28,6 +28,7 @@ struct ImportView: View {
     @State private var pickerMode: ImportPickerMode = .game
     @State private var activeAlert: ImportAlertMode?
     @State private var zipURLInput = ""
+    @State private var copiedWiFiURL = false
     @StateObject private var wifiServer = WiFiUploadServer(
         uploadDir: FileManager.default.temporaryDirectory.appendingPathComponent("ZRpgWiFiUploads", isDirectory: true)
     )
@@ -152,13 +153,17 @@ struct ImportView: View {
                             Spacer()
                             Button {
                                 UIPasteboard.general.string = wifiServer.serverURLString
+                                copiedWiFiURL = true
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                    copiedWiFiURL = false
+                                }
                             } label: {
-                                Text("Copy URL")
+                                Text(copiedWiFiURL ? "Copied ✓" : "Copy URL")
                                     .font(.caption2.weight(.semibold))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 4)
                                     .background(Color.white.opacity(0.12), in: Capsule())
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(copiedWiFiURL ? .green : .white)
                             }
                         }
                         .padding(10)
@@ -350,7 +355,7 @@ struct ImportView: View {
             case .error(let msg), .scan(let msg):
                 Text(msg)
             case .urlPrompt:
-                Text("Paste a direct link to an RPG Maker MZ/MV or HTML5 .zip archive.")
+                Text("Paste a direct link to an RPG Maker (XP/VX/VXA/MV/MZ), HTML5, or Flash .zip archive.")
             }
         }
         .onChange(of: store.importError) { err in
