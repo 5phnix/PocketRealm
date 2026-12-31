@@ -612,7 +612,7 @@ struct GameDetailsSheet: View {
     }
 }
 
-private struct SaveFileDocumentPicker: UIViewControllerRepresentable {
+struct SaveFileDocumentPicker: UIViewControllerRepresentable {
     let onPick: (URL?) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }

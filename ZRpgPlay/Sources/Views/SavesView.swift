@@ -2,7 +2,17 @@ import SwiftUI
 
 struct SavesView: View {
     @EnvironmentObject private var store: AppStore
-    @State private var exportedURL: URL?
+    @State private var searchText = ""
+    @State private var importTargetGame: GameEntry?
+    @State private var pendingDeleteSave: URL?
+    @State private var saveRefreshTick = 0
+    @State private var statusBanner: String?
+
+    private var filteredGames: [GameEntry] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return store.games }
+        return store.games.filter { $0.title.localizedCaseInsensitiveContains(query) }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,8 +24,42 @@ struct SavesView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 8)
 
+            if !store.games.isEmpty {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.white.opacity(0.5))
+                    TextField("Filter games...", text: $searchText)
+                        .foregroundStyle(.white)
+                        .autocorrectionDisabled()
+                    if !searchText.isEmpty {
+                        Button {
+                            searchText = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.white.opacity(0.5))
+                        }
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.14), lineWidth: 0.8))
+                .padding(.horizontal, 18)
+                .padding(.bottom, 10)
+            }
+
+            if let statusBanner {
+                Text(statusBanner)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.green)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 6)
+            }
+
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 20) {
+                    let _ = saveRefreshTick
 
                 if store.games.isEmpty {
                     Text("Import a game to manage and back up its save slots here. Saves are also accessible via the Files app under PocketRealm → Saves.")
@@ -25,8 +69,16 @@ struct SavesView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
                         .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.16), lineWidth: 0.8))
+                } else if filteredGames.isEmpty {
+                    Text("No games match \"\(searchText)\".")
+                        .font(.subheadline)
+                        .foregroundStyle(.white.opacity(0.6))
+                        .padding(20)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.16), lineWidth: 0.8))
                 } else {
-                    ForEach(store.games) { game in
+                    ForEach(filteredGames) { game in
                         let files = store.saveFiles(for: game)
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
@@ -40,6 +92,17 @@ struct SavesView: View {
                                 }
 
                                 Spacer()
+
+                                Button {
+                                    importTargetGame = game
+                                } label: {
+                                    Label("Import", systemImage: "square.and.arrow.down")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(Color.white.opacity(0.14), in: Capsule())
+                                }
 
                                 if !files.isEmpty, let zipURL = store.exportSavesArchive(for: game) {
                                     ShareLink(item: zipURL) {
@@ -78,7 +141,7 @@ struct SavesView: View {
                                         }
                                         Spacer()
                                         Button(role: .destructive) {
-                                            store.deleteSaveFile(file)
+                                            pendingDeleteSave = file
                                         } label: {
                                             Image(systemName: "trash")
                                                 .font(.caption)
@@ -99,6 +162,42 @@ struct SavesView: View {
             .padding(.top, 6)
             .padding(.bottom, 110)
         }
+        }
+        .sheet(item: $importTargetGame) { game in
+            SaveFileDocumentPicker { src in
+                guard let src else { return }
+                let saveDir = store.saveRootURL(for: game)
+                let dest = saveDir.appendingPathComponent(src.lastPathComponent)
+                do {
+                    try FileManager.default.createDirectory(at: saveDir, withIntermediateDirectories: true)
+                    if FileManager.default.fileExists(atPath: dest.path) {
+                        try FileManager.default.removeItem(at: dest)
+                    }
+                    try FileManager.default.copyItem(at: src, to: dest)
+                    saveRefreshTick += 1
+                    statusBanner = "Imported \(src.lastPathComponent) into \(game.title)"
+                } catch {
+                    statusBanner = "Import failed: \(error.localizedDescription)"
+                }
+            }
+        }
+        .alert("Delete Save File?", isPresented: Binding(
+            get: { pendingDeleteSave != nil },
+            set: { if !$0 { pendingDeleteSave = nil } }
+        )) {
+            Button("Delete", role: .destructive) {
+                if let file = pendingDeleteSave {
+                    store.deleteSaveFile(file)
+                    saveRefreshTick += 1
+                    statusBanner = "Deleted \(file.lastPathComponent)"
+                }
+                pendingDeleteSave = nil
+            }
+            Button("Cancel", role: .cancel) {
+                pendingDeleteSave = nil
+            }
+        } message: {
+            Text(pendingDeleteSave?.lastPathComponent ?? "This save file will be permanently removed.")
         }
     }
 }
