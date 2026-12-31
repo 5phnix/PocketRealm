@@ -54,7 +54,20 @@ final class EngineLogger {
             guard let text = try? String(contentsOf: logURL, encoding: .utf8), !text.isEmpty else {
                 return "(No engine logs recorded yet.)"
             }
+            if text.count > 32_000 {
+                return "…(showing latest 32,000 chars)…\n" + String(text.suffix(32_000))
+            }
             return text
+        }
+    }
+
+    func logFileSizeFormatted() -> String {
+        queue.sync {
+            guard let attrs = try? FileManager.default.attributesOfItem(atPath: logURL.path),
+                  let bytes = attrs[.size] as? Int64 else {
+                return "0 KB"
+            }
+            return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
         }
     }
 
