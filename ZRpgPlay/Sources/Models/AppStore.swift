@@ -126,7 +126,7 @@ final class AppStore: ObservableObject {
                 try FileManager.default.moveItem(at: tempURL, to: destTemp)
                 defer { try? FileManager.default.removeItem(at: destTemp) }
                 let entry = try GameImporter.importZip(from: destTemp, gamesDirectory: targetDir)
-                await finishGameImport(entry, sourceFilename: url.lastPathComponent)
+                await self.finishGameImport(entry, sourceFilename: url.lastPathComponent)
             } catch {
                 await MainActor.run {
                     self.importError = "Download failed: \(error.localizedDescription)"
@@ -417,7 +417,7 @@ final class AppStore: ObservableObject {
         Task.detached(priority: .userInitiated) {
             do {
                 let entry = try GameImporter.createM3UPlaylist(from: urls, title: baseTitle, gamesDirectory: targetDir)
-                await finishGameImport(entry, sourceFilename: urls.first?.lastPathComponent ?? baseTitle)
+                await self.finishGameImport(entry, sourceFilename: urls.first?.lastPathComponent ?? baseTitle)
             } catch {
                 await MainActor.run {
                     self.importError = error.localizedDescription
@@ -445,7 +445,7 @@ final class AppStore: ObservableObject {
                 } else {
                     entry = try GameImporter.importZip(from: url, gamesDirectory: targetDir)
                 }
-                await finishGameImport(entry, sourceFilename: url.lastPathComponent)
+                await self.finishGameImport(entry, sourceFilename: url.lastPathComponent)
             } catch {
                 await MainActor.run {
                     self.importError = error.localizedDescription
@@ -496,10 +496,6 @@ final class AppStore: ObservableObject {
         try? FileManager.default.removeItem(at: backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true))
         try? FileManager.default.removeItem(at: ScreenshotStore.directory(for: game.id))
         try? FileManager.default.removeItem(at: coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg"))
-        for i in collections.indices {
-            collections[i].gameIDs.removeAll { $0 == game.id }
-        }
-        saveCollections()
         games.removeAll { $0.id == game.id }
         saveGames()
     }
