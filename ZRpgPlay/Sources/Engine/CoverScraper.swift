@@ -57,6 +57,7 @@ enum CoverScraper {
                 var imageCandidates: [String] = []
                 if let appId = first["id"] as? Int {
                     imageCandidates.append("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/\(appId)/library_600x900.jpg")
+                    imageCandidates.append("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/\(appId)/header.jpg")
                 }
                 if let tiny = first["tiny_image"] as? String {
                     imageCandidates.append(tiny)
