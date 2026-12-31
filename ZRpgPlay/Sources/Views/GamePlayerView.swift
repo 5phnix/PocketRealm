@@ -949,7 +949,7 @@ struct GamePlayerView: View {
         isLaunchingNative = true
         nativeEngineStatus = "Starting mkxp-z native engine…"
         let gameRoot = store.gameRootURL(for: game)
-        let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+        let saveURL = store.saveRootURL(for: game)
         try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
         MKXPZOverlayWindowManager.shared.show(
             config: configBinding,
@@ -981,7 +981,7 @@ struct GamePlayerView: View {
         isLaunchingNative = true
         nativeEngineStatus = "Starting Ren'Py 8 native engine…"
         let gameRoot = store.gameRootURL(for: game)
-        let saveURL = gameRoot.appendingPathComponent("Saves", isDirectory: true)
+        let saveURL = store.saveRootURL(for: game)
         try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
         NativeEngineBridge.launchRenPy(gameURL: gameRoot, saveURL: saveURL) { code in
             store.backupSavesOnExit(for: game)
