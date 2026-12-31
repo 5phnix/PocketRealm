@@ -114,8 +114,15 @@ struct LibraryView: View {
                         Spacer()
                         let favs = store.games.filter(\.isFavorite).count
                         if favs > 0 {
-                            Label("\(favs) Fav", systemImage: "star.fill")
-                                .foregroundStyle(.yellow)
+                            Button {
+                                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                    favoritesOnly.toggle()
+                                }
+                            } label: {
+                                Label("\(favs) Fav", systemImage: favoritesOnly ? "star.circle.fill" : "star.fill")
+                                    .foregroundStyle(favoritesOnly ? .orange : .yellow)
+                            }
+                            .buttonStyle(.plain)
                         }
                         Button {
                             withAnimation(.easeInOut(duration: 0.2)) { isListView.toggle() }
