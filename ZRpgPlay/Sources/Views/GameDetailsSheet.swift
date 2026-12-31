@@ -607,10 +607,14 @@ struct GameDetailsSheet: View {
         let root = store.gameRootURL(for: liveGame)
         switch liveGame.engine {
         case .rpgMakerXP:
-            let hasData = fm.fileExists(atPath: root.appendingPathComponent("Data/Scripts.rvdata2").path)
+            let hasLooseData = fm.fileExists(atPath: root.appendingPathComponent("Data/Scripts.rvdata2").path)
                 || fm.fileExists(atPath: root.appendingPathComponent("Data/Scripts.rvdata").path)
                 || fm.fileExists(atPath: root.appendingPathComponent("Data/Scripts.rxdata").path)
-            return hasData ? "Core RPG Maker scripts & data verified ✓" : "Missing Data/Scripts.* in game folder"
+            let hasArchive = ((try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [])
+                .contains { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) }
+            return (hasLooseData || hasArchive)
+                ? (hasArchive ? "Encrypted RGSS archive verified ✓" : "Core RPG Maker scripts & data verified ✓")
+                : "Missing Data/Scripts.* or .rgss3a/.rgss2a/.rgssad"
         case .rpgMakerMV, .rpgMakerMZ, .html5:
             return fm.fileExists(atPath: root.appendingPathComponent("index.html").path)
                 ? "index.html verified ✓" : "Missing index.html"
