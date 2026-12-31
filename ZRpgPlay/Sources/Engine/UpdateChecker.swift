@@ -11,6 +11,7 @@ final class UpdateChecker: ObservableObject {
 
     @Published var availableUpdate: AppUpdateInfo?
     @Published var dismissed = false
+    @Published var checkStatusMessage: String?
 
     private let lastCheckKey = "zrpg.updateChecker.lastCheck.v1"
     private let latestAPIURL = URL(string: "https://api.github.com/repos/5phnix/PocketRealm/releases/latest")!
@@ -22,10 +23,13 @@ final class UpdateChecker: ObservableObject {
             return
         }
         UserDefaults.standard.set(now, forKey: lastCheckKey)
+        if force {
+            checkStatusMessage = "Checking GitHub Releases…"
+        }
 
         Task.detached(priority: .utility) {
             do {
-                var req = URLRequest(url: self.latestAPIURL)
+                var req = URLRequest(url: self.latestAPIURL, timeoutInterval: 10)
                 req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
                 let (data, response) = try await URLSession.shared.data(for: req)
                 guard let http = response as? HTTPURLResponse, http.statusCode == 200,
@@ -33,6 +37,9 @@ final class UpdateChecker: ObservableObject {
                       let rawTag = json["tag_name"] as? String,
                       let htmlURLStr = json["html_url"] as? String,
                       let htmlURL = URL(string: htmlURLStr) else {
+                    if force {
+                        await MainActor.run { self.checkStatusMessage = "Could not reach GitHub Releases" }
+                    }
                     return
                 }
                 let latestVer = rawTag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
@@ -41,10 +48,17 @@ final class UpdateChecker: ObservableObject {
                     await MainActor.run {
                         self.availableUpdate = AppUpdateInfo(version: latestVer, releaseURL: htmlURL)
                         self.dismissed = false
+                        self.checkStatusMessage = "v\(latestVer) available — see Library banner!"
+                    }
+                } else if force {
+                    await MainActor.run {
+                        self.checkStatusMessage = "You're up to date (v\(currentVer)) ✓"
                     }
                 }
             } catch {
-                // Silent failure when offline
+                if force {
+                    await MainActor.run { self.checkStatusMessage = "Offline — check failed" }
+                }
             }
         }
     }

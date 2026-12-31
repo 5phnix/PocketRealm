@@ -29,6 +29,7 @@ struct SettingsView: View {
     @ObservedObject private var raManager = RetroAchievementsManager.shared
     @ObservedObject private var webdavSync = WebDAVSyncManager.shared
     @ObservedObject private var netplay = NetplayManager.shared
+    @ObservedObject private var updateChecker = UpdateChecker.shared
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
     @State private var storageSummary = "Calculating…"
@@ -248,14 +249,12 @@ struct SettingsView: View {
 
                 // About Section
                 settingsGroup(title: "About") {
-                    if let discordURL = URL(string: "https://discord.gg/BgtqebFu7q") {
-                        Link(destination: discordURL) {
-                            settingsRow(icon: "bubble.left.and.bubble.right.fill", iconColor: Color(red: 0.345, green: 0.396, blue: 0.949), title: "Join Discord", subtitle: "Updates, help & game testing")
-                        }
-                        .buttonStyle(TactilePressStyle(scale: 0.97))
-
-                        Divider().background(Color.white.opacity(0.08))
+                    Link(destination: SupportLinks.discordURL) {
+                        settingsRow(icon: "bubble.left.and.bubble.right.fill", iconColor: Color(red: 0.345, green: 0.396, blue: 0.949), title: "Join Discord", subtitle: "Updates, help & game testing")
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.97))
+
+                    Divider().background(Color.white.opacity(0.08))
 
                     Button {
                         showAboutSheet = true
@@ -294,9 +293,9 @@ struct SettingsView: View {
                     Divider().background(Color.white.opacity(0.08))
 
                     Button {
-                        UpdateChecker.shared.checkIfNeeded(force: true)
+                        updateChecker.checkIfNeeded(force: true)
                     } label: {
-                        settingsRow(icon: "arrow.triangle.2.circlepath", iconColor: .cyan, title: "Check for Updates", subtitle: "Checks GitHub Releases for newer IPAs")
+                        settingsRow(icon: "arrow.triangle.2.circlepath", iconColor: .cyan, title: "Check for Updates", subtitle: updateChecker.checkStatusMessage ?? "Checks GitHub Releases for newer IPAs")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
