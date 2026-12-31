@@ -260,7 +260,7 @@ struct GamepadMappingView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        mappings = GamepadMapping.defaults
+                        mappings = GamepadMapping.defaultMappings
                         detectedBanner = "Reset to default mappings ✓"
                     } label: {
                         Text("Reset")
