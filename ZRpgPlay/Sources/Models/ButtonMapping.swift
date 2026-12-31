@@ -38,6 +38,12 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
     static let e = KeyBinding(label: "E", keyCode: 69, key: "e", code: "KeyE")
     static let a = KeyBinding(label: "A", keyCode: 65, key: "a", code: "KeyA")
     static let s = KeyBinding(label: "S", keyCode: 83, key: "s", code: "KeyS")
+    static let f = KeyBinding(label: "F", keyCode: 70, key: "f", code: "KeyF")
+    static let y = KeyBinding(label: "Y", keyCode: 89, key: "y", code: "KeyY")
+    static let num1 = KeyBinding(label: "1", keyCode: 49, key: "1", code: "Digit1")
+    static let num2 = KeyBinding(label: "2", keyCode: 50, key: "2", code: "Digit2")
+    static let num3 = KeyBinding(label: "3", keyCode: 51, key: "3", code: "Digit3")
+    static let num4 = KeyBinding(label: "4", keyCode: 52, key: "4", code: "Digit4")
     static let shiftLeft = KeyBinding(label: "SHIFT_LEFT", keyCode: 16, key: "Shift", code: "ShiftLeft")
     static let ctrlLeft = KeyBinding(label: "CTRL_LEFT", keyCode: 17, key: "Control", code: "ControlLeft")
     static let tab = KeyBinding(label: "TAB", keyCode: 9, key: "Tab", code: "Tab")
@@ -48,11 +54,13 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
     static let f5 = KeyBinding(label: "F5", keyCode: 116, key: "F5", code: "F5")
     static let f8 = KeyBinding(label: "F8", keyCode: 119, key: "F8", code: "F8")
     static let f9 = KeyBinding(label: "F9", keyCode: 120, key: "F9", code: "F9")
+    static let f10 = KeyBinding(label: "F10", keyCode: 121, key: "F10", code: "F10")
     static let f12 = KeyBinding(label: "F12", keyCode: 123, key: "F12", code: "F12")
 
     static let allKeys: [KeyBinding] = [
-        .enter, .escape, .space, .z, .x, .c, .d, .r, .q, .w, .e, .a, .s,
-        .shiftLeft, .ctrlLeft, .tab, .backspace, .pageUp, .pageDown, .f1, .f5, .f8, .f9, .f12
+        .enter, .escape, .space, .z, .x, .c, .d, .r, .q, .w, .e, .a, .s, .f, .y,
+        .num1, .num2, .num3, .num4,
+        .shiftLeft, .ctrlLeft, .tab, .backspace, .pageUp, .pageDown, .f1, .f5, .f8, .f9, .f10, .f12
     ]
 
     static func binding(forKeyCode code: Int) -> KeyBinding? {
