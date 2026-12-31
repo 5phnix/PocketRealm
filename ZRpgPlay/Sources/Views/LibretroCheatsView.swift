@@ -171,9 +171,12 @@ struct LibretroCheatsView: View {
             req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
             let (data, resp) = try await URLSession.shared.data(for: req)
             guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else {
+                let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
                 await MainActor.run {
                     isFetchingOnline = false
-                    onlineStatus = "GitHub search unavailable (try again later)."
+                    onlineStatus = (status == 401 || status == 403)
+                        ? "GitHub search rate-limited — paste codes manually above."
+                        : "GitHub search unavailable (HTTP \(status))."
                 }
                 return
             }
