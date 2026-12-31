@@ -258,9 +258,24 @@ struct GameDetailsSheet: View {
                         let saveFiles = (dirFiles + rootSaveFiles)
                             .filter { allowedExts.contains($0.pathExtension.lowercased()) }
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Game & Battery Saves")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            HStack {
+                                Text("Game & Battery Saves")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                Spacer()
+                                Button {
+                                    if store.createManualSaveBackup(for: liveGame) {
+                                        saveRefreshTick += 1
+                                        saveActionMessage = "Created backup snapshot!"
+                                    } else {
+                                        saveActionMessage = "No save files in Saves/ yet."
+                                    }
+                                } label: {
+                                    Label("Backup Now", systemImage: "clock.arrow.circlepath")
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(.cyan)
+                                }
+                            }
                             if let saveActionMessage {
                                 Text(saveActionMessage)
                                     .font(.caption2.weight(.semibold))

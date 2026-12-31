@@ -313,6 +313,15 @@ final class AppStore: ObservableObject {
         }
     }
 
+    @discardableResult
+    func createManualSaveBackup(for game: GameEntry) -> Bool {
+        let saveDir = saveRootURL(for: game)
+        let files = (try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? []
+        guard !files.isEmpty else { return false }
+        autoBackupSaves(for: game)
+        return true
+    }
+
     func listAutoBackups(for game: GameEntry) -> [URL] {
         let dir = backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
         guard let items = try? FileManager.default.contentsOfDirectory(

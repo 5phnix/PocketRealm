@@ -81,6 +81,7 @@ private struct MKXPZOverlayView: View {
     @State private var controlsFaded = false
     @State private var fadeWorkItem: DispatchWorkItem?
     @State private var toastMessage: String?
+    @State private var sessionSeconds = 0
     @State private var hasHardwareController = !GCController.controllers().isEmpty
     @StateObject private var dummyWebController = GameWebController()
 
@@ -292,11 +293,18 @@ private struct MKXPZOverlayView: View {
                                     wakeControls()
                                 }
                             } label: {
-                                Image(systemName: showToolbar ? "chevron.up" : "chevron.down")
-                                    .font(.system(size: 10, weight: .bold))
-                                    .foregroundStyle(.white.opacity(0.85))
-                                    .frame(width: 30, height: 18)
-                                    .background(Color.black.opacity(0.6), in: Capsule())
+                                HStack(spacing: 5) {
+                                    Image(systemName: showToolbar ? "chevron.up" : "chevron.down")
+                                        .font(.system(size: 10, weight: .bold))
+                                    if !showToolbar {
+                                        Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
+                                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                    }
+                                }
+                                .foregroundStyle(.white.opacity(0.85))
+                                .padding(.horizontal, showToolbar ? 0 : 8)
+                                .frame(minWidth: 30, height: 18)
+                                .background(Color.black.opacity(0.6), in: Capsule())
                             }
 
                             if showToolbar {
@@ -493,6 +501,9 @@ private struct MKXPZOverlayView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
                 hasHardwareController = !GCController.controllers().isEmpty
+            }
+            .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+                sessionSeconds += 1
             }
         }
         .ignoresSafeArea()
