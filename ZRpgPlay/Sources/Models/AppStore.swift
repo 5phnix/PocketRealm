@@ -518,6 +518,12 @@ final class AppStore: ObservableObject {
         saveGames()
     }
 
+    func resetPlaytime(for game: GameEntry) {
+        guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        games[idx].totalPlaytimeSeconds = 0
+        saveGames()
+    }
+
     func updateEngine(_ engine: GameEngine, for game: GameEntry) {
         guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
         games[idx].engine = engine

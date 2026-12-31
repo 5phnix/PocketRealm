@@ -280,6 +280,13 @@ struct GameDetailsSheet: View {
                                 .font(.caption2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Spacer()
+                            if liveGame.totalPlaytimeSeconds > 0 {
+                                Button("Reset Time") {
+                                    store.resetPlaytime(for: liveGame)
+                                }
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.orange)
+                            }
                             Button("Verify Files") {
                                 verifyMessage = verifyGameFiles()
                             }
