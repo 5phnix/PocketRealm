@@ -19,6 +19,8 @@ final class GameControllerBridge: ObservableObject {
     private var disconnectObserver: NSObjectProtocol?
 
     func start() {
+        if let connectObserver { NotificationCenter.default.removeObserver(connectObserver) }
+        if let disconnectObserver { NotificationCenter.default.removeObserver(disconnectObserver) }
         updateConnectedState()
 
         connectObserver = NotificationCenter.default.addObserver(
@@ -50,6 +52,8 @@ final class GameControllerBridge: ObservableObject {
     private func updateConnectedState() {
         let controllers = GCController.controllers()
         guard let controller = controllers.first else {
+            for dir in activeDirections { sendDirection(dir, down: false) }
+            activeDirections.removeAll()
             isControllerConnected = false
             controllerName = ""
             return
