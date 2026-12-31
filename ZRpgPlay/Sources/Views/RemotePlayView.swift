@@ -4,7 +4,12 @@ struct RemotePlayView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("zrpg.remote.host") private var hostIP: String = "192.168.1.100"
     @AppStorage("zrpg.remote.mode") private var streamMode: String = "Chiaki (PS4/PS5)"
+    @AppStorage("zrpg.remote.recentHosts") private var recentHostsRaw: String = ""
     @State private var statusText: String = "Enter your PS4/PS5 or Sunshine PC IP to launch Remote Play."
+
+    private var recentHosts: [String] {
+        recentHostsRaw.split(separator: ",").map(String.init).filter { !$0.isEmpty }
+    }
 
     var body: some View {
         NavigationStack {
@@ -18,11 +23,30 @@ struct RemotePlayView: View {
                         .keyboardType(.URL)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
+                    if !recentHosts.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                ForEach(recentHosts, id: \.self) { saved in
+                                    Button(saved) {
+                                        hostIP = saved
+                                    }
+                                    .font(.caption2.monospaced().weight(.semibold))
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                                }
+                            }
+                        }
+                    }
                 }
 
                 Section("Launch") {
                     Button {
                         let cleanHost = hostIP.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !cleanHost.isEmpty {
+                            var updated = recentHosts.filter { $0 != cleanHost }
+                            updated.insert(cleanHost, at: 0)
+                            recentHostsRaw = updated.prefix(5).joined(separator: ",")
+                        }
                         let scheme = streamMode.contains("Chiaki") ? "chiaki://" : "moonlight://"
                         if !cleanHost.isEmpty,
                            let url = URL(string: "\(scheme)\(cleanHost)"),
@@ -37,6 +61,14 @@ struct RemotePlayView: View {
                     } label: {
                         Label("Connect to \(hostIP.trimmingCharacters(in: .whitespacesAndNewlines))", systemImage: "play.tv.fill")
                             .fontWeight(.semibold)
+                    }
+                }
+
+                Section("Companion Apps") {
+                    if let moonlightURL = URL(string: "https://apps.apple.com/app/moonlight-game-streaming/id1000551566") {
+                        Link(destination: moonlightURL) {
+                            Label("Get Moonlight on App Store", systemImage: "arrow.up.right.square")
+                        }
                     }
                 }
 
