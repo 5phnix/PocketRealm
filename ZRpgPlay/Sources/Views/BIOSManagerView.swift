@@ -234,9 +234,10 @@ struct BIOSManagerView: View {
     }
 
     private func rtpSummary(at folderURL: URL) -> String {
-        let fm = FileManager.default
-        let hasGraphics = fm.fileExists(atPath: folderURL.appendingPathComponent("Graphics").path)
-        let hasAudio = fm.fileExists(atPath: folderURL.appendingPathComponent("Audio").path)
+        let entries = ((try? FileManager.default.contentsOfDirectory(atPath: folderURL.path)) ?? [])
+            .map { $0.lowercased() }
+        let hasGraphics = entries.contains("graphics")
+        let hasAudio = entries.contains("audio")
         if hasGraphics && hasAudio { return "Ready · Graphics ✓ Audio ✓" }
         if hasGraphics { return "Ready · Graphics ✓" }
         if hasAudio { return "Ready · Audio ✓" }
