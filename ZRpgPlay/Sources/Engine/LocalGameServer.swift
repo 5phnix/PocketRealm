@@ -452,17 +452,20 @@ final class LocalGameServer {
     }
 
     private func resolveBridgePath(_ raw: String) -> URL {
-        let cleaned = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/\\"))
+        var cleaned = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/\\"))
             .replacingOccurrences(of: "\\", with: "/")
+        while cleaned.hasPrefix("./") {
+            cleaned = String(cleaned.dropFirst(2))
+        }
 
         if cleaned.lowercased().hasPrefix("save/") || cleaned.lowercased() == "save" {
             let sub = cleaned.dropFirst(4).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             return sub.isEmpty ? saveRoot : saveRoot.appendingPathComponent(sub).standardizedFileURL
         }
 
-        if cleaned.lowercased().hasPrefix("www/save/") {
-            let sub = cleaned.dropFirst(9)
-            return saveRoot.appendingPathComponent(String(sub)).standardizedFileURL
+        if cleaned.lowercased().hasPrefix("www/save/") || cleaned.lowercased() == "www/save" {
+            let sub = cleaned.dropFirst(8).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            return sub.isEmpty ? saveRoot : saveRoot.appendingPathComponent(sub).standardizedFileURL
         }
 
         let candidate = gameRoot.appendingPathComponent(cleaned).standardizedFileURL
@@ -501,6 +504,9 @@ final class LocalGameServer {
         case "mp3": return "audio/mpeg"
         case "wav": return "audio/wav"
         case "ogg": return "audio/ogg"
+        case "opus": return "audio/opus"
+        case "aac": return "audio/aac"
+        case "flac": return "audio/flac"
         case "webm": return "video/webm"
         case "mp4": return "video/mp4"
         case "woff": return "font/woff"
