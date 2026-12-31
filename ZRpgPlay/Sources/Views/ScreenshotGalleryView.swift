@@ -52,114 +52,128 @@ struct ScreenshotGalleryView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if shots.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "photo.on.rectangle.angled")
-                            .font(.system(size: 42))
-                            .foregroundStyle(AppColors.secondaryText(colorScheme))
-                        Text("No Screenshots Yet")
-                            .font(.headline.weight(.bold))
-                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                        Text("Tap Screenshot in the pause menu while playing to save moments here.")
-                            .font(.caption)
-                            .foregroundStyle(AppColors.secondaryText(colorScheme))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 36)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    ScrollView {
-                        LazyVGrid(columns: columns, spacing: 12) {
-                            ForEach(shots, id: \.self) { url in
-                                if let uiImage = UIImage(contentsOfFile: url.path) {
-                                    screenshotCard(url: url, uiImage: uiImage)
+            contentView
+                .background(AppColors.canvas(colorScheme).ignoresSafeArea())
+                .navigationTitle(shots.isEmpty ? "Screenshots" : "Screenshots (\(shots.count))")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    if !shots.isEmpty {
+                        ToolbarItem(placement: .topBarLeading) {
+                            HStack(spacing: 12) {
+                                Button("Clear All", role: .destructive) {
+                                    showClearAllConfirm = true
                                 }
-                            }
-                        }
-                        .padding(16)
-                    }
-                }
-            }
-            .background(AppColors.canvas(colorScheme).ignoresSafeArea())
-            .navigationTitle(shots.isEmpty ? "Screenshots" : "Screenshots (\(shots.count))")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if !shots.isEmpty {
-                    ToolbarItemGroup(placement: .topBarLeading) {
-                        Button("Clear All", role: .destructive) {
-                            showClearAllConfirm = true
-                        }
-                        .foregroundStyle(.red)
-                        ShareLink(items: shots) {
-                            Image(systemName: "square.and.arrow.up.on.square")
-                        }
-                        .accessibilityLabel("Share All Screenshots")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                }
-            }
-            .alert("Clear All Screenshots?", isPresented: $showClearAllConfirm) {
-                Button("Delete All", role: .destructive) {
-                    for url in shots {
-                        try? FileManager.default.removeItem(at: url)
-                    }
-                    shots.removeAll()
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This will permanently remove all \(shots.count) screenshots for \(game.title).")
-            }
-            .onAppear {
-                shots = ScreenshotStore.list(for: game.id)
-            }
-            .overlay(alignment: .bottom) {
-                if let coverStatusMessage {
-                    Text(coverStatusMessage)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Color.green.opacity(0.9), in: Capsule())
-                        .padding(.bottom, 20)
-                        .onAppear {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                                coverStatusMessage = nil
-                            }
-                        }
-                }
-            }
-            .overlay {
-                if let img = previewImage {
-                    ZStack {
-                        Color.black.opacity(0.92)
-                            .ignoresSafeArea()
-                            .onTapGesture { previewImage = nil }
-                        Image(uiImage: img)
-                            .resizable()
-                            .scaledToFit()
-                            .padding(16)
-                        VStack {
-                            HStack {
-                                Spacer()
-                                Button {
-                                    previewImage = nil
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.title)
-                                        .foregroundStyle(.white.opacity(0.85))
-                                        .padding(20)
+                                .foregroundStyle(.red)
+                                ShareLink(items: shots) {
+                                    Image(systemName: "square.and.arrow.up.on.square")
                                 }
+                                .accessibilityLabel("Share All Screenshots")
                             }
-                            Spacer()
                         }
                     }
-                    .transition(.opacity)
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Done") { dismiss() }
+                    }
                 }
+                .alert("Clear All Screenshots?", isPresented: $showClearAllConfirm) {
+                    Button("Delete All", role: .destructive) {
+                        for url in shots {
+                            try? FileManager.default.removeItem(at: url)
+                        }
+                        shots.removeAll()
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("This will permanently remove all \(shots.count) screenshots for \(game.title).")
+                }
+                .onAppear {
+                    shots = ScreenshotStore.list(for: game.id)
+                }
+                .overlay(alignment: .bottom) {
+                    coverToastOverlay
+                }
+                .overlay {
+                    if let img = previewImage {
+                        previewOverlay(img: img)
+                    }
+                }
+        }
+    }
+
+    @ViewBuilder
+    private var contentView: some View {
+        if shots.isEmpty {
+            VStack(spacing: 12) {
+                Image(systemName: "photo.on.rectangle.angled")
+                    .font(.system(size: 42))
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                Text("No Screenshots Yet")
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(AppColors.primaryText(colorScheme))
+                Text("Tap Screenshot in the pause menu while playing to save moments here.")
+                    .font(.caption)
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 36)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(shots, id: \.self) { url in
+                        if let uiImage = UIImage(contentsOfFile: url.path) {
+                            screenshotCard(url: url, uiImage: uiImage)
+                        }
+                    }
+                }
+                .padding(16)
             }
         }
+    }
+
+    @ViewBuilder
+    private var coverToastOverlay: some View {
+        if let coverStatusMessage {
+            Text(coverStatusMessage)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.green.opacity(0.9), in: Capsule())
+                .padding(.bottom, 20)
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                        self.coverStatusMessage = nil
+                    }
+                }
+        }
+    }
+
+    private func previewOverlay(img: UIImage) -> some View {
+        ZStack {
+            Color.black.opacity(0.92)
+                .ignoresSafeArea()
+                .onTapGesture { previewImage = nil }
+            Image(uiImage: img)
+                .resizable()
+                .scaledToFit()
+                .padding(16)
+            VStack {
+                HStack {
+                    Spacer()
+                    Button {
+                        previewImage = nil
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title)
+                            .foregroundStyle(.white.opacity(0.85))
+                            .padding(20)
+                    }
+                }
+                Spacer()
+            }
+        }
+        .transition(.opacity)
     }
 
     @ViewBuilder
