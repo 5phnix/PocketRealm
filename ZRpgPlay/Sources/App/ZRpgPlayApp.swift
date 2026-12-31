@@ -22,6 +22,7 @@ struct ZRpgPlayApp: App {
                 }
             }
             .onOpenURL { url in
+                showSplash = false
                 store.importGameArchive(from: url)
             }
         }
