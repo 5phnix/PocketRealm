@@ -288,6 +288,7 @@ enum NativeEngineBridge {
     }
 
     static func launchMKXPZ(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
+        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
         installFallbackFontIfNeeded(in: gameURL)
         ensureMKXPConfig(in: gameURL)
         // SDL2 on iOS creates its UIWindow/CADisplayLink and pumps UIKit events on the main thread.
@@ -547,7 +548,14 @@ enum NativeEngineBridge {
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return (true, false, 60)
         }
-        let smooth = (json["smoothScaling"] as? Int ?? 1) != 0
+        let smooth: Bool
+        if let intVal = json["smoothScaling"] as? Int {
+            smooth = intVal != 0
+        } else if let boolVal = json["smoothScaling"] as? Bool {
+            smooth = boolVal
+        } else {
+            smooth = true
+        }
         let skip = (json["frameSkip"] as? Bool) ?? false
         let fps = (json["fixedFramerate"] as? Int) ?? 60
         return (smooth, skip, fps)
