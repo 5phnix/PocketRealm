@@ -251,7 +251,7 @@ struct CheatToolView: View {
                                 }
                                 cheatButton("Give All \(selectedCategory.rawValue) +\(itemQty)", icon: "bag.fill.badge.plus", color: .green) {
                                     let rArr = selectedCategory.rubyArrayName
-                                    run("raise 'Not ready' unless $game_party && \(rArr); count = 0; \(rArr).compact.each { |x| next unless x.respond_to?(:name) && x.name && !x.name.strip.empty?; $game_party.gain_item(x, \(itemQty)); count += 1 }; \"Gave \(itemQty)x of \#{count} \(selectedCategory.rawValue.lowercased())\"")
+                                    run("raise 'Not ready' unless $game_party && \(rArr); count = 0; \(rArr).compact.each { |x| next unless x.respond_to?(:name) && x.name && !x.name.strip.empty?; $game_party.gain_item(x, \(itemQty)); count += 1 }; \"Gave \(itemQty)x of \\#{count} \(selectedCategory.rawValue.lowercased())\"")
                                 }
                             }
                         }
