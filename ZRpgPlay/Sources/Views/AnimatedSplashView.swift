@@ -5,6 +5,7 @@ struct AnimatedSplashView: View {
     let accent: AccentTheme
     let onFinish: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var logoScale: CGFloat = 0.68
     @State private var logoOpacity: Double = 0
     @State private var ringScale: CGFloat = 0.85
@@ -79,7 +80,22 @@ struct AnimatedSplashView: View {
         .opacity(dismissing ? 0 : 1)
         .scaleEffect(dismissing ? 1.04 : 1.0)
         .allowsHitTesting(!dismissing)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            dismissSplash()
+        }
         .onAppear {
+            if reduceMotion {
+                logoScale = 1.0
+                logoOpacity = 1.0
+                ringOpacity = 0.0
+                textOffset = 0
+                textOpacity = 1.0
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    dismissSplash()
+                }
+                return
+            }
             withAnimation(.spring(response: 0.55, dampingFraction: 0.72)) {
                 logoScale = 1.0
                 logoOpacity = 1.0
@@ -93,13 +109,18 @@ struct AnimatedSplashView: View {
                 textOpacity = 1.0
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.08) {
-                withAnimation(.easeInOut(duration: 0.34)) {
-                    dismissing = true
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) {
-                    onFinish()
-                }
+                dismissSplash()
             }
+        }
+    }
+
+    private func dismissSplash() {
+        guard !dismissing else { return }
+        withAnimation(.easeInOut(duration: reduceMotion ? 0.15 : 0.34)) {
+            dismissing = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0.16 : 0.36)) {
+            onFinish()
         }
     }
 }
