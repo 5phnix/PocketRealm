@@ -45,6 +45,7 @@ struct DiscordPromptView: View {
                             .padding(.vertical, 12)
                             .background(discordBlurple, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.96))
                     .simultaneousGesture(TapGesture().onEnded {
                         onDismiss()
                     })
@@ -71,7 +72,7 @@ struct DiscordPromptView: View {
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.9)
+                    .strokeBorder(AppColors.border(colorScheme), lineWidth: 0.9)
             )
             .shadow(color: .black.opacity(0.55), radius: 28, y: 12)
             .padding(20)
