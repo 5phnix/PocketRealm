@@ -7,6 +7,12 @@ final class CloudSyncManager: ObservableObject {
     @Published var lastSyncStatus: String = "Not synced yet"
     @Published var isSyncing: Bool = false
 
+    private static let timeFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.dateFormat = "HH:mm"
+        return df
+    }()
+
     private init() {
         checkAvailability()
     }
@@ -66,9 +72,10 @@ final class CloudSyncManager: ObservableObject {
                 }
             }
 
+            let stamp = Self.timeFormatter.string(from: Date())
             let msg = usedICloud
-                ? "iCloud Drive synced (\(syncedCount) updated)"
-                : "Local Mirror synced (\(syncedCount) updated • iCloud needs paid dev entitlement)"
+                ? "iCloud Drive synced at \(stamp) (\(syncedCount) updated)"
+                : "Local Mirror synced at \(stamp) (\(syncedCount) updated • iCloud needs paid dev entitlement)"
 
             DispatchQueue.main.async {
                 self.isSyncing = false
