@@ -15,6 +15,7 @@ struct GameDetailsSheet: View {
     @State private var draftBoxartQuery = ""
     @State private var boxartStatusMessage: String?
     @State private var showSaveImporter = false
+    @State private var pendingDeleteSaveFile: URL?
     @State private var saveActionMessage: String?
     @State private var saveRefreshTick = 0
     @State private var draftTitle = ""
@@ -331,7 +332,7 @@ struct GameDetailsSheet: View {
                                 Text("Save Files (\(saveFiles.count))")
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                ForEach(saveFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }).prefix(6), id: \.path) { file in
+                                ForEach(saveFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }), id: \.path) { file in
                                     let attrs = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
                                     let bytes = attrs?.fileSize ?? 0
                                     let kb = max(1, bytes / 1024)
@@ -378,13 +379,7 @@ struct GameDetailsSheet: View {
                                                 .foregroundStyle(.cyan)
                                         }
                                         Button {
-                                            do {
-                                                try FileManager.default.removeItem(at: file)
-                                                saveRefreshTick += 1
-                                                saveActionMessage = "Deleted \(file.lastPathComponent)"
-                                            } catch {
-                                                saveActionMessage = "Delete failed: \(error.localizedDescription)"
-                                            }
+                                            pendingDeleteSaveFile = file
                                         } label: {
                                             Image(systemName: "trash")
                                                 .font(.caption2.weight(.bold))
@@ -545,6 +540,26 @@ struct GameDetailsSheet: View {
                     store.renameGame(liveGame, to: draftTitle)
                 }
                 Button("Cancel", role: .cancel) {}
+            }
+            .alert("Delete Save File?", isPresented: Binding(
+                get: { pendingDeleteSaveFile != nil },
+                set: { if !$0 { pendingDeleteSaveFile = nil } }
+            )) {
+                Button("Delete", role: .destructive) {
+                    if let file = pendingDeleteSaveFile {
+                        do {
+                            try FileManager.default.removeItem(at: file)
+                            saveRefreshTick += 1
+                            saveActionMessage = "Deleted \(file.lastPathComponent)"
+                        } catch {
+                            saveActionMessage = "Delete failed: \(error.localizedDescription)"
+                        }
+                    }
+                    pendingDeleteSaveFile = nil
+                }
+                Button("Cancel", role: .cancel) { pendingDeleteSaveFile = nil }
+            } message: {
+                Text(pendingDeleteSaveFile?.lastPathComponent ?? "This save file will be permanently removed.")
             }
             .alert("Search Boxart", isPresented: $showBoxartSearchAlert) {
                 TextField("Game Title", text: $draftBoxartQuery)
