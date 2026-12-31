@@ -315,7 +315,7 @@ struct SettingsView: View {
                         copiedEngineLog = false
                         showEngineLogSheet = true
                     } label: {
-                        settingsRow(icon: "doc.text.magnifyingglass", iconColor: .orange, title: "Engine Debug Log", subtitle: "View & copy mkxp-z / Dolphin / Metal logs")
+                        settingsRow(icon: "doc.text.magnifyingglass", iconColor: .orange, title: "Engine Debug Log", subtitle: "View & copy mkxp-z / engine diagnostic logs")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
 
@@ -415,12 +415,18 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showEngineLogSheet) {
             NavigationStack {
-                ScrollView {
-                    Text(engineLogText)
-                        .font(.system(.caption, design: .monospaced))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                        .textSelection(.enabled)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        Text(engineLogText)
+                            .font(.system(.caption, design: .monospaced))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding()
+                            .textSelection(.enabled)
+                        Color.clear.frame(height: 1).id("settingsLogBottom")
+                    }
+                    .onAppear {
+                        proxy.scrollTo("settingsLogBottom", anchor: .bottom)
+                    }
                 }
                 .navigationTitle("Engine Debug Log")
                 .navigationBarTitleDisplayMode(.inline)
