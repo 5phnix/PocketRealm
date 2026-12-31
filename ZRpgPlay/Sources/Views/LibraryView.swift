@@ -688,6 +688,9 @@ struct LibraryView: View {
             .shadow(color: .black.opacity(colorScheme == .dark ? 0.28 : 0.08), radius: 12, y: 4)
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            gameContextMenu(for: game)
+        }
     }
 
     private var engineFilterPills: some View {
