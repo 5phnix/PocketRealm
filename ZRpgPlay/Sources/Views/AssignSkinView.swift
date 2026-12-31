@@ -141,17 +141,16 @@ struct AssignSkinView: View {
                     }
                 )
             }
-            .fileImporter(isPresented: $showSkinImporter, allowedContentTypes: [.json]) { result in
-                guard case .success(let url) = result else { return }
-                let accessed = url.startAccessingSecurityScopedResource()
-                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-                if let data = try? Data(contentsOf: url),
-                   let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
-                   !decoded.isEmpty {
-                    store.controlConfig.buttonMappings = decoded
-                    importStatus = "Imported \(decoded.count) bindings from \(url.lastPathComponent)"
-                } else {
-                    importStatus = "Drop a valid PocketRealm controller .json file."
+            .sheet(isPresented: $showSkinImporter) {
+                JSONFileDocumentPicker { url in
+                    if let data = try? Data(contentsOf: url),
+                       let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
+                       !decoded.isEmpty {
+                        store.controlConfig.buttonMappings = decoded
+                        importStatus = "Imported \(decoded.count) bindings from \(url.lastPathComponent)"
+                    } else {
+                        importStatus = "Drop a valid PocketRealm controller .json file."
+                    }
                 }
             }
         }

@@ -268,17 +268,16 @@ struct GamepadMappingView: View {
                     }
                 }
             }
-            .fileImporter(isPresented: $showImportProfile, allowedContentTypes: [.json]) { result in
-                guard case .success(let url) = result else { return }
-                let accessed = url.startAccessingSecurityScopedResource()
-                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-                if let data = try? Data(contentsOf: url),
-                   let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
-                   !decoded.isEmpty {
-                    mappings = decoded
-                    detectedBanner = "Imported \(decoded.count) button mappings from \(url.lastPathComponent)"
-                } else {
-                    detectedBanner = "Invalid mapping profile JSON."
+            .sheet(isPresented: $showImportProfile) {
+                JSONFileDocumentPicker { url in
+                    if let data = try? Data(contentsOf: url),
+                       let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
+                       !decoded.isEmpty {
+                        mappings = decoded
+                        detectedBanner = "Imported \(decoded.count) button mappings from \(url.lastPathComponent)"
+                    } else {
+                        detectedBanner = "Invalid mapping profile JSON."
+                    }
                 }
             }
         }
@@ -300,5 +299,32 @@ struct GamepadMappingView: View {
 
     private func removeSlot(_ slot: GamepadSlot) {
         mappings.removeAll { $0.slot == slot }
+    }
+}
+
+struct JSONFileDocumentPicker: UIViewControllerRepresentable {
+    let onPick: (URL) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let types: [UTType] = [.json, .item, .data]
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onPick: (URL) -> Void
+        init(onPick: @escaping (URL) -> Void) { self.onPick = onPick }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            if let url = urls.first {
+                onPick(url)
+            }
+        }
     }
 }
