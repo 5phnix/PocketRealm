@@ -464,7 +464,7 @@ struct LibraryView: View {
                         Image(systemName: isCollapsed ? "chevron.right" : "chevron.up")
                             .font(.system(size: 11, weight: .semibold))
                     }
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
             }
             .buttonStyle(.plain)
