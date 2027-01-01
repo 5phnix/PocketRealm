@@ -308,6 +308,7 @@ private struct MKXPZOverlayView: View {
                             .lineLimit(1)
                             .background(ctrlLocked ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
+                            .animation(.easeOut(duration: 0.12), value: ctrlLocked)
                             .accessibilityLabel(ctrlLocked ? "Unlock Control key" : "Lock Control key")
 
                             Button("QS") {
