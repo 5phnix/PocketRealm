@@ -97,6 +97,7 @@ struct BIOSManagerView: View {
                             Image(systemName: installed ? "checkmark.circle.fill" : "circle.dashed")
                                 .foregroundStyle(installed ? .green : .secondary)
                                 .font(.title3)
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack(spacing: 6) {
                                     Text(item.filename)
