@@ -26,6 +26,7 @@ enum MainTab: String, CaseIterable {
 struct RootTabView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedTab: MainTab = .games
     @State private var showThemeSheet = false
     @State private var showControllerSheet = false
@@ -68,7 +69,7 @@ struct RootTabView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .id(selectedTab)
-            .transition(.asymmetric(
+            .transition(reduceMotion ? .opacity : .asymmetric(
                 insertion: .opacity.combined(with: .offset(y: 8)),
                 removal: .opacity
             ))
@@ -90,7 +91,7 @@ struct RootTabView: View {
                         }
                     }
                 )
-                .transition(.opacity.combined(with: .scale(scale: 0.94)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
                 .zIndex(50)
             }
         }
