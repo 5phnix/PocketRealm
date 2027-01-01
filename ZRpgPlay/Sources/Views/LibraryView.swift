@@ -705,6 +705,7 @@ struct LibraryView: View {
             .shadow(color: .black.opacity(colorScheme == .dark ? 0.28 : 0.08), radius: 12, y: 4)
         }
         .buttonStyle(.plain)
+        .accessibilityHint("Resumes \(game.title)")
         .contextMenu {
             gameContextMenu(for: game)
         }
