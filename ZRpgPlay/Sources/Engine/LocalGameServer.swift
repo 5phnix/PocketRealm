@@ -525,7 +525,7 @@ final class LocalGameServer {
         case "otf": return "font/otf"
         case "swf": return "application/x-shockwave-flash"
         case "wasm": return "application/wasm"
-        case "txt", "csv": return "text/plain; charset=utf-8"
+        case "txt", "csv", "map": return "text/plain; charset=utf-8"
         case "xml": return "application/xml; charset=utf-8"
         default:
             return UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
