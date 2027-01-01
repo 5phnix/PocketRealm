@@ -495,6 +495,7 @@ struct SettingsView: View {
                             copiedEngineLog = true
                         }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Copies the engine debug log text to clipboard")
                         Button("Done") { showEngineLogSheet = false }
                             .fontWeight(.semibold)
                     }
