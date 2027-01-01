@@ -218,6 +218,7 @@ struct ScreenshotGalleryView: View {
                         .foregroundStyle(.cyan)
                 }
                 .accessibilityLabel("Set as Game Cover")
+                .accessibilityHint("Uses this screenshot as the library cover art")
                 Spacer()
                 Button(role: .destructive) {
                     try? FileManager.default.removeItem(at: url)
