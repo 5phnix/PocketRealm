@@ -690,6 +690,7 @@ private struct MKXPZOverlayView: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(active ? Color.cyan : Color.white)
                 .frame(width: 26, height: 26)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel(label ?? systemName)
         .accessibilityAddTraits(.isButton)
