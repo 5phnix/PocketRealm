@@ -599,9 +599,6 @@ struct GamePlayerView: View {
                 Button {
                     UIPasteboard.general.string = diagnosticReportText()
                     logCopiedToast = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                        logCopiedToast = false
-                    }
                 } label: {
                     Text(logCopiedToast ? "Copied!" : "Report")
                         .font(.caption2.weight(.semibold))
@@ -610,6 +607,11 @@ struct GamePlayerView: View {
                 .padding(.trailing, 4)
                 .accessibilityLabel("Copy diagnostic report")
                 .accessibilityHint("Copies engine and device diagnostics to clipboard")
+                .task(id: logCopiedToast) {
+                    guard logCopiedToast else { return }
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    logCopiedToast = false
+                }
                 ShareLink(item: diagnosticReportText()) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.caption2.weight(.semibold))
