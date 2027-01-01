@@ -442,7 +442,7 @@ struct GameDetailsSheet: View {
                                         .font(.caption.weight(.semibold))
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 9)
-                                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                                        .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                 }
                                 .accessibilityHint("Imports a save file into this game's Saves folder")
@@ -649,7 +649,7 @@ struct GameDetailsSheet: View {
                                 .font(.caption.weight(.bold))
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 9)
-                                .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                                .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                 .accessibilityLabel("Reset mkxp.json")
                                 .accessibilityHint("Restores default mkxp-z engine configuration")
