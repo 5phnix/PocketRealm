@@ -549,6 +549,7 @@ enum NativeEngineBridge {
         let jsonStr = String(cString: cStr)
         guard !jsonStr.isEmpty, let data = jsonStr.data(using: .utf8),
               let items = try? JSONDecoder().decode([CoreOptionItem].self, from: data) else {
+            EngineLogger.shared.log("[Libretro] Failed to decode core options JSON")
             return []
         }
         return items
