@@ -231,6 +231,7 @@ struct DiscoverView: View {
                             .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.95))
+                    .accessibilityHint("Downloads and imports \(item.title)")
                 } else if let url = URL(string: item.officialURL) {
                     Link(destination: url) {
                         Label("Get on Official Page", systemImage: "arrow.up.right.circle.fill")
