@@ -624,6 +624,7 @@ struct CheatToolView: View {
                             .background(Color.yellow, in: RoundedRectangle(cornerRadius: 10))
                     }
                     .accessibilityLabel("Add \(amt) gold")
+                    .accessibilityHint("Grants \(amt) gold to your party")
                 }
             }
 
