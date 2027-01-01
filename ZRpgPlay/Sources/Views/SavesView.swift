@@ -46,6 +46,7 @@ struct SavesView: View {
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
                         .accessibilityLabel("Clear save filter")
+                        .accessibilityHint("Clears the game title filter")
                     }
                 }
                 .padding(.horizontal, 12)
