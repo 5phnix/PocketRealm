@@ -49,6 +49,7 @@ final class UpdateChecker: ObservableObject {
                         self.availableUpdate = AppUpdateInfo(version: latestVer, releaseURL: htmlURL)
                         self.dismissed = false
                         self.checkStatusMessage = "v\(latestVer) available — see Library banner!"
+                        EngineLogger.shared.log("[Updater] New version available: v\(latestVer)")
                     }
                 } else if force {
                     await MainActor.run {
