@@ -321,24 +321,26 @@ struct ImportView: View {
                                         Text("Restore")
                                             .font(.caption2.weight(.semibold))
                                             .lineLimit(1)
-                                            .accessibilityLabel("Restore saves for \(game.title)")
                                             .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.9))
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 6)
                                             .background(AppColors.surface(colorScheme), in: Capsule())
                                     }
+                                    .accessibilityLabel("Restore saves for \(game.title)")
+                                    .accessibilityHint("Imports a save backup zip for \(game.title)")
 
                                     if !files.isEmpty, let zipURL = store.exportSavesArchive(for: game) {
                                         ShareLink(item: zipURL) {
                                             Label("Backup", systemImage: "square.and.arrow.up")
                                                 .font(.caption2.weight(.semibold))
                                                 .lineLimit(1)
-                                                .accessibilityLabel("Backup saves for \(game.title)")
                                                 .foregroundStyle(.white)
                                                 .padding(.horizontal, 10)
                                                 .padding(.vertical, 6)
                                                 .background(store.themeConfig.accent.gradient, in: Capsule())
                                         }
+                                        .accessibilityLabel("Backup saves for \(game.title)")
+                                        .accessibilityHint("Exports all save files as a zip archive")
                                     }
                                 }
                             }
@@ -403,6 +405,7 @@ struct ImportView: View {
                     .padding(24)
                     .background(Color(red: 0.14, green: 0.14, blue: 0.18), in: RoundedRectangle(cornerRadius: 20))
                 }
+                .accessibilityAddTraits(.isModal)
             }
         }
         .alert(alertTitle, isPresented: Binding(
