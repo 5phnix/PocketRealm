@@ -18,7 +18,12 @@ final class CloudSyncManager: ObservableObject {
     }
 
     func checkAvailability() {
-        isICloudAvailable = FileManager.default.ubiquityIdentityToken != nil
+        let available = FileManager.default.ubiquityIdentityToken != nil
+        if Thread.isMainThread {
+            isICloudAvailable = available
+        } else {
+            DispatchQueue.main.async { self.isICloudAvailable = available }
+        }
     }
 
     /// Mirrors `Documents/PocketRealm/Saves` with iCloud Drive (or local `PocketRealm/CloudMirror` if sideloaded without iCloud entitlement).
