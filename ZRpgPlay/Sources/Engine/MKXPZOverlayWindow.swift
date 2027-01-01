@@ -316,6 +316,7 @@ private struct MKXPZOverlayView: View {
                             .padding(.vertical, 7)
                             .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
+                            .accessibilityLabel("Quick Save F5")
 
                             Button("QL") {
                                 wakeControls()
