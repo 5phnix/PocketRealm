@@ -1097,6 +1097,8 @@ private struct DualPillSquareButton: View {
     var body: some View {
         Text(label)
             .font(.system(size: 11, weight: .bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .foregroundStyle(.white)
             .frame(width: 48, height: 48)
             .background(
