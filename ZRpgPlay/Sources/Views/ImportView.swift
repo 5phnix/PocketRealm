@@ -394,6 +394,7 @@ struct ImportView: View {
             switch mode {
             case .urlPrompt:
                 TextField("https://example.com/game.zip", text: $zipURLInput)
+                    .accessibilityLabel("Game archive URL")
                     .keyboardType(.URL)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
