@@ -578,13 +578,18 @@ struct GameImporter {
                 if isDir { continue }
                 let dest = saveDir.appendingPathComponent(fileURL.lastPathComponent)
                 let staging = saveDir.appendingPathComponent(".\(fileURL.lastPathComponent).tmp-\(UUID().uuidString)")
-                try fm.copyItem(at: fileURL, to: staging)
-                if fm.fileExists(atPath: dest.path) {
-                    _ = try fm.replaceItemAt(dest, withItemAt: staging)
-                } else {
-                    try fm.moveItem(at: staging, to: dest)
+                do {
+                    try fm.copyItem(at: fileURL, to: staging)
+                    if fm.fileExists(atPath: dest.path) {
+                        _ = try fm.replaceItemAt(dest, withItemAt: staging)
+                    } else {
+                        try fm.moveItem(at: staging, to: dest)
+                    }
+                    restoredCount += 1
+                } catch {
+                    try? fm.removeItem(at: staging)
+                    throw error
                 }
-                restoredCount += 1
             }
         }
         EngineLogger.shared.log("[Importer] Restored \(restoredCount) save file(s) from \(zipURL.lastPathComponent)")
@@ -594,7 +599,7 @@ struct GameImporter {
     static func relativePath(from base: URL, to target: URL) -> String {
         let basePath = base.standardizedFileURL.path
         let targetPath = target.standardizedFileURL.path
-        if targetPath.hasPrefix(basePath) {
+        if targetPath == basePath || targetPath.hasPrefix(basePath + "/") {
             return String(targetPath.dropFirst(basePath.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         }
         return target.lastPathComponent
