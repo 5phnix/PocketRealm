@@ -151,7 +151,7 @@ enum CoverScraper {
     }
 
     private static func stripRomExtension(_ raw: String) -> String {
-        let exts = [".nkit.iso", ".nkit.gcz", ".nkit", ".rvz", ".gcm", ".ciso", ".gcz", ".wbfs", ".iso", ".chd", ".pbp", ".zip", ".7z", ".nes", ".sfc", ".smc", ".gba", ".gbc", ".gb", ".nds", ".n64", ".z64", ".v64"]
+        let exts = [".nkit.iso", ".nkit.gcz", ".nkit", ".rvz", ".gcm", ".ciso", ".gcz", ".wbfs", ".iso", ".chd", ".pbp", ".m3u", ".cue", ".zip", ".7z", ".nes", ".sfc", ".smc", ".gba", ".gbc", ".gb", ".nds", ".n64", ".z64", ".v64"]
         let lower = raw.lowercased()
         for ext in exts where lower.hasSuffix(ext) {
             return String(raw.dropLast(ext.count)).trimmingCharacters(in: .whitespacesAndNewlines)
