@@ -15,7 +15,7 @@ final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewCont
     func toggleRecording() {
         let recorder = RPScreenRecorder.shared()
         guard recorder.isAvailable else {
-            statusMessage = "Screen recording unavailable"
+            DispatchQueue.main.async { self.statusMessage = "Screen recording unavailable" }
             return
         }
         if isRecording {
