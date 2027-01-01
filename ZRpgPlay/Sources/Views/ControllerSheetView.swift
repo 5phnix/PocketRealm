@@ -183,6 +183,7 @@ struct ControllerSheetView: View {
                             Text("Physical Controller Button Remapper")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(.secondary)
+                                .accessibilityAddTraits(.isHeader)
                             Spacer()
                             if !store.controlConfig.physicalRemap.isEmpty {
                                 Button("Reset") {
@@ -218,6 +219,7 @@ struct ControllerSheetView: View {
                             Text("On-Screen Button Visibility")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(.secondary)
+                                .accessibilityAddTraits(.isHeader)
                             Spacer()
                             if !store.controlConfig.hiddenSlots.isEmpty {
                                 Button("Show All") {
@@ -288,6 +290,7 @@ struct ControllerSheetView: View {
                         } label: {
                             Text(resetFeedback ?? "Reset Dragged Positions")
                                 .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
                                 .foregroundStyle(resetFeedback != nil ? .green : .white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
@@ -299,12 +302,6 @@ struct ControllerSheetView: View {
                     .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
                 .padding(16)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
-                connectedControllers = GCController.controllers()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
-                connectedControllers = GCController.controllers()
             }
             .onDisappear {
                 GCController.stopWirelessControllerDiscovery()
