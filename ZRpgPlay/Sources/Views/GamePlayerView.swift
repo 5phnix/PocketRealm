@@ -321,6 +321,7 @@ struct GamePlayerView: View {
                         crystalToolIcon("keyboard") {
                             showQuickKeyboard.toggle()
                         }
+                        .accessibilityLabel("Toggle quick keyboard")
                     }
                     .padding(.horizontal, 6)
                     .padding(.vertical, 5)
@@ -373,6 +374,7 @@ struct GamePlayerView: View {
                         crystalToolIcon("keyboard") {
                             showQuickKeyboard.toggle()
                         }
+                        .accessibilityLabel("Toggle quick keyboard")
                     }
                     crystalToolIcon("wand.and.stars") {
                         showCheatsSheet = true
