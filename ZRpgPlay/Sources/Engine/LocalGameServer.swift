@@ -556,6 +556,9 @@ final class LocalGameServer {
         case "wasm": return "application/wasm"
         case "txt", "csv", "map": return "text/plain; charset=utf-8"
         case "xml": return "application/xml; charset=utf-8"
+        case "vtt": return "text/vtt; charset=utf-8"
+        case "bin": return "application/octet-stream"
+        case "xml": return "application/xml; charset=utf-8"
         default:
             return UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
         }
