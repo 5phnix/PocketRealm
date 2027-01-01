@@ -872,6 +872,7 @@ struct SettingsView: View {
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.35))
+                .accessibilityHidden(true)
         }
     }
 }
