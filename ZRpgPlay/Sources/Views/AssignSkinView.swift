@@ -61,6 +61,7 @@ struct AssignSkinView: View {
                             HStack(spacing: 4) {
                                 Text(selectedEngine.rawValue)
                                     .font(.title3.weight(.bold))
+                                    .lineLimit(1)
                                     .foregroundStyle(.white)
                                 Image(systemName: "chevron.up.chevron.down")
                                     .font(.caption.weight(.bold))
@@ -159,6 +160,7 @@ struct AssignSkinView: View {
                                     .accessibilityHidden(true)
                                 Text("New Skin")
                                     .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
                                     .foregroundStyle(.white.opacity(0.7))
                             }
                             .frame(maxWidth: .infinity)
