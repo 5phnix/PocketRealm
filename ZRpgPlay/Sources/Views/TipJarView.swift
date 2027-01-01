@@ -100,6 +100,7 @@ struct TipJarView: View {
                                 .foregroundStyle(.white)
                                 .frame(width: 42, height: 42)
                                 .background(copiedSource ? Color.green : Color.cyan, in: RoundedRectangle(cornerRadius: 12))
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(copiedSource ? "Copied AltStore / SideStore URL!" : "Copy AltStore / SideStore Feed")
                                     .font(.subheadline.weight(.bold))
@@ -112,6 +113,7 @@ struct TipJarView: View {
                             Image(systemName: "doc.on.doc")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(.cyan)
+                                .accessibilityHidden(true)
                         }
                         .padding(14)
                         .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18))
