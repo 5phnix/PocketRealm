@@ -374,16 +374,17 @@ struct GameImporter {
         let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
         try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
 
-        let swfDest = destFolder.appendingPathComponent("game.swf")
-        try fm.copyItem(at: sourceURL, to: swfDest)
-        EngineLogger.shared.log("[Importer] Imported Flash SWF: \(baseName)")
+        do {
+            let swfDest = destFolder.appendingPathComponent("game.swf")
+            try fm.copyItem(at: sourceURL, to: swfDest)
+            EngineLogger.shared.log("[Importer] Imported Flash SWF: \(baseName)")
 
-        let escapedTitle = baseName
-            .replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
-            .replacingOccurrences(of: "\"", with: "&quot;")
-        let html = """
+            let escapedTitle = baseName
+                .replacingOccurrences(of: "&", with: "&amp;")
+                .replacingOccurrences(of: "<", with: "&lt;")
+                .replacingOccurrences(of: ">", with: "&gt;")
+                .replacingOccurrences(of: "\"", with: "&quot;")
+            let html = """
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -412,7 +413,11 @@ struct GameImporter {
         </body>
         </html>
         """
-        try html.write(to: destFolder.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
+            try html.write(to: destFolder.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
+        } catch {
+            try? fm.removeItem(at: destFolder)
+            throw error
+        }
 
         return GameEntry(
             id: id,
