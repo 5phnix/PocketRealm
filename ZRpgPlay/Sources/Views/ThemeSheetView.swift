@@ -127,6 +127,7 @@ struct ThemeSheetView: View {
                                 }
                             }
                             .pickerStyle(.segmented)
+                            .accessibilityLabel("Sort games by")
                         }
                     }
 
