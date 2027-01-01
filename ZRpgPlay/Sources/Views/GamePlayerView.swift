@@ -419,6 +419,12 @@ struct GamePlayerView: View {
                                         NativeEngineBridge.setLibretroRewinding(false)
                                     }
                             )
+                            .onDisappear {
+                                if isRewinding {
+                                    isRewinding = false
+                                    NativeEngineBridge.setLibretroRewinding(false)
+                                }
+                            }
                             .accessibilityLabel("Hold to rewind")
                     }
                     if isNDSGame {
@@ -1790,6 +1796,7 @@ struct GamePlayerView: View {
         VStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.caption.weight(.semibold))
+                .accessibilityHidden(true)
             Text(title)
                 .font(.system(size: 10, weight: .semibold))
                 .lineLimit(1)
