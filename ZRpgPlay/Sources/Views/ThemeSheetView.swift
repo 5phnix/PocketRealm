@@ -171,6 +171,7 @@ struct ThemeSheetView: View {
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.white.opacity(0.55))
                 .textCase(.uppercase)
+                .accessibilityAddTraits(.isHeader)
 
             content()
         }
