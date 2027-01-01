@@ -45,6 +45,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             orientationLock = .landscape
         }
 
+        if previous != orientationLock {
+            EngineLogger.shared.log("[Orientation] Applying mode: \(mode.rawValue)")
+        }
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
         for win in scene.windows {
