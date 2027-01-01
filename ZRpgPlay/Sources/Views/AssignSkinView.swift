@@ -67,6 +67,7 @@ struct AssignSkinView: View {
                                     .foregroundStyle(.white.opacity(0.75))
                             }
                         }
+                        .accessibilityHint("Selects which game engine to assign a skin for")
                         Text("Assign a controller skin for \(selectedEngine.displayName)")
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.55))
