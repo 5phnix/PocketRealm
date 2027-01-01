@@ -489,6 +489,7 @@ private struct MKXPZOverlayView: View {
                                         NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, \(vol)) if Audio.respond_to?(m) }") { _, _ in }
                                         showToast(isMuted ? "Audio Muted" : "Audio Unmuted")
                                     }
+                                    .accessibilityHint("Mutes or unmutes game audio")
                                     if gameId != nil {
                                         toolbarIcon("camera.fill", label: "Screenshot") {
                                             captureGameScreenshot()
