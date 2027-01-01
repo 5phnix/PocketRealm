@@ -120,6 +120,7 @@ struct ImportView: View {
                                 .frame(width: 52, height: 52)
                             Image(systemName: "folder.fill")
                                 .font(.system(size: 24))
+                                .accessibilityHidden(true)
                                 .foregroundStyle(.white)
                         }
 
