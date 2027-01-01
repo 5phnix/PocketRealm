@@ -546,6 +546,7 @@ private struct MKXPZOverlayView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 22))
                         .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.14), lineWidth: 1))
                         .shadow(color: .black.opacity(0.55), radius: 24)
+                        .accessibilityAddTraits(.isModal)
                     }
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 }
