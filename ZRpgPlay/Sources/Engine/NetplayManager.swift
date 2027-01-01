@@ -73,6 +73,8 @@ final class NetplayManager: ObservableObject {
                 case .failed(let err):
                     self?.isConnected = false
                     self?.statusText = "Netplay failed: \(err.localizedDescription)"
+                case .cancelled:
+                    self?.isConnected = false
                 default:
                     break
                 }
