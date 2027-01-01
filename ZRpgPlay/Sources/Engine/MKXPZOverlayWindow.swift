@@ -692,5 +692,6 @@ private struct MKXPZOverlayView: View {
                 .frame(width: 26, height: 26)
         }
         .accessibilityLabel(label ?? systemName)
+        .accessibilityAddTraits(.isButton)
     }
 }
