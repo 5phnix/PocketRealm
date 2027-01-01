@@ -237,6 +237,7 @@ struct GamepadMappingView: View {
                             .background(Color.cyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                     }
                     .accessibilityLabel("Import controller mapping profile")
+                    .accessibilityHint("Loads button mappings from a JSON file")
 
                     Button {
                         mappings = GamepadMapping.defaultMappings
