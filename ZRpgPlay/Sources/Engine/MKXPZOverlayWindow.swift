@@ -489,6 +489,8 @@ private struct MKXPZOverlayView: View {
                         Color.black.opacity(0.65)
                             .ignoresSafeArea()
                             .onTapGesture { showCheatsSheet = false }
+                            .accessibilityLabel("Close cheats overlay")
+                            .accessibilityAddTraits(.isButton)
 
                         CheatToolView(
                             webController: dummyWebController,
