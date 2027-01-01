@@ -125,6 +125,7 @@ struct LibraryView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(favoritesOnly ? .isSelected : [])
+                            .accessibilityHint("Filters library to favorite games only")
                         }
                         Button {
                             withAnimation(.easeInOut(duration: 0.2)) { isListView.toggle() }
