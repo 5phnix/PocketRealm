@@ -52,6 +52,7 @@ struct PrivacyPolicyView: View {
                 .foregroundStyle(AppColors.primaryText(colorScheme))
             Text(body)
                 .font(.subheadline)
+                .lineSpacing(2)
                 .foregroundStyle(AppColors.secondaryText(colorScheme))
         }
         .padding(16)
