@@ -176,6 +176,7 @@ struct GamepadMappingView: View {
                                             .font(.system(size: 12, weight: .bold, design: .monospaced))
                                         Image(systemName: "chevron.down")
                                             .font(.system(size: 9, weight: .bold))
+                                            .accessibilityHidden(true)
                                     }
                                     .foregroundStyle(.white)
                                     .padding(.horizontal, 12)
@@ -278,6 +279,7 @@ struct GamepadMappingView: View {
                             .padding(.vertical, 12)
                             .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
                     }
+                    .accessibilityHint("Saves and closes button mapping editor")
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
