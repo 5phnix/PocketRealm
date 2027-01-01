@@ -509,6 +509,7 @@ struct GamePlayerView: View {
                         AppDelegate.applyOrientation(next)
                     }
                     .accessibilityLabel("Rotate screen")
+                    .accessibilityHint("Switches between portrait and landscape")
                     joiToolIcon("keyboard") {
                         showQuickKeyboard.toggle()
                     }
