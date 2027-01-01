@@ -483,16 +483,20 @@ final class LocalGameServer {
 
         if cleaned.lowercased().hasPrefix("save/") || cleaned.lowercased() == "save" {
             let sub = cleaned.dropFirst(4).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-            return sub.isEmpty ? saveRoot : saveRoot.appendingPathComponent(sub).standardizedFileURL
+            guard !sub.isEmpty else { return saveRoot }
+            let resolved = saveRoot.appendingPathComponent(sub).standardizedFileURL
+            return (resolved.path == saveRoot.path || resolved.path.hasPrefix(saveRoot.path + "/")) ? resolved : saveRoot
         }
 
         if cleaned.lowercased().hasPrefix("www/save/") || cleaned.lowercased() == "www/save" {
             let sub = cleaned.dropFirst(8).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-            return sub.isEmpty ? saveRoot : saveRoot.appendingPathComponent(sub).standardizedFileURL
+            guard !sub.isEmpty else { return saveRoot }
+            let resolved = saveRoot.appendingPathComponent(sub).standardizedFileURL
+            return (resolved.path == saveRoot.path || resolved.path.hasPrefix(saveRoot.path + "/")) ? resolved : saveRoot
         }
 
         let candidate = gameRoot.appendingPathComponent(cleaned).standardizedFileURL
-        if candidate.path.hasPrefix(gameRoot.path) {
+        if candidate.path == gameRoot.path || candidate.path.hasPrefix(gameRoot.path + "/") {
             return candidate
         }
         return saveRoot.appendingPathComponent((cleaned as NSString).lastPathComponent).standardizedFileURL
