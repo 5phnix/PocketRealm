@@ -713,6 +713,7 @@ struct GameDetailsSheet: View {
             }
             .alert("Rename Game", isPresented: $showRenameAlert) {
                 TextField("Game Title", text: $draftTitle)
+                    .autocorrectionDisabled()
                 Button("Save") {
                     store.renameGame(liveGame, to: draftTitle)
                 }
