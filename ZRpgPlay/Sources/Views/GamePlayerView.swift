@@ -41,6 +41,7 @@ struct GamePlayerView: View {
     @State private var fadeWorkItem: DispatchWorkItem?
     @State private var useCustomForThisGame: Bool = false
     @State private var hasAutoLaunchedNative: Bool = false
+    private let sessionTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var configBinding: Binding<ControlConfig> {
         Binding(
@@ -350,7 +351,7 @@ struct GamePlayerView: View {
                     .padding(.vertical, 5)
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.7))
-                    .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+                    .onReceive(sessionTimer) { _ in
                         if isLaunchingNative && !isCorePaused { sessionSeconds += 1 }
                     }
                 }
