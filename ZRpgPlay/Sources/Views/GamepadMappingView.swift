@@ -130,6 +130,7 @@ struct GamepadMappingView: View {
                     Text(detectedBanner)
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.cyan)
+                        .accessibilityAddTraits(.updatesFrequently)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 6)
                 }
