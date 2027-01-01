@@ -31,6 +31,8 @@ final class WebDAVSyncManager: ObservableObject {
     }()
 
     func testConnection() async {
+        let alreadySyncing = await MainActor.run { isSyncing }
+        guard !alreadySyncing else { return }
         let baseStr = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let baseURL = URL(string: baseStr),
               let scheme = baseURL.scheme?.lowercased(),
@@ -63,9 +65,13 @@ final class WebDAVSyncManager: ObservableObject {
     }
 
     func uploadBackupZip() async {
+        let alreadySyncing = await MainActor.run { isSyncing }
+        guard !alreadySyncing else { return }
         let baseStr = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let baseURL = URL(string: baseStr) else {
-            await MainActor.run { statusText = "Invalid WebDAV URL" }
+        guard let baseURL = URL(string: baseStr),
+              let scheme = baseURL.scheme?.lowercased(),
+              scheme == "http" || scheme == "https" else {
+            await MainActor.run { statusText = "Invalid WebDAV URL (use http:// or https://)" }
             return
         }
         await MainActor.run {
@@ -115,9 +121,13 @@ final class WebDAVSyncManager: ObservableObject {
     }
 
     func downloadAndRestoreZip() async {
+        let alreadySyncing = await MainActor.run { isSyncing }
+        guard !alreadySyncing else { return }
         let baseStr = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let baseURL = URL(string: baseStr) else {
-            await MainActor.run { statusText = "Invalid WebDAV URL" }
+        guard let baseURL = URL(string: baseStr),
+              let scheme = baseURL.scheme?.lowercased(),
+              scheme == "http" || scheme == "https" else {
+            await MainActor.run { statusText = "Invalid WebDAV URL (use http:// or https://)" }
             return
         }
         await MainActor.run {
@@ -150,6 +160,7 @@ final class WebDAVSyncManager: ObservableObject {
             try fm.createDirectory(at: savesDir, withIntermediateDirectories: true)
             let tmpExtract = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Out", isDirectory: true)
             try? fm.removeItem(at: tmpExtract)
+            defer { try? fm.removeItem(at: tmpExtract) }
             try fm.unzipItem(at: zipURL, to: tmpExtract)
             let srcRoot = fm.fileExists(atPath: tmpExtract.appendingPathComponent("Saves").path)
                 ? tmpExtract.appendingPathComponent("Saves")
@@ -161,7 +172,6 @@ final class WebDAVSyncManager: ObservableObject {
                     try fm.copyItem(at: item, to: dest)
                 }
             }
-            try? fm.removeItem(at: tmpExtract)
             await MainActor.run {
                 isSyncing = false
                 statusText = "Restored saves from WebDAV!"
@@ -176,9 +186,9 @@ final class WebDAVSyncManager: ObservableObject {
     }
 
     private func applyAuthHeader(to req: inout URLRequest) {
+        req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
         guard !username.isEmpty else { return }
         let creds = "\(username):\(password)".data(using: .utf8)?.base64EncodedString() ?? ""
-        req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
         req.setValue("Basic \(creds)", forHTTPHeaderField: "Authorization")
     }
 }
