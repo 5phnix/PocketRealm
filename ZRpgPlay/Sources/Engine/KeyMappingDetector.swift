@@ -299,7 +299,7 @@ enum KeyMappingDetector {
                 break
             }
         }
-        guard let data = fileData, data.count > 4 else { return "" }
+        guard let data = fileData, data.count > 4, data.count < 64 * 1024 * 1024 else { return "" }
 
         var combined = String()
         combined.reserveCapacity(65536)
