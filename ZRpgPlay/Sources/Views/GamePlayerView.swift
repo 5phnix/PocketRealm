@@ -471,6 +471,7 @@ struct GamePlayerView: View {
                         }
                     }
                     .accessibilityLabel("Open pause menu")
+                    .accessibilityHint("Opens the in-game pause menu")
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 5)
@@ -498,6 +499,7 @@ struct GamePlayerView: View {
                     .foregroundStyle(.white.opacity(0.8))
                     .frame(width: 28, height: 18)
                     .background(Color.black.opacity(0.55), in: Capsule())
+                    .accessibilityHidden(true)
             }
             .accessibilityLabel(showJoiToolbar ? "Collapse toolbar" : "Expand toolbar")
             .accessibilityValue(showJoiToolbar ? "Expanded" : "Collapsed")
@@ -604,6 +606,7 @@ struct GamePlayerView: View {
             HStack {
                 Text("Debug Log (\(debugLogs.count))")
                     .font(.caption.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(.yellow)
                 Spacer()
                 Button {
