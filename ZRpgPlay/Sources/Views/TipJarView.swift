@@ -142,6 +142,7 @@ struct TipJarView: View {
                                     Text(perk.title)
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
+                                        .lineLimit(1)
                                     Text(perk.detail)
                                         .font(.caption)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
