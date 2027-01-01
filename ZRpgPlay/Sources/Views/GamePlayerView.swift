@@ -745,7 +745,7 @@ struct GamePlayerView: View {
                         if !hasAutoLaunchedNative && !isLaunchingNative {
                             hasAutoLaunchedNative = true
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                                if !isLaunchingNative { launchMKXPZGame() }
+                                if store.activeGame?.id == game.id && !isLaunchingNative { launchMKXPZGame() }
                             }
                         }
                     }
@@ -764,7 +764,7 @@ struct GamePlayerView: View {
                         if !hasAutoLaunchedNative && !isLaunchingNative {
                             hasAutoLaunchedNative = true
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                                if !isLaunchingNative { launchRenPyGame() }
+                                if store.activeGame?.id == game.id && !isLaunchingNative { launchRenPyGame() }
                             }
                         }
                     }
@@ -816,6 +816,7 @@ struct GamePlayerView: View {
                             }
                             if activeConfig.autoLoadLastState && autoSaveExists {
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                                    guard store.activeGame?.id == game.id, isLaunchingNative else { return }
                                     _ = NativeEngineBridge.loadLibretroState(slot: 0)
                                 }
                             }
@@ -845,12 +846,14 @@ struct GamePlayerView: View {
                                 NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
                                 NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
                                 NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
+                                    store.backupSavesOnExit(for: game)
                                     isLaunchingNative = false
                                     NativeEngineBridge.installLibretroRumbleHandler(false)
                                     NativeEngineBridge.setLibretroVideoLayer(nil)
                                     nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
                                 }
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                                    guard store.activeGame?.id == game.id, isLaunchingNative else { return }
                                     _ = NativeEngineBridge.loadLibretroState(slot: 0)
                                 }
                             } else {
