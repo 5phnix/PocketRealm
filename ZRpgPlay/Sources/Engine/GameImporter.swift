@@ -326,6 +326,7 @@ struct GameImporter {
 
         let m3uURL = destFolder.appendingPathComponent("\(safeSlug(baseTitle)).m3u")
         try lines.joined(separator: "\n").write(to: m3uURL, atomically: true, encoding: .utf8)
+        EngineLogger.shared.log("[Importer] Created M3U playlist \(m3uURL.lastPathComponent) (\(lines.count) discs)")
         let engine = detectEngine(at: destFolder)
 
         return GameEntry(
