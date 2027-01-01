@@ -420,6 +420,7 @@ struct GameDetailsSheet: View {
                             HStack {
                                 Text("Game & Battery Saves")
                                     .font(.caption.weight(.bold))
+                                    .accessibilityAddTraits(.isHeader)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 Spacer()
                                 Button {
@@ -482,6 +483,7 @@ struct GameDetailsSheet: View {
                                 Divider()
                                 Text("Save Files (\(saveFiles.count))")
                                     .font(.caption2.weight(.bold))
+                                    .accessibilityAddTraits(.isHeader)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 ForEach(saveFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }), id: \.path) { file in
                                     let attrs = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
@@ -557,6 +559,7 @@ struct GameDetailsSheet: View {
                                 Divider()
                                 Text("Recent Auto-Backups")
                                     .font(.caption2.weight(.bold))
+                                    .accessibilityAddTraits(.isHeader)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 ForEach(autoBackups.prefix(3), id: \.path) { backup in
                                     HStack(spacing: 8) {
@@ -611,6 +614,7 @@ struct GameDetailsSheet: View {
                             HStack {
                                 Text("mkxp-z Engine Settings")
                                     .font(.caption.weight(.bold))
+                                    .accessibilityAddTraits(.isHeader)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 Spacer()
                                 Label(
