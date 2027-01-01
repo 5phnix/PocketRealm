@@ -489,6 +489,7 @@ struct GamePlayerView: View {
                         stopServer()
                         store.closeActiveGame()
                     }
+                    .accessibilityLabel("Exit game")
                     joiToolIcon("rotate.right") {
                         let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
                         var updated = activeConfig
