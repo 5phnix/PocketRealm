@@ -607,7 +607,7 @@ enum NativeEngineBridge {
         }
         json["smoothScaling"] = smoothScaling ? 1 : 0
         json["frameSkip"] = frameSkip
-        json["fixedFramerate"] = fixedFramerate
+        json["fixedFramerate"] = max(15, min(120, fixedFramerate))
         if let out = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
             try? out.write(to: configURL, options: .atomic)
         }
