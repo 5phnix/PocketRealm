@@ -90,6 +90,7 @@ final class NetplayManager: ObservableObject {
 
     private func receiveLoop(on conn: NWConnection) {
         conn.receiveMessage { [weak self] data, _, _, error in
+            guard let self, self.connection === conn else { return }
             if let data, let text = String(data: data, encoding: .utf8) {
                 for line in text.split(separator: "\n") where !line.isEmpty {
                     let parts = line.split(separator: ":", maxSplits: 1).map(String.init)
@@ -98,7 +99,7 @@ final class NetplayManager: ObservableObject {
                     }
                 }
             }
-            if let self, self.connection === conn, error == nil {
+            if error == nil {
                 self.receiveLoop(on: conn)
             }
         }
