@@ -684,6 +684,10 @@ struct GamePlayerView: View {
         }
         .allowsHitTesting(false)
         .transition(.opacity)
+        .task(id: snapshotToast) {
+            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            withAnimation { snapshotToast = false }
+        }
     }
 
     if let autoMapToast {
@@ -1207,9 +1211,6 @@ struct GamePlayerView: View {
                                 ScreenshotStore.save(img, for: game.id)
                                 UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
                                 withAnimation { snapshotToast = true }
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-                                    withAnimation { snapshotToast = false }
-                                }
                             }
                         } label: {
                             quickActionTile(title: "Snap", icon: "camera.fill", active: false, activeColor: .blue)
