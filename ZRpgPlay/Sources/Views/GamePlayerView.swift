@@ -554,6 +554,7 @@ struct GamePlayerView: View {
             } else if hardwareController.isControllerConnected {
                 Label(hardwareController.controllerName, systemImage: "gamecontroller.fill")
                     .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
                     .foregroundStyle(.white.opacity(0.9))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
