@@ -109,6 +109,7 @@ struct ScreenshotGalleryView: View {
                 Image(systemName: "photo.on.rectangle.angled")
                     .font(.system(size: 42))
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
+                    .accessibilityHidden(true)
                 Text("No Screenshots Yet")
                     .font(.headline.weight(.bold))
                     .foregroundStyle(AppColors.primaryText(colorScheme))
