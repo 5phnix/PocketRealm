@@ -561,6 +561,7 @@ struct GameDetailsSheet: View {
                                         .padding(.vertical, 5)
                                         .background(Color.green.opacity(0.22), in: Capsule())
                                         .foregroundStyle(.green)
+                                        .accessibilityHint("Prompts to restore saves from \(backup.lastPathComponent)")
 
                                         ShareLink(item: backup) {
                                             Image(systemName: "square.and.arrow.up")
@@ -569,6 +570,8 @@ struct GameDetailsSheet: View {
                                                 .background(Color.cyan.opacity(0.18), in: Circle())
                                                 .foregroundStyle(.cyan)
                                         }
+                                        .accessibilityLabel("Share \(backup.lastPathComponent)")
+                                        .accessibilityHint("Exports this auto-backup zip archive")
                                     }
                                 }
                             }
