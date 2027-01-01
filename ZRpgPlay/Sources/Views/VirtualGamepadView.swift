@@ -1386,6 +1386,7 @@ private struct GlassMiniPill: View {
             .overlay(Capsule().stroke(Color.white.opacity(isPressed ? 0.65 : 0.22), lineWidth: 0.8))
             .shadow(color: .black.opacity(0.28), radius: isPressed ? 2 : 4, y: isPressed ? 0 : 2)
             .scaleEffect(isPressed ? 0.92 : 1.0)
+            .animation(.easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) button")
             .accessibilityAddTraits(.isButton)
