@@ -35,6 +35,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     static func applyOrientation(_ mode: OrientationMode) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { applyOrientation(mode) }
+            return
+        }
         let previous = orientationLock
         switch mode {
         case .auto:
