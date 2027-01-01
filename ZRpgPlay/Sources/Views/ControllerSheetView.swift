@@ -145,6 +145,7 @@ struct ControllerSheetView: View {
                                 .font(.caption)
                             Slider(value: $store.controlConfig.stickDeadzone, in: 0.0...0.40, step: 0.02)
                                 .accessibilityLabel("Stick deadzone")
+                                .accessibilityValue("\(Int(store.controlConfig.stickDeadzone * 100)) percent")
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
