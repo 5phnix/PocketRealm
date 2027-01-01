@@ -846,6 +846,7 @@ struct CheatToolView: View {
                                     .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(Color.cyan.opacity(0.8), in: Capsule())
                                     .foregroundStyle(.black)
+                                    .accessibilityLabel("Add 10 to variable \(entry.id)")
                                     Button("+100") {
                                         let next = entry.intValue + 100
                                         runAction(
