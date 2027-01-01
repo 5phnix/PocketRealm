@@ -642,6 +642,8 @@ struct SettingsView: View {
                                         .font(.caption2.weight(.semibold))
                                 }
                             }
+                            .accessibilityLabel("Copy Netplay host IP \(ip)")
+                            .accessibilityHint("Copies your local IP address to clipboard")
                         }
                     }
                     Section("Join as Player 2") {
