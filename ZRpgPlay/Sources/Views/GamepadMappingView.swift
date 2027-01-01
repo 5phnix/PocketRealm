@@ -174,6 +174,7 @@ struct GamepadMappingView: View {
                                     HStack(spacing: 4) {
                                         Text(item.binding.label)
                                             .font(.system(size: 12, weight: .bold, design: .monospaced))
+                                            .lineLimit(1)
                                         Image(systemName: "chevron.down")
                                             .font(.system(size: 9, weight: .bold))
                                             .accessibilityHidden(true)
@@ -261,6 +262,7 @@ struct GamepadMappingView: View {
                     } label: {
                         Text("RESET")
                             .font(.subheadline.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.white.opacity(0.85))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
