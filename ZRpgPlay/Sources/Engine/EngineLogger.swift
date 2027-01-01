@@ -22,11 +22,12 @@ final class EngineLogger {
     }
 
     func log(_ message: String) {
-        guard !message.isEmpty else { return }
+        let clean = message.trimmingCharacters(in: .newlines)
+        guard !clean.isEmpty else { return }
         let now = Date()
         queue.async { [url = logURL, maxBytes] in
             let ts = Self.dateFormatter.string(from: now)
-            let line = "[\(ts)] \(message)\n"
+            let line = "[\(ts)] \(clean)\n"
             guard let data = line.data(using: .utf8) else { return }
             let fm = FileManager.default
             if !fm.fileExists(atPath: url.path) {
