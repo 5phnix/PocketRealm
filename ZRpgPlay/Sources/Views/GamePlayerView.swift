@@ -1228,6 +1228,8 @@ struct GamePlayerView: View {
                         } label: {
                             quickActionTile(title: "Keys", icon: "keyboard.fill", active: showQuickKeyboard, activeColor: .cyan)
                         }
+                        .accessibilityLabel("Toggle quick keyboard")
+                        .accessibilityAddTraits(showQuickKeyboard ? .isSelected : [])
 
                         Button {
                             showCheatsSheet = true
