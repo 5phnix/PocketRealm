@@ -35,7 +35,8 @@ struct GlowPressStyle: ButtonStyle {
             .shadow(color: tint.opacity(configuration.isPressed ? 0.65 : 0.28), radius: configuration.isPressed ? 16 : 8, y: configuration.isPressed ? 2 : 5)
             .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.62), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { isPressed in
-                if isPressed {
+                if isPressed && haptics {
+                    Self.feedback.prepare()
                     Self.feedback.impactOccurred()
                 }
             }
