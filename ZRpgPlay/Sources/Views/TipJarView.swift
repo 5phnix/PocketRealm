@@ -26,6 +26,7 @@ struct TipJarView: View {
                             Image(systemName: "heart.fill")
                                 .font(.title)
                                 .foregroundStyle(store.themeConfig.accent.startColor)
+                                .accessibilityHidden(true)
                         }
                         Text("Support PocketRealm")
                             .font(.title3.weight(.bold))
