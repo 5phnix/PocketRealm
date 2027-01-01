@@ -793,11 +793,13 @@ struct VirtualGamepadView: View {
     }
 
     private var actionCluster: some View {
-        VStack(spacing: 12) {
+        let ba = visibleBinding(.a) ?? .enter
+        let bb = visibleBinding(.b) ?? .escape
+        return VStack(spacing: 12) {
             HStack(spacing: 16) {
-                GlassActionButton(label: "B", keyCode: 27, key: "Escape", code: "Escape", size: 54, haptics: config.hapticsEnabled, onKey: onKey)
+                GlassActionButton(label: bb.displayLabel(showActionNames: config.showActionLabels), keyCode: bb.keyCode, key: bb.key, code: bb.code, size: 54, haptics: config.hapticsEnabled, onKey: onKey)
                     .offset(y: 14)
-                GlassActionButton(label: "A", keyCode: 13, key: "Enter", code: "Enter", size: 60, haptics: config.hapticsEnabled, onKey: onKey)
+                GlassActionButton(label: ba.displayLabel(showActionNames: config.showActionLabels), keyCode: ba.keyCode, key: ba.key, code: ba.code, size: 60, haptics: config.hapticsEnabled, onKey: onKey)
                     .offset(y: -6)
             }
 
