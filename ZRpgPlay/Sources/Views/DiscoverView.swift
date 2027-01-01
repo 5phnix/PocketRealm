@@ -242,6 +242,7 @@ struct DiscoverView: View {
                             .background(tint.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.95))
+                    .accessibilityHint("Opens the official creator page for \(item.title)")
                 }
 
                 Button("Import") {
