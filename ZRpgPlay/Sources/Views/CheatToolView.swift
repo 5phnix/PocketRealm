@@ -688,6 +688,7 @@ struct CheatToolView: View {
                     } label: {
                         Text(title)
                             .font(.caption.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
@@ -706,6 +707,7 @@ struct CheatToolView: View {
                 } label: {
                     Text("Unlock Save & Menu")
                         .font(.caption.weight(.bold))
+                        .lineLimit(1)
                         .foregroundStyle(.cyan)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
@@ -720,6 +722,7 @@ struct CheatToolView: View {
                 } label: {
                     Text("No Encounters")
                         .font(.caption.weight(.bold))
+                        .lineLimit(1)
                         .foregroundStyle(.orange)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
@@ -880,6 +883,7 @@ struct CheatToolView: View {
                                 } else {
                                     Text("\(entry.intValue)")
                                         .font(.caption2.monospaced())
+                                        .lineLimit(1)
                                         .foregroundStyle(.cyan)
                                     Button("+10") {
                                         let next = entry.intValue + 10
