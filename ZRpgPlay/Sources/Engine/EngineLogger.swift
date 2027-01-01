@@ -7,7 +7,7 @@ final class EngineLogger {
     static let shared = EngineLogger()
     private init() {}
 
-    private let queue = DispatchQueue(label: "com.pocketrealm.enginelogger")
+    private let queue = DispatchQueue(label: "com.pocketrealm.enginelogger", qos: .utility)
     private let maxBytes = 512 * 1024
     private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
