@@ -65,6 +65,7 @@ struct DiscordPromptView: View {
                             .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
 
                         Button("Don't Show Again", action: onDontShowAgain)
+                            .accessibilityHint("Permanently hides this Discord invite prompt")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                             .frame(maxWidth: .infinity)
