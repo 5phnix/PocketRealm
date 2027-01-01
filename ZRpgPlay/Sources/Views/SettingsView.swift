@@ -629,6 +629,7 @@ struct SettingsView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { showNetplaySheet = false }
+                            .fontWeight(.semibold)
                     }
                 }
             }
