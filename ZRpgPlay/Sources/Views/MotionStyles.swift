@@ -24,6 +24,7 @@ struct TactilePressStyle: ButtonStyle {
 
 struct GlowPressStyle: ButtonStyle {
     var tint: Color = .cyan
+    var haptics: Bool = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let feedback = UIImpactFeedbackGenerator(style: .medium)
