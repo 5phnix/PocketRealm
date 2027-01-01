@@ -314,6 +314,7 @@ final class AppStore: ObservableObject {
             let elapsed = max(0, Date().timeIntervalSince(start))
             if let idx = games.firstIndex(where: { $0.id == active.id }) {
                 games[idx].totalPlaytimeSeconds += elapsed
+                EngineLogger.shared.log("[Session] Closed \(active.title) after \(Int(elapsed))s")
                 saveGames()
             }
             if controlConfig.autoBackupSaves {
