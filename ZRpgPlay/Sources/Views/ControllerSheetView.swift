@@ -64,6 +64,7 @@ struct ControllerSheetView: View {
                             .padding(.vertical, 7)
                             .background(Color.white.opacity(0.12), in: Capsule())
                             .foregroundStyle(.white)
+                            .accessibilityHint("Starts Bluetooth wireless controller discovery")
                         }
                     }
                     .frame(maxWidth: .infinity)
