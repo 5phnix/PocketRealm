@@ -47,6 +47,7 @@ struct PrivacyPolicyView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.headline.weight(.bold))
+                .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
             Text(body)
                 .font(.subheadline)
