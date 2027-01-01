@@ -266,7 +266,7 @@ final class LocalGameServer {
         }
 
         // Basic single-range support for audio/video playback
-        if let rangeHeader, rangeHeader.hasPrefix("bytes="), !data.isEmpty {
+        if let rangeHeader, rangeHeader.lowercased().hasPrefix("bytes="), !data.isEmpty {
             let spec = rangeHeader.dropFirst(6).split(separator: "-", omittingEmptySubsequences: false)
             let start = Int(spec.first ?? "") ?? 0
             let end = spec.count > 1 && !spec[1].isEmpty ? (Int(spec[1]) ?? (data.count - 1)) : (data.count - 1)
