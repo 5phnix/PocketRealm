@@ -29,7 +29,8 @@ final class AppStore: ObservableObject {
     private let collectionsKey = "zrpg.collections.v1"
 
     var documentsDirectory: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
     }
 
     var gamesDirectory: URL {
