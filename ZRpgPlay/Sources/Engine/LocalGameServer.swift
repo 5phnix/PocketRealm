@@ -312,6 +312,7 @@ final class LocalGameServer {
                 try data.write(to: resolved, options: .atomic)
                 sendJSON(["ok": true], connection: connection)
             } catch {
+                EngineLogger.shared.log("[Server] writeFileSync error: \(error.localizedDescription)")
                 sendJSON(["error": error.localizedDescription], status: "500 Internal Server Error", connection: connection)
             }
 
