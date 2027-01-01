@@ -1647,6 +1647,7 @@ struct GamePlayerView: View {
             .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Color.white.opacity(0.22), lineWidth: 0.9))
             .padding(20)
             .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
+            .accessibilityAddTraits(.isModal)
         }
     }
 
