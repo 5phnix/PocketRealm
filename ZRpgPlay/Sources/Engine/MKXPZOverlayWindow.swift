@@ -603,6 +603,7 @@ private struct MKXPZOverlayView: View {
                                             .font(.title3)
                                             .foregroundStyle(.white.opacity(0.7))
                                     }
+                                    .accessibilityLabel("Close Engine Debug Log")
                                 }
                             }
                         }
