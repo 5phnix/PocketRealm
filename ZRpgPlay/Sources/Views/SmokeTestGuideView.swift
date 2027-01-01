@@ -116,6 +116,7 @@ struct SmokeTestGuideView: View {
                     }
                     .font(.caption.weight(.semibold))
                     .accessibilityLabel("Copy smoke-test report")
+                    .accessibilityHint("Copies the device smoke-test checklist results to clipboard")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
