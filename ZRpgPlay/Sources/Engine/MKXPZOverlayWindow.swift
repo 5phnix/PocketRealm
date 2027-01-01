@@ -277,6 +277,7 @@ private struct MKXPZOverlayView: View {
                             .padding(.vertical, 7)
                             .background(typedTextInput.isEmpty ? Color.cyan.opacity(0.4) : Color.cyan, in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.black)
+                            .animation(.easeOut(duration: 0.15), value: typedTextInput.isEmpty)
 
                             Button(shiftLocked ? "SHIFT🔒" : "SHIFT") {
                                 wakeControls()
