@@ -209,6 +209,7 @@ struct CheatToolView: View {
                             Image(systemName: "magnifyingglass")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.white.opacity(0.5))
+                                .accessibilityHidden(true)
                             TextField("Search items, weapons, armors or #id...", text: $itemSearch)
                                 .font(.subheadline)
                                 .autocorrectionDisabled()
