@@ -304,6 +304,7 @@ struct GameDetailsSheet: View {
                         if let verifyMessage {
                             Text(verifyMessage)
                                 .font(.caption2.weight(.semibold))
+                                .accessibilityAddTraits(.updatesFrequently)
                                 .foregroundStyle(verifyMessage.contains("✓") ? .green : .orange)
                         }
                     }
