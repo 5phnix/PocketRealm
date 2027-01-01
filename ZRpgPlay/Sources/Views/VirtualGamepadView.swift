@@ -14,6 +14,10 @@ struct VirtualGamepadView: View {
         isLandscape ? config.landscapeOffsets : config.portraitOffsets
     }
 
+    private func visibleBinding(_ slot: GamepadSlot) -> KeyBinding? {
+        config.hiddenSlots.contains(slot.rawValue) ? nil : config.binding(for: slot)
+    }
+
     private func updateDpadOffset(_ value: CGSize) {
         if isLandscape {
             config.landscapeOffsets.dpadOffset = value
@@ -63,16 +67,16 @@ struct VirtualGamepadView: View {
     @ViewBuilder
     private func hardwareConsoleOverlay(for style: ControlStyle) -> some View {
         let spec = HardwareSkinSpec.spec(for: style)
-        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
-        let l2 = config.hiddenSlots.contains(GamepadSlot.l2.rawValue) ? nil : config.binding(for: .l2)
-        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
-        let r2 = config.hiddenSlots.contains(GamepadSlot.r2.rawValue) ? nil : config.binding(for: .r2)
+        let l1 = visibleBinding(.l1)
+        let l2 = visibleBinding(.l2)
+        let r1 = visibleBinding(.r1)
+        let r2 = visibleBinding(.r2)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
         let bb = config.binding(for: .b)
-        let bSelect = config.hiddenSlots.contains(GamepadSlot.select.rawValue) ? nil : config.binding(for: .select)
-        let bStart = config.hiddenSlots.contains(GamepadSlot.start.rawValue) ? nil : config.binding(for: .start)
+        let bSelect = visibleBinding(.select)
+        let bStart = visibleBinding(.start)
 
         VStack(spacing: 0) {
             Spacer()
@@ -196,10 +200,10 @@ struct VirtualGamepadView: View {
 
     // Dual Pill Pro: directionalControl (D-Pad or Analog Stick) + tilted 2x2 frosted action cluster.
     private var dualPillProOverlay: some View {
-        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
-        let l2 = config.hiddenSlots.contains(GamepadSlot.l2.rawValue) ? nil : config.binding(for: .l2)
-        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
-        let r2 = config.hiddenSlots.contains(GamepadSlot.r2.rawValue) ? nil : config.binding(for: .r2)
+        let l1 = visibleBinding(.l1)
+        let l2 = visibleBinding(.l2)
+        let r1 = visibleBinding(.r1)
+        let r2 = visibleBinding(.r2)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
@@ -280,8 +284,8 @@ struct VirtualGamepadView: View {
 
     // Neon Frame: color-coded diamond glass rings + L1/R1 tinted pills + single top-right toolbar.
     private var neonFrameOverlay: some View {
-        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
-        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
+        let l1 = visibleBinding(.l1)
+        let r1 = visibleBinding(.r1)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
@@ -370,7 +374,7 @@ struct VirtualGamepadView: View {
     }
 
     private var handheldLeftWing: some View {
-        let l1 = config.binding(for: .l1)
+        let l1 = visibleBinding(.l1)
         return VStack(spacing: 14) {
             if let l1 {
                 CrystalPillShoulder(label: "L1 · OK", tint: Color(red: 0.22, green: 0.74, blue: 0.97), binding: l1, haptics: config.hapticsEnabled, onKey: onKey)
@@ -498,16 +502,16 @@ struct VirtualGamepadView: View {
 
     // Crystal Edge (Arc Halo): frosted Liquid Glass, ergonomic thumb arc, semantic rings, zero artwork overlap.
     private var crystalEdgeOverlay: some View {
-        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
-        let l2 = config.hiddenSlots.contains(GamepadSlot.l2.rawValue) ? nil : config.binding(for: .l2)
-        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
-        let r2 = config.hiddenSlots.contains(GamepadSlot.r2.rawValue) ? nil : config.binding(for: .r2)
+        let l1 = visibleBinding(.l1)
+        let l2 = visibleBinding(.l2)
+        let r1 = visibleBinding(.r1)
+        let r2 = visibleBinding(.r2)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
         let bb = config.binding(for: .b)
-        let bStart = config.binding(for: .start)
-        let bSelect = config.binding(for: .select)
+        let bStart = visibleBinding(.start)
+        let bSelect = visibleBinding(.select)
 
         return ZStack {
             // Left thumb zone: L1/L2 frosted triggers + Directional Control (D-Pad or Analog Stick)
@@ -635,14 +639,14 @@ struct VirtualGamepadView: View {
     }
 
     private var joiPlayOverlay: some View {
-        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
-        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
+        let l1 = visibleBinding(.l1)
+        let r1 = visibleBinding(.r1)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
         let bb = config.binding(for: .b)
-        let bStart = config.binding(for: .start)
-        let bSelect = config.binding(for: .select)
+        let bStart = visibleBinding(.start)
+        let bSelect = visibleBinding(.select)
 
         return ZStack {
             // Left: L1 shoulder + Cross D-Pad (or Stick)
