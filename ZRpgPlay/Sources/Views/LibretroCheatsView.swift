@@ -155,6 +155,7 @@ struct LibretroCheatsView: View {
                                     copiedAll = false
                                 }
                             }
+                            .accessibilityLabel("Copy all saved cheats")
                         }
                     }
                 }
