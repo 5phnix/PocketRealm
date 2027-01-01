@@ -143,6 +143,7 @@ struct ImportView: View {
                     .padding(16)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                    .shadow(color: .black.opacity(colorScheme == .dark ? 0.2 : 0.05), radius: 6, y: 2)
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.96))
                 .accessibilityHint("Opens Files picker to import games or ROMs")
