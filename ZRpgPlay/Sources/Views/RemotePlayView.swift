@@ -97,6 +97,7 @@ struct RemotePlayView: View {
                     Text(statusText)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .accessibilityAddTraits(.updatesFrequently)
                 }
             }
             .navigationTitle("PS4 / PC Remote Play")
