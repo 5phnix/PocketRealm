@@ -69,6 +69,7 @@ final class RetroAchievementsManager: ObservableObject {
                 self.totalTruePoints = profile.TotalTruePoints ?? 0
                 self.motto = profile.Motto ?? ""
                 self.statusText = "Connected: \(profile.User ?? user) (\(self.totalPoints) pts)"
+                EngineLogger.shared.log("[RA] Verified user \(profile.User ?? user) (\(self.totalPoints) pts)")
             }
         } catch {
             await MainActor.run { statusText = "Error: \(error.localizedDescription)" }
