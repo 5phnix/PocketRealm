@@ -1245,6 +1245,9 @@ private struct CrystalArcButton: View {
             .shadow(color: pressed ? tint.opacity(0.65) : tint.opacity(0.18), radius: pressed ? 14 : 6)
             .scaleEffect(pressed ? 0.91 : 1.0)
             .animation(.easeOut(duration: 0.08), value: pressed)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(label) button")
+            .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
