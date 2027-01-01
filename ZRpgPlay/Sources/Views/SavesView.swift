@@ -172,6 +172,7 @@ struct SavesView: View {
                                     HStack {
                                         Image(systemName: "doc.fill")
                                             .foregroundStyle(game.engine.badgeColor)
+                                            .accessibilityHidden(true)
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(file.lastPathComponent)
                                                 .font(.subheadline)
