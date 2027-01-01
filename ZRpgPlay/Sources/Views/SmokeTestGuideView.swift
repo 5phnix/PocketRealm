@@ -55,6 +55,7 @@ struct SmokeTestGuideView: View {
                         ProgressView(value: Double(checkedSet.count), total: Double(items.count))
                             .frame(width: 90)
                             .tint(.cyan)
+                            .accessibilityLabel("Checklist completion")
                     }
                     .padding(.vertical, 4)
                 }
