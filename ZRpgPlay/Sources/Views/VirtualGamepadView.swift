@@ -1330,6 +1330,9 @@ private struct JoiRoundButton: View {
                 .padding(.horizontal, 4)
         }
         .scaleEffect(isPressed ? 0.92 : 1.0)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(shortLabel) button")
+        .accessibilityAddTraits(.isButton)
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { _ in
