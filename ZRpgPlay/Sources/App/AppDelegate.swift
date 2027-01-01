@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                 try session.setCategory(.playback, mode: .default, options: [])
             }
             try session.setActive(true)
+            EngineLogger.shared.log("[Audio] Session active (mixWithOthers=\(mixWithOthers))")
         } catch {
             EngineLogger.shared.log("[Audio] Session config error: \(error.localizedDescription)")
         }
