@@ -31,6 +31,7 @@ struct LayoutPreviewCard: View {
                     Text("4:3")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(.white.opacity(0.28))
+                        .accessibilityHidden(true)
                 )
 
             // Controls overlay preview
