@@ -71,6 +71,7 @@ struct ImportView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Scan Games Folder")
+                .accessibilityHint("Scans PocketRealm Games folder for new entries")
             }
             .padding(.horizontal, 16)
             .padding(.top, 10)
