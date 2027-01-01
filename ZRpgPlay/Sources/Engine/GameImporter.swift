@@ -487,7 +487,9 @@ struct GameImporter {
         }
 
         // RPG Maker XP/VX/VX Ace Game.ini
-        let gameIni = root.appendingPathComponent("Game.ini")
+        let iniUpper = root.appendingPathComponent("Game.ini")
+        let iniLower = root.appendingPathComponent("game.ini")
+        let gameIni = FileManager.default.fileExists(atPath: iniUpper.path) ? iniUpper : iniLower
         if let iniText = (try? String(contentsOf: gameIni, encoding: .utf8))
             ?? (try? String(contentsOf: gameIni, encoding: .windowsCP1252))
             ?? (try? String(contentsOf: gameIni, encoding: .isoLatin1)) {
