@@ -185,9 +185,6 @@ struct ImportView: View {
                             Button {
                                 UIPasteboard.general.string = wifiServer.serverURLString
                                 copiedWiFiURL = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                    copiedWiFiURL = false
-                                }
                             } label: {
                                 Text(copiedWiFiURL ? "Copied ✓" : "Copy URL")
                                     .font(.caption2.weight(.semibold))
@@ -198,6 +195,11 @@ struct ImportView: View {
                             }
                             .accessibilityLabel("Copy WiFi upload URL")
                             .accessibilityHint("Copies the local WiFi upload address to clipboard")
+                            .task(id: copiedWiFiURL) {
+                                guard copiedWiFiURL else { return }
+                                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                                copiedWiFiURL = false
+                            }
                         }
                         .padding(10)
                         .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
