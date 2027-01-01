@@ -211,6 +211,7 @@ final class AppStore: ObservableObject {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !collections.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame }) else { return }
         collections.append(trimmed)
+        EngineLogger.shared.log("[Store] Created collection: \(trimmed)")
     }
 
     func removeCollection(_ name: String) {
