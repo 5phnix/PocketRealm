@@ -1712,6 +1712,7 @@ struct GamePlayerView: View {
     }
 
     private func startServer() {
+        stopServer()
         let root = store.gameRootURL(for: game)
         let saves = store.saveRootURL(for: game)
         let srv = LocalGameServer(gameRoot: root, saveRoot: saves)
