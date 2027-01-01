@@ -1738,6 +1738,7 @@ private struct HardwareSonyDPad: View {
                 .fill(spec.wellColor)
                 .frame(width: 126, height: 126)
                 .overlay(Circle().strokeBorder(Color.white.opacity(0.15), lineWidth: 0.8))
+                .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
 
             // 4 Split Sony Directional Wedges
             wedge(icon: "arrowtriangle.up.fill", active: activeDirections.contains("up"))
