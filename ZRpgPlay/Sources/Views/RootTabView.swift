@@ -157,5 +157,6 @@ struct RootTabView: View {
                 .fill(AppColors.border(colorScheme))
                 .frame(height: 0.5)
         }
+        .accessibilityElement(children: .contain)
     }
 }
