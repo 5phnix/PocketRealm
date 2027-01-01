@@ -152,10 +152,12 @@ struct DiscoverView: View {
                                 }
                             }
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
                             .background(store.themeConfig.accent.gradient, in: Capsule())
+                            .buttonStyle(TactilePressStyle(scale: 0.95))
                             .accessibilityHint("Clears search text and resets genre to All")
                         }
                         .frame(maxWidth: .infinity)
