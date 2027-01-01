@@ -86,6 +86,7 @@ struct AssignSkinView: View {
                                 .frame(width: 34, height: 34)
                                 .background(Color.white.opacity(0.1), in: Circle())
                         }
+                        .accessibilityLabel("Reset \(selectedEngine.rawValue) skin")
                     }
 
                     Button {
