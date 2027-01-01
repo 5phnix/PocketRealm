@@ -649,9 +649,12 @@ final class AppStore: ObservableObject {
     }
 
     private func loadState() {
-        if let data = UserDefaults.standard.data(forKey: gamesKey),
-           let decoded = try? JSONDecoder().decode([GameEntry].self, from: data) {
-            games = decoded
+        if let data = UserDefaults.standard.data(forKey: gamesKey) {
+            do {
+                games = try JSONDecoder().decode([GameEntry].self, from: data)
+            } catch {
+                EngineLogger.shared.log("[Store] Failed to decode games: \(error.localizedDescription)")
+            }
         }
         if let data = UserDefaults.standard.data(forKey: configKey),
            let decoded = try? JSONDecoder().decode(ControlConfig.self, from: data) {
