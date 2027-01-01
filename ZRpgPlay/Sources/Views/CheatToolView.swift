@@ -1062,6 +1062,7 @@ struct CheatToolView: View {
                                 Spacer()
                                 Text("RUN")
                                     .font(.system(size: 10, weight: .bold))
+                                    .lineLimit(1)
                                     .foregroundStyle(.black)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
