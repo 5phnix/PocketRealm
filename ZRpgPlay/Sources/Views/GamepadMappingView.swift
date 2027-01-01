@@ -78,6 +78,7 @@ struct GamepadMappingView: View {
                                         .foregroundStyle(.white.opacity(0.65))
                                     Slider(value: scale, in: 0.7...1.35)
                                         .tint(.cyan)
+                                        .accessibilityLabel("Controls scale")
                                 }
                             }
                             .padding(.horizontal, 16)
