@@ -64,7 +64,8 @@ final class RetroAchievementsManager: ObservableObject {
             req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
             let (data, response) = try await URLSession.shared.data(for: req)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                await MainActor.run { statusText = "Verification failed (HTTP \(http.statusCode))" }
+                let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+                await MainActor.run { statusText = "Verification failed (HTTP \(code))" }
                 return
             }
             let profile = try JSONDecoder().decode(RAUserProfile.self, from: data)
