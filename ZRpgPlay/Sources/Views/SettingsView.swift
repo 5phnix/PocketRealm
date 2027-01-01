@@ -672,6 +672,7 @@ struct SettingsView: View {
                         Button(netplay.isConnected ? "Disconnect" : "Connect to Host") {
                             if netplay.isConnected { netplay.stop() } else { netplay.connectToHost() }
                         }
+                        .disabled(!netplay.isConnected && netplay.hostIP.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityHint("Connects to or disconnects from the Netplay host IP")
                     }
                     Section("Status") {
