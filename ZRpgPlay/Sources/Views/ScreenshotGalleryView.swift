@@ -170,6 +170,7 @@ struct ScreenshotGalleryView: View {
                 .resizable()
                 .scaledToFit()
                 .padding(16)
+                .accessibilityLabel("Full-screen screenshot preview")
             VStack {
                 HStack {
                     Spacer()
