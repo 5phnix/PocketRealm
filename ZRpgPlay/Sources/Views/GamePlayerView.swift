@@ -1637,6 +1637,7 @@ struct GamePlayerView: View {
                                 .background(Color.red.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
                                 .foregroundStyle(.white)
                         }
+                        .accessibilityHint("Closes the game and returns to the library")
                     }
                 }
                 .padding(20)
