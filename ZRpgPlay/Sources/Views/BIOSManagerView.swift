@@ -123,6 +123,7 @@ struct BIOSManagerView: View {
                                         .map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
                                     Text(sizeStr.map { "Installed ✓ • \($0)" } ?? "Installed ✓")
                                         .font(.caption2.weight(.semibold))
+                                        .lineLimit(1)
                                         .foregroundStyle(.green)
                                 }
                             }
@@ -182,6 +183,7 @@ struct BIOSManagerView: View {
                                 if installed {
                                     Text(rtpSummary(at: destURL))
                                         .font(.caption2.weight(.semibold))
+                                        .lineLimit(1)
                                         .foregroundStyle(.green)
                                 }
                             }
