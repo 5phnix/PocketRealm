@@ -462,7 +462,8 @@ final class AppStore: ObservableObject {
         importError = nil
         let targetDir = gamesDirectory
         let baseTitle = urls.first?.deletingPathExtension().lastPathComponent ?? "Multi-Disc Game"
-        Task.detached(priority: .userInitiated) {
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
             do {
                 let entry = try GameImporter.createM3UPlaylist(from: urls, title: baseTitle, gamesDirectory: targetDir)
                 await self.finishGameImport(entry, sourceFilename: urls.first?.lastPathComponent ?? baseTitle)
