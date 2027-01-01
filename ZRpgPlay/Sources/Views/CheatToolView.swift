@@ -460,6 +460,7 @@ struct CheatToolView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(sortItemsAlphabetically ? "Sort items by ID" : "Sort items alphabetically")
+                                .accessibilityHint("Toggles catalog sorting between numeric ID and A to Z")
                             }
                             .padding(.horizontal, 4)
 
