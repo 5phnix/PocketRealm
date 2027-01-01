@@ -1842,7 +1842,8 @@ private struct LibretroVideoHost: UIViewRepresentable {
 
 private enum SaveThumbnailStore {
     static func fileURL(for gameID: UUID, slot: Int) -> URL {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
         let dir = docs
             .appendingPathComponent("PocketRealm", isDirectory: true)
             .appendingPathComponent("SaveThumbnails", isDirectory: true)
