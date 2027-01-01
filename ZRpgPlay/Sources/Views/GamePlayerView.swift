@@ -677,6 +677,7 @@ struct GamePlayerView: View {
         VStack {
             Label(autoMapToast, systemImage: "wand.and.stars")
                 .font(.caption.weight(.semibold))
+                .accessibilityAddTraits(.updatesFrequently)
                 .foregroundStyle(.cyan)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
