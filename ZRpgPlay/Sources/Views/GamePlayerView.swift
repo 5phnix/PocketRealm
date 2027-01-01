@@ -446,6 +446,7 @@ struct GamePlayerView: View {
                             .foregroundStyle(speedMultiplier > 1.0 ? Color.cyan : .white.opacity(0.9))
                             .frame(width: 28, height: 26)
                     }
+                    .accessibilityLabel("Game speed \(Int(speedMultiplier))x")
                     crystalToolIcon("pause.fill") {
                         withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
                             showPauseMenu = true
