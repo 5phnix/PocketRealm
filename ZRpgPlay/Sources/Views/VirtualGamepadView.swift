@@ -98,6 +98,7 @@ struct VirtualGamepadView: View {
                                 .accessibilityHidden(true)
                             Text(spec.badgeTitle)
                                 .font(.system(size: 9, weight: .black, design: .rounded))
+                                .accessibilityLabel("\(spec.badgeTitle) controller skin")
                                 .tracking(1.2)
                                 .foregroundStyle(spec.labelColor.opacity(0.75))
                         }
