@@ -141,14 +141,17 @@ struct SettingsView: View {
                                 store.themeConfig.appearance = .dark
                             }
                             .accessibilityLabel("Dark Mode")
+                            .accessibilityAddTraits(store.themeConfig.appearance == .dark ? .isSelected : [])
                             appearanceIconPill("sun.max.fill", active: store.themeConfig.appearance == .light) {
                                 store.themeConfig.appearance = .light
                             }
                             .accessibilityLabel("Light Mode")
+                            .accessibilityAddTraits(store.themeConfig.appearance == .light ? .isSelected : [])
                             appearanceIconPill("circle.lefthalf.filled", active: store.themeConfig.appearance == .system) {
                                 store.themeConfig.appearance = .system
                             }
                             .accessibilityLabel("System Appearance")
+                            .accessibilityAddTraits(store.themeConfig.appearance == .system ? .isSelected : [])
                         }
                         .padding(3)
                         .background(Color.white.opacity(0.08), in: Capsule())
