@@ -265,6 +265,7 @@ private struct MKXPZOverlayView: View {
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
                                 .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 10))
+                                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.white.opacity(0.16), lineWidth: 0.7))
                                 .foregroundStyle(.white)
                             Button("Send") {
                                 submitTypedText()
