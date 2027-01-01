@@ -582,6 +582,7 @@ enum NativeEngineBridge {
             }
         } else {
             zrpg_libretro_set_ra_credentials(nil, nil)
+            EngineLogger.shared.log("[RA] Cleared session credentials")
         }
     }
 
