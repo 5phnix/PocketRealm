@@ -459,6 +459,7 @@ private struct MKXPZOverlayView: View {
                                     }
                                     .accessibilityLabel("Game Speed \(speedMultiplier)x")
                                     .accessibilityHint("Cycles speed between 1x, 2x, and 3x")
+                                    .accessibilityValue("\(speedMultiplier)x")
                                     toolbarIcon(touchMode == 0 ? "computermouse" : "computermouse.fill", label: "Touch Mode", active: touchMode != 0) {
                                         wakeControls()
                                         touchMode = (touchMode + 1) % 3
