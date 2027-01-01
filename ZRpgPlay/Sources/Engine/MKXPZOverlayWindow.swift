@@ -296,6 +296,8 @@ private struct MKXPZOverlayView: View {
                             .foregroundStyle(.white)
                             .animation(.easeOut(duration: 0.12), value: shiftLocked)
                             .accessibilityLabel(shiftLocked ? "Unlock Shift key" : "Lock Shift key")
+                            .accessibilityAddTraits(shiftLocked ? .isSelected : [])
+                            .accessibilityHint("Toggles holding the Shift key down")
 
                             Button(ctrlLocked ? "CTRL🔒" : "CTRL") {
                                 wakeControls()
