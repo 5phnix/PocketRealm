@@ -970,6 +970,7 @@ struct CheatToolView: View {
                 if savedCheats.count > 2 {
                     TextField("Search favorites...", text: $savedSearch)
                         .font(.caption)
+                        .submitLabel(.search)
                         .padding(8)
                         .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 9))
                         .foregroundStyle(.white)
