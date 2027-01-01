@@ -39,9 +39,11 @@ struct LibretroCheatsView: View {
             Form {
                 Section("Add Cheat Code") {
                     TextField("Cheat Name (e.g. Infinite Health)", text: $newName)
+                        .accessibilityLabel("Cheat name")
                         .submitLabel(.next)
                     HStack {
                         TextField("Code (GameShark / Action Replay / CWCheat)", text: $newCode)
+                            .accessibilityLabel("Cheat code")
                             .font(.system(.body, design: .monospaced))
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.characters)
@@ -97,6 +99,7 @@ struct LibretroCheatsView: View {
                     } else {
                         if cheats.count > 5 {
                             TextField("Search cheats...", text: $searchText)
+                                .accessibilityLabel("Search saved cheats")
                                 .autocorrectionDisabled()
                                 .submitLabel(.search)
                         }
