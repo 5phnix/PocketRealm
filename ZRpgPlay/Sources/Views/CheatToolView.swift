@@ -946,6 +946,7 @@ struct CheatToolView: View {
                             Text("All Games").tag(true)
                         }
                         .pickerStyle(.segmented)
+                        .accessibilityLabel("Favorite cheats scope")
                     }
                     if let favURL = exportFavoritesURL() {
                         ShareLink(item: favURL) {
