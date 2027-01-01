@@ -138,6 +138,7 @@ struct DiscoverView: View {
                         VStack(spacing: 10) {
                             Text("No matching indie games")
                                 .font(.subheadline.weight(.semibold))
+                                .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Try clearing your search or switching the genre filter.")
                                 .font(.caption)
