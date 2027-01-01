@@ -707,7 +707,10 @@ struct SettingsView: View {
 
     private func createBackupAllZip() {
         let fm = FileManager.default
-        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+        guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            backupAlertMessage = "Documents directory unavailable."
+            return
+        }
         let prDir = docs.appendingPathComponent("PocketRealm", isDirectory: true)
         guard fm.fileExists(atPath: prDir.path) else {
             backupAlertMessage = "No PocketRealm data found yet to back up."
@@ -773,7 +776,10 @@ struct SettingsView: View {
 
     private func cleanOrphanSaves() {
         let fm = FileManager.default
-        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+        guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            backupAlertMessage = "Documents directory unavailable."
+            return
+        }
         let screenshotsDir = docs.appendingPathComponent("PocketRealm/Screenshots", isDirectory: true)
         let validIds = Set(store.games.map { $0.id.uuidString })
         var removed = 0
@@ -798,7 +804,12 @@ struct SettingsView: View {
             let accessed = url.startAccessingSecurityScopedResource()
             defer { if accessed { url.stopAccessingSecurityScopedResource() } }
             let fm = FileManager.default
-            let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+            guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
+                await MainActor.run {
+                    backupAlertMessage = "Restore failed: documents directory unavailable."
+                }
+                return
+            }
             let tempDir = fm.temporaryDirectory.appendingPathComponent("PocketRealmRestore-\(UUID().uuidString.prefix(6))", isDirectory: true)
             defer { try? fm.removeItem(at: tempDir) }
             do {
