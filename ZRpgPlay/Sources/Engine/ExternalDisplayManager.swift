@@ -33,7 +33,9 @@ final class ExternalDisplayManager: ObservableObject {
             queue: .main
         ) { [weak self] note in
             let disconnectedScene = note.object as? UIScene
-            self?.refreshConnectedDisplay(excluding: disconnectedScene)
+            DispatchQueue.main.async {
+                self?.refreshConnectedDisplay(excluding: disconnectedScene)
+            }
         }
     }
 
