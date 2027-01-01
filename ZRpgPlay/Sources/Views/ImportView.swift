@@ -200,6 +200,7 @@ struct ImportView: View {
                     if !wifiServer.lastStatus.isEmpty {
                         Text(wifiServer.lastStatus)
                             .font(.caption2)
+                            .accessibilityAddTraits(.updatesFrequently)
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                 }
