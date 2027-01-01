@@ -15,6 +15,7 @@ struct TactilePressStyle: ButtonStyle {
             .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.65), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { isPressed in
                 if isPressed && haptics {
+                    Self.feedback.prepare()
                     Self.feedback.impactOccurred()
                 }
             }
