@@ -634,6 +634,7 @@ struct GameDetailsSheet: View {
                                 .padding(.vertical, 9)
                                 .background(Color.cyan.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(.cyan)
+                                .accessibilityHint("Writes smooth scaling, frame skip, and FPS to mkxp.json")
 
                                 Button("Reset") {
                                     let root = store.gameRootURL(for: liveGame)
@@ -650,6 +651,8 @@ struct GameDetailsSheet: View {
                                 .padding(.vertical, 9)
                                 .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
+                                .accessibilityLabel("Reset mkxp.json")
+                                .accessibilityHint("Restores default mkxp-z engine configuration")
                             }
                         }
                         .padding(16)
