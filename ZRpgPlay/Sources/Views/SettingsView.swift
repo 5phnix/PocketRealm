@@ -221,6 +221,7 @@ struct SettingsView: View {
                         settingsRow(icon: "trophy.fill", iconColor: .yellow, title: "RetroAchievements", subtitle: raManager.statusText)
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Configures RetroAchievements account and API key")
 
                     Divider()
 
@@ -230,6 +231,7 @@ struct SettingsView: View {
                         settingsRow(icon: "server.rack", iconColor: .teal, title: "WebDAV Save Sync", subtitle: webdavSync.statusText)
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Configures WebDAV server for cloud save backups")
 
                     Divider()
 
