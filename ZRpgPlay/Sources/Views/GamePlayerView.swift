@@ -454,6 +454,7 @@ struct GamePlayerView: View {
                             .frame(width: 28, height: 26)
                     }
                     .accessibilityLabel("Game speed \(Int(speedMultiplier))x")
+                    .accessibilityHint("Cycles game speed from 1x up to 4x")
                     crystalToolIcon("pause.fill") {
                         withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
                             showPauseMenu = true
