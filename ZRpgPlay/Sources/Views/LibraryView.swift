@@ -133,6 +133,7 @@ struct LibraryView: View {
                                 .foregroundStyle(store.themeConfig.accent.startColor)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(isListView ? "Switch to grid view" : "Switch to list view")
                     }
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
