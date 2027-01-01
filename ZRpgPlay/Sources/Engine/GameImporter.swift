@@ -429,7 +429,7 @@ struct GameImporter {
         if isRenPyFolder(root) {
             return .renpy
         }
-        if let files = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) {
+        if let files = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
             if files.contains(where: { dosExtensions.contains($0.pathExtension.lowercased()) }) {
                 return .dos
             }
