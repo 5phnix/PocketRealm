@@ -861,6 +861,7 @@ struct CheatToolView: View {
                                     .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(Color.white.opacity(0.16), in: Capsule())
                                     .foregroundStyle(.cyan)
+                                    .accessibilityLabel("Add 100 to variable \(entry.id)")
                                 }
                             }
                             .padding(.horizontal, 8).padding(.vertical, 5)
