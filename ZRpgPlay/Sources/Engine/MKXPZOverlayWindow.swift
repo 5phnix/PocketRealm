@@ -584,6 +584,7 @@ private struct MKXPZOverlayView: View {
                                         } label: {
                                             Image(systemName: "arrow.clockwise")
                                         }
+                                        .accessibilityLabel("Refresh engine log")
                                         Button {
                                             EngineLogger.shared.clear()
                                             logText = "(Log cleared)"
