@@ -1560,6 +1560,7 @@ struct GamePlayerView: View {
                             .foregroundStyle(.white)
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.95))
+                    .accessibilityHint("Opens saved screenshots for \(game.title)")
                     Toggle("Extra Keys (Menu / Shift / F5)", isOn: configBinding.showExtraKeys)
                         .font(.subheadline).foregroundStyle(.white)
 
