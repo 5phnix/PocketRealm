@@ -1140,6 +1140,7 @@ private struct CrystalPillShoulder: View {
     var body: some View {
         Text(label)
             .font(.system(size: 10, weight: .bold))
+            .lineLimit(1)
             .tracking(0.8)
             .foregroundStyle(pressed ? .white : tint.opacity(0.95))
             .padding(.horizontal, 14)
