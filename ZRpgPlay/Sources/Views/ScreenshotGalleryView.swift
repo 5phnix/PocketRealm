@@ -141,6 +141,7 @@ struct ScreenshotGalleryView: View {
                 .padding(.vertical, 8)
                 .background(Color.green.opacity(0.9), in: Capsule())
                 .padding(.bottom, 20)
+                .allowsHitTesting(false)
                 .onAppear {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
                         self.coverStatusMessage = nil
@@ -217,6 +218,7 @@ struct ScreenshotGalleryView: View {
                         .font(.caption2)
                         .foregroundStyle(.red)
                 }
+                .accessibilityLabel("Delete Screenshot")
             }
             .padding(.horizontal, 4)
         }
