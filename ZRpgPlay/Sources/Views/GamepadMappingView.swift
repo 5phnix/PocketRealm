@@ -104,6 +104,7 @@ struct GamepadMappingView: View {
                                     .background(Color.cyan, in: Capsule())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityHint("Automatically detects best key bindings for this game")
                         }
                         ForEach(MappingPreset.allCases) { preset in
                             Button {
