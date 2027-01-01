@@ -80,6 +80,7 @@ struct BIOSManagerView: View {
                             statusBanner = nil
                         }
                     }
+                    .accessibilityHint("Tap to dismiss status message")
                 }
 
                 List {
