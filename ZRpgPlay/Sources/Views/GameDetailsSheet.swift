@@ -490,24 +490,29 @@ struct GameDetailsSheet: View {
                                         }
                                         Spacer()
                                         Button {
+                                            let fm = FileManager.default
                                             let base = file.deletingPathExtension().lastPathComponent
                                             let ext = file.pathExtension
                                             let copyURL = file.deletingLastPathComponent().appendingPathComponent("\(base)_bak.\(ext)")
+                                            let staging = file.deletingLastPathComponent().appendingPathComponent(".\(base)_bak.tmp-\(UUID().uuidString)")
                                             do {
-                                                if FileManager.default.fileExists(atPath: copyURL.path) {
-                                                    try FileManager.default.removeItem(at: copyURL)
+                                                try fm.copyItem(at: file, to: staging)
+                                                if fm.fileExists(atPath: copyURL.path) {
+                                                    _ = try fm.replaceItemAt(copyURL, withItemAt: staging)
+                                                } else {
+                                                    try fm.moveItem(at: staging, to: copyURL)
                                                 }
-                                                try FileManager.default.copyItem(at: file, to: copyURL)
                                                 saveRefreshTick += 1
                                                 saveActionMessage = "Duplicated → \(copyURL.lastPathComponent)"
                                             } catch {
+                                                try? fm.removeItem(at: staging)
                                                 saveActionMessage = "Duplicate failed: \(error.localizedDescription)"
                                             }
                                         } label: {
                                             Image(systemName: "doc.on.doc")
                                                 .font(.caption2.weight(.bold))
                                                 .padding(6)
-                                                .background(Color.white.opacity(0.1), in: Circle())
+                                                .background(AppColors.surface(colorScheme), in: Circle())
                                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                         }
                                         .accessibilityLabel("Duplicate \(file.lastPathComponent)")
