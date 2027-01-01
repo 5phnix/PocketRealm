@@ -955,6 +955,7 @@ struct CheatToolView: View {
                 .background(Color.cyan.opacity(0.8), in: RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.black)
                 .accessibilityLabel("Set variable value")
+                .accessibilityHint("Assigns the entered value to the entered variable ID")
             }
         }
 
