@@ -1343,6 +1343,7 @@ private struct JoiRoundButton: View {
                 .padding(.horizontal, 4)
         }
         .scaleEffect(isPressed ? 0.92 : 1.0)
+        .animation(.easeOut(duration: 0.08), value: isPressed)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(shortLabel) button")
         .accessibilityAddTraits(.isButton)
