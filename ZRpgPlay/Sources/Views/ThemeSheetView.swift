@@ -87,7 +87,7 @@ struct ThemeSheetView: View {
 
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                Text("Corner Radius").font(.subheadline)
+                                Text("Corner Radius").font(.subheadline).lineLimit(1)
                                 Spacer()
                                 Text("\(Int(store.themeConfig.cardCornerRadius)) pt").font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.65))
                             }
@@ -107,6 +107,7 @@ struct ThemeSheetView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Games per Row")
                                 .font(.subheadline)
+                                .lineLimit(1)
                                 .foregroundStyle(.white.opacity(0.9))
                             Picker("Games per Row", selection: $store.themeConfig.gamesPerRow) {
                                 Text("2").tag(2)
@@ -121,6 +122,7 @@ struct ThemeSheetView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Sort By")
                                 .font(.subheadline)
+                                .lineLimit(1)
                                 .foregroundStyle(.white.opacity(0.9))
                             Picker("Sort By", selection: $store.themeConfig.sortBy) {
                                 ForEach(GameSortMode.allCases) { mode in
