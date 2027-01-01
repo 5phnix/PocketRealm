@@ -770,6 +770,7 @@ struct CheatToolView: View {
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Color.red.opacity(0.25), in: Capsule())
                         .foregroundStyle(.red)
+                        .accessibilityLabel("Increase \(actor.name) stats by 50")
                     }
                 }
                 .padding(10)
