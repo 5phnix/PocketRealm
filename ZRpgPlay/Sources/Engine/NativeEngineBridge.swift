@@ -370,6 +370,7 @@ enum NativeEngineBridge {
             .first { fm.fileExists(atPath: $0.path) }
         if let rtp2k {
             setenv("RPG2K_RTP_PATH", rtp2k.path, 1)
+            EngineLogger.shared.log("[EasyRPG] RPG2K_RTP_PATH=\(rtp2k.lastPathComponent)")
         }
 
         let rtp2k3 = ["RPG2003", "2003", "RPG Maker 2003"]
