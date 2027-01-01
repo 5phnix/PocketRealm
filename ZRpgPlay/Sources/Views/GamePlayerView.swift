@@ -875,6 +875,7 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white)
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
+                        .accessibilityHint("Resumes from the most recent auto-save state")
                     }
                 }
                 Button("Return to Library") {
@@ -1524,6 +1525,7 @@ struct GamePlayerView: View {
                                                 )
                                             Text("Slot \(slot)")
                                                 .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                                                .lineLimit(1)
                                                 .foregroundStyle(isSelected ? .cyan : .white.opacity(0.7))
                                         }
                                     }
@@ -1560,6 +1562,7 @@ struct GamePlayerView: View {
                                         .foregroundStyle(.white)
                                 }
                                 .buttonStyle(TactilePressStyle(scale: 0.95))
+                        .accessibilityHint("Resumes from the most recent auto-save state")
                                 .accessibilityHint("Saves current progress to slot \(selectedSaveSlot)")
 
                                 Button {
@@ -1582,6 +1585,7 @@ struct GamePlayerView: View {
                                         .foregroundStyle(.white)
                                 }
                                 .buttonStyle(TactilePressStyle(scale: 0.95))
+                        .accessibilityHint("Resumes from the most recent auto-save state")
                                 .accessibilityHint("Loads saved progress from slot \(selectedSaveSlot)")
                             }
                         }
