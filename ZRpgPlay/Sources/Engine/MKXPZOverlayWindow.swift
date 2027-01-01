@@ -373,8 +373,7 @@ private struct MKXPZOverlayView: View {
                         if isEditingLayout {
                             HStack(spacing: 8) {
                                 Button {
-                                    config.portraitOffsets = ControlOffsets()
-                                    config.landscapeOffsets = ControlOffsets()
+                                    config.resetOffsets()
                                 } label: {
                                     Text("Reset")
                                         .font(.caption.weight(.bold))
@@ -674,22 +673,25 @@ private struct MKXPZOverlayView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .onAppear {
-                hasHardwareController = !GCController.controllers().isEmpty
-                isMuted = config.startMuted
+            .task {
                 let prefSpeed = max(1, min(3, Int(config.preferredSpeed.rounded())))
-                speedMultiplier = prefSpeed
-                if prefSpeed > 1 {
-                    let fps = 60 * prefSpeed
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                let shouldMute = config.startMuted
+                if prefSpeed > 1 || shouldMute {
+                    try? await Task.sleep(nanoseconds: 1_200_000_000)
+                    guard !Task.isCancelled else { return }
+                    if prefSpeed > 1 {
+                        let fps = 60 * prefSpeed
                         NativeEngineBridge.evalMKXPZRuby("Graphics.frame_rate = \(fps) if defined?(Graphics) && Graphics.respond_to?(:frame_rate=)") { _, _ in }
                     }
-                }
-                if isMuted {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    if shouldMute {
                         NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, 0) if Audio.respond_to?(m) }") { _, _ in }
                     }
                 }
+            }
+            .onAppear {
+                hasHardwareController = !GCController.controllers().isEmpty
+                isMuted = config.startMuted
+                speedMultiplier = max(1, min(3, Int(config.preferredSpeed.rounded())))
                 wakeControls()
             }
             .onDisappear {
