@@ -275,8 +275,4 @@ final class WiFiUploadServer: ObservableObject {
         }
         return address
     }
-
-    deinit {
-        stop()
-    }
 }
