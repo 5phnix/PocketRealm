@@ -59,7 +59,7 @@ struct GameImporter {
         let fm = FileManager.default
         var root = folder
         for _ in 0..<2 {
-            let items = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey]))?
+            let items = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles))?
                 .filter { !$0.lastPathComponent.hasPrefix(".") && $0.lastPathComponent != "__MACOSX" } ?? []
             if items.count == 1, let only = items.first,
                (try? only.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
