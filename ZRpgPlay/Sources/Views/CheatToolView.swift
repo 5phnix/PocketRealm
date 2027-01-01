@@ -863,6 +863,7 @@ struct CheatToolView: View {
                                     .background(Color.cyan.opacity(0.8), in: Capsule())
                                     .foregroundStyle(.black)
                                     .accessibilityLabel("Add 10 to variable \(entry.id)")
+                                    .accessibilityHint("Increments variable \(entry.id) by 10")
                                     Button("+100") {
                                         let next = entry.intValue + 100
                                         runAction(
@@ -878,6 +879,7 @@ struct CheatToolView: View {
                                     .background(Color.white.opacity(0.16), in: Capsule())
                                     .foregroundStyle(.cyan)
                                     .accessibilityLabel("Add 100 to variable \(entry.id)")
+                                    .accessibilityHint("Increments variable \(entry.id) by 100")
                                 }
                             }
                             .padding(.horizontal, 8).padding(.vertical, 5)
