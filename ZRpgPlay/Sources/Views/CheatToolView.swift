@@ -891,6 +891,7 @@ struct CheatToolView: View {
             }
             HStack(spacing: 8) {
                 TextField("Switch #", text: $switchIDInput)
+                    .accessibilityLabel("Switch ID number")
                     .keyboardType(.numberPad)
                     .submitLabel(.done)
                     .frame(width: 90)
@@ -927,12 +928,14 @@ struct CheatToolView: View {
 
             HStack(spacing: 8) {
                 TextField("Var #", text: $variableIDInput)
+                    .accessibilityLabel("Variable ID number")
                     .keyboardType(.numberPad)
                     .submitLabel(.next)
                     .frame(width: 80)
                     .padding(9)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 TextField("Value", text: $variableValueInput)
+                    .accessibilityLabel("Variable value")
                     .keyboardType(.numbersAndPunctuation)
                     .submitLabel(.done)
                     .padding(9)
