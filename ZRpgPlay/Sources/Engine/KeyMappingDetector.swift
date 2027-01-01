@@ -80,6 +80,16 @@ enum KeyMappingDetector {
 
     // MARK: - RPG Maker MV / MZ
 
+    private static let pluginKeyMapperRegex = try? NSRegularExpression(
+        pattern: #"Input\.keyMapper\[\s*(\d{1,3})\s*\]\s*=\s*['"]([a-zA-Z0-9_]+)['"]"#,
+        options: []
+    )
+
+    private static let enabledPluginRegex = try? NSRegularExpression(
+        pattern: #"\{[^}]*"name"\s*:\s*"([^"]+)"[^}]*"status"\s*:\s*true"#,
+        options: []
+    )
+
     private static func detectRPGMakerWeb(engine: GameEngine, at root: URL) -> DetectedKeyProfile {
         let fm = FileManager.default
         let pluginsJSURL = root.appendingPathComponent("js/plugins.js")
@@ -128,11 +138,6 @@ enum KeyMappingDetector {
         }
 
         // Scan up to 40 enabled plugin files for explicit Input.keyMapper[code] = 'action' overrides
-        let pluginRegex = try? NSRegularExpression(
-            pattern: #"Input\.keyMapper\[\s*(\d{1,3})\s*\]\s*=\s*['"]([a-zA-Z0-9_]+)['"]"#,
-            options: []
-        )
-
         var filesToScan: [URL] = []
         for name in enabledPluginNames.prefix(40) {
             let candidate = pluginsDir.appendingPathComponent("\(name).js")
@@ -145,7 +150,7 @@ enum KeyMappingDetector {
             filesToScan = Array(allFiles.filter { $0.pathExtension.lowercased() == "js" }.prefix(25))
         }
 
-        if let pluginRegex {
+        if let pluginRegex = Self.pluginKeyMapperRegex {
             for file in filesToScan {
                 guard let content = (try? String(contentsOf: file, encoding: .utf8)) ?? (try? String(contentsOf: file, encoding: .isoLatin1)),
                       content.count < 500_000 else { continue }
@@ -203,12 +208,7 @@ enum KeyMappingDetector {
     }
 
     private static func parseEnabledPluginNames(from pluginsJS: String) -> [String] {
-        guard !pluginsJS.isEmpty else { return [] }
-        // Matches {"name":"Foo","status":true,...}
-        guard let regex = try? NSRegularExpression(
-            pattern: #"\{[^}]*"name"\s*:\s*"([^"]+)"[^}]*"status"\s*:\s*true"#,
-            options: []
-        ) else { return [] }
+        guard !pluginsJS.isEmpty, let regex = Self.enabledPluginRegex else { return [] }
         let ns = pluginsJS as NSString
         return regex.matches(in: pluginsJS, options: [], range: NSRange(location: 0, length: ns.length)).compactMap { m in
             guard m.numberOfRanges >= 2 else { return nil }
