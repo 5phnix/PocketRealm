@@ -378,7 +378,7 @@ final class AppStore: ObservableObject {
         try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: tempDir) }
         try fm.unzipItem(at: zipURL, to: tempDir)
-        let files = try fm.contentsOfDirectory(at: tempDir, includingPropertiesForKeys: nil)
+        let files = try fm.contentsOfDirectory(at: tempDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
         for src in files {
             let dest = saveDir.appendingPathComponent(src.lastPathComponent)
             if fm.fileExists(atPath: dest.path) {
