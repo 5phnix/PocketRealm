@@ -317,6 +317,7 @@ struct GamePlayerView: View {
                             configBinding.wrappedValue = updated
                             AppDelegate.applyOrientation(next)
                         }
+                        .accessibilityLabel("Rotate orientation")
                         crystalToolIcon("keyboard") {
                             showQuickKeyboard.toggle()
                         }
@@ -368,6 +369,7 @@ struct GamePlayerView: View {
                             configBinding.wrappedValue = updated
                             AppDelegate.applyOrientation(next)
                         }
+                        .accessibilityLabel("Rotate orientation")
                         crystalToolIcon("keyboard") {
                             showQuickKeyboard.toggle()
                         }
