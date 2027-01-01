@@ -175,6 +175,7 @@ struct AboutView: View {
                         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.96))
+                    .accessibilityHint("Shows licenses for bundled open-source libraries")
                 }
                 .padding(16)
                 .padding(.bottom, 24)
