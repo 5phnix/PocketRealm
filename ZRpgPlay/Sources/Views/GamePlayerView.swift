@@ -481,6 +481,7 @@ struct GamePlayerView: View {
                     .frame(width: 28, height: 18)
                     .background(Color.black.opacity(0.55), in: Capsule())
             }
+            .accessibilityLabel(showJoiToolbar ? "Collapse toolbar" : "Expand toolbar")
 
             if showJoiToolbar {
                 HStack(spacing: 8) {
