@@ -196,5 +196,6 @@ struct TipJarView: View {
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
         }
         .buttonStyle(TactilePressStyle(scale: 0.96))
+        .accessibilityHint("Opens \(title) in your browser")
     }
 }
