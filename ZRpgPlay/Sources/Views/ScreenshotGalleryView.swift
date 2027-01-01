@@ -201,6 +201,7 @@ struct ScreenshotGalleryView: View {
                     previewImage = uiImage
                 }
                 .accessibilityLabel("Preview screenshot")
+                .accessibilityHint("Opens screenshot in full-screen preview")
                 .accessibilityAddTraits(.isButton)
 
             HStack(spacing: 10) {
