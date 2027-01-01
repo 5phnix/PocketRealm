@@ -282,6 +282,7 @@ struct ControllerSheetView: View {
                                 .padding(.vertical, 11)
                                 .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
                         }
+                        .accessibilityHint("Resets custom dragged positions for all touch buttons")
                     }
                     .padding(16)
                     .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
