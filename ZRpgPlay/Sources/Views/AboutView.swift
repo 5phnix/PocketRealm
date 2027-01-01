@@ -36,6 +36,7 @@ struct AboutView: View {
 
                         Text("PocketRealm")
                             .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
                         Button {
