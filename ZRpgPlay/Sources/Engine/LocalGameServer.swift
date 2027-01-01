@@ -236,12 +236,12 @@ final class LocalGameServer {
                 let ext = target.pathExtension.lowercased()
                 if ext == "png" {
                     let msg = "404 fallback PNG: \(trimmed)"
-                    DispatchQueue.main.async { self.onLog?(msg) }
+                    DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
                     send(status: "200 OK", mime: "image/png", data: Self.transparentPixelPNG, connection: connection)
                     return
                 } else if ext == "rpgmvp" || ext == "png_" {
                     let msg = "404 fallback encrypted PNG: \(trimmed)"
-                    DispatchQueue.main.async { self.onLog?(msg) }
+                    DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
                     let wrapped = Self.wrapAsRPGMV(Self.transparentPixelPNG, gameRoot: gameRoot)
                     send(status: "200 OK", mime: "application/octet-stream", data: wrapped, connection: connection)
                     return
@@ -253,18 +253,18 @@ final class LocalGameServer {
                 let ext = target.pathExtension.lowercased()
                 if ext == "rpgmvm" || ext == "rpgmvo" {
                     let msg = "404 silent RPGMV WAV: \(trimmed)"
-                    DispatchQueue.main.async { self.onLog?(msg) }
+                    DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
                     let wrapped = Self.wrapAsRPGMV(Self.silentWAV, gameRoot: gameRoot)
                     send(status: "200 OK", mime: "application/octet-stream", data: wrapped, connection: connection)
                     return
                 }
                 let msg = "404 silent WAV: \(trimmed)"
-                DispatchQueue.main.async { self.onLog?(msg) }
+                DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
                 send(status: "200 OK", mime: "audio/wav", data: Self.silentWAV, connection: connection)
                 return
             }
             let msg = "404 Not Found: \(trimmed)"
-            DispatchQueue.main.async { self.onLog?(msg) }
+            DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
             send(status: "404 Not Found", mime: "text/plain", data: Data("Not Found".utf8), connection: connection)
             return
         }
@@ -356,7 +356,10 @@ final class LocalGameServer {
         let cacheRoot = cachesDir.appendingPathComponent("ZRpgOggCache", isDirectory: true)
         try? fm.createDirectory(at: cacheRoot, withIntermediateDirectories: true)
 
-        let key = "\(sourceURL.path.hashValue)-\(oggData.count).wav"
+        let stableHash = sourceURL.lastPathComponent.utf8.reduce(UInt64(14695981039346656037)) { acc, byte in
+            (acc ^ UInt64(byte)) &* 1099511628211
+        }
+        let key = "\(String(stableHash, radix: 16))-\(oggData.count).wav"
         let cacheFile = cacheRoot.appendingPathComponent(key)
 
         if let cached = try? Data(contentsOf: cacheFile, options: .mappedIfSafe), !cached.isEmpty {
