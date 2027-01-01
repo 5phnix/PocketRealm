@@ -281,7 +281,8 @@ final class LocalGameServer {
 
     private func handleFSBridge(endpoint: String, body: Data, connection: NWConnection) {
         guard let req = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
-              let relPath = req["path"] as? String else {
+              let relPath = req["path"] as? String,
+              !relPath.isEmpty else {
             sendJSON(["error": "invalid request"], status: "400 Bad Request", connection: connection)
             return
         }
