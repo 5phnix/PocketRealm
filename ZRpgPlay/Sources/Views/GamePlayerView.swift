@@ -875,6 +875,7 @@ struct GamePlayerView: View {
                         Image(systemName: "tv.fill")
                             .font(.system(size: 38))
                             .foregroundStyle(.cyan)
+                            .accessibilityHidden(true)
                         Text("TV Console Mode (\(externalDisplay.externalResolutionLabel))")
                             .font(.headline.weight(.bold))
                             .foregroundStyle(.white)
