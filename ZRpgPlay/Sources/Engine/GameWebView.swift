@@ -221,6 +221,8 @@ struct GameWebView: UIViewRepresentable {
 
     static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
         uiView.stopLoading()
+        uiView.navigationDelegate = nil
+        uiView.uiDelegate = nil
         uiView.configuration.userContentController.removeScriptMessageHandler(forName: "zrpgLog")
     }
 }
