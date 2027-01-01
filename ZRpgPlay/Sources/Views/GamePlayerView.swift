@@ -305,6 +305,14 @@ struct GamePlayerView: View {
                 isSkipping = false
                 handleKey(false, 17, "Control", "ControlLeft")
             }
+            if isRewinding {
+                isRewinding = false
+                NativeEngineBridge.setLibretroRewinding(false)
+            }
+            if isCorePaused {
+                isCorePaused = false
+                NativeEngineBridge.setLibretroPaused(false)
+            }
             if game.engine == .rpgMakerXP {
                 MKXPZOverlayWindowManager.shared.hide()
             }
