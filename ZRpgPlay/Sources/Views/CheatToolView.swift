@@ -36,6 +36,7 @@ struct CheatSystemEntry: Identifiable {
     let isSwitch: Bool
     var boolValue: Bool = false
     var intValue: Int = 0
+    var uid: String { "\(isSwitch ? "sw" : "var")-\(id)" }
 }
 
 enum ItemCategory: String, Codable, CaseIterable, Identifiable {
@@ -747,7 +748,13 @@ struct CheatToolView: View {
                     .accessibilityHint("Reads active party members from the running game")
             }
             ForEach(partyActors) { actor in
-                let safeActorName = actor.name.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "")
+                let safeActorName = actor.name
+                    .replacingOccurrences(of: "\\", with: "")
+                    .replacingOccurrences(of: "'", with: "")
+                    .replacingOccurrences(of: "\"", with: "")
+                    .replacingOccurrences(of: "#", with: "")
+                    .replacingOccurrences(of: "\n", with: " ")
+                    .replacingOccurrences(of: "\r", with: " ")
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(actor.name)
@@ -835,7 +842,7 @@ struct CheatToolView: View {
                 }
                 ScrollView {
                     LazyVStack(spacing: 6) {
-                        ForEach(matchedSys.prefix(80)) { entry in
+                        ForEach(matchedSys.prefix(80), id: \.uid) { entry in
                             HStack(spacing: 8) {
                                 Text("\(entry.isSwitch ? "SW" : "VAR") #\(entry.id) \(entry.name)")
                                     .font(.caption2.weight(.medium))
