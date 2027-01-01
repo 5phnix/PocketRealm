@@ -149,6 +149,7 @@ struct ImportView: View {
                     HStack {
                         Image(systemName: "wifi")
                             .font(.system(size: 20, weight: .semibold))
+                            .accessibilityHidden(true)
                             .foregroundStyle(wifiServer.isRunning ? Color.green : AppColors.primaryText(colorScheme).opacity(0.8))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("WiFi Upload")
