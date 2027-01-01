@@ -638,6 +638,7 @@ struct CheatToolView: View {
                 .padding(.vertical, 10)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.black)
+                .accessibilityLabel("Set exact gold amount")
             }
         }
 
