@@ -136,6 +136,7 @@ struct QuickKeyboardBar: View {
         .padding(12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.white.opacity(0.2), lineWidth: 0.8))
+        .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
         .padding(.horizontal, 12)
         .padding(.bottom, 10)
     }
