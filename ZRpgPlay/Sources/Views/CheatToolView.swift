@@ -874,6 +874,7 @@ struct CheatToolView: View {
             HStack(spacing: 8) {
                 TextField("Switch #", text: $switchIDInput)
                     .keyboardType(.numberPad)
+                    .submitLabel(.done)
                     .frame(width: 90)
                     .padding(9)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
