@@ -89,6 +89,7 @@ struct OpenSourceLicensesView: View {
                                 Link(lib.url, destination: link)
                                     .font(.caption2)
                                     .foregroundStyle(.cyan)
+                                    .accessibilityHint("Opens the repository for \(lib.name)")
                             }
                         }
                         .padding(.vertical, 4)
