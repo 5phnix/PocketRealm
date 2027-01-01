@@ -121,6 +121,8 @@ enum NativeEngineBridge {
                 return "Ren'Py 8 native engine is linked and ready!"
             }
             return "Ren'Py visual novel detected! Native Ren'Py 8 iOS engine is next on the roadmap (build-renpy-ios.yml)."
+        case .arcade, .dos, .pce:
+            return isLibretroLinked ? "\(engine.displayName) core linked and ready!" : "\(engine.displayName) game detected! Libretro bridge is wired."
         default:
             return "Engine ready."
         }
