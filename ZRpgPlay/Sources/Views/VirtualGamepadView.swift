@@ -1692,6 +1692,7 @@ private struct HardwareSystemPill: View {
                 .shadow(color: .black.opacity(0.4), radius: 2, y: isPressed ? 0 : 1.5)
             Text(label)
                 .font(.system(size: 8, weight: .black, design: .rounded))
+                .lineLimit(1)
                 .tracking(0.8)
                 .foregroundStyle(spec.labelColor.opacity(0.75))
         }
