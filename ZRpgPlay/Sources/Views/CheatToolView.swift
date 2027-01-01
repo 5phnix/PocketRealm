@@ -1294,6 +1294,7 @@ struct CheatToolView: View {
                 .overlay(Capsule().stroke(tint.opacity(0.4), lineWidth: 0.8))
         }
         .buttonStyle(TactilePressStyle(scale: 0.94))
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     private func card<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
