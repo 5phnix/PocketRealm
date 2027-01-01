@@ -240,7 +240,8 @@ final class WiFiUploadServer: ObservableObject {
 
         for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
             let flags = Int32(ptr.pointee.ifa_flags)
-            let addr = ptr.pointee.ifa_addr.pointee
+            guard let addrPtr = ptr.pointee.ifa_addr else { continue }
+            let addr = addrPtr.pointee
             if (flags & (IFF_UP | IFF_RUNNING | IFF_LOOPBACK)) == (IFF_UP | IFF_RUNNING),
                addr.sa_family == UInt8(AF_INET) {
                 let name = String(cString: ptr.pointee.ifa_name)
