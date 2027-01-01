@@ -71,6 +71,7 @@ final class WiFiUploadServer: ObservableObject {
     }
 
     func stop() {
+        if isRunning { EngineLogger.shared.log("[WiFiUpload] Stopped") }
         listener?.cancel()
         listener = nil
         DispatchQueue.main.async {
