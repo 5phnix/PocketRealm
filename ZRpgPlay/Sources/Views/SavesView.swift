@@ -138,6 +138,7 @@ struct SavesView: View {
                                 } label: {
                                     Label("Import", systemImage: "square.and.arrow.down")
                                         .font(.caption.weight(.semibold))
+                                        .lineLimit(1)
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
@@ -150,6 +151,7 @@ struct SavesView: View {
                                     ShareLink(item: zipURL) {
                                         Label("Backup", systemImage: "square.and.arrow.up")
                                             .font(.caption.weight(.semibold))
+                                            .lineLimit(1)
                                             .foregroundStyle(AppColors.primaryText(colorScheme))
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 6)
@@ -191,6 +193,7 @@ struct SavesView: View {
                                                 .foregroundStyle(.cyan.opacity(0.9))
                                         }
                                         .accessibilityLabel("Export \(file.lastPathComponent)")
+                                        .accessibilityHint("Shares this save file")
                                         Button(role: .destructive) {
                                             pendingDeleteSave = file
                                         } label: {
@@ -199,6 +202,7 @@ struct SavesView: View {
                                                 .foregroundStyle(.red.opacity(0.85))
                                         }
                                         .accessibilityLabel("Delete \(file.lastPathComponent)")
+                                        .accessibilityHint("Prompts to permanently delete this save file")
                                     }
                                     .padding(.vertical, 4)
                                 }
