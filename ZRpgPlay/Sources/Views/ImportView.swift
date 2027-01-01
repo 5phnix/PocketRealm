@@ -161,6 +161,7 @@ struct ImportView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("WiFi Upload")
                                 .font(.subheadline.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Transfer .zip, .swf, or ROMs from your PC browser on the same WiFi.")
                                 .font(.caption2)
@@ -183,6 +184,7 @@ struct ImportView: View {
                         HStack {
                             Text(wifiServer.serverURLString)
                                 .font(.caption.monospaced().weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(.green)
                             Spacer()
                             Button {
