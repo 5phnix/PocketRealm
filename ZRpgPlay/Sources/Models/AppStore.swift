@@ -487,7 +487,8 @@ final class AppStore: ObservableObject {
         importError = nil
         let targetDir = gamesDirectory
 
-        Task.detached(priority: .userInitiated) {
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
             var errors: [String] = []
             for url in urls {
                 let ext = url.pathExtension.lowercased()
