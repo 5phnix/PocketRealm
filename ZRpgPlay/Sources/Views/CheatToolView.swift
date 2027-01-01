@@ -904,6 +904,7 @@ struct CheatToolView: View {
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Color.red.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.white)
+                .accessibilityLabel("Turn switch OFF")
             }
 
             HStack(spacing: 8) {
