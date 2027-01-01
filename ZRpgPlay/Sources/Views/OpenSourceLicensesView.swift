@@ -93,6 +93,7 @@ struct OpenSourceLicensesView: View {
                         }
                         .padding(.vertical, 4)
                         .listRowBackground(AppColors.card(colorScheme))
+                        .accessibilityElement(children: .contain)
                     }
                 }
             }
