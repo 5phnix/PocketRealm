@@ -249,6 +249,7 @@ struct CheatToolView: View {
                         .background(Color.cyan, in: RoundedRectangle(cornerRadius: 12))
                         .foregroundStyle(.black)
                         .accessibilityLabel(isLoadingCatalog ? "Loading catalog" : "Reload item catalog")
+                        .accessibilityHint("Refreshes items, weapons, and armors from the running game")
                     }
 
                     // Horizontal Quick-Cheat Chips
