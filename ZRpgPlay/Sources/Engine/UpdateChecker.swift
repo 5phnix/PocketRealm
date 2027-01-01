@@ -43,6 +43,7 @@ final class UpdateChecker: ObservableObject {
                 }
                 UserDefaults.standard.set(now, forKey: self.lastCheckKey)
                 let latestVer = rawTag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+                guard !latestVer.isEmpty else { return }
                 let currentVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
                 if Self.isNewer(latestVer, than: currentVer) {
                     await MainActor.run {
