@@ -160,12 +160,14 @@ struct LibretroCheatsView: View {
                                 UIPasteboard.general.string = combined
                                 Self.feedback.impactOccurred()
                                 copiedAll = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                                    copiedAll = false
-                                }
                             }
                             .accessibilityLabel("Copy all saved cheats")
                             .accessibilityHint("Copies all saved cheat names and codes to clipboard")
+                            .task(id: copiedAll) {
+                                guard copiedAll else { return }
+                                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                                copiedAll = false
+                            }
                         }
                     }
                 }
