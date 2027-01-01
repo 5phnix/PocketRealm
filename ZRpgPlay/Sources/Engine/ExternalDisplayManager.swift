@@ -45,10 +45,13 @@ final class ExternalDisplayManager: ObservableObject {
             .first { $0 !== disconnectedScene && $0.session.role == .windowExternalDisplayNonInteractive }
 
         if let scene = externalScene {
-            isExternalDisplayConnected = true
             let bounds = scene.coordinateSpace.bounds
-            externalResolutionLabel = "\(Int(bounds.width))×\(Int(bounds.height)) TV"
-            EngineLogger.shared.log("[Display] External TV connected: \(externalResolutionLabel)")
+            let newLabel = "\(Int(bounds.width))×\(Int(bounds.height)) TV"
+            if !isExternalDisplayConnected || externalResolutionLabel != newLabel {
+                EngineLogger.shared.log("[Display] External TV connected: \(newLabel)")
+            }
+            isExternalDisplayConnected = true
+            externalResolutionLabel = newLabel
         } else {
             if isExternalDisplayConnected { isExternalDisplayConnected = false }
             if !externalResolutionLabel.isEmpty { externalResolutionLabel = "" }
