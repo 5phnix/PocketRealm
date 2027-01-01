@@ -230,6 +230,7 @@ private struct MKXPZOverlayView: View {
                         .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                         .position(x: trackpadPos.x * geo.size.width, y: trackpadPos.y * geo.size.height)
                         .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
 
                 if showPad && !showCheatsSheet && !showMappingSheet && !showLogSheet && !(hasHardwareController && config.hideOnController && !isEditingLayout) {
