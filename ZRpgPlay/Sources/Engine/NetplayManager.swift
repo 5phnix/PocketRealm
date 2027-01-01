@@ -35,6 +35,7 @@ final class NetplayManager: ObservableObject {
             isHosting = true
             if let ip = Self.localWiFiIPAddress() {
                 statusText = "Hosting P2 at \(ip):55435"
+                EngineLogger.shared.log("[Netplay] Hosting P2 at \(ip):55435")
             } else {
                 statusText = "Hosting P2 on UDP port 55435"
             }
