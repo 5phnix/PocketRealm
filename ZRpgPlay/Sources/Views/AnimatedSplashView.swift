@@ -96,6 +96,7 @@ struct AnimatedSplashView: View {
             dismissSplash()
         }
         .accessibilityLabel("PocketRealm splash screen. Tap to skip.")
+        .accessibilityHint("Skips the launch splash animation")
         .accessibilityAddTraits(.isButton)
         .onAppear {
             if reduceMotion {
