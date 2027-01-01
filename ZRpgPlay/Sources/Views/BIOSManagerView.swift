@@ -75,6 +75,7 @@ struct BIOSManagerView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(Color(uiColor: .secondarySystemGroupedBackground))
+                    .shadow(color: .black.opacity(0.1), radius: 3, y: 1)
                     .onTapGesture {
                         if !isImportingRTP {
                             statusBanner = nil
