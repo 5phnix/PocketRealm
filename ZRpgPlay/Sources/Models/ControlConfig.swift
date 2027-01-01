@@ -229,7 +229,7 @@ struct ControlConfig: Codable, Equatable {
         swapPhysicalABXY = try c.decodeIfPresent(Bool.self, forKey: .swapPhysicalABXY) ?? false
         compactPortraitGrip = try c.decodeIfPresent(Bool.self, forKey: .compactPortraitGrip) ?? false
         macroButtonsEnabled = try c.decodeIfPresent(Bool.self, forKey: .macroButtonsEnabled) ?? false
-        stickDeadzone = try c.decodeIfPresent(Double.self, forKey: .stickDeadzone) ?? 0.12
+        stickDeadzone = max(0.0, min(0.45, try c.decodeIfPresent(Double.self, forKey: .stickDeadzone) ?? 0.12))
         stickSensitivity = try c.decodeIfPresent(Double.self, forKey: .stickSensitivity) ?? 1.0
         buttonScale = try c.decodeIfPresent(Double.self, forKey: .buttonScale) ?? 1.0
         resolutionScale = try c.decodeIfPresent(Int.self, forKey: .resolutionScale) ?? 1
