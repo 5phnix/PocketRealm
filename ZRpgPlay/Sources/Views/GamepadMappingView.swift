@@ -207,6 +207,7 @@ struct GamepadMappingView: View {
                                     .background(Color.cyan.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
                                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.cyan.opacity(0.35), lineWidth: 0.8))
                             }
+                            .accessibilityHint("Adds an unmapped gamepad slot")
                             .padding(.top, 4)
                         }
                     }
