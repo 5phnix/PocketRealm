@@ -73,6 +73,10 @@ final class EngineLogger {
         }
     }
 
+    func hasLogs() -> Bool {
+        queue.sync { FileManager.default.fileExists(atPath: logURL.path) }
+    }
+
     func clear() {
         queue.async { [url = logURL] in
             try? FileManager.default.removeItem(at: url)
