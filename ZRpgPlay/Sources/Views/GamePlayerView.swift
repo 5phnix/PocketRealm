@@ -604,6 +604,7 @@ struct GamePlayerView: View {
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.cyan)
                 }
+                .accessibilityLabel("Share diagnostic report")
                 .padding(.trailing, 6)
                 Button("Clear") { debugLogs.removeAll() }
                     .font(.caption2.weight(.semibold))
