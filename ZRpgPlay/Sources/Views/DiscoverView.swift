@@ -234,6 +234,7 @@ struct DiscoverView: View {
                     } label: {
                         Label("Install", systemImage: "arrow.down.circle.fill")
                             .font(.caption.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
@@ -245,6 +246,7 @@ struct DiscoverView: View {
                     Link(destination: url) {
                         Label("Get on Official Page", systemImage: "arrow.up.right.circle.fill")
                             .font(.caption.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
@@ -258,6 +260,7 @@ struct DiscoverView: View {
                     openImport()
                 }
                 .font(.caption.weight(.semibold))
+                .lineLimit(1)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
