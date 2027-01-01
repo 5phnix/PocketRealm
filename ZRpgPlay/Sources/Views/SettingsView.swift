@@ -581,6 +581,7 @@ struct SettingsView: View {
                             Task { await webdavSync.testConnection() }
                         }
                         .disabled(webdavSync.isSyncing)
+                        .accessibilityHint("Tests connectivity to your WebDAV server")
                         Button(webdavSync.isSyncing ? "Uploading…" : "Upload Saves Backup") {
                             Task { await webdavSync.uploadBackupZip() }
                         }
