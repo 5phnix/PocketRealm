@@ -110,6 +110,7 @@ struct OpenSourceLicensesView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Closes open source licenses")
                 }
             }
         }
