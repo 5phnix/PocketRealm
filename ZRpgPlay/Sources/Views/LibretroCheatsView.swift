@@ -18,6 +18,7 @@ struct LibretroCheatsView: View {
     @State private var searchText: String = ""
     @State private var onlineStatus: String?
     @State private var isFetchingOnline = false
+    @State private var showClearAllConfirm = false
 
     private var filteredIndices: [Int] {
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -133,8 +134,7 @@ struct LibretroCheatsView: View {
                 if !cheats.isEmpty {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Clear All", role: .destructive) {
-                            cheats.removeAll()
-                            saveAndApply()
+                            showClearAllConfirm = true
                         }
                         .foregroundStyle(.red)
                     }
@@ -143,6 +143,15 @@ struct LibretroCheatsView: View {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
                 }
+            }
+            .alert("Clear All Cheats?", isPresented: $showClearAllConfirm) {
+                Button("Clear All", role: .destructive) {
+                    cheats.removeAll()
+                    saveAndApply()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This will remove all \(cheats.count) saved cheat codes for \(gameTitle).")
             }
             .onAppear {
                 load()
