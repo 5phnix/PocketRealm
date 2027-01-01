@@ -233,7 +233,7 @@ final class WiFiUploadServer: ObservableObject {
     }
 
     private func sendResponse(status: String, contentType: String, body: Data, conn: NWConnection) {
-        let header = "HTTP/1.1 \(status)\r\nContent-Type: \(contentType)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+        let header = "HTTP/1.1 \(status)\r\nContent-Type: \(contentType)\r\nX-Content-Type-Options: nosniff\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
         var packet = Data(header.utf8)
         packet.append(body)
         conn.send(content: packet, completion: .contentProcessed { _ in conn.cancel() })
