@@ -131,6 +131,11 @@ struct GameEntry: Identifiable, Codable, Equatable {
         collections = try c.decodeIfPresent([String].self, forKey: .collections) ?? []
     }
 
+    var hasCustomCover: Bool {
+        guard let coverRelativePath else { return false }
+        return !coverRelativePath.isEmpty
+    }
+
     var gradientColors: [Color] {
         coverGradientHex.compactMap { Color(hex: $0) }
     }
