@@ -397,7 +397,7 @@ final class AppStore: ObservableObject {
     private func autoBackupSaves(for game: GameEntry) {
         let fm = FileManager.default
         let saveDir = saveRootURL(for: game)
-        guard let files = try? fm.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil),
+        guard let files = try? fm.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles),
               !files.isEmpty else { return }
         let gameBackupDir = backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
         try? fm.createDirectory(at: gameBackupDir, withIntermediateDirectories: true)
