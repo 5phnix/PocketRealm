@@ -309,6 +309,7 @@ struct GamePlayerView: View {
                             if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
                             store.closeActiveGame()
                         }
+                        .accessibilityLabel("Exit game")
                         crystalToolIcon("rotate.right") {
                             let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
                             var updated = activeConfig
@@ -359,6 +360,7 @@ struct GamePlayerView: View {
                             if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
                             store.closeActiveGame()
                         }
+                        .accessibilityLabel("Exit game")
                         crystalToolIcon("rotate.right") {
                             let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
                             var updated = activeConfig
