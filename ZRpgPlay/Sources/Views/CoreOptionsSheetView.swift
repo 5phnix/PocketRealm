@@ -26,6 +26,8 @@ struct CoreOptionsSheetView: View {
                             .accessibilityHidden(true)
                         Text("No Core Options Available")
                             .font(.headline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.9)
                             .accessibilityAddTraits(.isHeader)
                         Text("Launch the game first so the active libretro core registers its graphics, resolution, and audio options.")
                             .font(.caption)
