@@ -48,8 +48,6 @@ struct QuickKeyboardBar: View {
         ]
     ]
 
-    private static let generator = UIImpactFeedbackGenerator(style: .light)
-
     var body: some View {
         VStack(spacing: 8) {
             HStack {
@@ -87,7 +85,6 @@ struct QuickKeyboardBar: View {
                             let isModifier = item.keyCode == 16 || item.keyCode == 17
                             let isLocked = (item.keyCode == 16 && shiftLocked) || (item.keyCode == 17 && ctrlLocked)
                             Button {
-                                if haptics { Self.generator.impactOccurred() }
                                 if item.keyCode == 16 {
                                     shiftLocked.toggle()
                                     onKey(shiftLocked, item.keyCode, item.key, item.code)
@@ -123,7 +120,7 @@ struct QuickKeyboardBar: View {
                                         .stroke(isLocked ? Color.cyan : Color.white.opacity(0.22), lineWidth: 0.7)
                                 )
                             }
-                            .buttonStyle(TactilePressStyle(scale: 0.92))
+                            .buttonStyle(TactilePressStyle(scale: 0.92, haptics: haptics))
                             .accessibilityLabel(isModifier ? (isLocked ? "Unlock \(item.label)" : "Lock \(item.label)") : item.label)
                             .accessibilityHint(isModifier ? "Toggles holding \(item.label) down" : "Sends \(item.label) key press")
                             .accessibilityAddTraits(isLocked ? .isSelected : [])
