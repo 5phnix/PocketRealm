@@ -11,6 +11,11 @@ final class ExternalDisplayManager: ObservableObject {
     private var connectObserver: NSObjectProtocol?
     private var disconnectObserver: NSObjectProtocol?
 
+    deinit {
+        if let connectObserver { NotificationCenter.default.removeObserver(connectObserver) }
+        if let disconnectObserver { NotificationCenter.default.removeObserver(disconnectObserver) }
+    }
+
     private init() {
         refreshConnectedDisplay()
         connectObserver = NotificationCenter.default.addObserver(
