@@ -43,9 +43,6 @@ struct AboutView: View {
                         Button {
                             UIPasteboard.general.string = "PocketRealm \(appVersionLabel) (\(UIDevice.current.systemName) \(UIDevice.current.systemVersion))"
                             copiedVersion = true
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-                                copiedVersion = false
-                            }
                         } label: {
                             Text(copiedVersion ? "Copied Version Info ✓" : appVersionLabel)
                                 .font(.caption.weight(.semibold))
@@ -56,6 +53,11 @@ struct AboutView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint("Copies app version info to clipboard")
+                        .task(id: copiedVersion) {
+                            guard copiedVersion else { return }
+                            try? await Task.sleep(nanoseconds: 1_800_000_000)
+                            copiedVersion = false
+                        }
                     }
                     .padding(.vertical, 10)
 
