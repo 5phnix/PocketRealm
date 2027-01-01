@@ -120,8 +120,8 @@ final class WiFiUploadServer: ObservableObject {
                 return
             }
 
-            let contentLength = lines.first(where: { $0.lowercased().hasPrefix("content-length:") })
-                .flatMap { Int($0.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") } ?? 0
+            let contentLength = max(0, lines.first(where: { $0.lowercased().hasPrefix("content-length:") })
+                .flatMap { Int($0.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") } ?? 0)
             let bodyStart = headerRange.upperBound
             let currentLen = max(0, acc.count - bodyStart)
 
@@ -149,9 +149,9 @@ final class WiFiUploadServer: ObservableObject {
                 }
                 do {
                     try body.write(to: tempURL, options: .atomic)
-                    DispatchQueue.main.async {
-                        self.lastStatus = "Received \(safeName) — importing..."
-                        self.onZipUploaded?(tempURL)
+                    DispatchQueue.main.async { [weak self] in
+                        self?.lastStatus = "Received \(safeName) — importing..."
+                        self?.onZipUploaded?(tempURL)
                     }
                     self.sendResponse(status: "200 OK", contentType: "application/json", body: Data("{\"ok\":true}".utf8), conn: conn)
                 } catch {
