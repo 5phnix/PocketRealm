@@ -161,6 +161,7 @@ struct ControllerSheetView: View {
                                 .font(.caption)
                             Slider(value: $store.controlConfig.buttonScale, in: 0.7...1.5, step: 0.1)
                                 .accessibilityLabel("Button size")
+                                .accessibilityValue(String(format: "%.1fx", store.controlConfig.buttonScale))
                         }
 
                         Divider().padding(.vertical, 4)
