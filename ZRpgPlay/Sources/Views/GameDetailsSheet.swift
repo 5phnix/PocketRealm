@@ -326,6 +326,7 @@ struct GameDetailsSheet: View {
                                 }
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(.red.opacity(0.85))
+                                .accessibilityLabel("Clear game notes")
                             }
                         }
                         TextEditor(text: $gameNotes)
