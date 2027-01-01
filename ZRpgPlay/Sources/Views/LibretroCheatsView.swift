@@ -209,8 +209,14 @@ struct LibretroCheatsView: View {
     }
 
     private func fetchOnlineCheats() async {
-        let q = gameTitle.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        guard let searchURL = URL(string: "https://api.github.com/search/code?q=\(q)+repo:libretro/libretro-database+extension:cht&per_page=1") else { return }
+        let alreadyFetching = await MainActor.run { isFetchingOnline }
+        guard !alreadyFetching else { return }
+        var comps = URLComponents(string: "https://api.github.com/search/code")
+        comps?.queryItems = [
+            URLQueryItem(name: "q", value: "\(gameTitle) repo:libretro/libretro-database extension:cht"),
+            URLQueryItem(name: "per_page", value: "1")
+        ]
+        guard let searchURL = comps?.url else { return }
         await MainActor.run {
             isFetchingOnline = true
             onlineStatus = "Searching libretro-database…"
@@ -240,7 +246,17 @@ struct LibretroCheatsView: View {
                 }
                 return
             }
-            let (chtData, _) = try await URLSession.shared.data(for: URLRequest(url: rawURL, timeoutInterval: 10))
+            var rawReq = URLRequest(url: rawURL, timeoutInterval: 10)
+            rawReq.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
+            let (chtData, chtResp) = try await URLSession.shared.data(for: rawReq)
+            guard (chtResp as? HTTPURLResponse)?.statusCode == 200 else {
+                let code = (chtResp as? HTTPURLResponse)?.statusCode ?? 0
+                await MainActor.run {
+                    isFetchingOnline = false
+                    onlineStatus = "Failed to download cheat file (HTTP \(code))."
+                }
+                return
+            }
             let text = String(data: chtData, encoding: .utf8) ?? String(data: chtData, encoding: .isoLatin1) ?? ""
             var parsed: [Int: (desc: String, code: String)] = [:]
             for line in text.components(separatedBy: .newlines) {
