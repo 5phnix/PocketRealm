@@ -20,6 +20,13 @@ final class WiFiUploadServer: ObservableObject {
         try? FileManager.default.createDirectory(at: uploadDir, withIntermediateDirectories: true)
     }
 
+    deinit {
+        listener?.cancel()
+        DispatchQueue.main.async {
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+    }
+
     func toggle() {
         if isRunning { stop() } else { start() }
     }
@@ -74,11 +81,11 @@ final class WiFiUploadServer: ObservableObject {
         if isRunning { EngineLogger.shared.log("[WiFiUpload] Stopped") }
         listener?.cancel()
         listener = nil
-        DispatchQueue.main.async {
-            self.isRunning = false
+        DispatchQueue.main.async { [weak self] in
+            self?.isRunning = false
             UIApplication.shared.isIdleTimerDisabled = false
-            self.serverURLString = ""
-            self.lastStatus = ""
+            self?.serverURLString = ""
+            self?.lastStatus = ""
         }
     }
 
@@ -96,7 +103,7 @@ final class WiFiUploadServer: ObservableObject {
             if let data { acc.append(data) }
 
             guard let headerRange = acc.range(of: Data("\r\n\r\n".utf8)) else {
-                if isComplete { conn.cancel() } else { self.readRequest(conn: conn, buffer: acc) }
+                if isComplete || acc.count > 65_536 { conn.cancel() } else { self.readRequest(conn: conn, buffer: acc) }
                 return
             }
 
