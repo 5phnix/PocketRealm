@@ -64,6 +64,7 @@ final class NetplayManager: ObservableObject {
     }
 
     private func setupConnection(_ conn: NWConnection, isHost: Bool) {
+        connection?.cancel()
         connection = conn
         conn.stateUpdateHandler = { [weak self] state in
             DispatchQueue.main.async {
@@ -134,8 +135,15 @@ final class NetplayManager: ObservableObject {
         listener = nil
         connection?.cancel()
         connection = nil
-        isHosting = false
-        isConnected = false
-        statusText = "Offline (Single Device)"
+        let reset = { [weak self] in
+            self?.isHosting = false
+            self?.isConnected = false
+            self?.statusText = "Offline (Single Device)"
+        }
+        if Thread.isMainThread {
+            reset()
+        } else {
+            DispatchQueue.main.async(execute: reset)
+        }
     }
 }
