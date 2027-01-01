@@ -394,11 +394,13 @@ enum NativeEngineBridge {
     }
 
     static func sendTouch(engine: GameEngine, phase: Int32, x: Float, y: Float) {
+        let cx = max(0.0, min(1.0, x))
+        let cy = max(0.0, min(1.0, y))
         switch engine {
         case .rpgMakerXP:
-            zrpg_mkxpz_send_touch(phase, x, y)
+            zrpg_mkxpz_send_touch(phase, cx, cy)
         case .renpy:
-            zrpg_renpy_send_touch(phase, x, y)
+            zrpg_renpy_send_touch(phase, cx, cy)
         default:
             break
         }
