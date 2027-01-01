@@ -123,9 +123,11 @@ final class MKXPZCheatSession: ObservableObject {
         godTimer?.invalidate()
         godTimer = nil
         if on {
-            godTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+            let timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
                 NativeEngineBridge.evalMKXPZRuby("$game_party.members.each { |a| a.hp = a.mhp; a.mp = a.mmp } if $game_party") { _, _ in }
             }
+            timer.tolerance = 0.1
+            godTimer = timer
         }
     }
 }
