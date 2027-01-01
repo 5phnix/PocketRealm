@@ -117,11 +117,13 @@ struct SmokeTestGuideView: View {
                         let header = "PocketRealm v\(appVersion) (\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)) Smoke Test: \(checkedCount)/\(Self.items.count)"
                         UIPasteboard.general.string = ([header] + lines).joined(separator: "\n")
                         copiedReport = true
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                            copiedReport = false
-                        }
                     }
                     .font(.caption.weight(.semibold))
+                    .task(id: copiedReport) {
+                        guard copiedReport else { return }
+                        try? await Task.sleep(nanoseconds: 2_000_000_000)
+                        copiedReport = false
+                    }
                     .accessibilityLabel("Copy smoke-test report")
                     .accessibilityHint("Copies the device smoke-test checklist results to clipboard")
                 }
