@@ -735,6 +735,7 @@ struct GameDetailsSheet: View {
                 TextField("Game Title", text: $draftTitle)
                     .accessibilityLabel("Game title")
                     .autocorrectionDisabled()
+                    .submitLabel(.done)
                 Button("Save") {
                     store.renameGame(liveGame, to: draftTitle)
                 }
@@ -784,6 +785,7 @@ struct GameDetailsSheet: View {
                 TextField("Game Title", text: $draftBoxartQuery)
                     .accessibilityLabel("Boxart search title")
                     .autocorrectionDisabled()
+                    .submitLabel(.search)
                 Button("Fetch") {
                     let q = draftBoxartQuery.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !q.isEmpty else { return }
