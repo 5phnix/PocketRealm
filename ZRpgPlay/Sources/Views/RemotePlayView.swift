@@ -31,6 +31,7 @@ struct RemotePlayView: View {
                                     Button(saved) {
                                         hostIP = saved
                                     }
+                                    .accessibilityHint("Sets host IP to \(saved)")
                                     .font(.caption2.monospaced().weight(.semibold))
                                     .buttonStyle(.bordered)
                                     .controlSize(.small)
