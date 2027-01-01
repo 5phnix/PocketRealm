@@ -404,7 +404,12 @@ final class AppStore: ObservableObject {
         let zipURL = gameBackupDir.appendingPathComponent("backup-\(Self.backupDateFormatter.string(from: Date())).zip")
         if let tempZip = try? GameImporter.exportSavesZip(for: game, saveDir: saveDir) {
             try? fm.removeItem(at: zipURL)
-            try? fm.copyItem(at: tempZip, to: zipURL)
+            do {
+                try fm.copyItem(at: tempZip, to: zipURL)
+                EngineLogger.shared.log("[Backup] Saved \(zipURL.lastPathComponent) for \(game.title)")
+            } catch {
+                EngineLogger.shared.log("[Backup] Copy failed for \(game.title): \(error.localizedDescription)")
+            }
             try? fm.removeItem(at: tempZip)
         }
         // Keep only the 5 newest backups per game
