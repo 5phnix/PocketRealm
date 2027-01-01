@@ -1726,7 +1726,7 @@ struct GamePlayerView: View {
         let root = store.gameRootURL(for: game)
         let files = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
         if let m3u = files.first(where: { $0.pathExtension.lowercased() == "m3u" }),
-           let content = try? String(contentsOf: m3u, encoding: .utf8) {
+           let content = (try? String(contentsOf: m3u, encoding: .utf8)) ?? (try? String(contentsOf: m3u, encoding: .isoLatin1)) {
             let lines = content.components(separatedBy: .newlines)
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty && !$0.hasPrefix("#") }
