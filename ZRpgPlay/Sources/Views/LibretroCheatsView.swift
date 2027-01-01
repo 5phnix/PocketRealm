@@ -19,6 +19,7 @@ struct LibretroCheatsView: View {
     @State private var onlineStatus: String?
     @State private var isFetchingOnline = false
     @State private var showClearAllConfirm = false
+    @State private var copiedAll = false
 
     private static let feedback = UIImpactFeedbackGenerator(style: .light)
 
@@ -144,10 +145,14 @@ struct LibretroCheatsView: View {
                             }
                             .foregroundStyle(.red)
 
-                            Button("Copy All") {
+                            Button(copiedAll ? "Copied!" : "Copy All") {
                                 let combined = cheats.map { "\($0.name): \($0.code)" }.joined(separator: "\n")
                                 UIPasteboard.general.string = combined
                                 Self.feedback.impactOccurred()
+                                copiedAll = true
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                    copiedAll = false
+                                }
                             }
                         }
                     }
