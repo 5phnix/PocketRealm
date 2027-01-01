@@ -424,6 +424,7 @@ private struct MKXPZOverlayView: View {
                             .buttonStyle(.plain)
                             .accessibilityLabel(showToolbar ? "Collapse toolbar" : "Expand toolbar")
                             .accessibilityValue(showToolbar ? "Expanded" : "Collapsed")
+                            .accessibilityHint("Shows or hides the floating game toolbar")
 
                             if showToolbar {
                                 HStack(spacing: 8) {
