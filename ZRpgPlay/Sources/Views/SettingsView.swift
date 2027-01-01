@@ -529,6 +529,7 @@ struct SettingsView: View {
                             }
                         }
                         .disabled(isVerifyingRA)
+                        .accessibilityHint("Verifies your RetroAchievements username and Web API key")
                         if raManager.isConfigured {
                             Button("Sign Out", role: .destructive) {
                                 raManager.signOut()
