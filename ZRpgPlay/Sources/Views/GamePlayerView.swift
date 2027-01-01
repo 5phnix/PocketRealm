@@ -898,6 +898,7 @@ struct GamePlayerView: View {
                 .background(Color.white, in: Capsule())
                 .foregroundStyle(.black)
                 .padding(.top, 6)
+                .accessibilityHint("Closes the active game view and returns to the library")
             }
 
             // Live libretro framebuffer layer + VirtualGamepad overlay
@@ -974,6 +975,7 @@ struct GamePlayerView: View {
                         HStack(spacing: 8) {
                             Button("L1+R1") {}
                                 .font(.caption2.weight(.bold))
+                                .lineLimit(1)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
                                 .background(.ultraThinMaterial, in: Capsule())
@@ -994,8 +996,10 @@ struct GamePlayerView: View {
                                     NativeEngineBridge.sendLibretroButton(down: false, code: "KeyW")
                                 }
                                 .accessibilityLabel("Macro L1 plus R1")
+                                .accessibilityHint("Holds L1 and R1 together")
                             Button("A+B") {}
                                 .font(.caption2.weight(.bold))
+                                .lineLimit(1)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
                                 .background(.ultraThinMaterial, in: Capsule())
@@ -1016,6 +1020,7 @@ struct GamePlayerView: View {
                                     NativeEngineBridge.sendLibretroButton(down: false, code: "KeyX")
                                 }
                                 .accessibilityLabel("Macro A plus B")
+                                .accessibilityHint("Holds A and B together")
                         }
                         Spacer()
                     }
