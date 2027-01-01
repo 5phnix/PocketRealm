@@ -283,7 +283,12 @@ enum NativeEngineBridge {
         guard !fm.fileExists(atPath: destFont.path) else { return }
         if let srcFont = Bundle.main.url(forResource: "FallbackFont", withExtension: "ttf", subdirectory: "Fonts")
             ?? Bundle.main.url(forResource: "FallbackFont", withExtension: "ttf") {
-            try? fm.copyItem(at: srcFont, to: destFont)
+            do {
+                try fm.copyItem(at: srcFont, to: destFont)
+                EngineLogger.shared.log("[mkxp-z] Installed FallbackFont.ttf")
+            } catch {
+                EngineLogger.shared.log("[mkxp-z] Failed to install FallbackFont.ttf: \(error.localizedDescription)")
+            }
         }
     }
 
