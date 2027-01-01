@@ -89,7 +89,8 @@ final class CloudSyncManager: ObservableObject {
                 ? "iCloud Drive synced at \(stamp) (\(syncedCount) updated)"
                 : "Local Mirror synced at \(stamp) (\(syncedCount) updated • iCloud needs paid dev entitlement)"
 
-            DispatchQueue.main.async {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
                 self.isSyncing = false
                 self.lastSyncStatus = msg
                 EngineLogger.shared.log("[CloudSync] \(msg)")
