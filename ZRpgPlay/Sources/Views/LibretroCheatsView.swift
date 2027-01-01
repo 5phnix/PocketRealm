@@ -210,30 +210,35 @@ struct LibretroCheatsView: View {
                 return
             }
             let (chtData, _) = try await URLSession.shared.data(for: URLRequest(url: rawURL, timeoutInterval: 10))
-            let text = String(data: chtData, encoding: .utf8) ?? ""
+            let text = String(data: chtData, encoding: .utf8) ?? String(data: chtData, encoding: .isoLatin1) ?? ""
             var parsed: [Int: (desc: String, code: String)] = [:]
             for line in text.components(separatedBy: .newlines) {
-                let t = line.trimmingCharacters(in: .whitespaces)
+                let t = line.trimmingCharacters(in: .whitespacesAndNewlines)
                 if t.hasPrefix("cheat"), let eq = t.firstIndex(of: "=") {
                     let lhs = String(t[..<eq]).trimmingCharacters(in: .whitespaces)
-                    let rhs = String(t[t.index(after: eq)...]).trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+                    let rawRhs = String(t[t.index(after: eq)...]).trimmingCharacters(in: .whitespaces)
+                    let rhs = rawRhs
+                        .trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+                        .replacingOccurrences(of: "\\\"", with: "\"")
+                        .trimmingCharacters(in: .whitespaces)
                     let numStr = lhs.components(separatedBy: "_").first?.replacingOccurrences(of: "cheat", with: "") ?? ""
                     if let idx = Int(numStr) {
                         var cur = parsed[idx] ?? ("Cheat #\(idx)", "")
-                        if lhs.contains("_desc") { cur.desc = rhs }
-                        if lhs.contains("_code") { cur.code = rhs }
+                        if lhs.hasSuffix("_desc") { cur.desc = rhs }
+                        if lhs.hasSuffix("_code") { cur.code = rhs }
                         parsed[idx] = cur
                     }
                 }
             }
             let imported = parsed.keys.sorted().compactMap { k -> LibretroCheatCode? in
                 guard let v = parsed[k], !v.code.isEmpty else { return nil }
-                return LibretroCheatCode(name: v.desc, code: v.code, enabled: false)
+                return LibretroCheatCode(name: v.desc.isEmpty ? "Cheat #\(k)" : v.desc, code: v.code, enabled: false)
             }
             await MainActor.run {
                 isFetchingOnline = false
                 let existingCodes = Set(cheats.map(\.code))
-                let fresh = imported.filter { !existingCodes.contains($0.code) }.prefix(40)
+                let allFresh = imported.filter { !existingCodes.contains($0.code) }
+                let fresh = allFresh.prefix(40)
                 if imported.isEmpty {
                     onlineStatus = "Found \(path), but 0 valid codes."
                 } else if fresh.isEmpty {
@@ -241,7 +246,8 @@ struct LibretroCheatsView: View {
                 } else {
                     cheats.append(contentsOf: fresh)
                     saveAndApply()
-                    onlineStatus = "Imported \(fresh.count) cheats from \(path)!"
+                    let moreNote = allFresh.count > 40 ? " (first 40 of \(allFresh.count))" : ""
+                    onlineStatus = "Imported \(fresh.count) cheats\(moreNote) from \(path)!"
                 }
             }
         } catch {
