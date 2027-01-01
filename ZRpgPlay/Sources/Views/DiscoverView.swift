@@ -101,6 +101,7 @@ struct DiscoverView: View {
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             }
                             .accessibilityLabel("Clear search")
+                            .accessibilityHint("Clears the catalog search query")
                         }
                     }
                     .padding(.horizontal, 12)
