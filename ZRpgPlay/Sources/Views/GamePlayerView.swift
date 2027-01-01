@@ -1520,16 +1520,10 @@ struct GamePlayerView: View {
                                     showPauseMenu = false
                                     if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                                         _ = NativeEngineBridge.saveLibretroState(slot: slotToSave)
-                                        withAnimation { autoMapToast = "Saved state to Slot \(slotToSave)" }
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                            withAnimation { autoMapToast = nil }
-                                        }
+                                        showAutoToast("Saved state to Slot \(slotToSave)")
                                     } else {
                                         webController.quickSave(slot: slotToSave) { msg in
-                                            withAnimation { autoMapToast = msg }
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                                withAnimation { autoMapToast = nil }
-                                            }
+                                            showAutoToast(msg)
                                         }
                                     }
                                 } label: {
@@ -1548,16 +1542,10 @@ struct GamePlayerView: View {
                                     showPauseMenu = false
                                     if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                                         _ = NativeEngineBridge.loadLibretroState(slot: selectedSaveSlot)
-                                        withAnimation { autoMapToast = "Loaded state from Slot \(selectedSaveSlot)" }
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                            withAnimation { autoMapToast = nil }
-                                        }
+                                        showAutoToast("Loaded state from Slot \(selectedSaveSlot)")
                                     } else {
                                         webController.quickLoad(slot: selectedSaveSlot) { msg in
-                                            withAnimation { autoMapToast = msg }
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                                withAnimation { autoMapToast = nil }
-                                            }
+                                            showAutoToast(msg)
                                         }
                                     }
                                 } label: {
@@ -1758,19 +1746,30 @@ struct GamePlayerView: View {
         }
     }
 
+    private func showAutoToast(_ message: String, duration: TimeInterval = 2.0) {
+        withAnimation { autoMapToast = message }
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+            if autoMapToast == message {
+                withAnimation { autoMapToast = nil }
+            }
+        }
+    }
+
     private func switchPSXDisc(to index: Int, url: URL) {
         activeDiscIndex = index
         showPauseMenu = false
-        withAnimation { autoMapToast = "Switched to Disc \(index + 1): \(url.deletingPathExtension().lastPathComponent)" }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
-            withAnimation { autoMapToast = nil }
-        }
+        showAutoToast("Switched to Disc \(index + 1): \(url.deletingPathExtension().lastPathComponent)", duration: 2.4)
         if isLaunchingNative {
             NativeEngineBridge.stopLibretro()
             let saveURL = store.saveRootURL(for: game)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                guard store.activeGame?.id == game.id else { return }
+                isLaunchingNative = true
+                NativeEngineBridge.installLibretroRumbleHandler(true)
                 NativeEngineBridge.launchLibretro(romURL: url, saveURL: saveURL, coreHint: "pcsx_rearmed") { code in
+                    store.backupSavesOnExit(for: game)
                     isLaunchingNative = false
+                    NativeEngineBridge.installLibretroRumbleHandler(false)
                     NativeEngineBridge.setLibretroVideoLayer(nil)
                     nativeEngineStatus = code == 0 ? "Game exited cleanly." : "PS1 exited with code \(code)."
                 }
