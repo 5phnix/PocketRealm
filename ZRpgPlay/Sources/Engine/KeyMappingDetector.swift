@@ -335,7 +335,7 @@ enum KeyMappingDetector {
         if sample.count > 200_000 { sample = String(sample.prefix(200_000)) }
         let lower = sample.lowercased()
 
-        let hasWASD = lower.contains("keyw") || lower.contains("keya") || lower.contains("keys") || lower.contains("keyd")
+        let hasWASD = lower.contains("keyw") || lower.contains("keya") || lower.contains("keys") || lower.contains("keyd") || lower.contains("arrowup")
         let hasAction = lower.contains("space") && (lower.contains("shift") || lower.contains("attack") || lower.contains("jump") || lower.contains("fire"))
 
         if hasWASD || hasAction {
