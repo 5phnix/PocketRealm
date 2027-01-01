@@ -50,6 +50,7 @@ final class WiFiUploadServer: ObservableObject {
                         self.isRunning = false
                         UIApplication.shared.isIdleTimerDisabled = false
                         self.lastStatus = "Failed: \(error.localizedDescription)"
+                        EngineLogger.shared.log("[WiFiUpload] Failed: \(error.localizedDescription)")
                     }
                 default:
                     break
