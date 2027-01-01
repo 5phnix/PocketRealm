@@ -246,6 +246,7 @@ struct GamepadMappingView: View {
                             .padding(.vertical, 12)
                             .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                     }
+                    .accessibilityHint("Restores default controller key mappings")
 
                     Button {
                         if let onClose { onClose() } else { dismiss() }
