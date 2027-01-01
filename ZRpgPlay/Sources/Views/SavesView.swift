@@ -129,6 +129,7 @@ struct SavesView: View {
                                             .background(Color.green.opacity(0.14), in: Capsule())
                                     }
                                     .accessibilityLabel("Create Save Snapshot")
+                                    .accessibilityHint("Saves a timestamped backup snapshot of current save files")
                                 }
 
                                 Button {
