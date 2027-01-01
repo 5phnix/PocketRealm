@@ -355,6 +355,8 @@ struct LibraryView: View {
                 }
             }
             Button("Cancel", role: .cancel) { gamePendingDelete = nil }
+        } message: {
+            Text("This will permanently delete \(gamePendingDelete?.title ?? "this game") along with its saves, backups, and screenshots.")
         }
     }
 
