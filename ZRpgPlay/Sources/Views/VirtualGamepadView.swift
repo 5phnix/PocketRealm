@@ -974,6 +974,7 @@ private struct AnalogStickControl: View {
         .contentShape(Circle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(analogIndex == 0 ? "Left analog stick" : "Right analog stick")
+        .accessibilityHint("Drag to steer analog input")
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
