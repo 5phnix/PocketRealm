@@ -702,6 +702,6 @@ private struct MKXPZOverlayView: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(label ?? systemName)
-        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
     }
 }
