@@ -1246,6 +1246,8 @@ struct GamePlayerView: View {
                         } label: {
                             quickActionTile(title: "Logs", icon: "ladybug.fill", active: showDebugLog, activeColor: .yellow)
                         }
+                        .accessibilityLabel("Toggle debug log")
+                        .accessibilityAddTraits(showDebugLog ? .isSelected : [])
 
                         Button {
                             showGallerySheet = true
