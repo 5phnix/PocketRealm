@@ -163,7 +163,7 @@ enum KeyMappingDetector {
                     case "escape", "cancel", "menu":
                         slots[.b] = binding
                         customOverridesFound += 1
-                    case "shift", "dash":
+                    case "shift", "dash", "run":
                         slots[.x] = binding
                         customOverridesFound += 1
                     case "control", "ctrl", "skip":
