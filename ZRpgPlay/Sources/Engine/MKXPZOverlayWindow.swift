@@ -475,6 +475,7 @@ private struct MKXPZOverlayView: View {
                                 .padding(.vertical, 7)
                                 .background(.ultraThinMaterial, in: Capsule())
                                 .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 0.8))
+                                .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
                             }
                         }
 
