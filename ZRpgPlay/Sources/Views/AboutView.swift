@@ -66,6 +66,7 @@ struct AboutView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label("About the Creator", systemImage: "person.crop.circle.fill")
                             .font(.headline.weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
                         Text("Built by **5phnix** as a smooth, customizable multi-engine runner for iOS — bringing RPG Maker MV/MZ, XP/VX/VX Ace (`mkxp-z`), HTML5, Flash, and visual novels together in one clean Liquid Glass app.")
