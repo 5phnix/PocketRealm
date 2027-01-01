@@ -63,6 +63,7 @@ final class AppStore: ObservableObject {
 
     private func ensureDirectories() {
         let fm = FileManager.default
+        EngineLogger.shared.log("[Store] Ensuring PocketRealm directories")
         try? fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
         try? fm.createDirectory(at: savesDirectory, withIntermediateDirectories: true)
         try? fm.createDirectory(at: coversDirectory, withIntermediateDirectories: true)
