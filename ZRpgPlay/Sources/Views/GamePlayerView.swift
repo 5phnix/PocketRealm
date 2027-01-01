@@ -441,12 +441,7 @@ struct GamePlayerView: View {
                         .accessibilityHint("Cycles Nintendo DS top and bottom screen layout")
                     }
                     Button {
-                        let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
-                        speedMultiplier = next
-                        webController.setSpeed(speedMultiplier)
-                        if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                            NativeEngineBridge.setLibretroSpeed(speedMultiplier)
-                        }
+                        cycleGameSpeed()
                     } label: {
                         Text("\(Int(speedMultiplier))×")
                             .font(.system(size: 11, weight: .bold))
@@ -490,6 +485,8 @@ struct GamePlayerView: View {
                     .background(Color.black.opacity(0.55), in: Capsule())
             }
             .accessibilityLabel(showJoiToolbar ? "Collapse toolbar" : "Expand toolbar")
+            .accessibilityValue(showJoiToolbar ? "Expanded" : "Collapsed")
+            .accessibilityHint("Shows or hides the JoiPlay toolbar")
 
             if showJoiToolbar {
                 HStack(spacing: 8) {
@@ -524,12 +521,7 @@ struct GamePlayerView: View {
                     .accessibilityLabel("Open cheats")
                     .accessibilityHint("Opens Cheat Studio")
                     joiToolIcon(speedMultiplier > 1.0 ? "bolt.fill" : "sun.max.fill") {
-                        let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
-                        speedMultiplier = next
-                        webController.setSpeed(speedMultiplier)
-                        if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                            NativeEngineBridge.setLibretroSpeed(speedMultiplier)
-                        }
+                        cycleGameSpeed()
                     }
                     .accessibilityLabel("Cycle game speed")
                     .accessibilityHint("Cycles game speed from 1x up to 4x")
@@ -1731,6 +1723,15 @@ struct GamePlayerView: View {
             case .failure(let error):
                 self.serverError = error.localizedDescription
             }
+        }
+    }
+
+    private func cycleGameSpeed() {
+        let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
+        speedMultiplier = next
+        webController.setSpeed(speedMultiplier)
+        if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+            NativeEngineBridge.setLibretroSpeed(speedMultiplier)
         }
     }
 
