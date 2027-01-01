@@ -215,6 +215,7 @@ struct ScreenshotGalleryView: View {
                         .font(.caption2.weight(.semibold))
                 }
                 .accessibilityLabel("Share screenshot")
+                .accessibilityHint("Opens share sheet for this screenshot")
                 Button {
                     if let jpegData = uiImage.jpegData(compressionQuality: 0.85) {
                         store.setCustomCover(jpegData, for: game)
