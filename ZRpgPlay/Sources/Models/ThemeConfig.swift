@@ -155,4 +155,12 @@ struct ThemeConfig: Codable, Equatable {
         nickname = decodedNick.isEmpty ? "Adventurer" : decodedNick
         joinedDate = try c.decodeIfPresent(Date.self, forKey: .joinedDate) ?? Date()
     }
+
+    mutating func resetAppearanceToDefaults() {
+        let savedNick = nickname
+        let savedJoin = joinedDate
+        self = ThemeConfig()
+        nickname = savedNick
+        joinedDate = savedJoin
+    }
 }
