@@ -36,6 +36,10 @@ struct GameDetailsSheet: View {
     @State private var redetectMessage: String?
     @State private var gameNotes: String = ""
 
+    private static let allowedSaveExtensions: Set<String> = [
+        "srm", "sav", "mcr", "eep", "sra", "fla", "dsv", "rvdata2", "rvdata", "rxdata", "lsd", "rpgsave", "save"
+    ]
+
     private var liveGame: GameEntry {
         store.games.first(where: { $0.id == game.id }) ?? game
     }
@@ -66,6 +70,7 @@ struct GameDetailsSheet: View {
                                 Image(systemName: liveGame.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
                                     .font(.title2)
                                     .foregroundStyle(.white)
+                                    .accessibilityHidden(true)
                             }
                         }
 
@@ -78,12 +83,14 @@ struct GameDetailsSheet: View {
                             HStack(spacing: 6) {
                                 Text(liveGame.engine.displayName)
                                     .font(.caption2.weight(.bold))
+                                    .lineLimit(1)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
                                     .background(liveGame.engine.badgeColor.opacity(0.2), in: Capsule())
                                     .foregroundStyle(liveGame.engine.badgeColor)
                                 Text("\(liveGame.formattedPlaytime) • \(liveGame.lastPlayedLabel)")
                                     .font(.caption2)
+                                    .lineLimit(1)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             }
                         }
@@ -369,9 +376,10 @@ struct GameDetailsSheet: View {
                                     ForEach(liveGame.collections, id: \.self) { col in
                                         Text("📁 \(col)")
                                             .font(.caption2.weight(.semibold))
+                                            .lineLimit(1)
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 4)
-                                            .background(Color.white.opacity(0.08), in: Capsule())
+                                            .background(AppColors.surface(colorScheme), in: Capsule())
                                             .foregroundStyle(AppColors.primaryText(colorScheme))
                                     }
                                 }
@@ -395,12 +403,11 @@ struct GameDetailsSheet: View {
                         let _ = saveRefreshTick
                         let saveDir = store.saveRootURL(for: liveGame)
                         let gameDir = store.gameRootURL(for: liveGame)
-                        let allowedExts: Set<String> = ["srm", "sav", "mcr", "eep", "sra", "fla", "dsv", "rvdata2", "rvdata", "rxdata", "lsd", "rpgsave", "save"]
                         let dirFiles = ((try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? [])
                         let rootSaveFiles = ((try? FileManager.default.contentsOfDirectory(at: gameDir, includingPropertiesForKeys: nil)) ?? [])
                             .filter { $0.lastPathComponent.lowercased().hasPrefix("save") }
                         let saveFiles = (dirFiles + rootSaveFiles)
-                            .filter { allowedExts.contains($0.pathExtension.lowercased()) }
+                            .filter { Self.allowedSaveExtensions.contains($0.pathExtension.lowercased()) }
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
                                 Text("Game & Battery Saves")
