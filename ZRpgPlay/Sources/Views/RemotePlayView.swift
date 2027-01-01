@@ -78,6 +78,7 @@ struct RemotePlayView: View {
                         let cleanHost = hostIP.trimmingCharacters(in: .whitespacesAndNewlines)
                         Label(cleanHost.isEmpty ? "Connect to Host" : "Connect to \(cleanHost)", systemImage: "play.tv.fill")
                             .fontWeight(.semibold)
+                            .lineLimit(1)
                     }
                     .disabled(hostIP.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityHint("Opens the selected remote play companion app")
@@ -87,8 +88,8 @@ struct RemotePlayView: View {
                     if let moonlightURL = URL(string: "https://apps.apple.com/app/moonlight-game-streaming/id1000551566") {
                         Link(destination: moonlightURL) {
                             Label("Get Moonlight on App Store", systemImage: "arrow.up.right.square")
-                                .accessibilityHint("Opens the App Store page for Moonlight Game Streaming")
                         }
+                        .accessibilityHint("Opens the App Store page for Moonlight Game Streaming")
                     }
                 }
 
