@@ -200,6 +200,7 @@ struct SettingsView: View {
                         settingsRow(icon: "memorychip", iconColor: .purple, title: "BIOS & RTP Manager", subtitle: "PS1, NDS, GBA & RPG Maker RTP")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Manages system BIOS files and RPG Maker RTP packs")
 
                     Divider()
 
