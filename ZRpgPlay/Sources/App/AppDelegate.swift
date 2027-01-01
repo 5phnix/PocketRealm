@@ -35,6 +35,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     static func applyOrientation(_ mode: OrientationMode) {
+        let previous = orientationLock
         switch mode {
         case .auto:
             orientationLock = .allButUpsideDown
