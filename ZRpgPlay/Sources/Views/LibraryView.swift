@@ -372,6 +372,7 @@ struct LibraryView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Import Game")
+            .accessibilityHint("Opens the Import tab to add games or ROMs")
 
             Menu {
                 ForEach(GameSortMode.allCases) { mode in
