@@ -272,6 +272,7 @@ private struct MKXPZOverlayView: View {
                                 submitTypedText()
                             }
                             .accessibilityLabel("Send typed text to game")
+                            .accessibilityHint("Sends typed characters to the game window")
                             .disabled(typedTextInput.isEmpty)
                             .font(.caption.weight(.bold))
                             .padding(.horizontal, 12)
