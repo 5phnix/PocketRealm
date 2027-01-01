@@ -35,6 +35,7 @@ struct SavesView: View {
                     TextField("Filter games...", text: $searchText)
                         .foregroundStyle(AppColors.primaryText(colorScheme))
                         .autocorrectionDisabled()
+                        .submitLabel(.search)
                     if !searchText.isEmpty {
                         Button {
                             searchText = ""
