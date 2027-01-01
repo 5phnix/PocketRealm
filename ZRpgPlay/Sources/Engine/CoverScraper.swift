@@ -73,6 +73,7 @@ enum CoverScraper {
                        imgReq.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
                        let (imgData, imgResp) = try? await URLSession.shared.data(for: imgReq),
                        let imgHttp = imgResp as? HTTPURLResponse, imgHttp.statusCode == 200,
+                       (imgHttp.mimeType?.hasPrefix("image/") ?? true),
                        imgData.count > 1024 {
                         return imgData
                     }
