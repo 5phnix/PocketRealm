@@ -638,8 +638,14 @@ struct SettingsView: View {
             allowedContentTypes: [.zip, .archive, .data, .item],
             allowsMultipleSelection: false
         ) { result in
-            guard case .success(let urls) = result, let url = urls.first else { return }
-            restoreBackupZip(from: url)
+            switch result {
+            case .success(let urls):
+                if let url = urls.first {
+                    restoreBackupZip(from: url)
+                }
+            case .failure(let err):
+                backupAlertMessage = "Restore failed: \(err.localizedDescription)"
+            }
         }
         .sheet(isPresented: $showRemotePlaySheet) {
             RemotePlayView()
