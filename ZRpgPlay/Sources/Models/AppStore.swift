@@ -94,7 +94,7 @@ final class AppStore: ObservableObject {
     }
 
     func setCustomCover(_ data: Data, for game: GameEntry) {
-        guard let img = UIImage(data: data),
+        guard !data.isEmpty, let img = UIImage(data: data),
               let jpeg = img.jpegData(compressionQuality: 0.85) else { return }
         let customFile = coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
         do {
