@@ -54,7 +54,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         }
         if #available(iOS 16.0, *) {
             let prefs = UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: orientationLock)
-            scene.requestGeometryUpdate(prefs) { _ in }
+            scene.requestGeometryUpdate(prefs) { err in
+                EngineLogger.shared.log("[Orientation] Update failed: \(err.localizedDescription)")
+            }
         }
     }
 }
