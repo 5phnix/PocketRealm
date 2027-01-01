@@ -280,13 +280,7 @@ struct ControllerSheetView: View {
 
                         Button {
                             store.controlConfig.resetOffsets()
-                            let msg = "Dragged positions reset ✓"
-                            resetFeedback = msg
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                if resetFeedback == msg {
-                                    resetFeedback = nil
-                                }
-                            }
+                            resetFeedback = "Dragged positions reset ✓"
                         } label: {
                             Text(resetFeedback ?? "Reset Dragged Positions")
                                 .font(.subheadline.weight(.semibold))
@@ -297,6 +291,13 @@ struct ControllerSheetView: View {
                                 .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
                         }
                         .accessibilityHint("Resets custom dragged positions for all touch buttons")
+                        .task(id: resetFeedback) {
+                            guard let current = resetFeedback else { return }
+                            try? await Task.sleep(nanoseconds: 2_000_000_000)
+                            if resetFeedback == current {
+                                resetFeedback = nil
+                            }
+                        }
                     }
                     .padding(16)
                     .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
