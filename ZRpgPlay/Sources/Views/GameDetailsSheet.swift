@@ -183,6 +183,7 @@ struct GameDetailsSheet: View {
                     if let boxartStatusMessage {
                         Text(boxartStatusMessage)
                             .font(.caption2.weight(.semibold))
+                            .accessibilityAddTraits(.updatesFrequently)
                             .foregroundStyle(boxartStatusMessage.contains("✓") ? .green : AppColors.secondaryText(colorScheme))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
