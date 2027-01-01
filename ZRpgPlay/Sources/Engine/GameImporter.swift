@@ -570,6 +570,7 @@ struct GameImporter {
     private static func safeSlug(_ value: String) -> String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
         let slug = value.unicodeScalars.map { allowed.contains($0) ? Character($0) : "-" }.reduce("") { $0 + String($1) }
-        return slug.isEmpty ? "game" : slug
+        let trimmed = String(slug.prefix(64))
+        return trimmed.isEmpty ? "game" : trimmed
     }
 }
