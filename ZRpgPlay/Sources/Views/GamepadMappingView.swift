@@ -180,6 +180,7 @@ struct GamepadMappingView: View {
                                         .background(Color.red.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
                                         .fixedSize()
                                 }
+                                .accessibilityLabel("Remove \(item.slot.displayName) mapping")
                             }
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
