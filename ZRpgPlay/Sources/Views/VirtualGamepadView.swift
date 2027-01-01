@@ -1638,6 +1638,8 @@ private struct HardwareShoulderButton: View {
     var body: some View {
         Text(label)
             .font(.system(size: 10, weight: .black, design: .rounded))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .foregroundStyle(.white)
             .frame(width: 52, height: 24)
             .background(spec.triggerColor, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
