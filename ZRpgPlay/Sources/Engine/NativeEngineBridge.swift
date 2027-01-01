@@ -547,7 +547,7 @@ enum NativeEngineBridge {
     static func getLibretroOptions() -> [CoreOptionItem] {
         guard let cStr = zrpg_libretro_get_options_json() else { return [] }
         let jsonStr = String(cString: cStr)
-        guard let data = jsonStr.data(using: .utf8),
+        guard !jsonStr.isEmpty, let data = jsonStr.data(using: .utf8),
               let items = try? JSONDecoder().decode([CoreOptionItem].self, from: data) else {
             return []
         }
