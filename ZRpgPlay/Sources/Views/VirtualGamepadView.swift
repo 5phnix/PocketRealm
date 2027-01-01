@@ -447,8 +447,8 @@ struct VirtualGamepadView: View {
 
     // Zen Glass: ultra-minimal ghost controls for visual novels, Ren'Py, and atmospheric RPGs.
     private var zenGlassOverlay: some View {
-        let ba = config.binding(for: .a)
-        let bx = config.binding(for: .x)
+        let ba = visibleBinding(.a)
+        let bx = visibleBinding(.x)
 
         return ZStack {
             VStack {
