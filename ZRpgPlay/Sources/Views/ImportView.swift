@@ -132,6 +132,7 @@ struct ImportView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Files")
                                 .font(.headline.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Import RPG Maker (XP/VX/VXA/MV/MZ), HTML5 .zip, Flash .swf, or Retro ROMs.")
                                 .font(.caption)
@@ -268,6 +269,7 @@ struct ImportView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Multi-Disc .m3u Builder")
                                 .font(.subheadline.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Select Disc 1, Disc 2… (.chd/.cue/.iso) to merge into one entry")
                                 .font(.caption2)
