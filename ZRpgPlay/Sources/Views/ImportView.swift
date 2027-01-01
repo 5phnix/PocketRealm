@@ -91,6 +91,7 @@ struct ImportView: View {
                     }
                     Text("Import Games & ROMs")
                         .font(.headline.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(AppColors.primaryText(colorScheme))
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
