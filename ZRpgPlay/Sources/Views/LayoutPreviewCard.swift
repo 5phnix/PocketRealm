@@ -58,6 +58,7 @@ struct LayoutPreviewCard: View {
                     Spacer()
                     Text(style.shortTitle)
                         .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .lineLimit(1)
                         .foregroundStyle(.white.opacity(0.75))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
