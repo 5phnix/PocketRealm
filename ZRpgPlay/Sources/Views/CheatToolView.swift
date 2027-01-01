@@ -377,6 +377,7 @@ struct CheatToolView: View {
                                     } label: {
                                         Text(count.map { "\(filter.rawValue) (\($0))" } ?? filter.rawValue)
                                             .font(.caption.weight(.bold))
+                                            .lineLimit(1)
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 5)
                                             .background(active ? Color.cyan : Color.white.opacity(0.08), in: Capsule())
@@ -384,6 +385,7 @@ struct CheatToolView: View {
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityAddTraits(active ? .isSelected : [])
+                                    .accessibilityHint("Filters catalog to \(filter.rawValue)")
                                 }
                             }
                         }
