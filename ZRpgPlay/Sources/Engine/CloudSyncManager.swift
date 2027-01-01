@@ -22,7 +22,9 @@ final class CloudSyncManager: ObservableObject {
         if Thread.isMainThread {
             isICloudAvailable = available
         } else {
-            DispatchQueue.main.async { self.isICloudAvailable = available }
+            DispatchQueue.main.async { [weak self] in
+                self?.isICloudAvailable = available
+            }
         }
     }
 
@@ -36,9 +38,9 @@ final class CloudSyncManager: ObservableObject {
             guard let self else { return }
             let fm = FileManager.default
             guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
-                DispatchQueue.main.async {
-                    self.isSyncing = false
-                    self.lastSyncStatus = "Sync failed: missing documents directory"
+                DispatchQueue.main.async { [weak self] in
+                    self?.isSyncing = false
+                    self?.lastSyncStatus = "Sync failed: missing documents directory"
                 }
                 return
             }
@@ -64,9 +66,9 @@ final class CloudSyncManager: ObservableObject {
                     let localDate = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
                     let destDate = (try? dest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
                     if !fm.fileExists(atPath: dest.path) || localDate > destDate {
-                        try? fm.removeItem(at: dest)
-                        try? fm.copyItem(at: item, to: dest)
-                        syncedCount += 1
+                        if Self.safeReplaceCopy(from: item, to: dest, using: fm) {
+                            syncedCount += 1
+                        }
                     }
                 }
             }
@@ -77,9 +79,9 @@ final class CloudSyncManager: ObservableObject {
                     let cloudDate = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
                     let destDate = (try? dest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
                     if !fm.fileExists(atPath: dest.path) || cloudDate > destDate {
-                        try? fm.removeItem(at: dest)
-                        try? fm.copyItem(at: item, to: dest)
-                        syncedCount += 1
+                        if Self.safeReplaceCopy(from: item, to: dest, using: fm) {
+                            syncedCount += 1
+                        }
                     }
                 }
             }
@@ -95,6 +97,23 @@ final class CloudSyncManager: ObservableObject {
                 self.lastSyncStatus = msg
                 EngineLogger.shared.log("[CloudSync] \(msg)")
             }
+        }
+    }
+
+    private static func safeReplaceCopy(from src: URL, to dest: URL, using fm: FileManager) -> Bool {
+        let staging = dest.deletingLastPathComponent().appendingPathComponent(".\(dest.lastPathComponent).tmp-\(UUID().uuidString)")
+        do {
+            try fm.copyItem(at: src, to: staging)
+            if fm.fileExists(atPath: dest.path) {
+                _ = try fm.replaceItemAt(dest, withItemAt: staging)
+            } else {
+                try fm.moveItem(at: staging, to: dest)
+            }
+            return true
+        } catch {
+            try? fm.removeItem(at: staging)
+            EngineLogger.shared.log("[CloudSync] Copy failed for \(dest.lastPathComponent): \(error.localizedDescription)")
+            return false
         }
     }
 }
