@@ -344,6 +344,7 @@ enum NativeEngineBridge {
     }
 
     static func stopRenPy() {
+        EngineLogger.shared.log("[RenPy] Stop requested")
         zrpg_renpy_stop()
     }
 
