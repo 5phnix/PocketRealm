@@ -605,6 +605,7 @@ final class AppStore: ObservableObject {
 
     func deleteSaveFile(_ url: URL) {
         try? FileManager.default.removeItem(at: url)
+        EngineLogger.shared.log("[Saves] Deleted \(url.lastPathComponent)")
         objectWillChange.send()
     }
 
