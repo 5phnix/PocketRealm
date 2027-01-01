@@ -141,6 +141,7 @@ struct SavesView: View {
                                         .padding(.vertical, 6)
                                         .background(AppColors.surface(colorScheme), in: Capsule())
                                 }
+                                .accessibilityHint("Imports a save file into \(game.title)")
 
                                 if !files.isEmpty, let zipURL = store.exportSavesArchive(for: game) {
                                     ShareLink(item: zipURL) {
