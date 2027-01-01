@@ -29,6 +29,7 @@ final class LocalGameServer {
                 case .ready:
                     if let port = self?.listener?.port?.rawValue {
                         self?.port = port
+                        EngineLogger.shared.log("[Server] Listening on 127.0.0.1:\(port)")
                         DispatchQueue.main.async { completion(.success(port)) }
                     }
                 case .failed(let error):
