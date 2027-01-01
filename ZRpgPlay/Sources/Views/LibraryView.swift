@@ -37,7 +37,7 @@ struct LibraryView: View {
         let filtered = store.sortedGames.filter { game in
             let matchesEngine = selectedEngineFilter == nil || game.engine == selectedEngineFilter
             let matchesFav = !favoritesOnly || game.isFavorite
-            let matchesCol = selectedCollection == nil || game.collections.contains(selectedCollection!)
+            let matchesCol = selectedCollection.map { game.collections.contains($0) } ?? true
             let matchesQuery = query.isEmpty || game.title.localizedCaseInsensitiveContains(query)
             return matchesEngine && matchesFav && matchesCol && matchesQuery
         }
