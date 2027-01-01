@@ -302,8 +302,10 @@ struct GamepadMappingView: View {
                     if let data = try? Data(contentsOf: url),
                        let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
                        !decoded.isEmpty {
-                        mappings = decoded
-                        detectedBanner = "Imported \(decoded.count) button mappings from \(url.lastPathComponent)"
+                        var seen = Set<GamepadSlot>()
+                        let unique = decoded.filter { seen.insert($0.slot).inserted }
+                        mappings = unique
+                        detectedBanner = "Imported \(unique.count) button mappings from \(url.lastPathComponent)"
                     } else {
                         detectedBanner = "Invalid mapping profile JSON."
                     }
@@ -316,8 +318,12 @@ struct GamepadMappingView: View {
     private func exportProfileURL() -> URL? {
         guard let data = try? JSONEncoder().encode(mappings) else { return nil }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("PocketRealm-Controls.json")
-        try? data.write(to: url, options: .atomic)
-        return url
+        do {
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            return nil
+        }
     }
 
     private func updateBinding(for slot: GamepadSlot, to newBinding: KeyBinding) {
