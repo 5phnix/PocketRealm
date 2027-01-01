@@ -1265,6 +1265,7 @@ struct GamePlayerView: View {
                             } label: {
                                 quickActionTile(title: "Core", icon: "slider.horizontal.3", active: false, activeColor: .orange)
                             }
+                            .accessibilityLabel("Open core options")
 
                             Button {
                                 isRewinding.toggle()
@@ -1272,6 +1273,8 @@ struct GamePlayerView: View {
                             } label: {
                                 quickActionTile(title: isRewinding ? "Stop RW" : "Rewind", icon: "backward.fill", active: isRewinding, activeColor: .purple)
                             }
+                            .accessibilityLabel(isRewinding ? "Stop rewinding" : "Start rewinding")
+                            .accessibilityAddTraits(isRewinding ? .isSelected : [])
                         }
                     }
 
