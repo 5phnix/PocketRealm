@@ -927,6 +927,9 @@ struct GamePlayerView: View {
                                     NativeEngineBridge.setLibretroPointer(down: false, x: 0, y: 0)
                                 }
                         )
+                        .onDisappear {
+                            NativeEngineBridge.setLibretroPointer(down: false, x: 0, y: 0)
+                        }
                 }
                 if !shouldHideVirtualPad {
                     VirtualGamepadView(
