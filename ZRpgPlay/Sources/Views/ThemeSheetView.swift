@@ -90,6 +90,7 @@ struct ThemeSheetView: View {
                             }
                             Slider(value: $store.themeConfig.cardCornerRadius, in: 4...28)
                                 .tint(store.themeConfig.accent.startColor)
+                                .accessibilityLabel("Card corner radius")
                         }
 
                         Toggle("Hide Game Title", isOn: $store.themeConfig.hideGameTitle)
