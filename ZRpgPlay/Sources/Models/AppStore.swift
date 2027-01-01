@@ -298,6 +298,7 @@ final class AppStore: ObservableObject {
             games[idx].lastPlayedAt = Date()
             saveGames()
             activeGame = games[idx]
+            EngineLogger.shared.log("[Launch] \(games[idx].title) (\(games[idx].engine.rawValue))")
             targetMode = effectiveConfig(for: games[idx]).orientationMode
         } else {
             activeGame = game
