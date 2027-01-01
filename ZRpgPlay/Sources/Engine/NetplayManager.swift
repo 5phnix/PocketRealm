@@ -110,7 +110,8 @@ final class NetplayManager: ObservableObject {
         defer { freeifaddrs(ifaddr) }
         for ptr in sequence(first: firstAddr, next: { $0.pointee.ifa_next }) {
             let interface = ptr.pointee
-            let family = interface.ifa_addr.pointee.sa_family
+            guard let addrPtr = interface.ifa_addr else { continue }
+            let family = addrPtr.pointee.sa_family
             if family == UInt8(AF_INET) {
                 let name = String(cString: interface.ifa_name)
                 if name == "en0" {
