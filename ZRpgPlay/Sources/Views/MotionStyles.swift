@@ -48,7 +48,7 @@ extension View {
         buttonStyle(TactilePressStyle(scale: scale, haptics: haptics))
     }
 
-    func glowPress(_ tint: Color = .cyan) -> some View {
-        buttonStyle(GlowPressStyle(tint: tint))
+    func glowPress(_ tint: Color = .cyan, haptics: Bool = true) -> some View {
+        buttonStyle(GlowPressStyle(tint: tint, haptics: haptics))
     }
 }
