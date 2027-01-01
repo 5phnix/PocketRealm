@@ -121,6 +121,7 @@ struct GameDetailsSheet: View {
                         } label: {
                             Label("Play Now", systemImage: "play.fill")
                                 .font(.subheadline.weight(.bold))
+                                .lineLimit(1)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                                 .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 14))
@@ -135,6 +136,7 @@ struct GameDetailsSheet: View {
                             let shotCount = ScreenshotStore.list(for: liveGame.id).count
                             Label(shotCount > 0 ? "Gallery (\(shotCount))" : "Gallery", systemImage: "photo.on.rectangle")
                                 .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                                 .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 14))
