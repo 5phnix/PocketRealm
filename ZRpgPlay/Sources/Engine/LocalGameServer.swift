@@ -516,6 +516,8 @@ final class LocalGameServer {
         case "flac": return "audio/flac"
         case "webm": return "video/webm"
         case "mp4": return "video/mp4"
+        case "m4v": return "video/x-m4v"
+        case "mov": return "video/quicktime"
         case "woff": return "font/woff"
         case "woff2": return "font/woff2"
         case "ttf": return "font/ttf"
