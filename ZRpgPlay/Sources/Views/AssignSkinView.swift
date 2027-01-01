@@ -319,6 +319,7 @@ private struct SkinFullscreenPreview: View {
 
                 Text(style.rawValue)
                     .font(.title3.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(.white)
                 Text("Recommended for \(engine.displayName) in \(isLandscape ? "Landscape" : "Portrait").")
                     .font(.caption)
