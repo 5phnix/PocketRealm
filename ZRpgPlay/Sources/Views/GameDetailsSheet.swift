@@ -433,6 +433,7 @@ struct GameDetailsSheet: View {
                             if let saveActionMessage {
                                 Text(saveActionMessage)
                                     .font(.caption2.weight(.semibold))
+                                    .accessibilityAddTraits(.updatesFrequently)
                                     .foregroundStyle(.green)
                             }
                             HStack(spacing: 10) {
