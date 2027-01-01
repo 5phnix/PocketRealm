@@ -154,6 +154,7 @@ struct SavesView: View {
                                             .background(AppColors.surface(colorScheme), in: Capsule())
                                     }
                                     .accessibilityLabel("Backup saves for \(game.title)")
+                                    .accessibilityHint("Exports all save files as a zip archive")
                                 }
                             }
 
