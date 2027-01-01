@@ -433,6 +433,7 @@ enum NativeEngineBridge {
     }
 
     static func stopLibretro() {
+        EngineLogger.shared.log("[Libretro] Stop requested")
         zrpg_libretro_stop()
     }
 
