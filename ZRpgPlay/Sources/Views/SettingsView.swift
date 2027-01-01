@@ -438,6 +438,7 @@ struct SettingsView: View {
                         Text(storageSummary).foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
+                    .accessibilityElement(children: .combine)
                     .onAppear { refreshStorageSummary() }
                     .onChange(of: store.games.count) { _ in refreshStorageSummary() }
                 }
