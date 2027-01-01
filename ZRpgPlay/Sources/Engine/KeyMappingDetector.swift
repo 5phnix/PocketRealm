@@ -330,7 +330,7 @@ enum KeyMappingDetector {
 
     private static func detectHTML5(at root: URL) -> DetectedKeyProfile {
         let indexURL = root.appendingPathComponent("index.html")
-        var sample = (try? String(contentsOf: indexURL, encoding: .utf8)) ?? ""
+        var sample = (try? String(contentsOf: indexURL, encoding: .utf8)) ?? (try? String(contentsOf: indexURL, encoding: .isoLatin1)) ?? ""
         if sample.count > 200_000 { sample = String(sample.prefix(200_000)) }
         let lower = sample.lowercased()
 
