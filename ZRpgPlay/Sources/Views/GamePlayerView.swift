@@ -571,6 +571,7 @@ struct GamePlayerView: View {
                         .background(.ultraThinMaterial, in: Capsule())
                         .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 0.8))
                 }
+                .accessibilityLabel(showPauseMenu ? "Close pause menu" : "Open pause menu")
             }
         }
         .padding(.horizontal, isLandscape ? 20 : 16)
