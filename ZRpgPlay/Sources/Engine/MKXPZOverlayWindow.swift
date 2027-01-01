@@ -228,6 +228,7 @@ private struct MKXPZOverlayView: View {
                         .fill(Color.cyan.opacity(0.85))
                         .frame(width: 12, height: 12)
                         .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                        .shadow(color: .black.opacity(0.45), radius: 4)
                         .position(x: trackpadPos.x * geo.size.width, y: trackpadPos.y * geo.size.height)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
