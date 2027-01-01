@@ -1375,6 +1375,7 @@ private struct GlassMiniPill: View {
             .padding(.vertical, 6)
             .background(.ultraThinMaterial, in: Capsule())
             .overlay(Capsule().stroke(Color.white.opacity(isPressed ? 0.65 : 0.22), lineWidth: 0.8))
+            .shadow(color: .black.opacity(0.28), radius: isPressed ? 2 : 4, y: isPressed ? 0 : 2)
             .scaleEffect(isPressed ? 0.92 : 1.0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) button")
