@@ -102,6 +102,7 @@ struct OpenSourceLicensesView: View {
             .navigationTitle("Open Source Licenses")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, prompt: "Search libraries or licenses")
+            .submitLabel(.search)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
