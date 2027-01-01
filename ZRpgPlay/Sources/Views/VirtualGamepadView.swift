@@ -1836,6 +1836,7 @@ private struct HardwareRibbedDPad: View {
             Circle()
                 .fill(Color.black.opacity(0.28))
                 .frame(width: 22, height: 22)
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.6))
 
             // Ribbed Tactile Grooves
             VStack(spacing: 3) {
