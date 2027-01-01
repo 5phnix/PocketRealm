@@ -100,6 +100,7 @@ struct LayoutPreviewCard: View {
         case .joiPlayPad:
             VStack {
                 Capsule().fill(Color.white.opacity(0.22)).frame(width: 72, height: 11)
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
                     .padding(.top, 8)
                 Spacer()
             }
