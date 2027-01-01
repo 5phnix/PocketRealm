@@ -108,12 +108,14 @@ struct LibretroCheatsView: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(cheats[idx].name)
                                         .font(.subheadline.weight(.semibold))
+                                        .lineLimit(1)
                                     Text(cheats[idx].code)
                                         .font(.caption.monospaced())
                                         .foregroundStyle(.secondary)
                                         .lineLimit(2)
                                 }
                             }
+                            .accessibilityHint("Toggles this cheat code")
                             .onChange(of: cheats[idx].enabled) { _ in
                                 Self.feedback.impactOccurred()
                                 saveAndApply()
