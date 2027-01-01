@@ -516,6 +516,7 @@ struct GameDetailsSheet: View {
                                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                         }
                                         .accessibilityLabel("Duplicate \(file.lastPathComponent)")
+                                        .accessibilityHint("Creates a backup copy of this save file")
                                         ShareLink(item: file) {
                                             Image(systemName: "square.and.arrow.up")
                                                 .font(.caption2.weight(.bold))
@@ -523,6 +524,8 @@ struct GameDetailsSheet: View {
                                                 .background(Color.cyan.opacity(0.18), in: Circle())
                                                 .foregroundStyle(.cyan)
                                         }
+                                        .accessibilityLabel("Share \(file.lastPathComponent)")
+                                        .accessibilityHint("Exports this save file")
                                         Button {
                                             pendingDeleteSaveFile = file
                                         } label: {
@@ -533,6 +536,7 @@ struct GameDetailsSheet: View {
                                                 .foregroundStyle(.red)
                                         }
                                         .accessibilityLabel("Delete \(file.lastPathComponent)")
+                                        .accessibilityHint("Prompts to permanently delete this save file")
                                     }
                                 }
                             }
