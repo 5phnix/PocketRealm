@@ -54,6 +54,7 @@ final class RetroAchievementsManager: ObservableObject {
         guard let encodedUser = user.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let encodedKey = key.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let url = URL(string: "https://retroachievements.org/API/API_GetUserProfile.php?u=\(encodedUser)&y=\(encodedKey)") else {
+            await MainActor.run { statusText = "Invalid username or API key characters" }
             return
         }
 
