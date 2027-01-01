@@ -1238,6 +1238,8 @@ private struct CrystalArcButton: View {
     var body: some View {
         Text(label)
             .font(.system(size: size >= 52 ? 12 : 10, weight: .bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .foregroundStyle(.white)
             .frame(width: size, height: size)
             .background(
