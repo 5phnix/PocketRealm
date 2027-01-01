@@ -310,6 +310,7 @@ struct GamePlayerView: View {
                             store.closeActiveGame()
                         }
                         .accessibilityLabel("Exit game")
+                    .accessibilityHint("Returns to the game library")
                         crystalToolIcon("rotate.right") {
                             let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
                             var updated = activeConfig
@@ -364,6 +365,7 @@ struct GamePlayerView: View {
                             store.closeActiveGame()
                         }
                         .accessibilityLabel("Exit game")
+                    .accessibilityHint("Returns to the game library")
                         crystalToolIcon("rotate.right") {
                             let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
                             var updated = activeConfig
@@ -498,6 +500,7 @@ struct GamePlayerView: View {
                         store.closeActiveGame()
                     }
                     .accessibilityLabel("Exit game")
+                    .accessibilityHint("Returns to the game library")
                     joiToolIcon("rotate.right") {
                         let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
                         var updated = activeConfig
