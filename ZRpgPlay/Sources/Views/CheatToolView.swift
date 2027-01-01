@@ -455,6 +455,7 @@ struct CheatToolView: View {
                                         .background(Color.white.opacity(0.08), in: Capsule())
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityLabel(sortItemsAlphabetically ? "Sort items by ID" : "Sort items alphabetically")
                             }
                             .padding(.horizontal, 4)
 
