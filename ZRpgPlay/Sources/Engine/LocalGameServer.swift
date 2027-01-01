@@ -563,8 +563,4 @@ final class LocalGameServer {
             return UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
         }
     }
-
-    deinit {
-        stop()
-    }
 }
