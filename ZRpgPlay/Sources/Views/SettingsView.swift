@@ -33,7 +33,6 @@ struct SettingsView: View {
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
     @State private var storageSummary = "Calculating…"
-    @State private var isVerifyingRA = false
 
     private static let joinedDateFormatter: DateFormatter = {
         let df = DateFormatter()
@@ -507,6 +506,11 @@ struct SettingsView: View {
                         }
                         .fontWeight(.semibold)
                         .accessibilityHint("Copies the engine debug log text to clipboard")
+                        .task(id: copiedEngineLog) {
+                            guard copiedEngineLog else { return }
+                            try? await Task.sleep(nanoseconds: 1_500_000_000)
+                            copiedEngineLog = false
+                        }
                         Button("Done") { showEngineLogSheet = false }
                             .fontWeight(.semibold)
                             .accessibilityHint("Closes the engine debug log viewer")
@@ -532,14 +536,12 @@ struct SettingsView: View {
                         SecureField("Web API Key", text: $raManager.apiKey)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
-                        Button(isVerifyingRA ? "Verifying…" : "Verify & Connect") {
-                            isVerifyingRA = true
+                        Button(raManager.isVerifying ? "Verifying…" : "Verify & Connect") {
                             Task {
                                 await raManager.verifyCredentials()
-                                await MainActor.run { isVerifyingRA = false }
                             }
                         }
-                        .disabled(isVerifyingRA)
+                        .disabled(raManager.isVerifying)
                         .accessibilityHint("Verifies your RetroAchievements username and Web API key")
                         if raManager.isConfigured {
                             Button("Sign Out", role: .destructive) {
