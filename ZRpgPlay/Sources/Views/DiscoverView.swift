@@ -99,6 +99,7 @@ struct DiscoverView: View {
                                     .font(.system(size: 14))
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             }
+                            .accessibilityLabel("Clear search")
                         }
                     }
                     .padding(.horizontal, 12)
