@@ -70,6 +70,8 @@ struct DiscordPromptView: View {
                             .accessibilityHint("Permanently hides this Discord invite prompt")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
                             .background(AppColors.surface(colorScheme).opacity(0.6), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
