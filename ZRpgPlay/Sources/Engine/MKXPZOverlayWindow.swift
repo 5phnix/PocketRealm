@@ -626,6 +626,7 @@ private struct MKXPZOverlayView: View {
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
                             .background(.black.opacity(0.78), in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 0.7))
                             .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                             .padding(.bottom, max(geo.safeAreaInsets.bottom, 16) + 12)
                     }
