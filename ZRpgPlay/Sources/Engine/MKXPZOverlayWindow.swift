@@ -318,6 +318,7 @@ private struct MKXPZOverlayView: View {
                             .font(.caption.weight(.bold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 7)
+                            .lineLimit(1)
                             .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
                             .accessibilityLabel("Quick Save F5")
