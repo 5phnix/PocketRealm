@@ -544,6 +544,7 @@ struct GamePlayerView: View {
                         .padding(.vertical, 8)
                         .background(Color.cyan, in: Capsule())
                 }
+                .accessibilityHint("Saves your moved touch control positions")
             } else if hardwareController.isControllerConnected {
                 Label(hardwareController.controllerName, systemImage: "gamecontroller.fill")
                     .font(.caption2.weight(.semibold))
