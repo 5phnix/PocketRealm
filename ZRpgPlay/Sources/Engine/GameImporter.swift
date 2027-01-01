@@ -47,6 +47,7 @@ struct GameImporter {
                 try? fm.removeItem(at: destFolder)
                 throw GameImportError.installedAsRTP
             }
+            EngineLogger.shared.log("[Importer] No supported game found in \(sourceURL.lastPathComponent)")
             try? fm.removeItem(at: destFolder)
             throw GameImportError.indexNotFound
         }
