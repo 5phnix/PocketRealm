@@ -596,6 +596,7 @@ struct SettingsView: View {
                     Section("Status") {
                         Text(webdavSync.statusText)
                             .foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.updatesFrequently)
                     }
                 }
                 .navigationTitle("WebDAV Save Sync")
