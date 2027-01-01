@@ -85,6 +85,7 @@ struct CoreOptionsSheetView: View {
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
+                    .accessibilityLabel("Refresh Core Options")
                     if !options.isEmpty {
                         Button {
                             let dump = options.map { "\($0.key)=\($0.value)" }.joined(separator: "\n")
