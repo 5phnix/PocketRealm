@@ -73,6 +73,7 @@ struct ScreenshotGalleryView: View {
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { dismiss() }
+                            .fontWeight(.semibold)
                     }
                 }
                 .alert("Clear All Screenshots?", isPresented: $showClearAllConfirm) {
