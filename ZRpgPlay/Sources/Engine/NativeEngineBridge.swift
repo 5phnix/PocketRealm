@@ -416,6 +416,7 @@ enum NativeEngineBridge {
     }
 
     static func launchLibretro(romURL: URL, saveURL: URL, coreHint: String, completion: @escaping (Int32) -> Void) {
+        EngineLogger.shared.log("[Libretro] Launching \(romURL.lastPathComponent) (core=\(coreHint))")
         DispatchQueue.global(qos: .userInitiated).async {
             let result = romURL.path.withCString { romPtr in
                 saveURL.path.withCString { savePtr in
@@ -424,6 +425,7 @@ enum NativeEngineBridge {
                     }
                 }
             }
+            EngineLogger.shared.log("[Libretro] Exited with code \(result)")
             DispatchQueue.main.async {
                 completion(result)
             }
