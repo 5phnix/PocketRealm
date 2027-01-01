@@ -407,6 +407,7 @@ struct LibraryView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Controllers")
+            .accessibilityHint("Configures virtual gamepad and Bluetooth controllers")
 
             Button(action: openTheme) {
                 Image(systemName: "ellipsis")
