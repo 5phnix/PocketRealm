@@ -1376,6 +1376,7 @@ private struct GlassMiniPill: View {
     var body: some View {
         Text(label)
             .font(.system(size: 10, weight: .bold, design: .rounded))
+            .lineLimit(1)
             .foregroundStyle(.white.opacity(0.92))
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
