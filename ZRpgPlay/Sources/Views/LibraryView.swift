@@ -828,6 +828,7 @@ struct LibraryView: View {
                         .background(Color.white.opacity(0.12), in: Capsule())
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.96))
+                .accessibilityHint("Scans the PocketRealm Games folder for new games")
             }
 
             VStack(alignment: .leading, spacing: 6) {
