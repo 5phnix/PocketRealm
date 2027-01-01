@@ -229,6 +229,7 @@ struct ScreenshotGalleryView: View {
                         .foregroundStyle(.red)
                 }
                 .accessibilityLabel("Delete Screenshot")
+                .accessibilityHint("Permanently deletes this screenshot")
             }
             .padding(.horizontal, 4)
         }
