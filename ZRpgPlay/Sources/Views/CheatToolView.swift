@@ -218,6 +218,7 @@ struct CheatToolView: View {
                                 .foregroundStyle(.white.opacity(0.5))
                                 .accessibilityHidden(true)
                             TextField("Search items, weapons, armors or #id...", text: $itemSearch)
+                                .accessibilityLabel("Search items, weapons, or armors")
                                 .font(.subheadline)
                                 .autocorrectionDisabled()
                                 .submitLabel(.search)
@@ -818,6 +819,7 @@ struct CheatToolView: View {
             }
             if !systemEntries.isEmpty {
                 TextField("Filter switch or variable name...", text: $systemSearch)
+                    .accessibilityLabel("Filter switch or variable name")
                     .font(.caption)
                     .autocorrectionDisabled()
                     .submitLabel(.search)
@@ -907,11 +909,13 @@ struct CheatToolView: View {
                     .padding(9)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 Button("ON") {
-                    if let id = Int(switchIDInput) {
+                    if let id = Int(switchIDInput.trimmingCharacters(in: .whitespacesAndNewlines)), id > 0 {
                         runAction(
                             js: "if (window.$gameSwitches) { $gameSwitches.setValue(\(id), true); return 'Switch \(id) = ON'; } return 'ERR: Not ready';",
                             ruby: "raise 'Not ready' unless $game_switches; $game_switches[\(id)] = true; 'Switch \(id) = ON'"
                         )
+                    } else {
+                        statusMessage = "ERR: Enter a valid switch ID"
                     }
                 }
                 .font(.caption.weight(.bold))
@@ -922,11 +926,13 @@ struct CheatToolView: View {
                 .accessibilityHint("Sets the entered switch ID to ON")
 
                 Button("OFF") {
-                    if let id = Int(switchIDInput) {
+                    if let id = Int(switchIDInput.trimmingCharacters(in: .whitespacesAndNewlines)), id > 0 {
                         runAction(
                             js: "if (window.$gameSwitches) { $gameSwitches.setValue(\(id), false); return 'Switch \(id) = OFF'; } return 'ERR: Not ready';",
                             ruby: "raise 'Not ready' unless $game_switches; $game_switches[\(id)] = false; 'Switch \(id) = OFF'"
                         )
+                    } else {
+                        statusMessage = "ERR: Enter a valid switch ID"
                     }
                 }
                 .font(.caption.weight(.bold))
@@ -952,11 +958,14 @@ struct CheatToolView: View {
                     .padding(9)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 Button("Set") {
-                    if let id = Int(variableIDInput), let val = Int(variableValueInput) {
+                    if let id = Int(variableIDInput.trimmingCharacters(in: .whitespacesAndNewlines)), id > 0,
+                       let val = Int(variableValueInput.trimmingCharacters(in: .whitespacesAndNewlines)) {
                         runAction(
                             js: "if (window.$gameVariables) { $gameVariables.setValue(\(id), \(val)); return 'Var \(id) = \(val)'; } return 'ERR: Not ready';",
                             ruby: "raise 'Not ready' unless $game_variables; $game_variables[\(id)] = \(val); 'Var \(id) = \(val)'"
                         )
+                    } else {
+                        statusMessage = "ERR: Enter a valid variable ID and integer"
                     }
                 }
                 .font(.caption.weight(.bold))
@@ -1074,6 +1083,8 @@ struct CheatToolView: View {
                     let cmd = customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !cmd.isEmpty else { return }
                     if isMKXPZ {
+                        run(cmd)
+                    } else if cmd.contains(";") || cmd.contains("\n") || cmd.hasPrefix("return ") {
                         run(cmd)
                     } else {
                         run("return (\(cmd));")
