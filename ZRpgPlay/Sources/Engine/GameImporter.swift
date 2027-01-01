@@ -240,6 +240,7 @@ struct GameImporter {
     static func isRPGMaker2kFolder(_ url: URL) -> Bool {
         let fm = FileManager.default
         return fm.fileExists(atPath: url.appendingPathComponent("RPG_RT.ldb").path) ||
+               fm.fileExists(atPath: url.appendingPathComponent("rpg_rt.ldb").path) ||
                fm.fileExists(atPath: url.appendingPathComponent("RPG_RT.lmt").path)
     }
 
