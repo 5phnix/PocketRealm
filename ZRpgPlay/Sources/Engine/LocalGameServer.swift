@@ -483,7 +483,7 @@ final class LocalGameServer {
     }
 
     private func send(status: String, mime: String, data: Data, extraHeaders: String = "", headOnly: Bool = false, connection: NWConnection) {
-        let header = "HTTP/1.1 \(status)\r\nContent-Type: \(mime)\r\nContent-Length: \(data.count)\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, HEAD, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nCache-Control: no-cache\r\n\(extraHeaders)Connection: close\r\n\r\n"
+        let header = "HTTP/1.1 \(status)\r\nContent-Type: \(mime)\r\nContent-Length: \(data.count)\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, HEAD, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nCache-Control: no-cache\r\nX-Content-Type-Options: nosniff\r\n\(extraHeaders)Connection: close\r\n\r\n"
         var packet = Data(header.utf8)
         if !headOnly {
             packet.append(data)
