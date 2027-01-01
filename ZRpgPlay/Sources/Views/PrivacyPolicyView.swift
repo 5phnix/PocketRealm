@@ -6,7 +6,7 @@ struct PrivacyPolicyView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 14) {
                     policyCard(
                         title: "No Data Collection",
