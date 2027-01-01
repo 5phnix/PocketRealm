@@ -12,6 +12,8 @@ struct DiscordPromptView: View {
             Color.black.opacity(0.58)
                 .ignoresSafeArea()
                 .onTapGesture(perform: onDismiss)
+                .accessibilityLabel("Dismiss Discord prompt")
+                .accessibilityAddTraits(.isButton)
 
             VStack(spacing: 16) {
                 ZStack {
