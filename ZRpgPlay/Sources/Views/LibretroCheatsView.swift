@@ -73,6 +73,7 @@ struct LibretroCheatsView: View {
                         saveAndApply()
                     }
                     .disabled(newCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityHint("Saves and activates the new cheat code")
                 }
 
                 Section("Online Cheat Database (libretro-database)") {
