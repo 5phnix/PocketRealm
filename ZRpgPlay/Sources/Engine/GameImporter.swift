@@ -113,9 +113,14 @@ struct GameImporter {
                         discovered.append(wrapped)
                     }
                 } else if ext == "zip" {
-                    if let imported = try? importZip(from: child, gamesDirectory: gamesDirectory) {
+                    do {
+                        let imported = try importZip(from: child, gamesDirectory: gamesDirectory)
                         try? fm.removeItem(at: child)
                         discovered.append(imported)
+                    } catch GameImportError.installedAsRTP {
+                        try? fm.removeItem(at: child)
+                    } catch {
+                        // Ignore non-game or incomplete zip archives during folder scan
                     }
                 } else if retroExtensions.contains(ext) {
                     if let wrapped = try? importRetroROM(from: child, gamesDirectory: gamesDirectory) {
