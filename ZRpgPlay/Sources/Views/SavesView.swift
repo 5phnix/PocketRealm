@@ -111,6 +111,7 @@ struct SavesView: View {
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                     Text("\(files.count) save file\(files.count == 1 ? "" : "s")\(totalSizeStr)")
                                         .font(.caption)
+                                        .lineLimit(1)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
 
@@ -184,6 +185,7 @@ struct SavesView: View {
                                                 .lineLimit(1)
                                             Text(String(format: "%.1f KB%@", sizeKB, modStr.isEmpty ? "" : " • \(modStr)"))
                                                 .font(.caption2)
+                                                .lineLimit(1)
                                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                         }
                                         Spacer()
