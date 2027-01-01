@@ -60,6 +60,8 @@ struct DiscordPromptView: View {
                             .accessibilityHint("Closes the prompt for this session")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.8))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
                             .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
