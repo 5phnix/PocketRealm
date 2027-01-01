@@ -301,6 +301,15 @@ struct ControllerSheetView: View {
                 }
                 .padding(16)
             }
+            .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
+                connectedControllers = GCController.controllers()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
+                connectedControllers = GCController.controllers()
+            }
+            .onDisappear {
+                GCController.stopWirelessControllerDiscovery()
+            }
             .background(Color(red: 0.055, green: 0.055, blue: 0.075).ignoresSafeArea())
             .navigationTitle("Controllers")
             .navigationBarTitleDisplayMode(.inline)
