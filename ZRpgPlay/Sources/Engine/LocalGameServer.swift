@@ -514,6 +514,7 @@ final class LocalGameServer {
         case "opus": return "audio/opus"
         case "aac": return "audio/aac"
         case "flac": return "audio/flac"
+        case "mid", "midi": return "audio/midi"
         case "webm": return "video/webm"
         case "mp4": return "video/mp4"
         case "m4v": return "video/x-m4v"
