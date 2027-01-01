@@ -60,6 +60,7 @@ final class GameControllerBridge: ObservableObject {
         }
 
         isControllerConnected = true
+        EngineLogger.shared.log("[Controller] Connected \(controller.vendorName ?? "Controller") (total: \(controllers.count))")
         controllerName = controllers.count > 1
             ? "\(controller.vendorName ?? "Controller") + P2"
             : (controller.vendorName ?? "Controller")
