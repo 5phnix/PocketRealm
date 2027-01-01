@@ -663,6 +663,7 @@ struct GameDetailsSheet: View {
                         Label("Play", systemImage: "play.fill")
                             .font(.caption.weight(.bold))
                     }
+                    .accessibilityHint("Launches \(liveGame.title)")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
