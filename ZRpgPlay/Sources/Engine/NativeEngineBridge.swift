@@ -522,7 +522,8 @@ enum NativeEngineBridge {
     }
 
     static func setLibretroResolutionScale(_ scale: Int) {
-        zrpg_libretro_set_resolution_scale(Int32(scale))
+        let clamped = max(1, min(4, scale))
+        zrpg_libretro_set_resolution_scale(Int32(clamped))
     }
 
     static func setLibretroPointer(down: Bool, x: Int32, y: Int32) {
