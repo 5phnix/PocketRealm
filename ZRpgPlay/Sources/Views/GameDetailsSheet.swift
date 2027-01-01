@@ -177,6 +177,7 @@ struct GameDetailsSheet: View {
                                 .foregroundStyle(.cyan)
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
+                        .accessibilityHint("Searches online for boxart cover image")
                     }
 
                     if let boxartStatusMessage {
