@@ -578,6 +578,7 @@ private struct MKXPZOverlayView: View {
                                         } label: {
                                             Image(systemName: "doc.on.doc")
                                         }
+                                        .accessibilityLabel("Copy engine log")
                                         Button {
                                             logText = EngineLogger.shared.readLog()
                                         } label: {
