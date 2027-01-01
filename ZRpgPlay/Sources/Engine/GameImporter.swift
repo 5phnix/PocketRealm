@@ -455,7 +455,9 @@ struct GameImporter {
 
     static func detectTitle(at root: URL) -> String? {
         // RPG Maker MV/MZ System.json
-        let systemJSON = root.appendingPathComponent("data/System.json")
+        let sysLower = root.appendingPathComponent("data/System.json")
+        let sysUpper = root.appendingPathComponent("Data/System.json")
+        let systemJSON = FileManager.default.fileExists(atPath: sysLower.path) ? sysLower : sysUpper
         if let data = try? Data(contentsOf: systemJSON),
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
            let title = json["gameTitle"] as? String,
