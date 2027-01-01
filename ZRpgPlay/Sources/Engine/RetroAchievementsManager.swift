@@ -35,6 +35,7 @@ final class RetroAchievementsManager: ObservableObject {
     }
 
     func signOut() {
+        EngineLogger.shared.log("[RA] Signed out")
         username = ""
         apiKey = ""
         totalPoints = 0
