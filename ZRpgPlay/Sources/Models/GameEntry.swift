@@ -141,7 +141,7 @@ struct GameEntry: Identifiable, Codable, Equatable {
     }
 
     var formattedPlaytime: String {
-        let mins = Int(totalPlaytimeSeconds / 60)
+        let mins = max(0, Int(totalPlaytimeSeconds / 60))
         if mins < 1 { return "New" }
         if mins < 60 { return "\(mins)m" }
         let hours = totalPlaytimeSeconds / 3600.0
