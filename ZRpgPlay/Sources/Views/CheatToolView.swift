@@ -431,6 +431,7 @@ struct CheatToolView: View {
                                     .padding(.vertical, 8)
                                     .background(Color.cyan, in: Capsule())
                                     .foregroundStyle(.black)
+                                    .accessibilityHint("Loads items, weapons, and armors from the active game")
                                 }
                             }
                             .frame(maxWidth: .infinity)
