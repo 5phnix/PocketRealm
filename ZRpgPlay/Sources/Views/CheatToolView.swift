@@ -1008,6 +1008,7 @@ struct CheatToolView: View {
                                 .foregroundStyle(.red.opacity(0.85))
                                 .padding(8)
                         }
+                        .accessibilityLabel("Delete \(cheat.name)")
                     }
                 }
             }
