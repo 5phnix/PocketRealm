@@ -248,12 +248,7 @@ struct GamePlayerView: View {
             }
             if activeConfig.autoDetectMappings && !useCustomForThisGame {
                 let profile = store.detectKeyProfile(for: game)
-                withAnimation {
-                    autoMapToast = "Keys: \(profile.profileName)"
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
-                    withAnimation { autoMapToast = nil }
-                }
+                showAutoToast("Keys: \(profile.profileName)", duration: 2.4)
             }
             scheduleFade()
         }
@@ -393,10 +388,7 @@ struct GamePlayerView: View {
                         crystalToolIcon("forward.frame.fill") {
                             isCorePaused = true
                             NativeEngineBridge.stepLibretroFrame()
-                            withAnimation { autoMapToast = "Frame Step" }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                                withAnimation { autoMapToast = nil }
-                            }
+                            showAutoToast("Frame Step", duration: 1.0)
                         }
                         .accessibilityLabel("Step forward one frame")
                     }
@@ -437,10 +429,7 @@ struct GamePlayerView: View {
                             let next = layouts[nextIdx]
                             UserDefaults.standard.set(next, forKey: "zrpg.ndsLayout")
                             NativeEngineBridge.setLibretroOption(key: "melonds_screen_layout", value: next)
-                            withAnimation { autoMapToast = "DS Layout: \(next.replacingOccurrences(of: "_", with: " ").capitalized)" }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-                                withAnimation { autoMapToast = nil }
-                            }
+                            showAutoToast("DS Layout: \(next.replacingOccurrences(of: "_", with: " ").capitalized)", duration: 1.8)
                         }
                         .accessibilityLabel("Cycle DS screen layout")
                     }
