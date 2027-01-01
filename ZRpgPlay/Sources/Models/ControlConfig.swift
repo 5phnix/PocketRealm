@@ -156,6 +156,20 @@ struct ControlOffsets: Codable, Equatable {
     var actionsX: Double = 0
     var actionsY: Double = 0
 
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let dx = try c.decodeIfPresent(Double.self, forKey: .dpadX) ?? 0
+        let dy = try c.decodeIfPresent(Double.self, forKey: .dpadY) ?? 0
+        let ax = try c.decodeIfPresent(Double.self, forKey: .actionsX) ?? 0
+        let ay = try c.decodeIfPresent(Double.self, forKey: .actionsY) ?? 0
+        dpadX = dx.isFinite ? dx : 0
+        dpadY = dy.isFinite ? dy : 0
+        actionsX = ax.isFinite ? ax : 0
+        actionsY = ay.isFinite ? ay : 0
+    }
+
     var dpadOffset: CGSize {
         get { CGSize(width: dpadX, height: dpadY) }
         set { dpadX = newValue.width; dpadY = newValue.height }
