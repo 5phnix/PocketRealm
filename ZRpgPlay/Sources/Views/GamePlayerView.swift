@@ -416,6 +416,7 @@ struct GamePlayerView: View {
                                         NativeEngineBridge.setLibretroRewinding(false)
                                     }
                             )
+                            .accessibilityLabel("Hold to rewind")
                     }
                     if isNDSGame {
                         crystalToolIcon("rectangle.split.1x2") {
