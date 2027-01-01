@@ -88,6 +88,7 @@ struct RemotePlayView: View {
                     if let moonlightURL = URL(string: "https://apps.apple.com/app/moonlight-game-streaming/id1000551566") {
                         Link(destination: moonlightURL) {
                             Label("Get Moonlight on App Store", systemImage: "arrow.up.right.square")
+                                .accessibilityHint("Opens the App Store page for Moonlight Game Streaming")
                         }
                     }
                 }
