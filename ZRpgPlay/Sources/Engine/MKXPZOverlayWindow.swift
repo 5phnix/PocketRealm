@@ -693,6 +693,14 @@ private struct MKXPZOverlayView: View {
             }
             .onDisappear {
                 fadeWorkItem?.cancel()
+                if shiftLocked {
+                    shiftLocked = false
+                    onKey(false, 16, "Shift", "ShiftLeft")
+                }
+                if ctrlLocked {
+                    ctrlLocked = false
+                    onKey(false, 17, "Control", "ControlLeft")
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
                 hasHardwareController = true
