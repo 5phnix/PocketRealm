@@ -376,7 +376,9 @@ final class LocalGameServer {
     }()
 
     private static func encryptionKeyBytes(gameRoot: URL) -> [UInt8]? {
-        let sysURL = gameRoot.appendingPathComponent("data/System.json")
+        let sysLower = gameRoot.appendingPathComponent("data/System.json")
+        let sysUpper = gameRoot.appendingPathComponent("Data/System.json")
+        let sysURL = FileManager.default.fileExists(atPath: sysLower.path) ? sysLower : sysUpper
         guard let sysData = try? Data(contentsOf: sysURL),
               let json = try? JSONSerialization.jsonObject(with: sysData) as? [String: Any],
               let keyHex = json["encryptionKey"] as? String, keyHex.count >= 32 else {
