@@ -1294,6 +1294,7 @@ private struct JoiShoulderButton: View {
             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Color.white.opacity(isPressed ? 0.65 : 0.28), lineWidth: 1))
             .shadow(color: .black.opacity(0.35), radius: isPressed ? 2 : 4, y: isPressed ? 0 : 2)
             .scaleEffect(isPressed ? 0.94 : 1.0)
+            .animation(.easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(binding.label) shoulder button")
             .accessibilityAddTraits(.isButton)
