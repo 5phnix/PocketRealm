@@ -230,6 +230,10 @@ struct GamePlayerView: View {
             isMuted = activeConfig.startMuted
             AppDelegate.configureAudioSession(mixWithOthers: isMuted)
             speedMultiplier = activeConfig.preferredSpeed
+            if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                NativeEngineBridge.setLibretroVolume(activeConfig.audioVolume)
+                NativeEngineBridge.setLibretroSpeed(activeConfig.preferredSpeed)
+            }
             webController.onLog = { msg in appendLog(msg) }
             hardwareController.onKey = handleKey
             hardwareController.onAnalog = { idx, x, y in
