@@ -136,6 +136,10 @@ final class WiFiUploadServer: ObservableObject {
                 let safeName = isSupportedExt ? cleanName : "\(cleanName).zip"
                 let tempURL = self.uploadDir.appendingPathComponent("\(UUID().uuidString.prefix(6))-\(safeName)")
 
+                guard !body.isEmpty else {
+                    self.sendResponse(status: "400 Bad Request", contentType: "application/json", body: Data("{\"ok\":false,\"error\":\"empty\"}".utf8), conn: conn)
+                    return
+                }
                 do {
                     try body.write(to: tempURL, options: .atomic)
                     DispatchQueue.main.async {
