@@ -51,6 +51,10 @@ final class GameControllerBridge: ObservableObject {
         disconnectObserver = nil
         for dir in activeDirections { sendDirection(dir, down: false) }
         activeDirections.removeAll()
+        onAnalog?(0, 0, 0)
+        onAnalog?(1, 0, 0)
+        onPlayer2Analog?(0, 0, 0)
+        onPlayer2Analog?(1, 0, 0)
     }
 
     private func updateConnectedState() {
@@ -58,6 +62,10 @@ final class GameControllerBridge: ObservableObject {
         guard let controller = controllers.first else {
             for dir in activeDirections { sendDirection(dir, down: false) }
             activeDirections.removeAll()
+            onAnalog?(0, 0, 0)
+            onAnalog?(1, 0, 0)
+            onPlayer2Analog?(0, 0, 0)
+            onPlayer2Analog?(1, 0, 0)
             if isControllerConnected { EngineLogger.shared.log("[Controller] Disconnected") }
             isControllerConnected = false
             controllerName = ""
@@ -72,6 +80,9 @@ final class GameControllerBridge: ObservableObject {
         bindHandlers(to: controller)
         if controllers.count > 1 {
             bindPlayer2Handlers(to: controllers[1])
+        } else {
+            onPlayer2Analog?(0, 0, 0)
+            onPlayer2Analog?(1, 0, 0)
         }
     }
 
