@@ -530,7 +530,9 @@ enum NativeEngineBridge {
     }
 
     static func setLibretroPointer(down: Bool, x: Int32, y: Int32) {
-        zrpg_libretro_set_pointer(down ? 1 : 0, x, y)
+        let cx = max(-32767, min(32767, x))
+        let cy = max(-32767, min(32767, y))
+        zrpg_libretro_set_pointer(down ? 1 : 0, cx, cy)
     }
 
     static func installLibretroRumbleHandler(_ enabled: Bool) {
