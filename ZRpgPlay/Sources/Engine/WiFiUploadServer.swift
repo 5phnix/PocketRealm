@@ -116,7 +116,7 @@ final class WiFiUploadServer: ObservableObject {
             let contentLength = lines.first(where: { $0.lowercased().hasPrefix("content-length:") })
                 .flatMap { Int($0.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") } ?? 0
             let bodyStart = headerRange.upperBound
-            let currentLen = acc.count - bodyStart
+            let currentLen = max(0, acc.count - bodyStart)
 
             if currentLen < contentLength && !isComplete {
                 self.readRequest(conn: conn, buffer: acc)
