@@ -165,15 +165,24 @@ enum CoverScraper {
         return raw
     }
 
+    private static let tagStripRegexes: [NSRegularExpression] = [
+        #"\s*\([^)]*\)"#,
+        #"\s*\[[^\]]*\]"#
+    ].compactMap { try? NSRegularExpression(pattern: $0) }
+
+    private static let whitespaceCollapseRegex = try? NSRegularExpression(pattern: #"\s+"#)
+
     private static func cleanGameTitle(_ raw: String) -> String {
         var s = raw.replacingOccurrences(of: "_", with: " ")
         // Strip parenthetical / bracket tags like (USA), (Disc 1), [!], [Rev A]
-        let patterns = [#"\s*\([^)]*\)"#, #"\s*\[[^\]]*\]"#]
-        for p in patterns {
-            s = s.replacingOccurrences(of: p, with: "", options: .regularExpression)
+        for regex in tagStripRegexes {
+            let range = NSRange(s.startIndex..<s.endIndex, in: s)
+            s = regex.stringByReplacingMatches(in: s, range: range, withTemplate: "")
         }
-        return s
-            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if let wsRegex = whitespaceCollapseRegex {
+            let range = NSRange(s.startIndex..<s.endIndex, in: s)
+            s = wsRegex.stringByReplacingMatches(in: s, range: range, withTemplate: " ")
+        }
+        return s.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
