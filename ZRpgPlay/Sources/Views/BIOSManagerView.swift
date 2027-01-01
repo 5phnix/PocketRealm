@@ -138,6 +138,7 @@ struct BIOSManagerView: View {
                                     refreshToken = UUID()
                                     statusBanner = "Removed \(item.filename)."
                                 }
+                                .accessibilityHint("Deletes \(item.filename) from local storage")
                             }
                         }
                     }
