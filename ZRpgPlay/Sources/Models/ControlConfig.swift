@@ -233,7 +233,7 @@ struct ControlConfig: Codable, Equatable {
         stickSensitivity = max(0.5, min(2.0, try c.decodeIfPresent(Double.self, forKey: .stickSensitivity) ?? 1.0))
         buttonScale = try c.decodeIfPresent(Double.self, forKey: .buttonScale) ?? 1.0
         resolutionScale = max(1, min(4, try c.decodeIfPresent(Int.self, forKey: .resolutionScale) ?? 1))
-        audioVolume = try c.decodeIfPresent(Double.self, forKey: .audioVolume) ?? 1.0
+        audioVolume = max(0.0, min(2.0, try c.decodeIfPresent(Double.self, forKey: .audioVolume) ?? 1.0))
         aspectMode = try c.decodeIfPresent(AspectMode.self, forKey: .aspectMode) ?? .fit
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
         hapticStrength = try c.decodeIfPresent(HapticStrength.self, forKey: .hapticStrength) ?? .medium
