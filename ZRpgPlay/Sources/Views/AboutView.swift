@@ -137,6 +137,8 @@ struct AboutView: View {
                             ForEach(engines, id: \.self) { eng in
                                 Text(eng)
                                     .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                                     .foregroundStyle(AppColors.primaryText(colorScheme))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 8)
