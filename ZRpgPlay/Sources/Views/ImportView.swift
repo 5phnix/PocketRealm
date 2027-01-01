@@ -195,6 +195,7 @@ struct ImportView: View {
                                     .foregroundStyle(copiedWiFiURL ? .green : .white)
                             }
                             .accessibilityLabel("Copy WiFi upload URL")
+                            .accessibilityHint("Copies the local WiFi upload address to clipboard")
                         }
                         .padding(10)
                         .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
