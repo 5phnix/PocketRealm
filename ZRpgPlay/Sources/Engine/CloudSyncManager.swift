@@ -53,7 +53,7 @@ final class CloudSyncManager: ObservableObject {
             try? fm.createDirectory(at: cloudRoot, withIntermediateDirectories: true)
             var syncedCount = 0
 
-            if let localItems = try? fm.contentsOfDirectory(at: localSaves, includingPropertiesForKeys: [.contentModificationDateKey]) {
+            if let localItems = try? fm.contentsOfDirectory(at: localSaves, includingPropertiesForKeys: [.contentModificationDateKey], options: .skipsHiddenFiles) {
                 for item in localItems {
                     let dest = cloudRoot.appendingPathComponent(item.lastPathComponent)
                     let localDate = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
