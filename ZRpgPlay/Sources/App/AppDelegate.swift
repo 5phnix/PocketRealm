@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             }
             try session.setActive(true)
         } catch {
-            // Non-fatal on simulator or restricted audio states
+            EngineLogger.shared.log("[Audio] Session config error: \(error.localizedDescription)")
         }
     }
 
