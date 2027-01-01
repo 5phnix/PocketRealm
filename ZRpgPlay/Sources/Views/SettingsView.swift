@@ -591,6 +591,7 @@ struct SettingsView: View {
                             Task { await webdavSync.downloadAndRestoreZip() }
                         }
                         .disabled(webdavSync.isSyncing)
+                        .accessibilityHint("Downloads and restores saves from your WebDAV server")
                     }
                     Section("Status") {
                         Text(webdavSync.statusText)
