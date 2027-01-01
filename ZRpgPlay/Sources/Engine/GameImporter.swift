@@ -543,7 +543,7 @@ struct GameImporter {
         var restoredCount = 0
         if let enumerator = fm.enumerator(at: tempDir, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) {
             for case let fileURL as URL in enumerator {
-                if fileURL.pathComponents.contains("__MACOSX") { continue }
+                if fileURL.pathComponents.contains("__MACOSX") || fileURL.lastPathComponent.hasPrefix("._") { continue }
                 let isDir = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
                 if isDir { continue }
                 let dest = saveDir.appendingPathComponent(fileURL.lastPathComponent)
