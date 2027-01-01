@@ -136,6 +136,13 @@ struct GamepadMappingView: View {
                         .accessibilityAddTraits(.updatesFrequently)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 6)
+                        .task(id: detectedBanner) {
+                            let current = detectedBanner
+                            try? await Task.sleep(nanoseconds: 2_500_000_000)
+                            if self.detectedBanner == current {
+                                self.detectedBanner = nil
+                            }
+                        }
                 }
 
                 ScrollView(showsIndicators: false) {
@@ -173,6 +180,7 @@ struct GamepadMappingView: View {
                                     .padding(.vertical, 7)
                                     .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
                                 }
+                                .accessibilityLabel("Select key for \(item.slot.displayName), currently \(item.binding.label)")
 
                                 Button {
                                     removeSlot(item.slot)
@@ -246,6 +254,7 @@ struct GamepadMappingView: View {
 
                     Button {
                         mappings = GamepadMapping.defaultMappings
+                        detectedBanner = "Reset to default mappings ✓"
                     } label: {
                         Text("RESET")
                             .font(.subheadline.weight(.bold))
