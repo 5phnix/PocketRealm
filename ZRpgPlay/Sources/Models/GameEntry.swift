@@ -58,6 +58,10 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         self == .rpgMakerXP || self == .rpgMaker2k || self == .renpy || self == .psx || self == .arcade || self == .dos || self == .pce || self == .retro
     }
 
+    var isWebEngine: Bool {
+        self == .rpgMakerMZ || self == .rpgMakerMV || self == .html5 || self == .flash
+    }
+
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let raw = (try? container.decode(String.self)) ?? GameEngine.retro.rawValue
