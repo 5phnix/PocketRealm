@@ -24,4 +24,8 @@ enum SupportLinks {
     static var hasAnyTipLink: Bool {
         configuredTipCount > 0
     }
+
+    static var hasMultipleTipLinks: Bool {
+        configuredTipCount > 1
+    }
 }
