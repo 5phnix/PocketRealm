@@ -416,7 +416,7 @@ private struct MKXPZOverlayView: View {
                                         wakeControls()
                                         showQuickKeyboard.toggle()
                                     }
-                                    toolbarIcon("wand.and.stars") {
+                                    toolbarIcon("wand.and.stars", label: "Open Cheats") {
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showCheatsSheet = true
                                     }
