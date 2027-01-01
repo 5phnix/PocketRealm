@@ -40,6 +40,7 @@ struct CoreOptionsSheetView: View {
                                 Text(statusMessage)
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.green)
+                                    .accessibilityAddTraits(.updatesFrequently)
                             }
                             ForEach(filteredOptions) { option in
                                 VStack(alignment: .leading, spacing: 6) {
