@@ -120,6 +120,7 @@ struct GameDetailsSheet: View {
                                 .foregroundStyle(.white)
                         }
                         .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
+                        .accessibilityHint("Launches \(liveGame.title)")
 
                         Button {
                             showGallery = true
