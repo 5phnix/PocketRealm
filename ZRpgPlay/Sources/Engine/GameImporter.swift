@@ -360,6 +360,7 @@ struct GameImporter {
 
         let swfDest = destFolder.appendingPathComponent("game.swf")
         try fm.copyItem(at: sourceURL, to: swfDest)
+        EngineLogger.shared.log("[Importer] Imported Flash SWF: \(baseName)")
 
         let escapedTitle = baseName
             .replacingOccurrences(of: "&", with: "&amp;")
