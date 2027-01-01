@@ -971,6 +971,8 @@ private struct AnalogStickControl: View {
                 .offset(knobOffset)
         }
         .contentShape(Circle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(analogIndex == 0 ? "Left analog stick" : "Right analog stick")
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
