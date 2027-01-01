@@ -470,7 +470,8 @@ enum NativeEngineBridge {
     }
 
     static func setLibretroSpeed(_ multiplier: Double) {
-        zrpg_libretro_set_speed(multiplier)
+        let clamped = max(0.5, min(8.0, multiplier))
+        zrpg_libretro_set_speed(clamped)
     }
 
     @discardableResult
