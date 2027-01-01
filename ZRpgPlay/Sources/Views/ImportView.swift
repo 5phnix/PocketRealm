@@ -44,6 +44,7 @@ struct ImportView: View {
             HStack {
                 Text("Import")
                     .font(.system(size: 30, weight: .bold))
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                 Spacer()
                 Button {
