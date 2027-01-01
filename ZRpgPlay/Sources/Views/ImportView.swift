@@ -272,6 +272,7 @@ struct ImportView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Save Backups")
                             .font(.subheadline.weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.85))
                             .padding(.top, 4)
 
