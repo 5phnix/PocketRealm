@@ -192,6 +192,7 @@ struct LibraryView: View {
                                                     Image(systemName: "star.fill")
                                                         .font(.caption2)
                                                         .foregroundStyle(.orange)
+                                                        .accessibilityHidden(true)
                                                 }
                                                 Text(game.title)
                                                     .font(.subheadline.weight(.semibold))
@@ -546,6 +547,7 @@ struct LibraryView: View {
                                     Image(systemName: "star.fill")
                                         .font(.system(size: 9))
                                         .foregroundStyle(.orange)
+                                        .accessibilityHidden(true)
                                 }
                                 Text(game.title)
                                     .font(.system(size: 13, weight: .semibold))
