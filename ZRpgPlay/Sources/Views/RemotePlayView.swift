@@ -19,7 +19,9 @@ struct RemotePlayView: View {
                         Text("Chiaki (PS4/PS5)").tag("Chiaki (PS4/PS5)")
                         Text("Moonlight / Sunshine (PC)").tag("Moonlight / Sunshine (PC)")
                     }
+                    .accessibilityLabel("Remote play protocol")
                     TextField("Host IP (e.g. 192.168.1.100)", text: $hostIP)
+                        .accessibilityLabel("Remote play host IP")
                         .keyboardType(.URL)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
@@ -103,6 +105,7 @@ struct RemotePlayView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Closes Remote Play settings")
                 }
             }
         }
