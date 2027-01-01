@@ -23,6 +23,7 @@ struct DiscordPromptView: View {
                     Image(systemName: "bubble.left.and.bubble.right.fill")
                         .font(.system(size: 32, weight: .semibold))
                         .foregroundStyle(discordBlurple)
+                        .accessibilityHidden(true)
                 }
                 .padding(.top, 4)
 
