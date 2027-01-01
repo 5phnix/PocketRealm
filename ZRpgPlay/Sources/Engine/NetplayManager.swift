@@ -127,6 +127,9 @@ final class NetplayManager: ObservableObject {
     }
 
     func stop() {
+        if isHosting || isConnected {
+            EngineLogger.shared.log("[Netplay] Session stopped")
+        }
         listener?.cancel()
         listener = nil
         connection?.cancel()
