@@ -138,10 +138,18 @@ struct LibretroCheatsView: View {
             .toolbar {
                 if !cheats.isEmpty {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Clear All", role: .destructive) {
-                            showClearAllConfirm = true
+                        HStack(spacing: 12) {
+                            Button("Clear All", role: .destructive) {
+                                showClearAllConfirm = true
+                            }
+                            .foregroundStyle(.red)
+
+                            Button("Copy All") {
+                                let combined = cheats.map { "\($0.name): \($0.code)" }.joined(separator: "\n")
+                                UIPasteboard.general.string = combined
+                                Self.feedback.impactOccurred()
+                            }
                         }
-                        .foregroundStyle(.red)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
