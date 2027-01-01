@@ -21,6 +21,7 @@ struct SavesView: View {
         VStack(spacing: 0) {
             Text("Saves")
                 .font(.system(size: 28, weight: .bold, design: .rounded))
+                .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 18)
