@@ -141,7 +141,8 @@ struct GameEntry: Identifiable, Codable, Equatable {
     }
 
     var gradientColors: [Color] {
-        coverGradientHex.compactMap { Color(hex: $0) }
+        let parsed = coverGradientHex.compactMap { Color(hex: $0) }
+        return parsed.isEmpty ? [.indigo, .purple] : parsed
     }
 
     var formattedPlaytime: String {
