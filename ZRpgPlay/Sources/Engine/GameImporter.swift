@@ -246,7 +246,8 @@ struct GameImporter {
         let fm = FileManager.default
         return fm.fileExists(atPath: url.appendingPathComponent("RPG_RT.ldb").path) ||
                fm.fileExists(atPath: url.appendingPathComponent("rpg_rt.ldb").path) ||
-               fm.fileExists(atPath: url.appendingPathComponent("RPG_RT.lmt").path)
+               fm.fileExists(atPath: url.appendingPathComponent("RPG_RT.lmt").path) ||
+               fm.fileExists(atPath: url.appendingPathComponent("rpg_rt.lmt").path)
     }
 
     static func isRenPyFolder(_ url: URL) -> Bool {
@@ -290,7 +291,12 @@ struct GameImporter {
         try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
 
         let romDest = destFolder.appendingPathComponent(sourceURL.lastPathComponent)
-        try fm.copyItem(at: sourceURL, to: romDest)
+        do {
+            try fm.copyItem(at: sourceURL, to: romDest)
+        } catch {
+            try? fm.removeItem(at: destFolder)
+            throw error
+        }
         EngineLogger.shared.log("[Importer] Imported ROM \(sourceURL.lastPathComponent) as \(engine.rawValue)")
 
         return GameEntry(
@@ -320,18 +326,23 @@ struct GameImporter {
         try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
 
         var lines: [String] = []
-        for url in sorted {
-            let accessed = url.startAccessingSecurityScopedResource()
-            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-            let dest = destFolder.appendingPathComponent(url.lastPathComponent)
-            if fm.fileExists(atPath: dest.path) { try? fm.removeItem(at: dest) }
-            try fm.copyItem(at: url, to: dest)
-            lines.append(url.lastPathComponent)
-        }
+        do {
+            for url in sorted {
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                let dest = destFolder.appendingPathComponent(url.lastPathComponent)
+                if fm.fileExists(atPath: dest.path) { try? fm.removeItem(at: dest) }
+                try fm.copyItem(at: url, to: dest)
+                lines.append(url.lastPathComponent)
+            }
 
-        let m3uURL = destFolder.appendingPathComponent("\(safeSlug(baseTitle)).m3u")
-        try lines.joined(separator: "\n").write(to: m3uURL, atomically: true, encoding: .utf8)
-        EngineLogger.shared.log("[Importer] Created M3U playlist \(m3uURL.lastPathComponent) (\(lines.count) discs)")
+            let m3uURL = destFolder.appendingPathComponent("\(safeSlug(baseTitle)).m3u")
+            try lines.joined(separator: "\n").write(to: m3uURL, atomically: true, encoding: .utf8)
+            EngineLogger.shared.log("[Importer] Created M3U playlist \(m3uURL.lastPathComponent) (\(lines.count) discs)")
+        } catch {
+            try? fm.removeItem(at: destFolder)
+            throw error
+        }
         let engine = detectEngine(at: destFolder)
 
         return GameEntry(
