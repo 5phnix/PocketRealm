@@ -910,6 +910,7 @@ struct CheatToolView: View {
             HStack(spacing: 8) {
                 TextField("Var #", text: $variableIDInput)
                     .keyboardType(.numberPad)
+                    .submitLabel(.next)
                     .frame(width: 80)
                     .padding(9)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
