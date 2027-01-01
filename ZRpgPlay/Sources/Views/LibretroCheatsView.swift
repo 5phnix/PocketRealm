@@ -172,6 +172,7 @@ struct LibretroCheatsView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Closes the cheats sheet")
                 }
             }
             .alert("Clear All Cheats?", isPresented: $showClearAllConfirm) {
