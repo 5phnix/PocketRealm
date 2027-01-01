@@ -604,6 +604,7 @@ struct GameDetailsSheet: View {
                             if let mkxpStatusMessage {
                                 Text(mkxpStatusMessage)
                                     .font(.caption2.weight(.semibold))
+                                    .accessibilityAddTraits(.updatesFrequently)
                                     .foregroundStyle(.green)
                             }
                             HStack(spacing: 10) {
