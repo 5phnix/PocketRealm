@@ -446,10 +446,12 @@ private struct MKXPZOverlayView: View {
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showCheatsSheet = true
                                     }
+                                    .accessibilityHint("Opens Cheat Studio")
                                     toolbarIcon("slider.horizontal.3", label: "Open Key Mapping") {
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showMappingSheet = true
                                     }
+                                    .accessibilityHint("Opens button key mapping editor")
                                     toolbarIcon("arrow.up.and.down.and.arrow.left.and.right", label: "Edit Control Layout") {
                                         showPad = true
                                         isEditingLayout = true
