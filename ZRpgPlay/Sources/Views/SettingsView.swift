@@ -464,6 +464,7 @@ struct SettingsView: View {
                             engineLogText = "(Cleared)"
                         }
                         .foregroundStyle(.red)
+                        .accessibilityHint("Clears the saved engine debug log")
                     }
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         ShareLink(item: EngineLogger.shared.logURL) {
