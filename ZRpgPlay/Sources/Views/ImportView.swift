@@ -378,8 +378,10 @@ struct ImportView: View {
             switch mode {
             case .urlPrompt:
                 TextField("https://example.com/game.zip", text: $zipURLInput)
+                    .keyboardType(.URL)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
+                    .submitLabel(.go)
                 Button("Download") {
                     store.downloadAndImportZip(from: zipURLInput)
                     zipURLInput = ""
