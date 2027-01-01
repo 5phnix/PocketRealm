@@ -125,6 +125,7 @@ struct DiscoverView: View {
                                         .overlay(Capsule().stroke(AppColors.border(colorScheme), lineWidth: 0.7))
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityAddTraits(active ? .isSelected : [])
                             }
                         }
                     }
