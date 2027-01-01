@@ -152,6 +152,7 @@ struct DiscoverView: View {
                             .padding(.vertical, 7)
                             .background(store.themeConfig.accent.gradient, in: Capsule())
                         }
+                        .accessibilityHint("Clears search text and resets genre to All")
                         .frame(maxWidth: .infinity)
                         .padding(24)
                         .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
