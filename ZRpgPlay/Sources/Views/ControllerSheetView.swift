@@ -271,6 +271,7 @@ struct ControllerSheetView: View {
                                 .padding(.vertical, 11)
                                 .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 12))
                         }
+                        .accessibilityHint("Opens detailed per-slot key mapping editor")
 
                         Button {
                             store.controlConfig.resetOffsets()
