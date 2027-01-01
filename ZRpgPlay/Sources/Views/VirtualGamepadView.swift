@@ -405,7 +405,7 @@ struct VirtualGamepadView: View {
     }
 
     private var handheldRightWing: some View {
-        let r1 = config.binding(for: .r1)
+        let r1 = visibleBinding(.r1)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
