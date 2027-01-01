@@ -452,6 +452,7 @@ struct GamePlayerView: View {
                             showPauseMenu = true
                         }
                     }
+                    .accessibilityLabel("Open pause menu")
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 5)
