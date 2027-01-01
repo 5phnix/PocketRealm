@@ -788,9 +788,10 @@ struct SettingsView: View {
             return
         }
         let screenshotsDir = docs.appendingPathComponent("PocketRealm/Screenshots", isDirectory: true)
+        let thumbnailsDir = docs.appendingPathComponent("PocketRealm/SaveThumbnails", isDirectory: true)
         let validIds = Set(store.games.map { $0.id.uuidString })
         var removed = 0
-        for dir in [store.savesDirectory, store.backupsDirectory, screenshotsDir] {
+        for dir in [store.savesDirectory, store.backupsDirectory, screenshotsDir, thumbnailsDir] {
             if let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
                 for item in items where !validIds.contains(item.lastPathComponent) {
                     if (try? fm.removeItem(at: item)) != nil {
