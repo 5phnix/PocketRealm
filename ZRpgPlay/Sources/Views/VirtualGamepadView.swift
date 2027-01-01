@@ -969,7 +969,7 @@ private struct AnalogStickControl: View {
             Circle()
                 .fill(Color.white.opacity(0.26))
                 .frame(width: 54, height: 54)
-                .overlay(Circle().stroke(Color.white.opacity(0.45), lineWidth: 1))
+                .overlay(Circle().stroke(Color.white.opacity(0.55), lineWidth: 1.2))
                 .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
                 .offset(knobOffset)
         }
