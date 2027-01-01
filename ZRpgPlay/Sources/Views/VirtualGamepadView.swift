@@ -1728,6 +1728,8 @@ private struct HardwareSonyDPad: View {
         }
         .frame(width: 126, height: 126)
         .contentShape(Circle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("D-Pad")
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in updateDirections(at: value.location) }
