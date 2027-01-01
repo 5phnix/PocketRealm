@@ -73,6 +73,7 @@ struct OpenSourceLicensesView: View {
                                 Spacer()
                                 Text(lib.license)
                                     .font(.system(size: 10, weight: .bold))
+                                    .lineLimit(1)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
                                     .background(Color.cyan.opacity(0.16), in: Capsule())
