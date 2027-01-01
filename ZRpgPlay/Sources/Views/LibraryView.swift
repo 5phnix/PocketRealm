@@ -795,6 +795,7 @@ struct LibraryView: View {
 
             Text("No Games Yet")
                 .font(.title3.weight(.bold))
+                .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
 
             Text("Import RPG Maker (XP/VX/VXA/MV/MZ), HTML5, or Flash games from the Import tab, or drop folders/.zip files into Files → PocketRealm → Games.")
