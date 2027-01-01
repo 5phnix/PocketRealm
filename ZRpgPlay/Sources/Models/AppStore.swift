@@ -519,6 +519,7 @@ final class AppStore: ObservableObject {
     }
 
     private func finishGameImport(_ entry: GameEntry, sourceFilename: String, clearImporting: Bool = true) async {
+        EngineLogger.shared.log("[Import] Added \(entry.title) (\(entry.engine.rawValue))")
         await MainActor.run {
             self.games.insert(entry, at: 0)
             self.saveGames()
