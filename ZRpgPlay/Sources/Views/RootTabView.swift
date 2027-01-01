@@ -135,6 +135,7 @@ struct RootTabView: View {
                                     .fill(Color.cyan)
                                     .frame(width: 7, height: 7)
                                     .offset(x: 4, y: -2)
+                                    .accessibilityLabel("Update available")
                             }
                         }
                         Text(tab.displayTitle)
