@@ -92,6 +92,7 @@ struct LibraryView: View {
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
+                        .accessibilityLabel("Dismiss update notice")
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 9)
