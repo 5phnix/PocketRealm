@@ -19,12 +19,12 @@ private final class LibretroRumbleHandler {
     func trigger(strength: UInt16) {
         let norm = Float(strength) / 65535.0
         guard norm > 0.05 else { return }
-        let now = CFAbsoluteTimeGetCurrent()
-        guard now - lastFire > 0.06 else { return }
-        lastFire = now
-
         DispatchQueue.main.async { [weak self] in
-            self?.playHaptic(intensity: min(1.0, max(0.15, norm)))
+            guard let self else { return }
+            let now = CFAbsoluteTimeGetCurrent()
+            guard now - self.lastFire > 0.06 else { return }
+            self.lastFire = now
+            self.playHaptic(intensity: min(1.0, max(0.15, norm)))
         }
     }
 
@@ -526,15 +526,17 @@ enum NativeEngineBridge {
 
     @discardableResult
     static func saveLibretroState(slot: Int) -> Bool {
-        let ok = zrpg_libretro_save_state(Int32(slot)) == 0
-        EngineLogger.shared.log("[Libretro] Save state slot \(slot): \(ok ? "OK" : "FAIL")")
+        let safeSlot = max(0, slot)
+        let ok = zrpg_libretro_save_state(Int32(safeSlot)) == 0
+        EngineLogger.shared.log("[Libretro] Save state slot \(safeSlot): \(ok ? "OK" : "FAIL")")
         return ok
     }
 
     @discardableResult
     static func loadLibretroState(slot: Int) -> Bool {
-        let ok = zrpg_libretro_load_state(Int32(slot)) == 0
-        EngineLogger.shared.log("[Libretro] Load state slot \(slot): \(ok ? "OK" : "FAIL")")
+        let safeSlot = max(0, slot)
+        let ok = zrpg_libretro_load_state(Int32(safeSlot)) == 0
+        EngineLogger.shared.log("[Libretro] Load state slot \(safeSlot): \(ok ? "OK" : "FAIL")")
         return ok
     }
 
