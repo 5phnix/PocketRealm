@@ -644,6 +644,10 @@ final class AppStore: ObservableObject {
         }
     }
 
+    func clearKeyProfileCache() {
+        keyProfileCache.removeAll()
+    }
+
     private func loadState() {
         if let data = UserDefaults.standard.data(forKey: gamesKey),
            let decoded = try? JSONDecoder().decode([GameEntry].self, from: data) {
