@@ -76,6 +76,7 @@ struct QuickKeyboardBar: View {
                         .foregroundStyle(.white.opacity(0.75))
                 }
                 .accessibilityLabel("Close Quick Keys")
+                .accessibilityHint("Hides the quick keyboard bar")
             }
 
             ForEach(0..<rows.count, id: \.self) { rowIndex in
