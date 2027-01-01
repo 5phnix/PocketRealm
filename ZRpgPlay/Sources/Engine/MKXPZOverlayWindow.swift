@@ -429,6 +429,7 @@ private struct MKXPZOverlayView: View {
                             if showToolbar {
                                 HStack(spacing: 8) {
                                     toolbarIcon("xmark", label: "Exit Game", action: onExit)
+                                        .accessibilityHint("Closes the game and returns to library")
                                     toolbarIcon("rotate.right", label: "Rotate Screen") {
                                         wakeControls()
                                         let next: OrientationMode = config.orientationMode == .landscape ? .portrait : .landscape
