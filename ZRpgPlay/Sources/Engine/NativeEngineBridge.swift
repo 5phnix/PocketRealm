@@ -193,7 +193,7 @@ enum NativeEngineBridge {
         // Detect custom-named encrypted archive (e.g. "MyGame.rgss3a" instead of "Game.rgss3a")
         let archiveExts = ["rgss3a", "rgss2a", "rgssad"]
         var detectedExecName: String? = nil
-        if let rootEntries = try? fm.contentsOfDirectory(at: gameURL, includingPropertiesForKeys: nil) {
+        if let rootEntries = try? fm.contentsOfDirectory(at: gameURL, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
             if let archive = rootEntries.first(where: { archiveExts.contains($0.pathExtension.lowercased()) }) {
                 let ext = archive.pathExtension.lowercased()
                 if !fm.fileExists(atPath: dataURL.appendingPathComponent("System.rxdata").path) &&
