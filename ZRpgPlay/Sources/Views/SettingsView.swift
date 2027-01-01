@@ -323,6 +323,7 @@ struct SettingsView: View {
                         settingsRow(icon: "arrow.triangle.2.circlepath", iconColor: .cyan, title: "Check for Updates", subtitle: updateChecker.checkStatusMessage ?? "Checks GitHub Releases for newer IPAs")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Checks GitHub for a newer PocketRealm release")
 
                     Divider()
 
@@ -332,6 +333,7 @@ struct SettingsView: View {
                         settingsRow(icon: "checklist", iconColor: .mint, title: "iPhone Smoke-Test Guide", subtitle: "Verify engines, keys, saves & audio")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Opens interactive on-device verification checklist")
 
                     Divider()
 
