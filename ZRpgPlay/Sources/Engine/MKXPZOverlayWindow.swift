@@ -139,13 +139,19 @@ private struct MKXPZOverlayView: View {
         guard let gameId else { return }
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let sdlWin = scenes.flatMap { $0.windows }.first { NSStringFromClass(type(of: $0)).contains("SDL") }
-        guard let target = sdlWin else { return }
+        guard let target = sdlWin else {
+            showToast("Game window not ready")
+            return
+        }
         let renderer = UIGraphicsImageRenderer(bounds: target.bounds)
         let img = renderer.image { _ in
             target.drawHierarchy(in: target.bounds, afterScreenUpdates: false)
         }
         if ScreenshotStore.save(img, for: gameId) != nil {
             showToast("Saved 📸")
+        } else {
+            EngineLogger.shared.log("[Screenshot] Failed saving mkxp-z screenshot")
+            showToast("Screenshot failed")
         }
     }
 
