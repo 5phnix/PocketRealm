@@ -125,7 +125,10 @@ final class WebDAVSyncManager: ObservableObject {
             statusText = "Downloading saves from WebDAV…"
         }
         let fm = FileManager.default
-        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+        guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            await MainActor.run { isSyncing = false; statusText = "Missing documents directory" }
+            return
+        }
         let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
         let zipURL = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Download.zip")
         try? fm.removeItem(at: zipURL)
