@@ -4,6 +4,7 @@ struct AboutView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showLicenses = false
     @State private var appeared = false
     @State private var copiedVersion = false
@@ -209,8 +210,12 @@ struct AboutView: View {
                 OpenSourceLicensesView()
             }
             .onAppear {
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
+                if reduceMotion {
                     appeared = true
+                } else {
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
+                        appeared = true
+                    }
                 }
             }
         }
