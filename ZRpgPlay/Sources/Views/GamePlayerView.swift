@@ -505,6 +505,7 @@ struct GamePlayerView: View {
                     joiToolIcon("slider.horizontal.3") {
                         showMappingSheet = true
                     }
+                    .accessibilityLabel("Open key mapping")
                     joiToolIcon("wand.and.stars") {
                         showCheatsSheet = true
                     }
