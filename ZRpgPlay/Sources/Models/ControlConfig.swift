@@ -230,7 +230,7 @@ struct ControlConfig: Codable, Equatable {
         compactPortraitGrip = try c.decodeIfPresent(Bool.self, forKey: .compactPortraitGrip) ?? false
         macroButtonsEnabled = try c.decodeIfPresent(Bool.self, forKey: .macroButtonsEnabled) ?? false
         stickDeadzone = max(0.0, min(0.45, try c.decodeIfPresent(Double.self, forKey: .stickDeadzone) ?? 0.12))
-        stickSensitivity = try c.decodeIfPresent(Double.self, forKey: .stickSensitivity) ?? 1.0
+        stickSensitivity = max(0.5, min(2.0, try c.decodeIfPresent(Double.self, forKey: .stickSensitivity) ?? 1.0))
         buttonScale = try c.decodeIfPresent(Double.self, forKey: .buttonScale) ?? 1.0
         resolutionScale = try c.decodeIfPresent(Int.self, forKey: .resolutionScale) ?? 1
         audioVolume = try c.decodeIfPresent(Double.self, forKey: .audioVolume) ?? 1.0
