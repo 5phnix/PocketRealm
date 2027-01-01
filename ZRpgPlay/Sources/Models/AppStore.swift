@@ -304,7 +304,9 @@ final class AppStore: ObservableObject {
             activeGame = game
             targetMode = controlConfig.orientationMode
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+        let launchedGameID = game.id
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            guard self?.activeGame?.id == launchedGameID else { return }
             AppDelegate.applyOrientation(targetMode)
         }
     }
@@ -326,7 +328,8 @@ final class AppStore: ObservableObject {
         }
         sessionStartDate = nil
         activeGame = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            guard self?.activeGame == nil else { return }
             AppDelegate.applyOrientation(.auto)
         }
     }
