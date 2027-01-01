@@ -285,6 +285,9 @@ struct GamePlayerView: View {
             if isLaunchingNative && isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                 _ = NativeEngineBridge.saveLibretroState(slot: 0)
             }
+            if game.engine == .rpgMakerXP {
+                MKXPZOverlayWindowManager.shared.hide()
+            }
             externalDisplay.detachExternalView()
             fadeWorkItem?.cancel()
             hardwareController.stop()
@@ -1083,8 +1086,11 @@ struct GamePlayerView: View {
     }
 
     private func appendLog(_ msg: String) {
+        guard !msg.isEmpty else { return }
         DispatchQueue.main.async {
-            if debugLogs.count > 80 { debugLogs.removeFirst() }
+            if debugLogs.count >= 80 {
+                debugLogs.removeFirst(debugLogs.count - 79)
+            }
             debugLogs.append(msg)
         }
     }
