@@ -773,6 +773,8 @@ struct GameDetailsSheet: View {
             }
             .alert("Search Boxart", isPresented: $showBoxartSearchAlert) {
                 TextField("Game Title", text: $draftBoxartQuery)
+                    .accessibilityLabel("Boxart search title")
+                    .autocorrectionDisabled()
                 Button("Fetch") {
                     let q = draftBoxartQuery.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !q.isEmpty else { return }
