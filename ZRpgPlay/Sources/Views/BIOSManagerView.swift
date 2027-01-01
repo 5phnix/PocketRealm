@@ -187,6 +187,7 @@ struct BIOSManagerView: View {
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                             .accessibilityLabel("\(installed ? "Replace" : "Import") \(item.engine) RTP")
+                            .accessibilityHint("Selects an RTP zip archive from the Files app")
                         }
                         .padding(.vertical, 2)
                         .id("rtp-\(item.id)-\(refreshToken)")
