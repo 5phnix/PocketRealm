@@ -129,6 +129,7 @@ struct BIOSManagerView: View {
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                             .accessibilityLabel("\(installed ? "Replace" : "Import") \(item.filename)")
+                            .accessibilityHint("Selects a BIOS file from the Files app")
                         }
                         .padding(.vertical, 2)
                         .id("\(item.id)-\(refreshToken)")
