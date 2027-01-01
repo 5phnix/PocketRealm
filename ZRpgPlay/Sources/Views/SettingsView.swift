@@ -628,6 +628,7 @@ struct SettingsView: View {
                         Button(netplay.isHosting ? "Stop Hosting" : "Host P2 Session") {
                             if netplay.isHosting { netplay.stop() } else { netplay.startHosting() }
                         }
+                        .accessibilityHint("Starts or stops hosting a 2-player Wi-Fi Netplay session")
                         if netplay.isHosting, let ip = WiFiUploadServer.localIPAddress() {
                             Button {
                                 UIPasteboard.general.string = ip
