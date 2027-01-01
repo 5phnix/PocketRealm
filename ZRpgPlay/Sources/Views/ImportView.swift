@@ -221,6 +221,7 @@ struct ImportView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityHint("Scans the PocketRealm Games folder for unzipped games")
 
                     Button {
                         if zipURLInput.isEmpty,
