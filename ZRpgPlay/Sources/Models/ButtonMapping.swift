@@ -67,6 +67,10 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
         allKeys.first { $0.keyCode == code }
     }
 
+    var isModifierKey: Bool {
+        keyCode == 16 || keyCode == 17
+    }
+
     static func binding(forCode code: String) -> KeyBinding? {
         allKeys.first { $0.code.caseInsensitiveCompare(code) == .orderedSame }
     }
