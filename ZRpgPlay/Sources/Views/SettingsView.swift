@@ -540,6 +540,7 @@ struct SettingsView: View {
                     Section("Status") {
                         Text(raManager.statusText)
                             .foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.updatesFrequently)
                         if raManager.totalTruePoints > 0 {
                             Text("RetroRatio / True Points: \(raManager.totalTruePoints)")
                                 .font(.caption)
