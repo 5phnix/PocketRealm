@@ -333,8 +333,8 @@ final class LocalGameServer {
 
     private static func cachedDecodeOggToWav(sourceURL: URL, oggData: Data) -> Data? {
         let fm = FileManager.default
-        let cacheRoot = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("ZRpgOggCache", isDirectory: true)
+        guard let cachesDir = fm.urls(for: .cachesDirectory, in: .userDomainMask).first else { return decodeOggToWav(oggData) }
+        let cacheRoot = cachesDir.appendingPathComponent("ZRpgOggCache", isDirectory: true)
         try? fm.createDirectory(at: cacheRoot, withIntermediateDirectories: true)
 
         let key = "\(sourceURL.path.hashValue)-\(oggData.count).wav"
