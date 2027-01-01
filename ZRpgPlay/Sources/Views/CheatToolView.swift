@@ -954,6 +954,7 @@ struct CheatToolView: View {
                                 .padding(7)
                                 .background(Color.cyan.opacity(0.16), in: Circle())
                         }
+                        .accessibilityLabel("Export favorite cheats")
                     }
                     Button {
                         showFavoritesImporter = true
