@@ -615,6 +615,7 @@ struct SettingsView: View {
                             .keyboardType(.URL)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
+                            .submitLabel(.done)
                         Button(netplay.isConnected ? "Disconnect" : "Connect to Host") {
                             if netplay.isConnected { netplay.stop() } else { netplay.connectToHost() }
                         }
