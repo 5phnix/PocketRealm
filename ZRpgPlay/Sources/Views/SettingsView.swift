@@ -469,6 +469,7 @@ struct SettingsView: View {
                         ShareLink(item: EngineLogger.shared.logURL) {
                             Image(systemName: "square.and.arrow.up")
                         }
+                        .accessibilityLabel("Share engine debug log")
                         Button(copiedEngineLog ? "Copied!" : "Copy") {
                             UIPasteboard.general.string = engineLogText
                             copiedEngineLog = true
