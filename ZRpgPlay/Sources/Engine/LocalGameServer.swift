@@ -396,8 +396,8 @@ final class LocalGameServer {
 
     private static func decryptRPGMakerAsset(at fileURL: URL, gameRoot: URL) -> Data? {
         // Check fast disk cache first so encrypted games load 3x faster on repeat launches
-        let cacheDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
-            .appendingPathComponent("PocketRealmDecryptCache", isDirectory: true)
+        guard let cachesBase = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+        let cacheDir = cachesBase.appendingPathComponent("PocketRealmDecryptCache", isDirectory: true)
         try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
         let safeName = fileURL.path.replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: ":", with: "_")
         let cachedURL = cacheDir.appendingPathComponent(safeName)
