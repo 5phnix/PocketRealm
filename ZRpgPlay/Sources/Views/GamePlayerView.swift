@@ -43,6 +43,7 @@ struct GamePlayerView: View {
     @State private var hasAutoLaunchedNative: Bool = false
     @State private var isNDSGame: Bool = false
     private let sessionTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    private static let quickActionColumns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
     private var configBinding: Binding<ControlConfig> {
         Binding(
@@ -284,6 +285,9 @@ struct GamePlayerView: View {
         .onDisappear {
             if isLaunchingNative && isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                 _ = NativeEngineBridge.saveLibretroState(slot: 0)
+            }
+            if isSkipping {
+                webController.sendKey(down: false, keyCode: 17, key: "Control", code: "ControlLeft")
             }
             if game.engine == .rpgMakerXP {
                 MKXPZOverlayWindowManager.shared.hide()
@@ -1163,7 +1167,7 @@ struct GamePlayerView: View {
                     }
 
                     // Quick Action Grid (Speed, Skip, Mute, Snap, Keys, Cheats, Logs)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                    LazyVGrid(columns: Self.quickActionColumns, spacing: 8) {
                         Button {
                             let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                             speedMultiplier = next
