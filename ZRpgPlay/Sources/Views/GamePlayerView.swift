@@ -878,6 +878,7 @@ struct GamePlayerView: View {
                             .accessibilityHidden(true)
                         Text("TV Console Mode (\(externalDisplay.externalResolutionLabel))")
                             .font(.headline.weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(.white)
                         Text("Video is playing on your TV. Use your iPhone as the controller.")
                             .font(.caption)
