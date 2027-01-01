@@ -26,7 +26,9 @@ enum CoverScraper {
                                   let url = URL(string: "https://thumbnails.libretro.com/\(escSys)/\(folder)/\(escName)") else {
                                 continue
                             }
-                            if let (data, resp) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 6)),
+                            var req = URLRequest(url: url, timeoutInterval: 6)
+                            req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
+                            if let (data, resp) = try? await URLSession.shared.data(for: req),
                                let http = resp as? HTTPURLResponse, http.statusCode == 200,
                                data.count > 1024 {
                                 return data
