@@ -27,7 +27,8 @@ final class CloudSyncManager: ObservableObject {
         isSyncing = true
         lastSyncStatus = "Syncing saves…"
 
-        DispatchQueue.global(qos: .utility).async {
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard let self else { return }
             let fm = FileManager.default
             let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
             let localSaves = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
