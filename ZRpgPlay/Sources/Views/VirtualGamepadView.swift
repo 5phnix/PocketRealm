@@ -7,8 +7,8 @@ struct VirtualGamepadView: View {
     let isEditingLayout: Bool
     let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
 
-    @State private var dpadDragStart: CGSize = .zero
-    @State private var actionsDragStart: CGSize = .zero
+    @State private var dpadDragStart: CGSize? = nil
+    @State private var actionsDragStart: CGSize? = nil
 
     private var currentOffsets: ControlOffsets {
         isLandscape ? config.landscapeOffsets : config.portraitOffsets
@@ -132,8 +132,8 @@ struct VirtualGamepadView: View {
                     }
                     .scaleEffect(config.scale * config.buttonScale * (isLandscape ? 0.88 : 1.0))
                     .offset(
-                        x: currentOffsets.dpadOffset.width + dpadDragStart.width,
-                        y: currentOffsets.dpadOffset.height + dpadDragStart.height
+                        x: currentOffsets.dpadOffset.width,
+                        y: currentOffsets.dpadOffset.height
                     )
 
                     Spacer()
@@ -152,8 +152,8 @@ struct VirtualGamepadView: View {
                     )
                     .scaleEffect(config.scale * config.buttonScale * (isLandscape ? 0.88 : 1.0))
                     .offset(
-                        x: currentOffsets.actionsOffset.width + actionsDragStart.width,
-                        y: currentOffsets.actionsOffset.height + actionsDragStart.height
+                        x: currentOffsets.actionsOffset.width,
+                        y: currentOffsets.actionsOffset.height
                     )
                 }
                 .padding(.horizontal, isLandscape ? 24 : 18)
@@ -786,7 +786,7 @@ struct VirtualGamepadView: View {
     @ViewBuilder
     private var directionalControl: some View {
         if config.directionalStyle == .joystick {
-            AnalogStickControl(haptics: config.hapticsEnabled, onKey: onKey)
+            AnalogStickControl(deadzone: config.stickDeadzone, sensitivity: config.stickSensitivity, haptics: config.hapticsEnabled, onKey: onKey)
         } else {
             GlassDPadControl(haptics: config.hapticsEnabled, onKey: onKey)
         }
@@ -819,26 +819,30 @@ struct VirtualGamepadView: View {
     private var dpadDragGesture: some Gesture {
         DragGesture()
             .onChanged { value in
+                let start = dpadDragStart ?? currentOffsets.dpadOffset
+                if dpadDragStart == nil { dpadDragStart = start }
                 updateDpadOffset(CGSize(
-                    width: dpadDragStart.width + value.translation.width,
-                    height: dpadDragStart.height + value.translation.height
+                    width: start.width + value.translation.width,
+                    height: start.height + value.translation.height
                 ))
             }
             .onEnded { _ in
-                dpadDragStart = currentOffsets.dpadOffset
+                dpadDragStart = nil
             }
     }
 
     private var actionsDragGesture: some Gesture {
         DragGesture()
             .onChanged { value in
+                let start = actionsDragStart ?? currentOffsets.actionsOffset
+                if actionsDragStart == nil { actionsDragStart = start }
                 updateActionsOffset(CGSize(
-                    width: actionsDragStart.width + value.translation.width,
-                    height: actionsDragStart.height + value.translation.height
+                    width: start.width + value.translation.width,
+                    height: start.height + value.translation.height
                 ))
             }
             .onEnded { _ in
-                actionsDragStart = currentOffsets.actionsOffset
+                actionsDragStart = nil
             }
     }
 
