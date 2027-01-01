@@ -53,6 +53,7 @@ struct QuickKeyboardBar: View {
             HStack {
                 Text("Quick Keys")
                     .font(.caption.weight(.bold))
+                    .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(.white.opacity(0.85))
                 if shiftLocked || ctrlLocked {
@@ -64,6 +65,7 @@ struct QuickKeyboardBar: View {
                         .background(Color.cyan.opacity(0.2), in: Capsule())
                         .lineLimit(1)
                         .accessibilityLabel("Modifier keys locked")
+                        .accessibilityAddTraits(.updatesFrequently)
                 }
                 Spacer()
                 Button {
