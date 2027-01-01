@@ -378,12 +378,14 @@ enum NativeEngineBridge {
     static func launchEasyRPG(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
         configureEasyRPGRTP()
         // SDL2 on iOS requires main-thread UIWindow/event pump.
+        EngineLogger.shared.log("[EasyRPG] Launching \(gameURL.lastPathComponent)")
         DispatchQueue.main.async {
             let result = gameURL.path.withCString { gamePtr in
                 saveURL.path.withCString { savePtr in
                     zrpg_easyrpg_run_game(gamePtr, savePtr)
                 }
             }
+            EngineLogger.shared.log("[EasyRPG] Exited with code \(result)")
             completion(result)
         }
     }
