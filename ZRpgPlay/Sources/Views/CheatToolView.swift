@@ -213,6 +213,7 @@ struct CheatToolView: View {
                             TextField("Search items, weapons, armors or #id...", text: $itemSearch)
                                 .font(.subheadline)
                                 .autocorrectionDisabled()
+                                .submitLabel(.search)
                             if !itemSearch.isEmpty {
                                 Button {
                                     itemSearch = ""
