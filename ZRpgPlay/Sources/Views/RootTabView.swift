@@ -96,6 +96,7 @@ struct RootTabView: View {
         .onAppear {
             if !hideDiscordPrompt {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                    guard !hideDiscordPrompt, store.activeGame == nil else { return }
                     withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
                         showDiscordPrompt = true
                     }
