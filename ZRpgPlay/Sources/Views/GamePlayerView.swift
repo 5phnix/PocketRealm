@@ -1483,6 +1483,7 @@ struct GamePlayerView: View {
                                                         Image(systemName: "photo")
                                                             .font(.caption2)
                                                             .foregroundStyle(.white.opacity(0.35))
+                                                            .accessibilityHidden(true)
                                                     }
                                                 }
                                                 .clipShape(RoundedRectangle(cornerRadius: 8))
