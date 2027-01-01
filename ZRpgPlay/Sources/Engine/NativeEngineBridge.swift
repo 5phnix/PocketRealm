@@ -292,12 +292,14 @@ enum NativeEngineBridge {
         installFallbackFontIfNeeded(in: gameURL)
         ensureMKXPConfig(in: gameURL)
         // SDL2 on iOS creates its UIWindow/CADisplayLink and pumps UIKit events on the main thread.
+        EngineLogger.shared.log("[mkxp-z] Launching \(gameURL.lastPathComponent)")
         DispatchQueue.main.async {
             let result = gameURL.path.withCString { gamePtr in
                 saveURL.path.withCString { savePtr in
                     zrpg_mkxpz_run_game(gamePtr, savePtr)
                 }
             }
+            EngineLogger.shared.log("[mkxp-z] Exited with code \(result)")
             completion(result)
         }
     }
