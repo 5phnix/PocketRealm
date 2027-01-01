@@ -48,6 +48,7 @@ final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewCont
                 DispatchQueue.main.async {
                     if let error {
                         self?.statusMessage = "Record error: \(error.localizedDescription)"
+                        EngineLogger.shared.log("[Recorder] Start error: \(error.localizedDescription)")
                     } else {
                         self?.isRecording = true
                         self?.statusMessage = "Recording…"
