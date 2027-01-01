@@ -68,9 +68,11 @@ struct RemotePlayView: View {
                                 : "Install Chiaki or Moonlight on iOS for 60 FPS hardware-decoded PS4/PC streaming."
                         }
                     } label: {
-                        Label("Connect to \(hostIP.trimmingCharacters(in: .whitespacesAndNewlines))", systemImage: "play.tv.fill")
+                        let cleanHost = hostIP.trimmingCharacters(in: .whitespacesAndNewlines)
+                        Label(cleanHost.isEmpty ? "Connect to Host" : "Connect to \(cleanHost)", systemImage: "play.tv.fill")
                             .fontWeight(.semibold)
                     }
+                    .disabled(hostIP.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
 
                 Section("Companion Apps") {
