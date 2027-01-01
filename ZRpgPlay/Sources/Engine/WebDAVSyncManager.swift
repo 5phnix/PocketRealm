@@ -103,7 +103,7 @@ final class WebDAVSyncManager: ObservableObject {
             await MainActor.run {
                 isSyncing = false
                 statusText = (200..<300).contains(code)
-                    ? "Uploaded at \(stamp) (HTTP \(code))"
+                    ? { EngineLogger.shared.log("[WebDAV] Uploaded saves at \(stamp)"); return "Uploaded at \(stamp) (HTTP \(code))" }()
                     : "WebDAV error HTTP \(code)"
             }
         } catch {
