@@ -36,6 +36,7 @@ struct GameImporter {
         do {
             try fm.unzipItem(at: sourceURL, to: destFolder)
         } catch {
+            EngineLogger.shared.log("[Importer] Failed to extract \(sourceURL.lastPathComponent): \(error.localizedDescription)")
             try? fm.removeItem(at: destFolder)
             throw GameImportError.invalidArchive
         }
