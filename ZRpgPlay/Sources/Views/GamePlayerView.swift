@@ -1624,6 +1624,7 @@ struct GamePlayerView: View {
                                 .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
                                 .foregroundStyle(.white)
                         }
+                        .accessibilityHint("Restarts the active game session")
 
                         Button {
                             stopServer()
