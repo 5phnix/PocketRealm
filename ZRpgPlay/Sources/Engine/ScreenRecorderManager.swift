@@ -51,6 +51,7 @@ final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewCont
                     } else {
                         self?.isRecording = true
                         self?.statusMessage = "Recording…"
+                        EngineLogger.shared.log("[Recorder] Started recording")
                     }
                 }
             }
