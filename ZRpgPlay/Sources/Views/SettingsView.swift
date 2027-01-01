@@ -422,6 +422,7 @@ struct SettingsView: View {
                         Text("\(store.games.count)").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
+                    .accessibilityElement(children: .combine)
                     Divider()
                     HStack {
                         Text("Total Playtime")
