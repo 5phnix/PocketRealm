@@ -271,7 +271,7 @@ final class AppStore: ObservableObject {
 
     var totalPlaytimeFormatted: String {
         let total = games.reduce(0) { $0 + $1.totalPlaytimeSeconds }
-        let mins = Int(total / 60)
+        let mins = max(0, Int(total / 60))
         if mins < 60 { return "\(mins) min" }
         return String(format: "%.1f hrs", total / 3600.0)
     }
