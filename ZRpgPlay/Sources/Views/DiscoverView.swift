@@ -282,6 +282,7 @@ struct DiscoverView: View {
     }
 
     private func fetchCatalog() {
+        guard !isLoading else { return }
         isLoading = true
         Task.detached(priority: .utility) {
             defer { Task { @MainActor in self.isLoading = false } }
