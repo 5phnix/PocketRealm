@@ -234,8 +234,8 @@ struct GameImporter {
            fm.fileExists(atPath: targetData.appendingPathComponent("System.rvdata2").path) {
             return true
         }
-        if fm.fileExists(atPath: url.appendingPathComponent("Game.ini").path),
-           let entries = try? fm.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: .skipsHiddenFiles),
+        if let entries = try? fm.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: .skipsHiddenFiles),
+           entries.contains(where: { $0.lastPathComponent.lowercased() == "game.ini" }),
            entries.contains(where: { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) }) {
             return true
         }
