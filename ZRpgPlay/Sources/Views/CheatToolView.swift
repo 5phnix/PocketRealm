@@ -1101,6 +1101,8 @@ struct CheatToolView: View {
                         .padding(.vertical, 10)
                         .background(Color.purple.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
                 }
+                .disabled(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .opacity(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1.0)
                 .accessibilityHint("Executes the custom script in the running game")
 
                 Button {
@@ -1119,6 +1121,8 @@ struct CheatToolView: View {
                         .padding(.vertical, 10)
                         .background(Color.yellow, in: RoundedRectangle(cornerRadius: 12))
                 }
+                .disabled(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .opacity(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1.0)
                 .accessibilityHint("Saves this custom script to favorites")
             }
         }
