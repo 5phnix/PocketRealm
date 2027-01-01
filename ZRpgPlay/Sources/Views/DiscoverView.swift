@@ -201,6 +201,7 @@ struct DiscoverView: View {
                     HStack(spacing: 6) {
                         Text(item.title)
                             .font(.subheadline.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
                         if alreadyInstalled {
                             Text("Installed ✓")
@@ -215,6 +216,7 @@ struct DiscoverView: View {
                     }
                     Text("\(item.author) • \(item.genre)")
                         .font(.caption2)
+                        .lineLimit(1)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
                 Spacer()
@@ -288,7 +290,9 @@ struct DiscoverView: View {
         isLoading = true
         Task.detached(priority: .utility) {
             defer { Task { @MainActor in self.isLoading = false } }
-            guard let (data, resp) = try? await URLSession.shared.data(from: catalogURL),
+            var req = URLRequest(url: catalogURL, timeoutInterval: 10)
+            req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
+            guard let (data, resp) = try? await URLSession.shared.data(for: req),
                   let http = resp as? HTTPURLResponse, http.statusCode == 200,
                   let decoded = try? JSONDecoder().decode(CatalogEnvelope.self, from: data),
                   !decoded.games.isEmpty else { return }
