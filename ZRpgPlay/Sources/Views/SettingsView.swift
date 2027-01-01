@@ -498,6 +498,7 @@ struct SettingsView: View {
                         .accessibilityHint("Copies the engine debug log text to clipboard")
                         Button("Done") { showEngineLogSheet = false }
                             .fontWeight(.semibold)
+                            .accessibilityHint("Closes the engine debug log viewer")
                     }
                 }
             }
