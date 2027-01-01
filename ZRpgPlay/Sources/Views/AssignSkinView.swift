@@ -162,6 +162,7 @@ struct AssignSkinView: View {
                             )
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.96))
+                        .accessibilityHint("Imports a custom controller mapping JSON file")
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 24)
