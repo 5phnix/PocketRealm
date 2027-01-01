@@ -201,8 +201,10 @@ struct GameWebView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        if uiView.url == nil {
-            uiView.load(URLRequest(url: url))
+        if uiView.url == nil || uiView.url != url {
+            if uiView.url == nil {
+                uiView.load(URLRequest(url: url))
+            }
         }
     }
 
