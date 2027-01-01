@@ -396,6 +396,7 @@ struct LibraryView: View {
                     .background(Color(.secondarySystemFill), in: Circle())
             }
             .accessibilityLabel("Sort Games")
+            .accessibilityHint("Changes game sort order or pins Favorites")
 
             Button(action: openControllers) {
                 Image(systemName: "gamecontroller")
