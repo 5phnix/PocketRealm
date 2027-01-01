@@ -491,6 +491,7 @@ enum NativeEngineBridge {
     }
 
     static func setLibretroCheat(index: UInt32, enabled: Bool, code: String) {
+        guard !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         code.withCString { ptr in
             zrpg_libretro_set_cheat(index, enabled ? 1 : 0, ptr)
         }
