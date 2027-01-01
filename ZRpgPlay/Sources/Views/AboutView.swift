@@ -76,9 +76,11 @@ struct AboutView: View {
                         Link(destination: SupportLinks.githubRepoURL) {
                             HStack {
                                 Image(systemName: "chevron.left.forwardslash.chevron.right")
+                                    .accessibilityHidden(true)
                                 Text("View on GitHub")
                                 Spacer()
                                 Image(systemName: "arrow.up.right")
+                                    .accessibilityHidden(true)
                             }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.white)
@@ -93,9 +95,11 @@ struct AboutView: View {
                         Link(destination: SupportLinks.discordURL) {
                             HStack {
                                 Image(systemName: "bubble.left.and.bubble.right.fill")
+                                    .accessibilityHidden(true)
                                 Text("Join Discord Community")
                                 Spacer()
                                 Image(systemName: "arrow.up.right")
+                                    .accessibilityHidden(true)
                             }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.white)
@@ -110,9 +114,11 @@ struct AboutView: View {
                             Link(destination: kofiURL) {
                                 HStack {
                                     Image(systemName: "cup.and.saucer.fill")
+                                        .accessibilityHidden(true)
                                     Text("Support on Ko-fi")
                                     Spacer()
                                     Image(systemName: "arrow.up.right")
+                                        .accessibilityHidden(true)
                                 }
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.white)
