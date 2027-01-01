@@ -1061,6 +1061,9 @@ private struct GlassActionButton: View {
                 .foregroundStyle(.white)
         }
         .scaleEffect(isPressed ? 0.92 : 1.0)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) button")
+        .accessibilityAddTraits(.isButton)
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { _ in
