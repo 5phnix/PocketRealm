@@ -142,6 +142,7 @@ struct ImportView: View {
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.96))
+                .accessibilityHint("Opens Files picker to import games or ROMs")
 
                 // WiFi Transfer Card (Manic EMU style!)
                 VStack(alignment: .leading, spacing: 10) {
