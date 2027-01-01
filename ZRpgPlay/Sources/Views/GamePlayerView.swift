@@ -378,6 +378,7 @@ struct GamePlayerView: View {
                         crystalToolIcon(screenRecorder.isRecording ? "record.circle.fill" : "video.fill") {
                             screenRecorder.toggleRecording()
                         }
+                        .accessibilityLabel(screenRecorder.isRecording ? "Stop screen recording" : "Start screen recording")
                         crystalToolIcon("forward.frame.fill") {
                             isCorePaused = true
                             NativeEngineBridge.stepLibretroFrame()
