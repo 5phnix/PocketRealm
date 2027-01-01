@@ -2090,6 +2090,7 @@ private struct HardwareFaceCluster: View {
                 if let bx {
                     HardwareRoundButton(
                         title: (style == .ps1Matte || style == .pspBlack) ? "△" : bx.displayLabel(showActionNames: showActionNames),
+                        accessibilityName: (style == .ps1Matte || style == .pspBlack) ? "Triangle" : bx.label,
                         fill: buttonFill(for: .x),
                         textColor: buttonText(for: .x),
                         size: 40,
@@ -2103,6 +2104,7 @@ private struct HardwareFaceCluster: View {
                 if let by {
                     HardwareRoundButton(
                         title: (style == .ps1Matte || style == .pspBlack) ? "□" : by.displayLabel(showActionNames: showActionNames),
+                        accessibilityName: (style == .ps1Matte || style == .pspBlack) ? "Square" : by.label,
                         fill: buttonFill(for: .y),
                         textColor: buttonText(for: .y),
                         size: 40,
@@ -2116,6 +2118,7 @@ private struct HardwareFaceCluster: View {
                 if let ba {
                     HardwareRoundButton(
                         title: (style == .ps1Matte || style == .pspBlack) ? "○" : ba.displayLabel(showActionNames: showActionNames),
+                        accessibilityName: (style == .ps1Matte || style == .pspBlack) ? "Circle" : ba.label,
                         fill: buttonFill(for: .a),
                         textColor: buttonText(for: .a),
                         size: 40,
@@ -2129,6 +2132,7 @@ private struct HardwareFaceCluster: View {
                 if let bb {
                     HardwareRoundButton(
                         title: (style == .ps1Matte || style == .pspBlack) ? "✕" : bb.displayLabel(showActionNames: showActionNames),
+                        accessibilityName: (style == .ps1Matte || style == .pspBlack) ? "Cross" : bb.label,
                         fill: buttonFill(for: .b),
                         textColor: buttonText(for: .b),
                         size: 40,
