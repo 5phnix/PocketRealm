@@ -330,10 +330,12 @@ struct GamePlayerView: View {
                             rotateOrientation()
                         }
                         .accessibilityLabel("Rotate orientation")
+                        .accessibilityHint("Switches between portrait and landscape")
                         crystalToolIcon("keyboard") {
                             showQuickKeyboard.toggle()
                         }
                         .accessibilityLabel("Toggle quick keyboard")
+                        .accessibilityHint("Shows or hides the quick keyboard bar")
                     }
                     .padding(.horizontal, 6)
                     .padding(.vertical, 5)
@@ -356,11 +358,13 @@ struct GamePlayerView: View {
                              : String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
                     }
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .lineLimit(1)
                     .foregroundStyle(.white.opacity(0.85))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.7))
+                    .accessibilityElement(children: .combine)
                     .onReceive(sessionTimer) { _ in
                         if isLaunchingNative && !isCorePaused { sessionSeconds += 1 }
                     }
@@ -379,10 +383,12 @@ struct GamePlayerView: View {
                             rotateOrientation()
                         }
                         .accessibilityLabel("Rotate orientation")
+                        .accessibilityHint("Switches between portrait and landscape")
                         crystalToolIcon("keyboard") {
                             showQuickKeyboard.toggle()
                         }
                         .accessibilityLabel("Toggle quick keyboard")
+                        .accessibilityHint("Shows or hides the quick keyboard bar")
                     }
                     crystalToolIcon("wand.and.stars") {
                         showCheatsSheet = true
