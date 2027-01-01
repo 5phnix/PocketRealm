@@ -430,6 +430,7 @@ struct SettingsView: View {
                         Text(store.totalPlaytimeFormatted).foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
+                    .accessibilityElement(children: .combine)
                     Divider()
                     HStack {
                         Text("Storage Used")
