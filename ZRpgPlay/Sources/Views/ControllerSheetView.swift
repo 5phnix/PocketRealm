@@ -178,6 +178,7 @@ struct ControllerSheetView: View {
                                 }
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.cyan)
+                                .accessibilityLabel("Reset physical button remapping")
                             }
                         }
 
