@@ -660,6 +660,7 @@ struct SettingsView: View {
                     Section("Status") {
                         Text(netplay.statusText)
                             .foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.updatesFrequently)
                     }
                 }
                 .navigationTitle("Wi-Fi Netplay")
