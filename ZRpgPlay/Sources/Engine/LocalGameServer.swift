@@ -33,6 +33,7 @@ final class LocalGameServer {
                         DispatchQueue.main.async { completion(.success(port)) }
                     }
                 case .failed(let error):
+                    EngineLogger.shared.log("[Server] Failed: \(error.localizedDescription)")
                     DispatchQueue.main.async { completion(.failure(error)) }
                 default:
                     break
