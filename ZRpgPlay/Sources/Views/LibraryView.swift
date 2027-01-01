@@ -202,6 +202,7 @@ struct LibraryView: View {
                                             Text("\(game.engine.displayName) • \(game.formattedPlaytime) • \(game.lastPlayedLabel)")
                                                 .font(.caption2)
                                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                                .lineLimit(1)
                                         }
                                         Spacer()
                                         Image(systemName: "play.circle.fill")
