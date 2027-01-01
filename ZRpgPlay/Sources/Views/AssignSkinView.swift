@@ -111,6 +111,7 @@ struct AssignSkinView: View {
                             .background(Color.white.opacity(0.12), in: Circle())
                     }
                     .accessibilityLabel("Close skin picker")
+                    .accessibilityHint("Closes the Assign Skin sheet")
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
