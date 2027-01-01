@@ -815,6 +815,7 @@ struct LibraryView: View {
                         .shadow(color: store.themeConfig.accent.startColor.opacity(0.4), radius: 12, y: 5)
                 }
                 .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
+                .accessibilityHint("Opens the Import tab to add games")
 
                 Button {
                     store.scanGamesFolder()
