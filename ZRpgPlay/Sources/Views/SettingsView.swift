@@ -414,6 +414,7 @@ struct SettingsView: View {
                         Text("Zero-JIT Native + Web").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
+                    .accessibilityElement(children: .combine)
                     Divider()
                     HStack {
                         Text("Games Installed")
