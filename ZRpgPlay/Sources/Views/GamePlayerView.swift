@@ -1463,6 +1463,7 @@ struct GamePlayerView: View {
                                 }
                                 .pickerStyle(.segmented)
                                 .frame(maxWidth: 200)
+                                .accessibilityLabel("Select save slot")
                             }
                             ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
