@@ -505,6 +505,7 @@ enum NativeEngineBridge {
     }
 
     static func resetLibretro() {
+        EngineLogger.shared.log("[Libretro] Core reset requested")
         zrpg_libretro_reset()
     }
 
