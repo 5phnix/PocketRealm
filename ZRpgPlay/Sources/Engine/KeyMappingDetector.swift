@@ -119,7 +119,7 @@ enum KeyMappingDetector {
             slots[.select] = .escape
             detectedKind = "RPG Maker Action"
             detectedReason = "Detected action/ABS plugin"
-        } else if joinedLower.contains("live2d") || joinedLower.contains("tyrano") || joinedLower.contains("novelmessage") {
+        } else if joinedLower.contains("live2d") || joinedLower.contains("tyrano") || joinedLower.contains("novelmessage") || joinedLower.contains("galge") {
             return DetectedKeyProfile(
                 profileName: "Visual Novel (MV/MZ)",
                 reason: "Detected VN/dialogue plugin",
