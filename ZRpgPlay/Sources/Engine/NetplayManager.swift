@@ -21,6 +21,7 @@ final class NetplayManager: ObservableObject {
             let listener = try NWListener(using: .udp, on: port)
             listener.stateUpdateHandler = { [weak self] state in
                 if case .failed(let err) = state {
+                    EngineLogger.shared.log("[Netplay] Listener failed: \(err.localizedDescription)")
                     DispatchQueue.main.async {
                         self?.isHosting = false
                         self?.statusText = "Host failed: \(err.localizedDescription)"
