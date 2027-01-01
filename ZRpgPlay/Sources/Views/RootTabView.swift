@@ -44,6 +44,7 @@ struct RootTabView: View {
             // True edge-to-edge adaptive canvas
             baseCanvas
                 .ignoresSafeArea()
+                .accessibilityHidden(true)
 
             // Active tab content
             Group {
@@ -162,5 +163,6 @@ struct RootTabView: View {
                 .frame(height: 0.5)
         }
         .accessibilityElement(children: .contain)
+        .accessibilityLabel("Tab bar")
     }
 }
