@@ -376,6 +376,7 @@ struct SettingsView: View {
                         settingsRow(icon: "arrow.counterclockwise.circle.fill", iconColor: .green, title: "Restore Full Backup (.zip)", subtitle: "Restore saves & library from a backup")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Imports a PocketRealm backup zip archive")
 
                     Divider()
 
@@ -385,6 +386,7 @@ struct SettingsView: View {
                         settingsRow(icon: "trash.circle.fill", iconColor: .orange, title: "Clean Orphan Save Folders", subtitle: "Remove leftover saves, backups & screenshots")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Removes save and screenshot folders for deleted games")
 
                     Divider()
 
@@ -394,6 +396,7 @@ struct SettingsView: View {
                         settingsRow(icon: "sparkles.rectangle.stack.fill", iconColor: .teal, title: "Clear Temp Cache", subtitle: "Remove temporary zip/export files")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Deletes temporary files in app cache")
 
                     Divider()
 
