@@ -506,6 +506,7 @@ final class LocalGameServer {
         case "webp": return "image/webp"
         case "gif": return "image/gif"
         case "svg": return "image/svg+xml"
+        case "ico": return "image/x-icon"
         case "m4a": return "audio/mp4"
         case "mp3": return "audio/mpeg"
         case "wav": return "audio/wav"
