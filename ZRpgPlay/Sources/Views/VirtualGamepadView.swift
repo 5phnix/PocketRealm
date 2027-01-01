@@ -95,6 +95,7 @@ struct VirtualGamepadView: View {
                                 .fill(spec.ledColor)
                                 .frame(width: 6, height: 6)
                                 .shadow(color: spec.ledColor.opacity(0.8), radius: 4)
+                                .accessibilityHidden(true)
                             Text(spec.badgeTitle)
                                 .font(.system(size: 9, weight: .black, design: .rounded))
                                 .tracking(1.2)
