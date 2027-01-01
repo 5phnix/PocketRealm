@@ -172,41 +172,52 @@ struct GamePlayerView: View {
                     ZStack {
                         Color.orange.opacity(0.05)
                         Canvas { context, size in
+                            var scanlines = Path()
                             var y: CGFloat = 0
                             while y < size.height {
-                                context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.18)))
+                                scanlines.addRect(CGRect(x: 0, y: y, width: size.width, height: 1))
                                 y += 3
                             }
+                            context.fill(scanlines, with: .color(.black.opacity(0.18)))
                         }
                     }
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 } else if activeConfig.screenFilter == .lcdGrid {
                     Canvas { context, size in
+                        var rows = Path()
                         var y: CGFloat = 0
                         while y < size.height {
-                            context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.14)))
+                            rows.addRect(CGRect(x: 0, y: y, width: size.width, height: 1))
                             y += 4
                         }
+                        context.fill(rows, with: .color(.black.opacity(0.14)))
+
+                        var cols = Path()
                         var x: CGFloat = 0
                         while x < size.width {
-                            context.fill(Path(CGRect(x: x, y: 0, width: 1, height: size.height)), with: .color(.black.opacity(0.10)))
+                            cols.addRect(CGRect(x: x, y: 0, width: 1, height: size.height))
                             x += 4
                         }
+                        context.fill(cols, with: .color(.black.opacity(0.10)))
                     }
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 } else if activeConfig.screenFilter == .dmgGreen {
                     Color(red: 0.45, green: 0.58, blue: 0.15)
                         .opacity(0.20)
                         .blendMode(.multiply)
                         .ignoresSafeArea()
                         .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 } else if activeConfig.screenFilter == .crisp {
                     Rectangle()
                         .strokeBorder(Color.white.opacity(0.04), lineWidth: 1)
                         .ignoresSafeArea()
                         .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
 
                 // Crystal Edge / Dual Pill Pro / Neon Frame: sleek frosted corner pill toolbars
