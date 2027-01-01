@@ -544,6 +544,8 @@ private struct MKXPZOverlayView: View {
                         Color.black.opacity(0.65)
                             .ignoresSafeArea()
                             .onTapGesture { showLogSheet = false }
+                            .accessibilityLabel("Close engine log overlay")
+                            .accessibilityAddTraits(.isButton)
 
                         NavigationStack {
                             ScrollViewReader { proxy in
