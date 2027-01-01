@@ -253,6 +253,7 @@ private struct MKXPZOverlayView: View {
                         Spacer()
                         HStack(spacing: 8) {
                             TextField("Type text for name/password...", text: $typedTextInput)
+                                .accessibilityLabel("Text input for game")
                                 .font(.caption)
                                 .autocorrectionDisabled()
                                 .textInputAutocapitalization(.never)
