@@ -20,6 +20,7 @@ struct DiscordPromptView: View {
                     Circle()
                         .fill(discordBlurple.opacity(0.18))
                         .frame(width: 72, height: 72)
+                        .accessibilityHidden(true)
                     Image(systemName: "bubble.left.and.bubble.right.fill")
                         .font(.system(size: 32, weight: .semibold))
                         .foregroundStyle(discordBlurple)
@@ -44,6 +45,7 @@ struct DiscordPromptView: View {
                     Link(destination: SupportLinks.discordURL) {
                         Label("Join Discord Server", systemImage: "arrow.up.right.circle.fill")
                             .font(.subheadline.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
