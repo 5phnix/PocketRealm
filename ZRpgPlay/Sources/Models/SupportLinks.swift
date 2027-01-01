@@ -17,7 +17,11 @@ enum SupportLinks {
         URL(string: altStoreSourceString)
     }
 
+    static var configuredTipCount: Int {
+        [kofiURL, patreonURL, buyMeACoffeeURL].compactMap { $0 }.count
+    }
+
     static var hasAnyTipLink: Bool {
-        kofiURL != nil || patreonURL != nil || buyMeACoffeeURL != nil
+        configuredTipCount > 0
     }
 }
