@@ -85,6 +85,7 @@ struct LibretroCheatsView: View {
                         Text(onlineStatus)
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.updatesFrequently)
                     }
                 }
 
