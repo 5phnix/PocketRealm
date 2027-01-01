@@ -241,6 +241,7 @@ struct SettingsView: View {
                         settingsRow(icon: "play.tv.fill", iconColor: .blue, title: "PS4 / PC Remote Play", subtitle: "Stream PS4 or PC at 60 FPS (Chiaki / Moonlight)")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Opens PS4 and PC Remote Play configuration")
 
                     Divider()
 
