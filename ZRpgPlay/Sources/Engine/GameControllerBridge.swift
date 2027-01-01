@@ -203,8 +203,4 @@ final class GameControllerBridge: ObservableObject {
         default: break
         }
     }
-
-    deinit {
-        stop()
-    }
 }
