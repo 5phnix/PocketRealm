@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         let session = AVAudioSession.sharedInstance()
         do {
             if mixWithOthers {
-                try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+                try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers, .duckOthers])
             } else {
                 try session.setCategory(.playback, mode: .default, options: [])
             }
