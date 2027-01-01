@@ -400,6 +400,8 @@ struct CheatToolView: View {
                                         .foregroundStyle(itemQty == q ? .black : .white)
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityLabel("Quantity \(q)")
+                                .accessibilityAddTraits(itemQty == q ? .isSelected : [])
                             }
                         }
                     }
