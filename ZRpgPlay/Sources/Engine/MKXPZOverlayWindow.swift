@@ -53,9 +53,7 @@ final class MKXPZOverlayWindowManager {
     }
 
     func hide() {
-        Task { @MainActor in
-            MKXPZCheatSession.shared.setGodMode(false)
-        }
+        MKXPZCheatSession.shared.setGodMode(false)
         overlayWindow?.isHidden = true
         overlayWindow?.rootViewController = nil
         overlayWindow = nil
