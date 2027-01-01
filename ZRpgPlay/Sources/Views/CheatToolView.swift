@@ -1000,6 +1000,7 @@ struct CheatToolView: View {
                             .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
+                        .accessibilityHint("Runs saved cheat \(cheat.name)")
 
                         Button {
                             savedCheats.removeAll { $0.id == cheat.id }
