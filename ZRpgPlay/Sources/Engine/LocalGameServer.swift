@@ -95,7 +95,7 @@ final class LocalGameServer {
                 .flatMap { Int($0.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") } ?? 0
 
             let bodyStart = headerRange.upperBound
-            let currentBodyLength = accumulated.count - bodyStart
+            let currentBodyLength = max(0, accumulated.count - bodyStart)
 
             if currentBodyLength < contentLength && !isComplete {
                 self.readRequest(connection: connection, buffer: accumulated)
