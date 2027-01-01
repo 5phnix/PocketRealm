@@ -622,6 +622,7 @@ struct CheatToolView: View {
             HStack(spacing: 8) {
                 TextField("Exact gold amount", text: $goldInput)
                     .keyboardType(.numberPad)
+                    .submitLabel(.done)
                     .padding(10)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 Button("Set") {
