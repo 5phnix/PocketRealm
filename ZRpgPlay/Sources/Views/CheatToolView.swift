@@ -690,6 +690,7 @@ struct CheatToolView: View {
                         .padding(.vertical, 9)
                         .background(Color.orange.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
                 }
+                .accessibilityHint("Disables random enemy encounters")
             }
         }
 
