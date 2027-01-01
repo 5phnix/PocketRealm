@@ -164,6 +164,7 @@ struct TipJarView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Closes the Support sheet")
                 }
             }
         }
