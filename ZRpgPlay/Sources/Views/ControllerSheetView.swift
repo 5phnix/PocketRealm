@@ -21,6 +21,7 @@ struct ControllerSheetView: View {
                             Image(systemName: "gamecontroller.fill")
                                 .font(.system(size: 32))
                                 .foregroundStyle(.white)
+                                .accessibilityHidden(true)
                         }
 
                         if let controller = connectedControllers.first {
