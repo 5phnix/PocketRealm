@@ -30,6 +30,8 @@ struct TipJarView: View {
                         }
                         Text("Support PocketRealm")
                             .font(.title3.weight(.bold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.9)
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
                         Text("PocketRealm is free and open-source. Zero ads, zero Apple cut — support directly via community links below.")
