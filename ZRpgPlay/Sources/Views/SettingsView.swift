@@ -908,6 +908,7 @@ struct SettingsView: View {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppColors.primaryText(colorScheme))
+                    .lineLimit(1)
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
