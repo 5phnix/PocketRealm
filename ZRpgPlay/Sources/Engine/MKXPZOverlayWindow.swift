@@ -378,6 +378,7 @@ private struct MKXPZOverlayView: View {
                                 } label: {
                                     Text("Reset")
                                         .font(.caption.weight(.bold))
+                                        .lineLimit(1)
                                         .foregroundStyle(.white)
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 8)
@@ -393,6 +394,7 @@ private struct MKXPZOverlayView: View {
                                 } label: {
                                     Label("Done Editing Layout", systemImage: "checkmark.circle.fill")
                                         .font(.caption.weight(.bold))
+                                        .lineLimit(1)
                                         .foregroundStyle(.black)
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
