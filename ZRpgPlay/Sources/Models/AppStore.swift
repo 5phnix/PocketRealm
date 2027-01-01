@@ -117,7 +117,8 @@ final class AppStore: ObservableObject {
         importError = nil
         let targetDir = gamesDirectory
 
-        Task.detached(priority: .userInitiated) {
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
             do {
                 let (tempURL, response) = try await URLSession.shared.download(from: url)
                 if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
