@@ -416,6 +416,7 @@ private struct MKXPZOverlayView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(showToolbar ? "Collapse toolbar" : "Expand toolbar")
+                            .accessibilityValue(showToolbar ? "Expanded" : "Collapsed")
 
                             if showToolbar {
                                 HStack(spacing: 8) {
