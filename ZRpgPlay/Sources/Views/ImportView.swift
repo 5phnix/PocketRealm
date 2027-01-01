@@ -316,6 +316,7 @@ struct ImportView: View {
                                     } label: {
                                         Text("Restore")
                                             .font(.caption2.weight(.semibold))
+                                            .lineLimit(1)
                                             .accessibilityLabel("Restore saves for \(game.title)")
                                             .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.9))
                                             .padding(.horizontal, 10)
@@ -327,6 +328,7 @@ struct ImportView: View {
                                         ShareLink(item: zipURL) {
                                             Label("Backup", systemImage: "square.and.arrow.up")
                                                 .font(.caption2.weight(.semibold))
+                                                .lineLimit(1)
                                                 .accessibilityLabel("Backup saves for \(game.title)")
                                                 .foregroundStyle(.white)
                                                 .padding(.horizontal, 10)
