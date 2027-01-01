@@ -196,6 +196,8 @@ struct ScreenshotGalleryView: View {
                 .onTapGesture {
                     previewImage = uiImage
                 }
+                .accessibilityLabel("Preview screenshot")
+                .accessibilityAddTraits(.isButton)
 
             HStack(spacing: 10) {
                 ShareLink(item: url) {
