@@ -434,6 +434,7 @@ struct GameDetailsSheet: View {
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(.cyan)
                                 }
+                                .accessibilityHint("Creates a zip snapshot of current saves")
                             }
                             if let saveActionMessage {
                                 Text(saveActionMessage)
@@ -452,6 +453,7 @@ struct GameDetailsSheet: View {
                                         .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                 }
+                                .accessibilityHint("Imports a save file into this game's Saves folder")
                                 if !dirFiles.isEmpty, let zipURL = try? GameImporter.exportSavesZip(for: liveGame, saveDir: saveDir) {
                                     ShareLink(item: zipURL) {
                                         Label("Export All (.zip)", systemImage: "archivebox")
