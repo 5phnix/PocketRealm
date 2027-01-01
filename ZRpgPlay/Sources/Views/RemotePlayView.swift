@@ -14,7 +14,12 @@ struct RemotePlayView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Stream Target") {
+                Section {
+                    EmptyView()
+                } header: {
+                    Text("Stream Target").accessibilityAddTraits(.isHeader)
+                }
+                Section {
                     Picker("Protocol", selection: $streamMode) {
                         Text("Chiaki (PS4/PS5)").tag("Chiaki (PS4/PS5)")
                         Text("Moonlight / Sunshine (PC)").tag("Moonlight / Sunshine (PC)")
