@@ -13,6 +13,10 @@ enum SupportLinks {
     static let patreonURL: URL? = nil
     static let buyMeACoffeeURL: URL? = nil
 
+    static var altStoreSourceURL: URL? {
+        URL(string: altStoreSourceString)
+    }
+
     static var hasAnyTipLink: Bool {
         kofiURL != nil || patreonURL != nil || buyMeACoffeeURL != nil
     }
