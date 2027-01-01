@@ -52,7 +52,9 @@ enum CoverScraper {
                   let searchURL = URL(string: "https://store.steampowered.com/api/storesearch/?term=\(escTerm)&l=english&cc=us") else {
                 continue
             }
-            if let (jsonData, resp) = try? await URLSession.shared.data(for: URLRequest(url: searchURL, timeoutInterval: 6)),
+            var searchReq = URLRequest(url: searchURL, timeoutInterval: 6)
+            searchReq.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
+            if let (jsonData, resp) = try? await URLSession.shared.data(for: searchReq),
                let http = resp as? HTTPURLResponse, http.statusCode == 200,
                let root = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
                let items = root["items"] as? [[String: Any]],
