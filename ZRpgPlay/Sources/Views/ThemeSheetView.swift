@@ -62,6 +62,7 @@ struct ThemeSheetView: View {
                                         Image(systemName: "sparkles")
                                             .font(.title)
                                             .foregroundStyle(.white.opacity(0.8))
+                                            .accessibilityHidden(true)
                                     )
                                 if !store.themeConfig.hideEngineBadge {
                                     Text("MZ")
