@@ -1337,6 +1337,9 @@ struct GamePlayerView: View {
                                             .foregroundStyle(.white)
                                     }
                                     .buttonStyle(TactilePressStyle(scale: 0.92))
+                                    .accessibilityLabel("\(style.shortTitle) control style")
+                                    .accessibilityAddTraits(configBinding.style.wrappedValue == style ? .isSelected : [])
+                                    .accessibilityHint("Applies \(style.shortTitle) controller layout")
                                 }
                             }
                         }
