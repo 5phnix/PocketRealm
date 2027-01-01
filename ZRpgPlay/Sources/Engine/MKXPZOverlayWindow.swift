@@ -437,6 +437,7 @@ private struct MKXPZOverlayView: View {
                                         onSaveConfig?(config)
                                         AppDelegate.applyOrientation(next)
                                     }
+                                    .accessibilityHint("Switches between portrait and landscape")
                                     toolbarIcon("keyboard", label: "Toggle Quick Keyboard", active: showQuickKeyboard) {
                                         wakeControls()
                                         showQuickKeyboard.toggle()
