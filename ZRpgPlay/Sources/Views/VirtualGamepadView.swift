@@ -1201,6 +1201,7 @@ private struct CrystalMicroPill: View {
                 Capsule()
                     .strokeBorder(pressed ? Color.cyan : Color.white.opacity(0.18), lineWidth: 1)
             )
+            .shadow(color: pressed ? Color.cyan.opacity(0.45) : .black.opacity(0.18), radius: pressed ? 6 : 2)
             .scaleEffect(pressed ? 0.92 : 1.0)
             .animation(.easeOut(duration: 0.08), value: pressed)
             .accessibilityElement(children: .ignore)
