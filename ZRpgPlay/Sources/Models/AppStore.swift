@@ -468,6 +468,7 @@ final class AppStore: ObservableObject {
                 let entry = try GameImporter.createM3UPlaylist(from: urls, title: baseTitle, gamesDirectory: targetDir)
                 await self.finishGameImport(entry, sourceFilename: urls.first?.lastPathComponent ?? baseTitle)
             } catch {
+                EngineLogger.shared.log("[Import] M3U failed: \(error.localizedDescription)")
                 await MainActor.run {
                     self.importError = error.localizedDescription
                     self.isImporting = false
