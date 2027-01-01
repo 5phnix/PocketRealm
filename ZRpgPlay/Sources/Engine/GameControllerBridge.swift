@@ -54,6 +54,7 @@ final class GameControllerBridge: ObservableObject {
         guard let controller = controllers.first else {
             for dir in activeDirections { sendDirection(dir, down: false) }
             activeDirections.removeAll()
+            if isControllerConnected { EngineLogger.shared.log("[Controller] Disconnected") }
             isControllerConnected = false
             controllerName = ""
             return
