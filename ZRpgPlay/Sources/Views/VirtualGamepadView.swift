@@ -849,6 +849,7 @@ struct VirtualGamepadView: View {
                         .padding(.vertical, 2)
                         .background(Color.cyan, in: Capsule())
                         .offset(y: -14)
+                        .accessibilityLabel(title)
                 }
         }
     }
