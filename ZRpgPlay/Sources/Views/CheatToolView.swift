@@ -791,6 +791,7 @@ struct CheatToolView: View {
                     .padding(.vertical, 5)
                     .background(Color.cyan, in: Capsule())
                     .foregroundStyle(.black)
+                    .accessibilityHint("Loads named switches and variables from the active game")
             }
             if !systemEntries.isEmpty {
                 TextField("Filter switch or variable name...", text: $systemSearch)
