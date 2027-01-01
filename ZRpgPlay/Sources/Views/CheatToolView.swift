@@ -1063,6 +1063,7 @@ struct CheatToolView: View {
                         .padding(.vertical, 10)
                         .background(Color.yellow, in: RoundedRectangle(cornerRadius: 12))
                 }
+                .accessibilityHint("Saves this custom script to favorites")
             }
         }
     }
