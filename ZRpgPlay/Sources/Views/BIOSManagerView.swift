@@ -279,6 +279,7 @@ struct BIOSManagerView: View {
     }
 
     private func importRTPZip(from zipURL: URL, intoFolder folderName: String) {
+        guard !isImportingRTP else { return }
         isImportingRTP = true
         statusBanner = "Extracting \(folderName) RTP…"
         EngineLogger.shared.log("[RTP] Starting import from \(zipURL.lastPathComponent) into \(folderName)")
@@ -313,11 +314,12 @@ struct BIOSManagerView: View {
                 }
 
                 let dest = rtpDir.appendingPathComponent(folderName, isDirectory: true)
-                if fm.fileExists(atPath: dest.path) {
-                    try fm.removeItem(at: dest)
-                }
                 try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try fm.moveItem(at: sourceRoot, to: dest)
+                if fm.fileExists(atPath: dest.path) {
+                    _ = try fm.replaceItemAt(dest, withItemAt: sourceRoot)
+                } else {
+                    try fm.moveItem(at: sourceRoot, to: dest)
+                }
                 EngineLogger.shared.log("[RTP] Installed \(folderName) RTP successfully")
                 await MainActor.run {
                     isImportingRTP = false
