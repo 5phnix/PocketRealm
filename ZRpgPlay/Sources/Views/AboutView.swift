@@ -188,6 +188,7 @@ struct AboutView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Closes About screen")
                 }
             }
             .sheet(isPresented: $showLicenses) {
