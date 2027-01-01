@@ -46,7 +46,11 @@ final class EngineLogger {
             if let handle = try? FileHandle(forWritingTo: url) {
                 defer { try? handle.close() }
                 _ = try? handle.seekToEnd()
-                try? handle.write(contentsOf: data)
+                do {
+                    try handle.write(contentsOf: data)
+                } catch {
+                    // Best-effort diagnostic logging
+                }
             }
         }
     }
