@@ -38,6 +38,7 @@ struct PrivacyPolicyView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Closes the privacy policy")
                 }
             }
         }
