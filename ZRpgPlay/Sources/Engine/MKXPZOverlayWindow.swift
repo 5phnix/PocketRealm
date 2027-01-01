@@ -503,6 +503,7 @@ private struct MKXPZOverlayView: View {
                                     toolbarIcon(showPad ? "gamecontroller.fill" : "gamecontroller", label: showPad ? "Hide Virtual Pad" : "Show Virtual Pad", active: showPad) {
                                         showPad.toggle()
                                     }
+                                    .accessibilityHint("Shows or hides on-screen virtual gamepad controls")
                                 }
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 7)
