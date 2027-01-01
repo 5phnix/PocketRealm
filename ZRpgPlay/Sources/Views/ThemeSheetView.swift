@@ -164,6 +164,7 @@ struct ThemeSheetView: View {
                             .foregroundStyle(.white.opacity(0.7))
                     }
                     .accessibilityLabel("Close Theme")
+                    .accessibilityHint("Closes the theme settings")
                 }
             }
         }
