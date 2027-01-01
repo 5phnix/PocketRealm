@@ -383,6 +383,7 @@ struct GamePlayerView: View {
                         showCheatsSheet = true
                     }
                     .accessibilityLabel("Open cheats")
+                    .accessibilityHint("Opens Cheat Studio")
                     if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                         crystalToolIcon(screenRecorder.isRecording ? "record.circle.fill" : "video.fill") {
                             screenRecorder.toggleRecording()
@@ -524,6 +525,7 @@ struct GamePlayerView: View {
                         showCheatsSheet = true
                     }
                     .accessibilityLabel("Open cheats")
+                    .accessibilityHint("Opens Cheat Studio")
                     joiToolIcon(speedMultiplier > 1.0 ? "bolt.fill" : "sun.max.fill") {
                         let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                         speedMultiplier = next
