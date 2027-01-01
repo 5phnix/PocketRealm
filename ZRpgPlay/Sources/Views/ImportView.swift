@@ -365,6 +365,7 @@ struct ImportView: View {
                         Text("Importing game archive...")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.white)
+                            .accessibilityAddTraits(.updatesFrequently)
                     }
                     .padding(24)
                     .background(Color(red: 0.14, green: 0.14, blue: 0.18), in: RoundedRectangle(cornerRadius: 20))
