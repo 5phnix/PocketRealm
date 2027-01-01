@@ -1176,6 +1176,7 @@ struct GamePlayerView: View {
                 .ignoresSafeArea()
                 .onTapGesture { showPauseMenu = false }
                 .accessibilityLabel("Dismiss pause menu")
+                .accessibilityHint("Closes the pause menu and resumes gameplay")
                 .accessibilityAddTraits(.isButton)
 
             ScrollView(showsIndicators: false) {
@@ -1197,6 +1198,7 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white.opacity(0.75))
                         }
                         .accessibilityLabel("Close pause menu")
+                        .accessibilityHint("Closes the pause menu and resumes gameplay")
                     }
 
                     // Quick Action Grid (Speed, Skip, Mute, Snap, Keys, Cheats, Logs)
@@ -1220,7 +1222,7 @@ struct GamePlayerView: View {
 
                         Button {
                             isSkipping.toggle()
-                            webController.sendKey(down: isSkipping, keyCode: 17, key: "Control", code: "ControlLeft")
+                            handleKey(isSkipping, 17, "Control", "ControlLeft")
                         } label: {
                             quickActionTile(title: "Skip", icon: "fastforward.fill", active: isSkipping, activeColor: .purple)
                         }
