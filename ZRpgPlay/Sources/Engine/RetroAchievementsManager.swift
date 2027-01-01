@@ -60,7 +60,9 @@ final class RetroAchievementsManager: ObservableObject {
         }
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10))
+            var req = URLRequest(url: url, timeoutInterval: 10)
+            req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
+            let (data, response) = try await URLSession.shared.data(for: req)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                 await MainActor.run { statusText = "Verification failed (HTTP \(http.statusCode))" }
                 return
