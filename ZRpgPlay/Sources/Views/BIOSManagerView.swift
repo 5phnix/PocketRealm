@@ -195,6 +195,7 @@ struct BIOSManagerView: View {
                                     refreshToken = UUID()
                                     statusBanner = "Removed \(item.folderName) RTP."
                                 }
+                                .accessibilityHint("Deletes \(item.folderName) RTP pack from local storage")
                             }
                         }
                     }
