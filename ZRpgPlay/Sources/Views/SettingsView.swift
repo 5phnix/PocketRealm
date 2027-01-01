@@ -605,6 +605,7 @@ struct SettingsView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { showWebDAVSheet = false }
                             .fontWeight(.semibold)
+                            .accessibilityHint("Closes WebDAV Save Sync settings")
                     }
                 }
             }
