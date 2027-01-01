@@ -1145,20 +1145,24 @@ struct CheatToolView: View {
             let rb = """
             raise 'Not in-game' unless $game_party
             $game_party.members.map do |a|
-              n = a.name.to_s.tr("\\r\\n\\t", " ").strip
+              n = a.name.to_s.dup
+              n = n.force_encoding('UTF-8').scrub('?') if n.respond_to?(:scrub)
+              n = n.tr("\\r\\n\\t", " ").strip
               "#{a.id}\\t#{n}\\t#{a.level}\\t#{a.hp}\\t#{a.mhp}\\t#{a.mp}\\t#{a.mmp}"
             end.join("\\n")
             """
             NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
-                if isErr { self.statusMessage = "ERR: \(result)"; return }
-                self.partyActors = result.split(separator: "\n").compactMap { line in
-                    let p = line.split(separator: "\t")
-                    guard p.count >= 7, let id = Int(p[0]), let lv = Int(p[2]),
-                          let hp = Int(p[3]), let mhp = Int(p[4]),
-                          let mp = Int(p[5]), let mmp = Int(p[6]) else { return nil }
-                    return CheatActorInfo(id: id, name: String(p[1]), level: lv, hp: hp, mhp: mhp, mp: mp, mmp: mmp)
+                DispatchQueue.main.async {
+                    if isErr { self.statusMessage = "ERR: \(result)"; return }
+                    self.partyActors = result.split(separator: "\n").compactMap { line in
+                        let p = line.split(separator: "\t")
+                        guard p.count >= 7, let id = Int(p[0]), let lv = Int(p[2]),
+                              let hp = Int(p[3]), let mhp = Int(p[4]),
+                              let mp = Int(p[5]), let mmp = Int(p[6]) else { return nil }
+                        return CheatActorInfo(id: id, name: String(p[1]), level: lv, hp: hp, mhp: mhp, mp: mp, mmp: mmp)
+                    }
+                    self.statusMessage = "Loaded \(self.partyActors.count) party members"
                 }
-                self.statusMessage = "Loaded \(self.partyActors.count) party members"
             }
             return
         }
@@ -1184,25 +1188,31 @@ struct CheatToolView: View {
             out = []
             ($data_system.switches || []).each_with_index do |n, i|
               next if i == 0 || !n
-              s = n.to_s.tr("\\r\\n\\t", " ").strip
+              s = n.to_s.dup
+              s = s.force_encoding('UTF-8').scrub('?') if s.respond_to?(:scrub)
+              s = s.tr("\\r\\n\\t", " ").strip
               out << "S\\t#{i}\\t#{$game_switches[i] ? 1 : 0}\\t#{s}" unless s.empty?
             end
             ($data_system.variables || []).each_with_index do |n, i|
               next if i == 0 || !n
-              s = n.to_s.tr("\\r\\n\\t", " ").strip
+              s = n.to_s.dup
+              s = s.force_encoding('UTF-8').scrub('?') if s.respond_to?(:scrub)
+              s = s.tr("\\r\\n\\t", " ").strip
               out << "V\\t#{i}\\t#{$game_variables[i].to_i}\\t#{s}" unless s.empty?
             end
             out.join("\\n")
             """
             NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
-                if isErr { self.statusMessage = "ERR: \(result)"; return }
-                self.systemEntries = result.split(separator: "\n").compactMap { line in
-                    let p = line.split(separator: "\t", maxSplits: 3)
-                    guard p.count == 4, let id = Int(p[1]), let val = Int(p[2]) else { return nil }
-                    let isSw = p[0] == "S"
-                    return CheatSystemEntry(id: id, name: String(p[3]), isSwitch: isSw, boolValue: val != 0, intValue: val)
+                DispatchQueue.main.async {
+                    if isErr { self.statusMessage = "ERR: \(result)"; return }
+                    self.systemEntries = result.split(separator: "\n").compactMap { line in
+                        let p = line.split(separator: "\t", maxSplits: 3)
+                        guard p.count == 4, let id = Int(p[1]), let val = Int(p[2]) else { return nil }
+                        let isSw = p[0] == "S"
+                        return CheatSystemEntry(id: id, name: String(p[3]), isSwitch: isSw, boolValue: val != 0, intValue: val)
+                    }
+                    self.statusMessage = "Loaded \(self.systemEntries.count) switches & vars"
                 }
-                self.statusMessage = "Loaded \(self.systemEntries.count) switches & vars"
             }
             return
         }
@@ -1235,14 +1245,18 @@ struct CheatToolView: View {
     private func run(_ script: String) {
         if isMKXPZ {
             NativeEngineBridge.evalMKXPZRuby(script) { result, isErr in
-                if !isErr { Self.successFeedback.notificationOccurred(.success) }
-                statusMessage = isErr ? "ERR: \(result)" : (result.isEmpty ? "OK" : result)
+                DispatchQueue.main.async {
+                    if !isErr { Self.successFeedback.notificationOccurred(.success) }
+                    self.statusMessage = isErr ? "ERR: \(result)" : (result.isEmpty ? "OK" : result)
+                }
             }
             return
         }
         webController.evalCheat(script) { result in
-            if !result.hasPrefix("ERR") { Self.successFeedback.notificationOccurred(.success) }
-            statusMessage = result
+            DispatchQueue.main.async {
+                if !result.hasPrefix("ERR") { Self.successFeedback.notificationOccurred(.success) }
+                self.statusMessage = result
+            }
         }
     }
 
