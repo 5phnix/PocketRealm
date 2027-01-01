@@ -956,6 +956,11 @@ struct GamePlayerView: View {
                                             NativeEngineBridge.sendLibretroButton(down: false, code: "KeyW")
                                         }
                                 )
+                                .onDisappear {
+                                    NativeEngineBridge.sendLibretroButton(down: false, code: "KeyQ")
+                                    NativeEngineBridge.sendLibretroButton(down: false, code: "KeyW")
+                                }
+                                .accessibilityLabel("Macro L1 plus R1")
                             Button("A+B") {}
                                 .font(.caption2.weight(.bold))
                                 .padding(.horizontal, 10)
@@ -973,6 +978,11 @@ struct GamePlayerView: View {
                                             NativeEngineBridge.sendLibretroButton(down: false, code: "KeyX")
                                         }
                                 )
+                                .onDisappear {
+                                    NativeEngineBridge.sendLibretroButton(down: false, code: "KeyZ")
+                                    NativeEngineBridge.sendLibretroButton(down: false, code: "KeyX")
+                                }
+                                .accessibilityLabel("Macro A plus B")
                         }
                         Spacer()
                     }
@@ -1816,7 +1826,8 @@ struct GamePlayerView: View {
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-            guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first,
                   let window = scene.windows.first(where: { $0.isKeyWindow }) ?? scene.windows.first else {
                 completion(nil)
                 return
