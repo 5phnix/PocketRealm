@@ -95,6 +95,7 @@ struct LibretroCheatsView: View {
                         if cheats.count > 5 {
                             TextField("Search cheats...", text: $searchText)
                                 .autocorrectionDisabled()
+                                .submitLabel(.search)
                         }
                         ForEach(filteredIndices, id: \.self) { idx in
                             Toggle(isOn: $cheats[idx].enabled) {
