@@ -470,6 +470,7 @@ struct LibraryView: View {
 
                     Text(engine.displayName)
                         .font(.system(size: 11, weight: .semibold))
+                        .lineLimit(1)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
