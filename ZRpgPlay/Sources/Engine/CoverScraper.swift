@@ -30,6 +30,7 @@ enum CoverScraper {
                             req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
                             if let (data, resp) = try? await URLSession.shared.data(for: req),
                                let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                               (http.mimeType?.hasPrefix("image/") ?? true),
                                data.count > 1024 {
                                 return data
                             }
@@ -47,9 +48,14 @@ enum CoverScraper {
                 .replacingOccurrences(of: ":", with: " ")
                 .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
+            var searchComps = URLComponents(string: "https://store.steampowered.com/api/storesearch/")
+            searchComps?.queryItems = [
+                URLQueryItem(name: "term", value: clean),
+                URLQueryItem(name: "l", value: "english"),
+                URLQueryItem(name: "cc", value: "us")
+            ]
             guard !clean.isEmpty,
-                  let escTerm = clean.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-                  let searchURL = URL(string: "https://store.steampowered.com/api/storesearch/?term=\(escTerm)&l=english&cc=us") else {
+                  let searchURL = searchComps?.url else {
                 continue
             }
             var searchReq = URLRequest(url: searchURL, timeoutInterval: 6)
