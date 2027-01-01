@@ -385,10 +385,18 @@ final class AppStore: ObservableObject {
         let files = try fm.contentsOfDirectory(at: tempDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
         for src in files {
             let dest = saveDir.appendingPathComponent(src.lastPathComponent)
-            if fm.fileExists(atPath: dest.path) {
-                try fm.removeItem(at: dest)
+            let staging = saveDir.appendingPathComponent(".\(src.lastPathComponent).tmp-\(UUID().uuidString)")
+            do {
+                try fm.copyItem(at: src, to: staging)
+                if fm.fileExists(atPath: dest.path) {
+                    _ = try fm.replaceItemAt(dest, withItemAt: staging)
+                } else {
+                    try fm.moveItem(at: staging, to: dest)
+                }
+            } catch {
+                try? fm.removeItem(at: staging)
+                throw error
             }
-            try fm.copyItem(at: src, to: dest)
         }
     }
 
