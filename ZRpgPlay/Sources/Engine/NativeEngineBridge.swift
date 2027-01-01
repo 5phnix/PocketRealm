@@ -512,6 +512,7 @@ enum NativeEngineBridge {
     }
 
     static func setLibretroOption(key: String, value: String) {
+        guard !key.isEmpty else { return }
         key.withCString { kPtr in
             value.withCString { vPtr in
                 zrpg_libretro_set_option(kPtr, vPtr)
