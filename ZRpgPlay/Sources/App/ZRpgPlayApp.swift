@@ -24,7 +24,7 @@ struct ZRpgPlayApp: App {
             }
             .onOpenURL { url in
                 EngineLogger.shared.log("[App] Opened URL: \(url.lastPathComponent)")
-                showSplash = false
+                withAnimation(.easeOut(duration: 0.2)) { showSplash = false }
                 store.importGameArchive(from: url)
             }
             .onChange(of: scenePhase) { newPhase in
