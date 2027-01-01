@@ -363,6 +363,7 @@ struct GameDetailsSheet: View {
                             }
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.cyan)
+                            .accessibilityHint("Scans game scripts to auto-map recommended controls")
                         }
                         Text(profile.profileName)
                             .font(.subheadline.weight(.semibold))
