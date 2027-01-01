@@ -34,6 +34,7 @@ struct SavesView: View {
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .accessibilityHidden(true)
                     TextField("Filter games...", text: $searchText)
+                        .accessibilityLabel("Filter games by title")
                         .foregroundStyle(AppColors.primaryText(colorScheme))
                         .autocorrectionDisabled()
                         .submitLabel(.search)
