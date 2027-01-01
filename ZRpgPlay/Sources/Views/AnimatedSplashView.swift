@@ -26,6 +26,7 @@ struct AnimatedSplashView: View {
                 .blur(radius: 75)
                 .scaleEffect(logoScale * 1.15)
                 .opacity(logoOpacity)
+                .accessibilityHidden(true)
 
             Circle()
                 .fill(accent.endColor.opacity(0.18))
@@ -33,6 +34,7 @@ struct AnimatedSplashView: View {
                 .blur(radius: 70)
                 .offset(x: 40, y: 40)
                 .opacity(logoOpacity)
+                .accessibilityHidden(true)
 
             VStack(spacing: 18) {
                 ZStack {
@@ -42,6 +44,7 @@ struct AnimatedSplashView: View {
                         .frame(width: 112, height: 112)
                         .scaleEffect(ringScale)
                         .opacity(ringOpacity)
+                        .accessibilityHidden(true)
 
                     // Frosted glowing logo badge
                     RoundedRectangle(cornerRadius: 28)
