@@ -781,46 +781,58 @@ struct SettingsView: View {
     }
 
     private func clearTempCache() {
-        let fm = FileManager.default
-        let tmp = fm.temporaryDirectory
-        var removed = 0
-        if let items = try? fm.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil) {
-            for item in items {
-                if (try? fm.removeItem(at: item)) != nil {
-                    removed += 1
-                }
-            }
-        }
         backupAllURL = nil
-        refreshStorageSummary()
-        backupAlertMessage = removed == 0
-            ? "Temp cache is already clean."
-            : "Cleared \(removed) temporary cache item\(removed == 1 ? "" : "s")."
-    }
-
-    private func cleanOrphanSaves() {
-        let fm = FileManager.default
-        guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
-            backupAlertMessage = "Documents directory unavailable."
-            return
-        }
-        let screenshotsDir = docs.appendingPathComponent("PocketRealm/Screenshots", isDirectory: true)
-        let thumbnailsDir = docs.appendingPathComponent("PocketRealm/SaveThumbnails", isDirectory: true)
-        let validIds = Set(store.games.map { $0.id.uuidString })
-        var removed = 0
-        for dir in [store.savesDirectory, store.backupsDirectory, screenshotsDir, thumbnailsDir] {
-            if let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
-                for item in items where !validIds.contains(item.lastPathComponent) {
+        Task.detached(priority: .userInitiated) {
+            let fm = FileManager.default
+            let tmp = fm.temporaryDirectory
+            var removed = 0
+            if let items = try? fm.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil) {
+                for item in items {
                     if (try? fm.removeItem(at: item)) != nil {
                         removed += 1
                     }
                 }
             }
+            await MainActor.run {
+                refreshStorageSummary()
+                backupAlertMessage = removed == 0
+                    ? "Temp cache is already clean."
+                    : "Cleared \(removed) temporary cache item\(removed == 1 ? "" : "s")."
+            }
         }
-        refreshStorageSummary()
-        backupAlertMessage = removed == 0
-            ? "No orphan save or backup folders found — your storage is clean!"
-            : "Removed \(removed) orphan folder(s)."
+    }
+
+    private func cleanOrphanSaves() {
+        let validIds = Set(store.games.map { $0.id.uuidString })
+        let savesDir = store.savesDirectory
+        let backupsDir = store.backupsDirectory
+        Task.detached(priority: .userInitiated) {
+            let fm = FileManager.default
+            guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
+                await MainActor.run {
+                    backupAlertMessage = "Documents directory unavailable."
+                }
+                return
+            }
+            let screenshotsDir = docs.appendingPathComponent("PocketRealm/Screenshots", isDirectory: true)
+            let thumbnailsDir = docs.appendingPathComponent("PocketRealm/SaveThumbnails", isDirectory: true)
+            var removed = 0
+            for dir in [savesDir, backupsDir, screenshotsDir, thumbnailsDir] {
+                if let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
+                    for item in items where !validIds.contains(item.lastPathComponent) {
+                        if (try? fm.removeItem(at: item)) != nil {
+                            removed += 1
+                        }
+                    }
+                }
+            }
+            await MainActor.run {
+                refreshStorageSummary()
+                backupAlertMessage = removed == 0
+                    ? "No orphan save or backup folders found — your storage is clean!"
+                    : "Removed \(removed) orphan folder(s)."
+            }
+        }
     }
 
     private func restoreBackupZip(from url: URL) {
@@ -954,6 +966,7 @@ struct SettingsView: View {
                 .labelsHidden()
                 .tint(store.themeConfig.accent.startColor)
                 .accessibilityLabel(title)
+                .accessibilityHint(subtitle ?? "")
         }
     }
 
