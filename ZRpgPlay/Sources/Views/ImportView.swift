@@ -355,22 +355,34 @@ struct ImportView: View {
             allowedContentTypes: [.item],
             allowsMultipleSelection: true
         ) { result in
-            guard case .success(let urls) = result, !urls.isEmpty else { return }
-            store.importMultiDiscM3U(from: urls)
+            switch result {
+            case .success(let urls) where !urls.isEmpty:
+                store.importMultiDiscM3U(from: urls)
+            case .failure(let err):
+                store.importError = err.localizedDescription
+            default:
+                break
+            }
         }
         .fileImporter(
             isPresented: $showPicker,
             allowedContentTypes: pickerModeAllowedTypes,
             allowsMultipleSelection: pickerMode.isGame
         ) { result in
-            guard case .success(let urls) = result, !urls.isEmpty else { return }
-            switch pickerMode {
-            case .game:
-                store.importGameArchives(from: urls)
-            case .saveRestore(let targetGame):
-                if let url = urls.first {
-                    store.restoreSavesArchive(from: url, for: targetGame)
+            switch result {
+            case .success(let urls) where !urls.isEmpty:
+                switch pickerMode {
+                case .game:
+                    store.importGameArchives(from: urls)
+                case .saveRestore(let targetGame):
+                    if let url = urls.first {
+                        store.restoreSavesArchive(from: url, for: targetGame)
+                    }
                 }
+            case .failure(let err):
+                store.importError = err.localizedDescription
+            default:
+                break
             }
         }
         .overlay {
