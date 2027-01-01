@@ -114,6 +114,7 @@ struct ControllerSheetView: View {
                                             .foregroundStyle(.white)
                                     }
                                     .buttonStyle(TactilePressStyle(scale: 0.92))
+                                    .accessibilityAddTraits(store.controlConfig.style == style ? .isSelected : [])
                                 }
                             }
                         }
