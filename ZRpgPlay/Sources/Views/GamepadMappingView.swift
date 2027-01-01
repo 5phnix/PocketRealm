@@ -141,6 +141,7 @@ struct GamepadMappingView: View {
                             HStack(spacing: 12) {
                                 Text(item.slot.displayName)
                                     .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                                    .lineLimit(1)
                                     .foregroundStyle(.white.opacity(0.88))
                                     .frame(maxWidth: .infinity, alignment: .leading)
 
