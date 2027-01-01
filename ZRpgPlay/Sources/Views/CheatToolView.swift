@@ -248,6 +248,7 @@ struct CheatToolView: View {
                         .padding(.vertical, 9)
                         .background(Color.cyan, in: RoundedRectangle(cornerRadius: 12))
                         .foregroundStyle(.black)
+                        .accessibilityLabel(isLoadingCatalog ? "Loading catalog" : "Reload item catalog")
                     }
 
                     // Horizontal Quick-Cheat Chips
