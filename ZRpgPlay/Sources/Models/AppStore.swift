@@ -552,6 +552,7 @@ final class AppStore: ObservableObject {
 
     func updateEngine(_ engine: GameEngine, for game: GameEntry) {
         guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        EngineLogger.shared.log("[Store] Engine override for \(games[idx].title): \(engine.rawValue)")
         games[idx].engine = engine
         keyProfileCache.removeValue(forKey: game.id)
         saveGames()
