@@ -336,6 +336,7 @@ struct GamePlayerView: View {
                         Circle()
                             .fill(Color.green)
                             .frame(width: 6, height: 6)
+                            .accessibilityHidden(true)
                         Text("Native")
                         Text("•")
                         Text(sessionSeconds >= 3600
