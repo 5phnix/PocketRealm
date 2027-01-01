@@ -172,6 +172,7 @@ struct ScreenshotGalleryView: View {
                             .foregroundStyle(.white.opacity(0.85))
                             .padding(20)
                     }
+                    .accessibilityLabel("Close screenshot preview")
                 }
                 Spacer()
             }
