@@ -47,6 +47,7 @@ struct SmokeTestGuideView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Progress")
                                 .font(.caption.weight(.bold))
+                                .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(.secondary)
                             Text("\(checkedSet.count) / \(items.count) verified on device")
                                 .font(.headline.weight(.bold))
