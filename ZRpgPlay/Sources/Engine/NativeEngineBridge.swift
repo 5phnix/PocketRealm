@@ -31,11 +31,19 @@ private final class LibretroRumbleHandler {
     private func playHaptic(intensity: Float) {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
         if engine == nil {
-            engine = try? CHHapticEngine()
+            let created = try? CHHapticEngine()
+            created?.resetHandler = { [weak self] in
+                DispatchQueue.main.async { self?.engine = nil }
+            }
+            created?.stoppedHandler = { [weak self] _ in
+                DispatchQueue.main.async { self?.engine = nil }
+            }
+            engine = created
             do {
                 try engine?.start()
             } catch {
                 EngineLogger.shared.log("[Haptics] CHHapticEngine start error: \(error.localizedDescription)")
+                engine = nil
             }
         }
         guard let engine else { return }
