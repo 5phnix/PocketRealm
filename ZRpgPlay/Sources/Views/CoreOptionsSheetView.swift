@@ -100,6 +100,7 @@ struct CoreOptionsSheetView: View {
                             Image(systemName: "doc.on.doc")
                         }
                         .accessibilityLabel("Copy All Core Options")
+                        .accessibilityHint("Copies all current core option key-value pairs to clipboard")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
