@@ -2113,6 +2113,7 @@ private struct HardwareRoundButton: View {
             .overlay(Circle().strokeBorder(Color.white.opacity(isPressed ? 0.6 : 0.24), lineWidth: 1))
             .shadow(color: .black.opacity(0.45), radius: 4, y: isPressed ? 0 : 2)
             .scaleEffect(isPressed ? 0.91 : 1.0)
+            .animation(.easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(title) button")
             .accessibilityAddTraits(.isButton)
