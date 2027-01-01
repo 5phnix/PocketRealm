@@ -578,6 +578,7 @@ struct GamePlayerView: View {
                         .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 0.8))
                 }
                 .accessibilityLabel(showPauseMenu ? "Close pause menu" : "Open pause menu")
+                .accessibilityHint("Opens or closes the in-game pause menu")
             }
         }
         .padding(.horizontal, isLandscape ? 20 : 16)
