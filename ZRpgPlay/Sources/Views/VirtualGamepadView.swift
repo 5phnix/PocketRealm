@@ -1199,6 +1199,9 @@ private struct CrystalMicroPill: View {
             )
             .scaleEffect(pressed ? 0.92 : 1.0)
             .animation(.easeOut(duration: 0.08), value: pressed)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(label) button")
+            .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
