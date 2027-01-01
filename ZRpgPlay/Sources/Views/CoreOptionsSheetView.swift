@@ -90,6 +90,7 @@ struct CoreOptionsSheetView: View {
                         Image(systemName: "arrow.clockwise")
                     }
                     .accessibilityLabel("Refresh Core Options")
+                    .accessibilityHint("Reloads options from the active libretro core")
                     if !options.isEmpty {
                         Button {
                             let dump = options.map { "\($0.key)=\($0.value)" }.joined(separator: "\n")
