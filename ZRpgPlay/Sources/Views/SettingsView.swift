@@ -534,10 +534,12 @@ struct SettingsView: View {
                 Form {
                     Section("RetroAchievements Account") {
                         TextField("Username", text: $raManager.username)
+                            .accessibilityLabel("RetroAchievements username")
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                             .submitLabel(.next)
                         SecureField("Web API Key", text: $raManager.apiKey)
+                            .accessibilityLabel("RetroAchievements Web API key")
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                         Button(raManager.isVerifying ? "Verifying…" : "Verify & Connect") {
@@ -545,7 +547,7 @@ struct SettingsView: View {
                                 await raManager.verifyCredentials()
                             }
                         }
-                        .disabled(raManager.isVerifying)
+                        .disabled(raManager.isVerifying || !raManager.isConfigured)
                         .accessibilityHint("Verifies your RetroAchievements username and Web API key")
                         if raManager.isConfigured {
                             Button("Sign Out", role: .destructive) {
