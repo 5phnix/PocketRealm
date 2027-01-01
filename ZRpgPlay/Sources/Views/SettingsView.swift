@@ -568,6 +568,7 @@ struct SettingsView: View {
                         if raManager.totalTruePoints > 0 {
                             Text("RetroRatio / True Points: \(raManager.totalTruePoints)")
                                 .font(.caption)
+                                .lineLimit(1)
                                 .foregroundStyle(.secondary)
                         }
                         if !raManager.motto.isEmpty {
@@ -669,6 +670,7 @@ struct SettingsView: View {
                                 HStack {
                                     Text("Your IP: \(ip) · UDP 55435")
                                         .font(.caption.monospaced())
+                                        .lineLimit(1)
                                         .foregroundStyle(.green)
                                     Spacer()
                                     Label("Copy", systemImage: "doc.on.doc")
