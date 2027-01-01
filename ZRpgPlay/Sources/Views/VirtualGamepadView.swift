@@ -1709,6 +1709,12 @@ private struct HardwareShoulderButton: View {
                         onKey(false, binding.keyCode, binding.key, binding.code)
                     }
             )
+            .onDisappear {
+                if isPressed {
+                    isPressed = false
+                    onKey(false, binding.keyCode, binding.key, binding.code)
+                }
+            }
     }
 }
 
@@ -1755,6 +1761,12 @@ private struct HardwareSystemPill: View {
                     onKey(false, binding.keyCode, binding.key, binding.code)
                 }
         )
+        .onDisappear {
+            if isPressed {
+                isPressed = false
+                onKey(false, binding.keyCode, binding.key, binding.code)
+            }
+        }
     }
 }
 
@@ -2175,5 +2187,11 @@ private struct HardwareRoundButton: View {
                         onKey(false, binding.keyCode, binding.key, binding.code)
                     }
             )
+            .onDisappear {
+                if isPressed {
+                    isPressed = false
+                    onKey(false, binding.keyCode, binding.key, binding.code)
+                }
+            }
     }
 }
