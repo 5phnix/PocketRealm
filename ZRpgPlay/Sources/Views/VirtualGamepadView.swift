@@ -286,10 +286,10 @@ struct VirtualGamepadView: View {
     private var neonFrameOverlay: some View {
         let l1 = visibleBinding(.l1)
         let r1 = visibleBinding(.r1)
-        let bx = config.binding(for: .x)
-        let by = config.binding(for: .y)
-        let ba = config.binding(for: .a)
-        let bb = config.binding(for: .b)
+        let bx = visibleBinding(.x)
+        let by = visibleBinding(.y)
+        let ba = visibleBinding(.a)
+        let bb = visibleBinding(.b)
 
         return ZStack {
             VStack {
