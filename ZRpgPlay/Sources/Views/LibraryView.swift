@@ -159,6 +159,7 @@ struct LibraryView: View {
                             .padding(.vertical, 7)
                             .background(store.themeConfig.accent.gradient, in: Capsule())
                         }
+                        .accessibilityHint("Clears search text and resets all filters")
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 40)
                     } else if isListView {
