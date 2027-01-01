@@ -23,6 +23,7 @@ struct CoreOptionsSheetView: View {
                         Image(systemName: "slider.horizontal.3")
                             .font(.system(size: 36))
                             .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
                         Text("No Core Options Available")
                             .font(.headline)
                         Text("Launch the game first so the active libretro core registers its graphics, resolution, and audio options.")
