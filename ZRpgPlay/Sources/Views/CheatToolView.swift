@@ -540,6 +540,7 @@ struct CheatToolView: View {
                                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
                             }
                             .buttonStyle(.plain)
+                            .accessibilityHint(showMoreTools ? "Double tap to collapse extra cheat tools" : "Double tap to expand gold, party, switches, and saved cheats")
 
                             if showMoreTools {
                                 moreToolsSection
