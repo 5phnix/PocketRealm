@@ -405,6 +405,7 @@ struct CheatToolView: View {
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Quantity \(q)")
                                 .accessibilityAddTraits(itemQty == q ? .isSelected : [])
+                                .accessibilityHint("Sets item grant quantity to \(q)")
                             }
                         }
                     }
