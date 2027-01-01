@@ -18,6 +18,10 @@ final class GameControllerBridge: ObservableObject {
     private var connectObserver: NSObjectProtocol?
     private var disconnectObserver: NSObjectProtocol?
 
+    deinit {
+        stop()
+    }
+
     func start() {
         if let connectObserver { NotificationCenter.default.removeObserver(connectObserver) }
         if let disconnectObserver { NotificationCenter.default.removeObserver(disconnectObserver) }
