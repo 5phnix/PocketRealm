@@ -478,6 +478,7 @@ struct LibraryView: View {
                 HStack(alignment: .center, spacing: 8) {
                     Text(engine.rawValue)
                         .font(.system(size: 20, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
                         .foregroundStyle(AppColors.primaryText(colorScheme))
 
                     Text(engine.displayName)
