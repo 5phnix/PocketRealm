@@ -66,7 +66,8 @@ final class UpdateChecker: ObservableObject {
     }
 
     nonisolated static func isNewer(_ candidate: String, than current: String) -> Bool {
-        let cParts = candidate.split(separator: ".").compactMap { Int($0) }
+        let cleanCandidate = candidate.split(separator: "-").first.map(String.init) ?? candidate
+        let cParts = cleanCandidate.split(separator: ".").compactMap { Int($0) }
         let curParts = current.split(separator: ".").compactMap { Int($0) }
         let count = max(cParts.count, curParts.count)
         for i in 0..<count {
