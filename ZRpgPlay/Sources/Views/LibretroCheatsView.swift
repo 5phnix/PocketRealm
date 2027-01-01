@@ -39,6 +39,7 @@ struct LibretroCheatsView: View {
             Form {
                 Section("Add Cheat Code") {
                     TextField("Cheat Name (e.g. Infinite Health)", text: $newName)
+                        .submitLabel(.next)
                     HStack {
                         TextField("Code (GameShark / Action Replay / CWCheat)", text: $newCode)
                             .font(.system(.body, design: .monospaced))
