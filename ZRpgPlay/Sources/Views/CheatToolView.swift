@@ -1083,6 +1083,7 @@ struct CheatToolView: View {
                                 .padding(8)
                         }
                         .accessibilityLabel("Delete \(cheat.name)")
+                        .accessibilityHint("Removes \(cheat.name) from saved favorite cheats")
                     }
                 }
             }
