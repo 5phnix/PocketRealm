@@ -3,6 +3,7 @@ import Foundation
 enum CoverScraper {
     /// Attempts to fetch matching boxart (with title-screen & Steam Store fallback).
     static func fetchBoxart(title: String, engine: GameEngine, romFilename: String? = nil) async -> Data? {
+        guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         let candidates = candidateTitles(from: title, romFilename: romFilename)
         guard !candidates.isEmpty else { return nil }
 
