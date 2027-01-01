@@ -40,6 +40,7 @@ struct GamepadMappingView: View {
                                     } label: {
                                         Text(style.shortTitle)
                                             .font(.caption2.weight(.bold))
+                                            .lineLimit(1)
                                             .foregroundStyle(selectedStyle.wrappedValue == style ? .black : .white)
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 6)
@@ -59,6 +60,7 @@ struct GamepadMappingView: View {
                                 }
                             }
                             .pickerStyle(.segmented)
+                            .accessibilityLabel("Directional control style")
                             .padding(.horizontal, 16)
                         }
 
