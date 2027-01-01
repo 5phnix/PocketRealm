@@ -56,6 +56,7 @@ struct AnimatedSplashView: View {
                             Image(systemName: "gamecontroller.fill")
                                 .font(.system(size: 42, weight: .bold))
                                 .foregroundStyle(.white)
+                                .accessibilityHidden(true)
                                 .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
                         )
                 }
