@@ -320,6 +320,7 @@ struct SettingsView: View {
                         settingsRow(icon: "cup.and.saucer.fill", iconColor: .orange, title: "Support PocketRealm", subtitle: "Optional tip jar")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Opens optional supporter links and AltStore feed")
 
                     Divider()
 
