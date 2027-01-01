@@ -229,6 +229,7 @@ struct GameDetailsSheet: View {
                                 }
                             }
                             .pickerStyle(.segmented)
+                            .accessibilityLabel("Target FPS")
                             .frame(maxWidth: 210)
                         }
                         Divider()
@@ -586,8 +587,11 @@ struct GameDetailsSheet: View {
                         let fm = FileManager.default
                         let gameRoot = store.gameRootURL(for: liveGame)
                         let hasBundled = fm.fileExists(atPath: gameRoot.appendingPathComponent("Graphics/Tilesets").path)
-                        let hasSharedRTP = ["RPGVXAce", "RPGVX", "RPGXP"].contains { name in
-                            let dir = store.rtpDirectory.appendingPathComponent(name, isDirectory: true)
+                            || fm.fileExists(atPath: gameRoot.appendingPathComponent("graphics/tilesets").path)
+                            || (((try? fm.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [])
+                                .contains { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) })
+                        let hasSharedRTP = ["RPGVXAce", "RPGVX", "RPGXP", ""].contains { name in
+                            let dir = name.isEmpty ? store.rtpDirectory : store.rtpDirectory.appendingPathComponent(name, isDirectory: true)
                             return fm.fileExists(atPath: dir.appendingPathComponent("Graphics").path)
                                 || fm.fileExists(atPath: dir.appendingPathComponent("Audio").path)
                         }
@@ -612,6 +616,7 @@ struct GameDetailsSheet: View {
                                 Text("60 FPS").tag(60)
                             }
                             .pickerStyle(.segmented)
+                            .accessibilityLabel("Target FPS")
                             if let mkxpStatusMessage {
                                 Text(mkxpStatusMessage)
                                     .font(.caption2.weight(.semibold))
