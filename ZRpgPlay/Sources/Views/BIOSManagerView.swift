@@ -104,6 +104,7 @@ struct BIOSManagerView: View {
                                 HStack(spacing: 6) {
                                     Text(item.filename)
                                         .font(.subheadline.weight(.semibold).monospaced())
+                                        .lineLimit(1)
                                     Text(item.system)
                                         .font(.caption2.weight(.bold))
                                         .padding(.horizontal, 6)
