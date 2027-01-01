@@ -758,6 +758,7 @@ struct CheatToolView: View {
                         .background(Color.pink.opacity(0.25), in: Capsule())
                         .foregroundStyle(.pink)
                         .accessibilityLabel("Heal \(actor.name)")
+                        .accessibilityHint("Restores full HP and MP for \(actor.name)")
 
                         Button("+10 Lv") {
                             runAction(
@@ -770,6 +771,7 @@ struct CheatToolView: View {
                         .background(Color.orange.opacity(0.25), in: Capsule())
                         .foregroundStyle(.orange)
                         .accessibilityLabel("Increase \(actor.name) level by 10")
+                        .accessibilityHint("Adds 10 levels to \(actor.name)")
 
                         Button("+50 Stats") {
                             runAction(
@@ -782,6 +784,7 @@ struct CheatToolView: View {
                         .background(Color.red.opacity(0.25), in: Capsule())
                         .foregroundStyle(.red)
                         .accessibilityLabel("Increase \(actor.name) stats by 50")
+                        .accessibilityHint("Adds 50 to all base stats of \(actor.name)")
                     }
                 }
                 .padding(10)
