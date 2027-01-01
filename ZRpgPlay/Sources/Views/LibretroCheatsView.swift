@@ -53,6 +53,7 @@ struct LibretroCheatsView: View {
                             .font(.caption.weight(.semibold))
                             .buttonStyle(.bordered)
                             .controlSize(.small)
+                            .accessibilityLabel("Paste cheat code from clipboard")
                         }
                     }
                     Button("Add & Enable Cheat") {
