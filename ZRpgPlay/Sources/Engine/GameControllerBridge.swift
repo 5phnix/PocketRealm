@@ -92,7 +92,8 @@ final class GameControllerBridge: ObservableObject {
             self?.onPlayer2Analog?(0, Int32(cx * 32767.0), Int32(-cy * 32767.0))
         }
         pad.rightThumbstick.valueChangedHandler = { [weak self] _, x, y in
-            self?.onPlayer2Analog?(1, Int32(x * 32767.0), Int32(-y * 32767.0))
+            let cx = max(-1.0, min(1.0, x)); let cy = max(-1.0, min(1.0, y))
+            self?.onPlayer2Analog?(1, Int32(cx * 32767.0), Int32(-cy * 32767.0))
         }
     }
 
