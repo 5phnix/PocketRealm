@@ -265,6 +265,7 @@ struct ImportView: View {
                     .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.97))
+                .accessibilityHint("Combines multiple disc images into a single M3U playlist")
 
                 // Per-Game Save Backups
                 if !store.games.isEmpty {
