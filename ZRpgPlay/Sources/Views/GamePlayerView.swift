@@ -1605,6 +1605,7 @@ struct GamePlayerView: View {
                                 .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
+                        .accessibilityLabel("Reset control positions")
                     }
 
                     HStack(spacing: 10) {
