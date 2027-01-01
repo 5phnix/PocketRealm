@@ -746,6 +746,7 @@ struct CheatToolView: View {
                         Text("Lv \(actor.level) • HP \(actor.hp)/\(actor.mhp)")
                             .font(.caption2.monospaced())
                             .foregroundStyle(.white.opacity(0.65))
+                            .lineLimit(1)
                     }
                     HStack(spacing: 8) {
                         Button("Heal") {
