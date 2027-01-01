@@ -850,6 +850,7 @@ struct SettingsView: View {
             Toggle("", isOn: isOn)
                 .labelsHidden()
                 .tint(store.themeConfig.accent.startColor)
+                .accessibilityLabel(title)
         }
     }
 
