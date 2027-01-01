@@ -105,12 +105,15 @@ final class MKXPZCheatSession: ObservableObject {
 
     func allCachedItems(gameId: UUID?) -> [CheatCatalogItem]? {
         guard cachedGameId == gameId, !catalogCache.isEmpty else { return nil }
-        return (catalogCache[.items] ?? [])
+        let all = (catalogCache[.items] ?? [])
             + (catalogCache[.weapons] ?? [])
             + (catalogCache[.armors] ?? [])
+        return all.isEmpty ? nil : all
     }
 
     func storeCatalog(_ map: [ItemCategory: [CheatCatalogItem]], gameId: UUID?) {
+        let total = (map[.items]?.count ?? 0) + (map[.weapons]?.count ?? 0) + (map[.armors]?.count ?? 0)
+        guard total > 0 else { return }
         cachedGameId = gameId
         catalogCache = map
     }
@@ -1033,52 +1036,59 @@ struct CheatToolView: View {
             loadRequestID = reqID
             isLoadingCatalog = true
             statusMessage = "Loading items..."
-            DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
                 if self.loadRequestID == reqID && self.isLoadingCatalog {
                     self.isLoadingCatalog = false
                     self.statusMessage = "ERR: Ruby timeout (open Cheats while in-game)"
                 }
             }
             let rb = """
-            raise 'Not loaded yet' unless $data_items || $data_weapons || $data_armors
+            di = defined?($data_items) ? $data_items : nil
+            dw = defined?($data_weapons) ? $data_weapons : nil
+            da = defined?($data_armors) ? $data_armors : nil
+            raise 'Game data not loaded yet — start or load a save first' unless di || dw || da
             out = []
-            [['I', $data_items], ['W', $data_weapons], ['A', $data_armors]].each do |tag, arr|
-              next unless arr
-              arr.each do |x|
-                next unless x && x.respond_to?(:id) && x.respond_to?(:name) && x.name
-                n = x.name.to_s
-                n = n.encode('UTF-8', invalid: :replace, undef: :replace, replace: '?') unless n.valid_encoding?
+            [['I', di], ['W', dw], ['A', da]].each do |tag, arr|
+              next unless arr && arr.respond_to?(:each_with_index)
+              arr.each_with_index do |x, idx|
+                next if idx == 0 || !x || !x.respond_to?(:name) || !x.name
+                n = x.name.to_s.dup
+                n = n.force_encoding('UTF-8').scrub('?') if n.respond_to?(:scrub)
                 n = n.tr("\\r\\n\\t", " ").strip
-                out << "#{tag}\\t#{x.id}\\t#{n}" unless n.empty?
+                next if n.empty?
+                item_id = (x.respond_to?(:id) && x.id) ? x.id : idx
+                out << "#{tag}\\t#{item_id}\\t#{n}"
               end
             end
             out.join("\\n")
             """
             NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
-                guard self.loadRequestID == reqID else { return }
-                self.isLoadingCatalog = false
-                if isErr {
-                    self.catalogItems = []
-                    self.statusMessage = "ERR: \(result)"
-                    return
-                }
-                var grouped: [ItemCategory: [CheatCatalogItem]] = [.items: [], .weapons: [], .armors: []]
-                for line in result.split(separator: "\n") {
-                    let parts = line.split(separator: "\t", maxSplits: 2)
-                    guard parts.count == 3, let id = Int(parts[1]) else { continue }
-                    let cat: ItemCategory
-                    switch parts[0] {
-                    case "I": cat = .items
-                    case "W": cat = .weapons
-                    case "A": cat = .armors
-                    default: continue
+                DispatchQueue.main.async {
+                    guard self.loadRequestID == reqID else { return }
+                    self.isLoadingCatalog = false
+                    if isErr {
+                        self.catalogItems = []
+                        self.statusMessage = "ERR: \(result)"
+                        return
                     }
-                    grouped[cat, default: []].append(CheatCatalogItem(id: id, name: String(parts[2]), category: cat))
+                    var grouped: [ItemCategory: [CheatCatalogItem]] = [.items: [], .weapons: [], .armors: []]
+                    for line in result.split(separator: "\n") {
+                        let parts = line.split(separator: "\t", maxSplits: 2)
+                        guard parts.count == 3, let id = Int(parts[1]) else { continue }
+                        let cat: ItemCategory
+                        switch parts[0] {
+                        case "I": cat = .items
+                        case "W": cat = .weapons
+                        case "A": cat = .armors
+                        default: continue
+                        }
+                        grouped[cat, default: []].append(CheatCatalogItem(id: id, name: String(parts[2]), category: cat))
+                    }
+                    self.mkxpzCheats.storeCatalog(grouped, gameId: self.gameId)
+                    let all = (grouped[.items] ?? []) + (grouped[.weapons] ?? []) + (grouped[.armors] ?? [])
+                    self.catalogItems = all
+                    self.statusMessage = all.isEmpty ? "No items found (open after loading save)" : "\(all.count) items ready"
                 }
-                self.mkxpzCheats.storeCatalog(grouped, gameId: self.gameId)
-                let all = (grouped[.items] ?? []) + (grouped[.weapons] ?? []) + (grouped[.armors] ?? [])
-                self.catalogItems = all
-                self.statusMessage = all.isEmpty ? "No items found" : "\(all.count) items ready"
             }
             return
         }
@@ -1087,7 +1097,11 @@ struct CheatToolView: View {
 
     private func loadWebAllCatalog() {
         let js = """
-        var sets = [['Items', window.$dataItems], ['Weapons', window.$dataWeapons], ['Armors', window.$dataArmors]];
+        var di = (typeof $dataItems !== 'undefined' && $dataItems) ? $dataItems : window.$dataItems;
+        var dw = (typeof $dataWeapons !== 'undefined' && $dataWeapons) ? $dataWeapons : window.$dataWeapons;
+        var da = (typeof $dataArmors !== 'undefined' && $dataArmors) ? $dataArmors : window.$dataArmors;
+        if (!di && !dw && !da) return "ERR: Game data not loaded yet";
+        var sets = [['Items', di], ['Weapons', dw], ['Armors', da]];
         var out = [];
         for (var s = 0; s < sets.length; s++) {
           var tag = sets[s][0], arr = sets[s][1];
@@ -1103,18 +1117,26 @@ struct CheatToolView: View {
         """
         isLoadingCatalog = true
         webController.evalCheat(js) { result in
-            isLoadingCatalog = false
-            struct WebItem: Codable { let id: Int; let name: String; let cat: String }
-            guard let data = result.data(using: .utf8),
-                  let decoded = try? JSONDecoder().decode([WebItem].self, from: data) else {
-                catalogItems = []
-                return
+            DispatchQueue.main.async {
+                self.isLoadingCatalog = false
+                if result.hasPrefix("ERR:") {
+                    self.catalogItems = []
+                    self.statusMessage = result
+                    return
+                }
+                struct WebItem: Codable { let id: Int; let name: String; let cat: String }
+                guard let data = result.data(using: .utf8),
+                      let decoded = try? JSONDecoder().decode([WebItem].self, from: data) else {
+                    self.catalogItems = []
+                    self.statusMessage = "ERR: Could not parse game items"
+                    return
+                }
+                self.catalogItems = decoded.compactMap { row in
+                    guard let cat = ItemCategory(rawValue: row.cat) else { return nil }
+                    return CheatCatalogItem(id: row.id, name: row.name, category: cat)
+                }
+                self.statusMessage = self.catalogItems.isEmpty ? "No items found" : "\(self.catalogItems.count) items ready"
             }
-            catalogItems = decoded.compactMap { row in
-                guard let cat = ItemCategory(rawValue: row.cat) else { return nil }
-                return CheatCatalogItem(id: row.id, name: row.name, category: cat)
-            }
-            statusMessage = catalogItems.isEmpty ? "No items found" : "\(catalogItems.count) items ready"
         }
     }
 
