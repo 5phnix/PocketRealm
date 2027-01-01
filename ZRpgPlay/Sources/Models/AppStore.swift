@@ -663,9 +663,12 @@ final class AppStore: ObservableObject {
                 EngineLogger.shared.log("[Store] Failed to decode controlConfig: \(error.localizedDescription)")
             }
         }
-        if let data = UserDefaults.standard.data(forKey: themeKey),
-           let decoded = try? JSONDecoder().decode(ThemeConfig.self, from: data) {
-            themeConfig = decoded
+        if let data = UserDefaults.standard.data(forKey: themeKey) {
+            do {
+                themeConfig = try JSONDecoder().decode(ThemeConfig.self, from: data)
+            } catch {
+                EngineLogger.shared.log("[Store] Failed to decode themeConfig: \(error.localizedDescription)")
+            }
         }
         if let data = UserDefaults.standard.data(forKey: collectionsKey),
            let decoded = try? JSONDecoder().decode([String].self, from: data) {
