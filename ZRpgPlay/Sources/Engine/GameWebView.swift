@@ -70,15 +70,16 @@ final class GameWebController: ObservableObject {
     }
 
     func quickSave(slot: Int = 1, completion: @escaping (String) -> Void) {
+        let safeSlot = max(1, slot)
         let js = """
         if (window.DataManager && window.DataManager.saveGame && window.$gameSystem) {
           try {
             $gameSystem.onBeforeSave();
-            var res = DataManager.saveGame(\(slot));
+            var res = DataManager.saveGame(\(safeSlot));
             if (res && typeof res.then === 'function') {
-              return 'Quick Saved (Slot \(slot))';
+              return 'Quick Saved (Slot \(safeSlot))';
             }
-            return res === false ? 'ERR: Could not save' : 'Quick Saved (Slot \(slot))';
+            return res === false ? 'ERR: Could not save' : 'Quick Saved (Slot \(safeSlot))';
           } catch (e) {
             return 'ERR: ' + (e && e.message ? e.message : String(e));
           }
@@ -89,24 +90,25 @@ final class GameWebController: ObservableObject {
     }
 
     func quickLoad(slot: Int = 1, completion: @escaping (String) -> Void) {
+        let safeSlot = max(1, slot)
         let js = """
         if (window.DataManager && window.DataManager.loadGame && window.SceneManager && window.Scene_Map) {
           try {
             if (DataManager.isAnySavefileExists && !DataManager.isAnySavefileExists()) {
-              return 'ERR: No save in Slot \(slot)';
+              return 'ERR: No save in Slot \(safeSlot)';
             }
-            var res = DataManager.loadGame(\(slot));
+            var res = DataManager.loadGame(\(safeSlot));
             if (res && typeof res.then === 'function') {
               res.then(function() {
                 if (SceneManager.goto) SceneManager.goto(Scene_Map);
               });
-              return 'Quick Loaded (Slot \(slot))';
+              return 'Quick Loaded (Slot \(safeSlot))';
             }
             if (res) {
               if (SceneManager.goto) SceneManager.goto(Scene_Map);
-              return 'Quick Loaded (Slot \(slot))';
+              return 'Quick Loaded (Slot \(safeSlot))';
             }
-            return 'ERR: Slot \(slot) empty';
+            return 'ERR: Slot \(safeSlot) empty';
           } catch (e) {
             return 'ERR: ' + (e && e.message ? e.message : String(e));
           }
