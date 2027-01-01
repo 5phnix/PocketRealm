@@ -91,6 +91,7 @@ struct AnimatedSplashView: View {
         .onTapGesture {
             dismissSplash()
         }
+        .accessibilityLabel("PocketRealm splash screen. Tap to skip.")
         .onAppear {
             if reduceMotion {
                 logoScale = 1.0
