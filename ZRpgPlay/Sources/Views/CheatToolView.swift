@@ -843,6 +843,7 @@ struct CheatToolView: View {
                                     .background(entry.boolValue ? Color.green.opacity(0.75) : Color.red.opacity(0.55), in: Capsule())
                                     .foregroundStyle(.white)
                                     .accessibilityLabel("Switch \(entry.id) \(entry.name) is \(entry.boolValue ? "ON" : "OFF")")
+                                    .accessibilityHint("Toggles this game switch between ON and OFF")
                                 } else {
                                     Text("\(entry.intValue)")
                                         .font(.caption2.monospaced())
