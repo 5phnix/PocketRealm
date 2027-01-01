@@ -138,7 +138,7 @@ struct RootTabView: View {
                                     .fill(Color.cyan)
                                     .frame(width: 7, height: 7)
                                     .offset(x: 4, y: -2)
-                                    .accessibilityLabel("Update available")
+                                    .accessibilityHidden(true)
                             }
                         }
                         Text(tab.displayTitle)
@@ -152,6 +152,7 @@ struct RootTabView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.displayTitle)
+                .accessibilityValue((tab == .settings && updateChecker.availableUpdate != nil && !updateChecker.dismissed) ? "Update available" : "")
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityHint("Switches to \(tab.displayTitle) tab")
             }
