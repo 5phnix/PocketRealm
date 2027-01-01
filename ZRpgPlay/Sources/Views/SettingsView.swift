@@ -50,6 +50,7 @@ struct SettingsView: View {
             // Pinned Settings header safely below Dynamic Island / notch
             Text("Settings")
                 .font(.system(size: 30, weight: .bold))
+                .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
