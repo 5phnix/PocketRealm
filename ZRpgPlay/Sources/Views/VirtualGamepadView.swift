@@ -1152,6 +1152,9 @@ private struct CrystalPillShoulder: View {
             .shadow(color: pressed ? tint.opacity(0.55) : .clear, radius: 10)
             .scaleEffect(pressed ? 0.93 : 1.0)
             .animation(.easeOut(duration: 0.08), value: pressed)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(label) shoulder button")
+            .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
