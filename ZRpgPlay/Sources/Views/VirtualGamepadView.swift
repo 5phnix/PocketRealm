@@ -2101,6 +2101,8 @@ private struct HardwareRoundButton: View {
     var body: some View {
         Text(title)
             .font(.system(size: size * 0.36, weight: .black, design: .rounded))
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
             .foregroundStyle(textColor)
             .frame(width: size, height: size)
             .background(fill, in: Circle())
