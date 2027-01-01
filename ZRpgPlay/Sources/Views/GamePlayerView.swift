@@ -1710,8 +1710,7 @@ struct GamePlayerView: View {
                         .accessibilityHint("Restarts the active game session")
 
                         Button {
-                            stopServer()
-                            store.closeActiveGame()
+                            exitActiveGame()
                         } label: {
                             Label("Exit Game", systemImage: "rectangle.portrait.and.arrow.right")
                                 .font(.subheadline.weight(.semibold))
