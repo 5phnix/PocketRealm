@@ -698,6 +698,7 @@ struct GamePlayerView: View {
                 Image(systemName: "cpu.fill")
                     .font(.system(size: 44))
                     .foregroundStyle(game.engine.badgeColor)
+                    .accessibilityHidden(true)
                 Text(game.engine.displayName)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(.white)
