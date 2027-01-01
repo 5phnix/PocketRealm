@@ -58,6 +58,10 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
         self == .rpgMakerXP || self == .rpgMaker2k || self == .renpy || self == .psx || self == .arcade || self == .dos || self == .pce || self == .retro
     }
 
+    var isDiscBased: Bool {
+        self == .psx || self == .pce
+    }
+
     var isWebEngine: Bool {
         self == .rpgMakerMZ || self == .rpgMakerMV || self == .html5 || self == .flash
     }
