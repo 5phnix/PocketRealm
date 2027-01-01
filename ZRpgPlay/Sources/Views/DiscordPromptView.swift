@@ -57,6 +57,7 @@ struct DiscordPromptView: View {
 
                     HStack(spacing: 10) {
                         Button("Maybe Later", action: onDismiss)
+                            .accessibilityHint("Closes the prompt for this session")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.8))
                             .frame(maxWidth: .infinity)
