@@ -29,6 +29,7 @@ final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewCont
                         self.statusMessage = "Record error: \(error.localizedDescription)"
                         EngineLogger.shared.log("[Recorder] Stop error: \(error.localizedDescription)")
                     } else if let preview {
+                        EngineLogger.shared.log("[Recorder] Stopped recording; preview ready")
                         preview.previewControllerDelegate = self
                         if let scene = UIApplication.shared.connectedScenes
                             .compactMap({ $0 as? UIWindowScene })
