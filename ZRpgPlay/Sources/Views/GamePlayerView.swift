@@ -1295,6 +1295,7 @@ struct GamePlayerView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                        .accessibilityLabel("Rotation mode")
                         .onChange(of: configBinding.wrappedValue.orientationMode) { newMode in
                             AppDelegate.applyOrientation(newMode)
                         }
@@ -1351,6 +1352,7 @@ struct GamePlayerView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                        .accessibilityLabel("Direction input style")
                     }
 
                     VStack(spacing: 8) {
