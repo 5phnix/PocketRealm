@@ -192,6 +192,7 @@ struct DiscoverView: View {
                     .overlay(
                         Text(item.engine)
                             .font(.system(size: 11, weight: .black))
+                            .lineLimit(1)
                             .foregroundStyle(tint)
                     )
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(tint.opacity(0.45), lineWidth: 0.8))
@@ -204,6 +205,7 @@ struct DiscoverView: View {
                         if alreadyInstalled {
                             Text("Installed ✓")
                                 .font(.system(size: 9, weight: .bold, design: .rounded))
+                                .lineLimit(1)
                                 .foregroundStyle(.green)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
