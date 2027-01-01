@@ -64,12 +64,11 @@ struct SavesView: View {
                     .padding(.horizontal, 18)
                     .padding(.bottom, 6)
                     .onTapGesture { self.statusBanner = nil }
-                    .onAppear {
+                    .task(id: statusBanner) {
                         let current = statusBanner
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-                            if self.statusBanner == current {
-                                self.statusBanner = nil
-                            }
+                        try? await Task.sleep(nanoseconds: 3_000_000_000)
+                        if self.statusBanner == current {
+                            self.statusBanner = nil
                         }
                     }
             }
