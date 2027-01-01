@@ -459,7 +459,7 @@ struct GameImporter {
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
            let title = json["gameTitle"] as? String,
            !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return title
+            return title.trimmingCharacters(in: .whitespacesAndNewlines)
         }
 
         // RPG Maker XP/VX/VX Ace Game.ini
