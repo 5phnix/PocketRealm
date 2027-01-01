@@ -534,6 +534,7 @@ struct SettingsView: View {
                             Button("Sign Out", role: .destructive) {
                                 raManager.signOut()
                             }
+                            .accessibilityHint("Clears saved RetroAchievements credentials")
                         }
                     }
                     Section("Status") {
