@@ -444,7 +444,7 @@ final class LocalGameServer {
                 current = exact
                 continue
             }
-            guard let entries = try? fm.contentsOfDirectory(at: current, includingPropertiesForKeys: nil),
+            guard let entries = try? fm.contentsOfDirectory(at: current, includingPropertiesForKeys: nil, options: .skipsHiddenFiles),
                   let match = entries.first(where: { $0.lastPathComponent.lowercased() == part.lowercased() }) else {
                 return nil
             }
