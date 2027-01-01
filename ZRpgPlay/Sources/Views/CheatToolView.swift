@@ -721,6 +721,7 @@ struct CheatToolView: View {
                     .padding(.vertical, 5)
                     .background(Color.cyan, in: Capsule())
                     .foregroundStyle(.black)
+                    .accessibilityHint("Reads active party members from the running game")
             }
             ForEach(partyActors) { actor in
                 let safeActorName = actor.name.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "'", with: "")
