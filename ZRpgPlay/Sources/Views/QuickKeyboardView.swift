@@ -55,6 +55,7 @@ struct QuickKeyboardBar: View {
             HStack {
                 Text("Quick Keys")
                     .font(.caption.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(.white.opacity(0.85))
                 if shiftLocked || ctrlLocked {
                     Text([ctrlLocked ? "CTRL" : nil, shiftLocked ? "SHIFT" : nil].compactMap { $0 }.joined(separator: "+") + " LOCKED")
