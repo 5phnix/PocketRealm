@@ -400,6 +400,7 @@ private struct MKXPZOverlayView: View {
                                 .frame(height: 18)
                                 .background(Color.black.opacity(0.6), in: Capsule())
                             }
+                            .accessibilityLabel(showToolbar ? "Collapse toolbar" : "Expand toolbar")
 
                             if showToolbar {
                                 HStack(spacing: 8) {
