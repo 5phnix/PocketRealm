@@ -130,6 +130,7 @@ struct RootTabView: View {
                         ZStack(alignment: .topTrailing) {
                             Image(systemName: tab.icon)
                                 .font(.system(size: 19, weight: isSelected ? .semibold : .regular))
+                                .accessibilityHidden(true)
                             if tab == .settings, updateChecker.availableUpdate != nil, !updateChecker.dismissed {
                                 Circle()
                                     .fill(Color.cyan)
