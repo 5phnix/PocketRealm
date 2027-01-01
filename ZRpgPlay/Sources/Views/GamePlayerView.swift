@@ -431,6 +431,7 @@ struct GamePlayerView: View {
                                 withAnimation { autoMapToast = nil }
                             }
                         }
+                        .accessibilityLabel("Cycle DS screen layout")
                     }
                     Button {
                         let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
