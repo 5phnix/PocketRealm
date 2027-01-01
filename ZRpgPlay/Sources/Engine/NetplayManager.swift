@@ -22,10 +22,8 @@ final class NetplayManager: ObservableObject {
             listener.stateUpdateHandler = { [weak self] state in
                 if case .failed(let err) = state {
                     EngineLogger.shared.log("[Netplay] Listener failed: \(err.localizedDescription)")
-                    DispatchQueue.main.async {
-                        self?.isHosting = false
-                        self?.statusText = "Host failed: \(err.localizedDescription)"
-                    }
+                    self?.isHosting = false
+                    self?.statusText = "Host failed: \(err.localizedDescription)"
                 }
             }
             listener.newConnectionHandler = { [weak self] conn in
@@ -67,19 +65,17 @@ final class NetplayManager: ObservableObject {
         connection?.cancel()
         connection = conn
         conn.stateUpdateHandler = { [weak self] state in
-            DispatchQueue.main.async {
-                switch state {
-                case .ready:
-                    self?.isConnected = true
-                    self?.statusText = isHost ? "Player 2 connected!" : "Connected as Player 2!"
-                case .failed(let err):
-                    self?.isConnected = false
-                    self?.statusText = "Netplay failed: \(err.localizedDescription)"
-                case .cancelled:
-                    self?.isConnected = false
-                default:
-                    break
-                }
+            switch state {
+            case .ready:
+                self?.isConnected = true
+                self?.statusText = isHost ? "Player 2 connected!" : "Connected as Player 2!"
+            case .failed(let err):
+                self?.isConnected = false
+                self?.statusText = "Netplay failed: \(err.localizedDescription)"
+            case .cancelled:
+                self?.isConnected = false
+            default:
+                break
             }
         }
         conn.start(queue: .main)
