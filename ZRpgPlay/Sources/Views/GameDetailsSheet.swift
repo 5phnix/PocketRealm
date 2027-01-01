@@ -162,6 +162,7 @@ struct GameDetailsSheet: View {
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
+                        .accessibilityHint("Changes the display title for this game")
 
                         Button {
                             draftBoxartQuery = liveGame.title
