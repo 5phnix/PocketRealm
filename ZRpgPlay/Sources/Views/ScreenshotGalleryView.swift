@@ -66,6 +66,7 @@ struct ScreenshotGalleryView: View {
                                 }
                                 .foregroundStyle(.red)
                                 .accessibilityLabel("Clear all screenshots")
+                                .accessibilityHint("Prompts to delete all screenshots for this game")
                                 ShareLink(items: shots) {
                                     Image(systemName: "square.and.arrow.up.on.square")
                                 }
@@ -77,6 +78,7 @@ struct ScreenshotGalleryView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { dismiss() }
                             .fontWeight(.semibold)
+                            .accessibilityHint("Closes the screenshot gallery")
                     }
                 }
                 .alert("Clear All Screenshots?", isPresented: $showClearAllConfirm) {
@@ -214,8 +216,8 @@ struct ScreenshotGalleryView: View {
                 }
                 .accessibilityLabel("Share screenshot")
                 Button {
-                    if let pngData = uiImage.pngData() {
-                        store.setCustomCover(pngData, for: game)
+                    if let jpegData = uiImage.jpegData(compressionQuality: 0.85) {
+                        store.setCustomCover(jpegData, for: game)
                         coverStatusMessage = "Set screenshot as game cover ✓"
                     }
                 } label: {
