@@ -133,11 +133,6 @@ private struct MKXPZOverlayView: View {
 
     private func showToast(_ text: String) {
         withAnimation { toastMessage = text }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-            withAnimation {
-                if toastMessage == text { toastMessage = nil }
-            }
-        }
     }
 
     private func captureGameScreenshot() {
@@ -384,6 +379,7 @@ private struct MKXPZOverlayView: View {
                                         .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                                 }
                                 .accessibilityLabel("Reset control layout positions")
+                                .accessibilityHint("Resets virtual button positions to defaults")
                                 Button {
                                     isEditingLayout = false
                                     onSaveConfig?(config)
@@ -530,6 +526,7 @@ private struct MKXPZOverlayView: View {
                             .ignoresSafeArea()
                             .onTapGesture { showCheatsSheet = false }
                             .accessibilityLabel("Close cheats overlay")
+                            .accessibilityHint("Dismisses Cheat Studio")
                             .accessibilityAddTraits(.isButton)
 
                         CheatToolView(
@@ -558,6 +555,7 @@ private struct MKXPZOverlayView: View {
                                 showMappingSheet = false
                             }
                             .accessibilityLabel("Save and close mapping overlay")
+                            .accessibilityHint("Saves button mappings and closes editor")
                             .accessibilityAddTraits(.isButton)
 
                         GamepadMappingView(
@@ -586,6 +584,7 @@ private struct MKXPZOverlayView: View {
                             .ignoresSafeArea()
                             .onTapGesture { showLogSheet = false }
                             .accessibilityLabel("Close engine log overlay")
+                            .accessibilityHint("Dismisses the engine debug log")
                             .accessibilityAddTraits(.isButton)
 
                         NavigationStack {
@@ -649,6 +648,7 @@ private struct MKXPZOverlayView: View {
                                             .foregroundStyle(.white.opacity(0.7))
                                     }
                                     .accessibilityLabel("Close Engine Debug Log")
+                                    .accessibilityHint("Closes the engine debug log viewer")
                                 }
                             }
                         }
@@ -678,6 +678,13 @@ private struct MKXPZOverlayView: View {
                     }
                     .allowsHitTesting(false)
                     .transition(.opacity)
+                    .task(id: toastMessage) {
+                        guard let current = toastMessage else { return }
+                        try? await Task.sleep(nanoseconds: 1_800_000_000)
+                        if toastMessage == current {
+                            withAnimation { toastMessage = nil }
+                        }
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
