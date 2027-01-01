@@ -48,8 +48,8 @@ final class ExternalDisplayManager: ObservableObject {
             externalResolutionLabel = "\(Int(bounds.width))×\(Int(bounds.height)) TV"
             EngineLogger.shared.log("[Display] External TV connected: \(externalResolutionLabel)")
         } else {
-            isExternalDisplayConnected = false
-            externalResolutionLabel = ""
+            if isExternalDisplayConnected { isExternalDisplayConnected = false }
+            if !externalResolutionLabel.isEmpty { externalResolutionLabel = "" }
             detachExternalView()
         }
     }
