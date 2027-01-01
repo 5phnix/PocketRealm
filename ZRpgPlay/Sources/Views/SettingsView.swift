@@ -559,6 +559,7 @@ struct SettingsView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { showRASheet = false }
                             .fontWeight(.semibold)
+                            .accessibilityHint("Closes RetroAchievements settings")
                     }
                 }
             }
