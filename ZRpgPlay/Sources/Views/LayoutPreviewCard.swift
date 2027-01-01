@@ -39,6 +39,8 @@ struct LayoutPreviewCard: View {
             if style == .touchOnly {
                 Text("Controls Hidden (Touch Only)")
                     .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .foregroundStyle(.white.opacity(0.6))
             } else {
                 HStack {
