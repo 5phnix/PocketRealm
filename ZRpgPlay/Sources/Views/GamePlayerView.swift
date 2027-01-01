@@ -509,6 +509,7 @@ struct GamePlayerView: View {
                     joiToolIcon("wand.and.stars") {
                         showCheatsSheet = true
                     }
+                    .accessibilityLabel("Open cheats")
                     joiToolIcon(speedMultiplier > 1.0 ? "bolt.fill" : "sun.max.fill") {
                         let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
                         speedMultiplier = next
