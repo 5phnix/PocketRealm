@@ -1489,6 +1489,7 @@ struct GamePlayerView: View {
                                         .foregroundStyle(.white)
                                 }
                                 .buttonStyle(TactilePressStyle(scale: 0.95))
+                                .accessibilityHint("Saves current progress to slot \(selectedSaveSlot)")
 
                                 Button {
                                     showPauseMenu = false
