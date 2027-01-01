@@ -864,6 +864,7 @@ struct SettingsView: View {
             .foregroundStyle(color)
             .frame(width: 30, height: 30)
             .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+            .accessibilityHidden(true)
     }
 
     private func appearanceIconPill(_ systemName: String, active: Bool, action: @escaping () -> Void) -> some View {
