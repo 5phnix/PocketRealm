@@ -468,7 +468,8 @@ struct GameImporter {
             ?? (try? String(contentsOf: gameIni, encoding: .windowsCP1252))
             ?? (try? String(contentsOf: gameIni, encoding: .isoLatin1)) {
             for line in iniText.components(separatedBy: .newlines) {
-                if line.lowercased().hasPrefix("title=") {
+                let trimmedLine = line.trimmingCharacters(in: .whitespaces)
+                if trimmedLine.lowercased().hasPrefix("title=") {
                     let val = String(line.dropFirst(6)).trimmingCharacters(in: .whitespacesAndNewlines)
                     if !val.isEmpty { return val }
                 }
