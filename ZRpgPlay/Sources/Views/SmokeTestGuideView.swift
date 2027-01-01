@@ -33,6 +33,10 @@ struct SmokeTestGuideView: View {
         Set(checkedRaw.split(separator: ",").map(String.init))
     }
 
+    private var checkedCount: Int {
+        items.filter { checkedSet.contains($0.id) }.count
+    }
+
     private func toggle(_ id: String) {
         var set = checkedSet
         if set.contains(id) { set.remove(id) } else { set.insert(id) }
@@ -49,11 +53,11 @@ struct SmokeTestGuideView: View {
                                 .font(.caption.weight(.bold))
                                 .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(.secondary)
-                            Text("\(checkedSet.count) / \(items.count) verified on device")
+                            Text("\(checkedCount) / \(items.count) verified on device")
                                 .font(.headline.weight(.bold))
                         }
                         Spacer()
-                        ProgressView(value: Double(checkedSet.count), total: Double(items.count))
+                        ProgressView(value: Double(checkedCount), total: Double(items.count))
                             .frame(width: 90)
                             .tint(.cyan)
                             .accessibilityLabel("Checklist completion")
@@ -110,7 +114,7 @@ struct SmokeTestGuideView: View {
                             let mark = checkedSet.contains(item.id) ? "✓" : " "
                             return "[\(mark)] \(item.title)"
                         }
-                        let header = "PocketRealm v\(appVersion) (\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)) Smoke Test: \(checkedSet.count)/\(items.count)"
+                        let header = "PocketRealm v\(appVersion) (\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)) Smoke Test: \(checkedCount)/\(items.count)"
                         UIPasteboard.general.string = ([header] + lines).joined(separator: "\n")
                         copiedReport = true
                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
