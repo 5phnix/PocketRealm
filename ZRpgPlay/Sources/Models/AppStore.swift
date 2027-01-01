@@ -598,6 +598,7 @@ final class AppStore: ObservableObject {
             EngineLogger.shared.log("[Saves] Restored \(count) file(s) for \(game.title)")
             objectWillChange.send()
         } catch {
+            EngineLogger.shared.log("[Saves] Restore failed for \(game.title): \(error.localizedDescription)")
             importError = "Failed to restore saves: \(error.localizedDescription)"
         }
     }
