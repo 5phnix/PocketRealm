@@ -286,6 +286,7 @@ struct GameImporter {
 
         let romDest = destFolder.appendingPathComponent(sourceURL.lastPathComponent)
         try fm.copyItem(at: sourceURL, to: romDest)
+        EngineLogger.shared.log("[Importer] Imported ROM \(sourceURL.lastPathComponent) as \(engine.rawValue)")
 
         return GameEntry(
             id: id,
