@@ -165,6 +165,7 @@ final class WebDAVSyncManager: ObservableObject {
             await MainActor.run {
                 isSyncing = false
                 statusText = "Restored saves from WebDAV!"
+                EngineLogger.shared.log("[WebDAV] Restored saves archive")
             }
         } catch {
             await MainActor.run {
