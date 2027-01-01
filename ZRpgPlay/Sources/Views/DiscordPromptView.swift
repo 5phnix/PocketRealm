@@ -50,6 +50,7 @@ struct DiscordPromptView: View {
                             .background(discordBlurple, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.96))
+                    .accessibilityHint("Opens the PocketRealm Discord invite link")
                     .simultaneousGesture(TapGesture().onEnded {
                         onDismiss()
                     })
