@@ -66,6 +66,10 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
     static func binding(forKeyCode code: Int) -> KeyBinding? {
         allKeys.first { $0.keyCode == code }
     }
+
+    static func binding(forCode code: String) -> KeyBinding? {
+        allKeys.first { $0.code.caseInsensitiveCompare(code) == .orderedSame }
+    }
 }
 
 enum GamepadSlot: String, Codable, CaseIterable, Identifiable {
