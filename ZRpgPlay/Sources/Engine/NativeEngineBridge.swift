@@ -82,6 +82,10 @@ enum NativeEngineBridge {
         #endif
     }
 
+    static var isAnyNativeEngineLinked: Bool {
+        isMKXPZLinked || isRenPyLinked || isEasyRPGLinked || isLibretroLinked
+    }
+
     static var isLibretroLinked: Bool {
         #if ZRPG_HAS_LIBRETRO
         return true
