@@ -2062,13 +2062,13 @@ private struct HardwareFaceCluster: View {
         } else if style == .n64Charcoal {
             ZStack {
                 Circle().fill(spec.wellColor).frame(width: 128, height: 128)
-                HardwareRoundButton(title: "▲", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .q, haptics: haptics, strength: strength, onKey: onKey)
+                HardwareRoundButton(title: "▲", accessibilityName: "C-Up", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .q, haptics: haptics, strength: strength, onKey: onKey)
                     .offset(x: 20, y: -40)
-                HardwareRoundButton(title: "▼", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .w, haptics: haptics, strength: strength, onKey: onKey)
+                HardwareRoundButton(title: "▼", accessibilityName: "C-Down", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .w, haptics: haptics, strength: strength, onKey: onKey)
                     .offset(x: 20, y: -4)
-                HardwareRoundButton(title: "◀", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .e, haptics: haptics, strength: strength, onKey: onKey)
+                HardwareRoundButton(title: "◀", accessibilityName: "C-Left", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .e, haptics: haptics, strength: strength, onKey: onKey)
                     .offset(x: 2, y: -22)
-                HardwareRoundButton(title: "▶", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .r, haptics: haptics, strength: strength, onKey: onKey)
+                HardwareRoundButton(title: "▶", accessibilityName: "C-Right", fill: Color(red: 0.90, green: 0.72, blue: 0.10), textColor: Color(red: 0.22, green: 0.16, blue: 0.0), size: 28, binding: .r, haptics: haptics, strength: strength, onKey: onKey)
                     .offset(x: 38, y: -22)
                 if let bb {
                     HardwareRoundButton(title: "B", fill: Color(red: 0.12, green: 0.68, blue: 0.36), textColor: .white, size: 38, binding: bb, haptics: haptics, strength: strength, onKey: onKey)
@@ -2179,6 +2179,7 @@ private struct HardwareFaceCluster: View {
 
 private struct HardwareRoundButton: View {
     let title: String
+    var accessibilityName: String? = nil
     let fill: Color
     let textColor: Color
     let size: CGFloat
@@ -2202,7 +2203,7 @@ private struct HardwareRoundButton: View {
             .scaleEffect(isPressed ? 0.91 : 1.0)
             .animation(.easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(title) button")
+            .accessibilityLabel("\(accessibilityName ?? title) button")
             .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
