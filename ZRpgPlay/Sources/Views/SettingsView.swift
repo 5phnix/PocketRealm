@@ -669,6 +669,7 @@ struct SettingsView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { showNetplaySheet = false }
                             .fontWeight(.semibold)
+                            .accessibilityHint("Closes Wi-Fi Netplay settings")
                     }
                 }
             }
