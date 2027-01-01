@@ -31,7 +31,7 @@ struct BIOSManagerView: View {
     @State private var statusBanner: String?
     @State private var isImportingRTP = false
 
-    private let items: [BIOSItem] = [
+    private static let items: [BIOSItem] = [
         BIOSItem(id: "ps1", system: "PlayStation 1", filename: "scph5501.bin", relativeSubpath: "scph5501.bin", note: "Optional (built-in HLE fallback works; improves compatibility)"),
         BIOSItem(id: "nds7", system: "Nintendo DS", filename: "bios7.bin", relativeSubpath: "bios7.bin", note: "Optional for melonDS DSi/NDS"),
         BIOSItem(id: "nds9", system: "Nintendo DS", filename: "bios9.bin", relativeSubpath: "bios9.bin", note: "Optional for melonDS DSi/NDS"),
@@ -39,7 +39,7 @@ struct BIOSManagerView: View {
         BIOSItem(id: "gba", system: "Game Boy Advance", filename: "gba_bios.bin", relativeSubpath: "gba_bios.bin", note: "Optional (mGBA has built-in open-source BIOS)")
     ]
 
-    private let rtpItems: [RTPPackItem] = [
+    private static let rtpItems: [RTPPackItem] = [
         RTPPackItem(id: "vxace", engine: "RPG Maker VX Ace", folderName: "RPGVXAce", note: "Shared Graphics & Audio for VX Ace games"),
         RTPPackItem(id: "vx", engine: "RPG Maker VX", folderName: "RPGVX", note: "Shared Graphics & Audio for VX games"),
         RTPPackItem(id: "xp", engine: "RPG Maker XP", folderName: "RPGXP", note: "Shared Graphics & Audio for XP games"),
@@ -95,7 +95,7 @@ struct BIOSManagerView: View {
                 }
 
                 Section("System BIOS Files") {
-                    ForEach(items) { item in
+                    ForEach(Self.items) { item in
                         let destURL = biosDirectory.appendingPathComponent(item.relativeSubpath)
                         let installed = FileManager.default.fileExists(atPath: destURL.path)
                         HStack(spacing: 12) {
@@ -156,7 +156,7 @@ struct BIOSManagerView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
-                    ForEach(rtpItems) { item in
+                    ForEach(Self.rtpItems) { item in
                         let destURL = rtpDirectory.appendingPathComponent(item.folderName, isDirectory: true)
                         let installed = isRTPInstalled(at: destURL)
                         HStack(spacing: 12) {
