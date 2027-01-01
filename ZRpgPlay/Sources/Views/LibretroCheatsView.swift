@@ -20,6 +20,8 @@ struct LibretroCheatsView: View {
     @State private var isFetchingOnline = false
     @State private var showClearAllConfirm = false
 
+    private static let feedback = UIImpactFeedbackGenerator(style: .light)
+
     private var filteredIndices: [Int] {
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return Array(cheats.indices) }
@@ -63,6 +65,7 @@ struct LibretroCheatsView: View {
                         ))
                         newName = ""
                         newCode = ""
+                        Self.feedback.impactOccurred()
                         saveAndApply()
                     }
                     .disabled(newCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -101,12 +104,14 @@ struct LibretroCheatsView: View {
                                 }
                             }
                             .onChange(of: cheats[idx].enabled) { _ in
+                                Self.feedback.impactOccurred()
                                 saveAndApply()
                             }
                         }
                         .onDelete { offsets in
                             let toRemove = IndexSet(offsets.map { filteredIndices[$0] })
                             cheats.remove(atOffsets: toRemove)
+                            Self.feedback.impactOccurred()
                             saveAndApply()
                         }
                     }
