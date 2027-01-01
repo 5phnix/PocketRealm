@@ -702,6 +702,7 @@ struct GamePlayerView: View {
                 Text(game.engine.displayName)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(.white)
+                    .accessibilityAddTraits(.isHeader)
                 Text(nativeEngineStatus ?? NativeEngineBridge.statusMessage(for: game.engine))
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.75))
