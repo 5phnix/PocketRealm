@@ -191,6 +191,7 @@ struct ImportView: View {
                                     .background(Color.white.opacity(0.12), in: Capsule())
                                     .foregroundStyle(copiedWiFiURL ? .green : .white)
                             }
+                            .accessibilityLabel("Copy WiFi upload URL")
                         }
                         .padding(10)
                         .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
