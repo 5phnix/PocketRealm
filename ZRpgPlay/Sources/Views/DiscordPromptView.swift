@@ -68,6 +68,7 @@ struct DiscordPromptView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
                             .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .buttonStyle(TactilePressStyle(scale: 0.96))
 
                         Button("Don't Show Again", action: onDontShowAgain)
                             .accessibilityHint("Permanently hides this Discord invite prompt")
@@ -78,6 +79,7 @@ struct DiscordPromptView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
                             .background(AppColors.surface(colorScheme).opacity(0.6), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .buttonStyle(TactilePressStyle(scale: 0.96))
                     }
                 }
             }
