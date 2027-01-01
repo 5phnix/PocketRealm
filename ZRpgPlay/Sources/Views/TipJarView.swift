@@ -121,6 +121,7 @@ struct TipJarView: View {
                         .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.96))
+                    .accessibilityHint("Copies the AltStore and SideStore source URL to clipboard")
 
                     // Supporter Perks
                     VStack(alignment: .leading, spacing: 12) {
