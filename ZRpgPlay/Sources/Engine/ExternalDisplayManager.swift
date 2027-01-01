@@ -62,6 +62,7 @@ final class ExternalDisplayManager: ObservableObject {
         }
         detachExternalView()
         let window = UIWindow(windowScene: scene)
+        window.frame = scene.coordinateSpace.bounds
         let host = UIHostingController(rootView: rootView)
         host.view.backgroundColor = .black
         window.rootViewController = host
