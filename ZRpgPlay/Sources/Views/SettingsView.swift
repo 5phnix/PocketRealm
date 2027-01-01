@@ -489,6 +489,7 @@ struct SettingsView: View {
                             Image(systemName: "square.and.arrow.up")
                         }
                         .accessibilityLabel("Share engine debug log")
+                        .accessibilityHint("Exports the engine debug log file")
                         Button(copiedEngineLog ? "Copied!" : "Copy") {
                             UIPasteboard.general.string = engineLogText
                             copiedEngineLog = true
