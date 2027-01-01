@@ -560,6 +560,7 @@ struct CheatToolView: View {
                         .font(.caption2.monospaced().weight(.semibold))
                         .foregroundStyle(statusMessage.hasPrefix("ERR") ? Color.red : Color.green)
                         .lineLimit(1)
+                        .accessibilityAddTraits(.updatesFrequently)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
