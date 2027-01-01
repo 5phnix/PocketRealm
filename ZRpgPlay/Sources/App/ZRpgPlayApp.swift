@@ -20,6 +20,7 @@ struct ZRpgPlayApp: App {
                     }
                     .transition(.opacity)
                     .zIndex(100)
+                    .accessibilityAddTraits(.isModal)
                 }
             }
             .onOpenURL { url in
