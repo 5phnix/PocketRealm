@@ -1119,6 +1119,8 @@ struct GamePlayerView: View {
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
                 .onTapGesture { showPauseMenu = false }
+                .accessibilityLabel("Dismiss pause menu")
+                .accessibilityAddTraits(.isButton)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 15) {
