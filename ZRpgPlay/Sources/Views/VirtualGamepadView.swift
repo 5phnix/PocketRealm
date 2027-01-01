@@ -1093,6 +1093,12 @@ private struct GlassActionButton: View {
                     onKey(false, keyCode, key, code)
                 }
         )
+        .onDisappear {
+            if isPressed {
+                isPressed = false
+                onKey(false, keyCode, key, code)
+            }
+        }
     }
 }
 
@@ -1323,6 +1329,12 @@ private struct JoiShoulderButton: View {
                         onKey(false, binding.keyCode, binding.key, binding.code)
                     }
             )
+            .onDisappear {
+                if isPressed {
+                    isPressed = false
+                    onKey(false, binding.keyCode, binding.key, binding.code)
+                }
+            }
     }
 }
 
@@ -1372,6 +1384,12 @@ private struct JoiRoundButton: View {
                     onKey(false, binding.keyCode, binding.key, binding.code)
                 }
         )
+        .onDisappear {
+            if isPressed {
+                isPressed = false
+                onKey(false, binding.keyCode, binding.key, binding.code)
+            }
+        }
     }
 }
 
@@ -1415,6 +1433,12 @@ private struct GlassMiniPill: View {
                         onKey(false, keyCode, key, code)
                     }
             )
+            .onDisappear {
+                if isPressed {
+                    isPressed = false
+                    onKey(false, keyCode, key, code)
+                }
+            }
     }
 }
 
