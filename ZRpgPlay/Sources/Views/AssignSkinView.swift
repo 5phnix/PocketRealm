@@ -248,6 +248,7 @@ struct AssignSkinView: View {
                             Image(systemName: "dpad.fill")
                                 .font(.system(size: 32))
                                 .foregroundStyle(isSelected ? store.themeConfig.accent.startColor : .white.opacity(0.55))
+                                .accessibilityHidden(true)
                         }
                         Spacer()
                         VStack(spacing: 3) {
@@ -273,6 +274,7 @@ struct AssignSkinView: View {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.caption2)
                                 .foregroundStyle(store.themeConfig.accent.startColor)
+                                .accessibilityHidden(true)
                         }
                     }
                     .padding(.bottom, 10)
@@ -308,6 +310,7 @@ struct AssignSkinView: View {
             )
         }
         .buttonStyle(TactilePressStyle(scale: 0.96))
+        .accessibilityLabel("\(style.rawValue) skin\(isSelected ? ", selected" : "")")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
