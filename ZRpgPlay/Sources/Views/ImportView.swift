@@ -37,6 +37,7 @@ struct ImportView: View {
     @StateObject private var wifiServer = WiFiUploadServer(
         uploadDir: FileManager.default.temporaryDirectory.appendingPathComponent("ZRpgWiFiUploads", isDirectory: true)
     )
+    private static let supportedFormats = ["ZIP", "RPG Maker", "Ren'Py", "HTML5", "SWF", "NDS", "GBA", "SNES", "NES", "PS1", "M3U"]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -97,7 +98,7 @@ struct ImportView: View {
                         .foregroundStyle(AppColors.primaryText(colorScheme))
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            ForEach(["ZIP", "RPG Maker", "Ren'Py", "HTML5", "SWF", "NDS", "GBA", "SNES", "NES", "PS1", "M3U"], id: \.self) { fmt in
+                            ForEach(Self.supportedFormats, id: \.self) { fmt in
                                 Text(fmt)
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .lineLimit(1)
