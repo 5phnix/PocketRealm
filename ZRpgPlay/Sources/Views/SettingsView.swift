@@ -427,6 +427,7 @@ struct SettingsView: View {
                     }
                     .font(.subheadline)
                     .accessibilityElement(children: .combine)
+                    .accessibilityValue("\(store.games.count)")
                     Divider()
                     HStack {
                         Text("Total Playtime")
@@ -435,6 +436,7 @@ struct SettingsView: View {
                     }
                     .font(.subheadline)
                     .accessibilityElement(children: .combine)
+                    .accessibilityValue(store.totalPlaytimeFormatted)
                     Divider()
                     HStack {
                         Text("Storage Used")
@@ -443,6 +445,7 @@ struct SettingsView: View {
                     }
                     .font(.subheadline)
                     .accessibilityElement(children: .combine)
+                    .accessibilityValue(storageSummary)
                     .onAppear { refreshStorageSummary() }
                     .onChange(of: store.games.count) { _ in refreshStorageSummary() }
                 }
