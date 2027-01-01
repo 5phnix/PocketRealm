@@ -224,6 +224,7 @@ struct GamepadMappingView: View {
                                 .background(Color.cyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                         }
                         .accessibilityLabel("Export controller mapping profile")
+                        .accessibilityHint("Shares current mappings as a JSON file")
                     }
 
                     Button {
