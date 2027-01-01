@@ -64,6 +64,7 @@ struct QuickKeyboardBar: View {
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Color.cyan.opacity(0.2), in: Capsule())
+                        .accessibilityLabel("Modifier keys locked")
                 }
                 Spacer()
                 Button {
