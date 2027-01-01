@@ -104,6 +104,7 @@ struct TipJarView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(copiedSource ? "Copied AltStore / SideStore URL!" : "Copy AltStore / SideStore Feed")
                                     .font(.subheadline.weight(.bold))
+                                    .lineLimit(1)
                                     .foregroundStyle(AppColors.primaryText(colorScheme))
                                 Text("Paste into AltStore or SideStore for 1-tap updates")
                                     .font(.caption)
