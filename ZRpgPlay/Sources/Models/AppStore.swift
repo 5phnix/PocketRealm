@@ -143,6 +143,7 @@ final class AppStore: ObservableObject {
                 await self.finishGameImport(entry, sourceFilename: destName)
             } catch {
                 await MainActor.run {
+                    EngineLogger.shared.log("[Import] Download failed: \(error.localizedDescription)")
                     self.importError = "Download failed: \(error.localizedDescription)"
                     self.isImporting = false
                 }
