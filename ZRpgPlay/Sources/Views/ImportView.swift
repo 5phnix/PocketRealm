@@ -38,6 +38,7 @@ struct ImportView: View {
         uploadDir: FileManager.default.temporaryDirectory.appendingPathComponent("ZRpgWiFiUploads", isDirectory: true)
     )
     private static let supportedFormats = ["ZIP", "RPG Maker", "Ren'Py", "HTML5", "SWF", "NDS", "GBA", "SNES", "NES", "PS1", "M3U"]
+    private static let utilityColumns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -218,7 +219,7 @@ struct ImportView: View {
                 .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
 
                 // 2-Column Utility Tiles (Manic EMU style)
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: Self.utilityColumns, spacing: 12) {
                     Button {
                         store.scanGamesFolder()
                     } label: {
@@ -460,19 +461,21 @@ struct ImportView: View {
             Image(systemName: icon)
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(iconColor)
+                .accessibilityHidden(true)
 
             Text(title)
                 .font(.subheadline.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppColors.primaryText(colorScheme))
+                .lineLimit(1)
 
             Text(subtitle)
                 .font(.caption2)
-                .foregroundStyle(.white.opacity(0.58))
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
                 .lineLimit(2)
         }
         .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
         .padding(14)
-        .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
+        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
     }
 }
