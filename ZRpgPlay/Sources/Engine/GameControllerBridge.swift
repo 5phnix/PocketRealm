@@ -155,8 +155,9 @@ final class GameControllerBridge: ObservableObject {
             self?.applyAxes(x: xValue, y: yValue)
         }
         pad.leftThumbstick.valueChangedHandler = { [weak self] _, xValue, yValue in
-            self?.applyAxes(x: xValue, y: yValue)
-            self?.onAnalog?(0, Int32(xValue * 32767.0), Int32(-yValue * 32767.0))
+            let cx = max(-1.0, min(1.0, xValue)); let cy = max(-1.0, min(1.0, yValue))
+            self?.applyAxes(x: cx, y: cy)
+            self?.onAnalog?(0, Int32(cx * 32767.0), Int32(-cy * 32767.0))
         }
         pad.rightThumbstick.valueChangedHandler = { [weak self] _, xValue, yValue in
             self?.onAnalog?(1, Int32(xValue * 32767.0), Int32(-yValue * 32767.0))
