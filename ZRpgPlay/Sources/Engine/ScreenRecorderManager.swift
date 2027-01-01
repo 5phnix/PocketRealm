@@ -62,5 +62,6 @@ final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewCont
 
     func previewControllerDidFinish(_ previewController: RPPreviewViewController) {
         previewController.dismiss(animated: true)
+        EngineLogger.shared.log("[Recorder] Preview dismissed")
     }
 }
