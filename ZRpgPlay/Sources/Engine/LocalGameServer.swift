@@ -423,8 +423,11 @@ final class LocalGameServer {
         guard let cachesBase = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
         let cacheDir = cachesBase.appendingPathComponent("PocketRealmDecryptCache", isDirectory: true)
         try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
-        let safeName = fileURL.path.replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: ":", with: "_")
-        let cachedURL = cacheDir.appendingPathComponent(safeName)
+        let relKey = "\(gameRoot.lastPathComponent)/\(fileURL.deletingLastPathComponent().lastPathComponent)/\(fileURL.lastPathComponent)"
+        let stableHash = relKey.utf8.reduce(UInt64(14695981039346656037)) { acc, byte in
+            (acc ^ UInt64(byte)) &* 1099511628211
+        }
+        let cachedURL = cacheDir.appendingPathComponent("\(String(stableHash, radix: 16))-\(fileURL.lastPathComponent)")
         if let cached = try? Data(contentsOf: cachedURL), !cached.isEmpty {
             return cached
         }
