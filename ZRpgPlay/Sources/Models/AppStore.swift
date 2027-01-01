@@ -441,6 +441,7 @@ final class AppStore: ObservableObject {
                     self.games.insert(contentsOf: found, at: 0)
                     self.saveGames()
                     self.scanMessage = "Added \(found.count) new game\(found.count == 1 ? "" : "s") from Files."
+                    EngineLogger.shared.log("[Scan] Added \(found.count) new game(s)")
                 } else {
                     self.scanMessage = "No new games or .zip archives found in Games folder."
                 }
