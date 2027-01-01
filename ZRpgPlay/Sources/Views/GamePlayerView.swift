@@ -432,6 +432,7 @@ struct GamePlayerView: View {
                             showAutoToast("DS Layout: \(next.replacingOccurrences(of: "_", with: " ").capitalized)", duration: 1.8)
                         }
                         .accessibilityLabel("Cycle DS screen layout")
+                        .accessibilityHint("Cycles Nintendo DS top and bottom screen layout")
                     }
                     Button {
                         let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
@@ -836,8 +837,7 @@ struct GamePlayerView: View {
                             let gameRoot = store.gameRootURL(for: game)
                             let saveURL = store.saveRootURL(for: game)
                             try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                            let romFiles = (try? FileManager.default.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil)) ?? []
-                            if let romURL = romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) }) {
+                            if let romURL = firstRetroROMURL(in: gameRoot) {
                                 NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
                                 NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
                                 NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
@@ -1721,6 +1721,11 @@ struct GamePlayerView: View {
                 self.serverError = error.localizedDescription
             }
         }
+    }
+
+    private func firstRetroROMURL(in root: URL) -> URL? {
+        let romFiles = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+        return romFiles.first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) })
     }
 
     private func loadPSXDiscs() {
