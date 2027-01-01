@@ -1639,6 +1639,7 @@ struct GamePlayerView: View {
                                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.6), lineWidth: 0.8))
                                     .foregroundStyle(.white)
                             }
+                            .accessibilityHint("Lets you drag on-screen controls to custom positions")
                         }
 
                         Button {
@@ -1653,6 +1654,7 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white)
                         }
                         .accessibilityLabel("Reset control positions")
+                        .accessibilityHint("Restores default on-screen control positions")
                     }
 
                     HStack(spacing: 10) {
