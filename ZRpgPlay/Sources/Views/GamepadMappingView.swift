@@ -258,6 +258,7 @@ struct GamepadMappingView: View {
                     } label: {
                         Text("CLOSE")
                             .font(.subheadline.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
