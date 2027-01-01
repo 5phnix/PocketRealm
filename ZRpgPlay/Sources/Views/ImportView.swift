@@ -307,6 +307,7 @@ struct ImportView: View {
                                     } label: {
                                         Text("Restore")
                                             .font(.caption2.weight(.semibold))
+                                            .accessibilityLabel("Restore saves for \(game.title)")
                                             .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.9))
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 6)
