@@ -57,7 +57,7 @@ final class NetplayManager: ObservableObject {
     }
 
     func sendP2Button(down: Bool, code: String) {
-        guard isConnected, let connection else { return }
+        guard isConnected, let connection, !code.isEmpty else { return }
         let msg = "\(down ? 1 : 0):\(code)\n"
         connection.send(content: msg.data(using: .utf8), completion: .contentProcessed { _ in })
     }
