@@ -43,6 +43,7 @@ struct GameImporter {
 
         guard let gameRoot = locateGameRoot(inside: destFolder) else {
             if tryInstallRTPPack(from: destFolder, gamesDirectory: gamesDirectory) {
+                EngineLogger.shared.log("[Importer] Installed RTP pack from \(sourceURL.lastPathComponent)")
                 try? fm.removeItem(at: destFolder)
                 throw GameImportError.installedAsRTP
             }
