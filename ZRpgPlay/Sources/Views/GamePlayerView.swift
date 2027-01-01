@@ -1739,11 +1739,18 @@ struct GamePlayerView: View {
     }
 
     private func showAutoToast(_ message: String, duration: TimeInterval = 2.0) {
-        withAnimation { autoMapToast = message }
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
-            if autoMapToast == message {
-                withAnimation { autoMapToast = nil }
+        let apply = {
+            withAnimation { autoMapToast = message }
+            DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+                if autoMapToast == message {
+                    withAnimation { autoMapToast = nil }
+                }
             }
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
         }
     }
 
