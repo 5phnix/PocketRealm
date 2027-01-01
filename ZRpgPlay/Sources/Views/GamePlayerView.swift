@@ -1589,6 +1589,7 @@ struct GamePlayerView: View {
                                                 .foregroundStyle(.white)
                                         }
                                         .accessibilityAddTraits(active ? .isSelected : [])
+                                        .accessibilityHint("Switches PlayStation disc to Disc \(idx + 1)")
                                     }
                                 }
                             }
