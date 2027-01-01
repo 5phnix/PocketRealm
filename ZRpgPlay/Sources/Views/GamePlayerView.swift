@@ -1441,6 +1441,7 @@ struct GamePlayerView: View {
                                 .foregroundStyle(.white.opacity(0.7))
                             Slider(value: configBinding.audioVolume, in: 0.0...2.0, step: 0.1)
                                 .accessibilityLabel("Audio volume")
+                                .accessibilityValue("\(Int(configBinding.wrappedValue.audioVolume * 100)) percent")
                                 .onChange(of: configBinding.wrappedValue.audioVolume) { vol in
                                     NativeEngineBridge.setLibretroVolume(vol)
                                 }
