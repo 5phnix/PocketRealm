@@ -92,6 +92,7 @@ private struct MKXPZOverlayView: View {
     @State private var sessionSeconds = 0
     @State private var hasHardwareController = !GCController.controllers().isEmpty
     @StateObject private var dummyWebController = GameWebController()
+    private let sessionTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private func submitTypedText() {
         let txt = typedTextInput
@@ -703,7 +704,7 @@ private struct MKXPZOverlayView: View {
                     showToast("Controller Disconnected")
                 }
             }
-            .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+            .onReceive(sessionTimer) { _ in
                 sessionSeconds += 1
             }
         }
