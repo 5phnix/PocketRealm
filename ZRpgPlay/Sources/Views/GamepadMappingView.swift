@@ -182,6 +182,7 @@ struct GamepadMappingView: View {
                                         .fixedSize()
                                 }
                                 .accessibilityLabel("Remove \(item.slot.displayName) mapping")
+                                .accessibilityHint("Removes this button from the active mapping list")
                             }
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
