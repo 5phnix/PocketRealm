@@ -72,7 +72,8 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
     }
 
     static func binding(forCode code: String) -> KeyBinding? {
-        allKeys.first { $0.code.caseInsensitiveCompare(code) == .orderedSame }
+        let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        return allKeys.first { $0.code.caseInsensitiveCompare(trimmed) == .orderedSame }
     }
 }
 
