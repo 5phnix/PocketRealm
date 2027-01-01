@@ -275,6 +275,7 @@ struct GamepadMappingView: View {
                         Text("Reset")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.orange)
+                            .accessibilityHint("Restores default controller key mappings")
                     }
                 }
                 if let onClose {
