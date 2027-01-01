@@ -83,6 +83,8 @@ struct BIOSManagerView: View {
                             statusBanner = nil
                         }
                     }
+                    .accessibilityLabel(statusBanner ?? "Importing RTP")
+                    .accessibilityAddTraits(isImportingRTP ? [] : .isButton)
                     .accessibilityHint("Tap to dismiss status message")
                 }
 
