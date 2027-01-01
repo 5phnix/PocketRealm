@@ -609,6 +609,7 @@ struct GamePlayerView: View {
                 Button("Clear") { debugLogs.removeAll() }
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.75))
+                    .accessibilityLabel("Clear debug log")
                 Button { showDebugLog = false } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.75))
                 }
