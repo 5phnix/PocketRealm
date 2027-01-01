@@ -1189,6 +1189,8 @@ struct GamePlayerView: View {
                         } label: {
                             quickActionTile(title: "Skip", icon: "fastforward.fill", active: isSkipping, activeColor: .purple)
                         }
+                        .accessibilityLabel(isSkipping ? "Stop dialogue skip" : "Hold Control to skip dialogue")
+                        .accessibilityAddTraits(isSkipping ? .isSelected : [])
 
                         Button {
                             isMuted.toggle()
