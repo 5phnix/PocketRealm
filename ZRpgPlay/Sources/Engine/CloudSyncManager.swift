@@ -30,7 +30,13 @@ final class CloudSyncManager: ObservableObject {
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self else { return }
             let fm = FileManager.default
-            let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+            guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
+                DispatchQueue.main.async {
+                    self.isSyncing = false
+                    self.lastSyncStatus = "Sync failed: missing documents directory"
+                }
+                return
+            }
             let localSaves = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
             try? fm.createDirectory(at: localSaves, withIntermediateDirectories: true)
 
