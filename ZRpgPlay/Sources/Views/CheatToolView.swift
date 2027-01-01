@@ -578,6 +578,7 @@ struct CheatToolView: View {
                             .foregroundStyle(.white.opacity(0.7))
                     }
                     .accessibilityLabel("Close Cheats")
+                    .accessibilityHint("Closes Cheat Studio and returns to the game")
                 }
             }
         }
