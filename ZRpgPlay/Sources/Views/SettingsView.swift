@@ -280,6 +280,7 @@ struct SettingsView: View {
                         settingsRow(icon: "bubble.left.and.bubble.right.fill", iconColor: Color(red: 0.345, green: 0.396, blue: 0.949), title: "Join Discord", subtitle: "Updates, help & game testing")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Opens PocketRealm Discord invite in Safari")
 
                     Divider()
 
@@ -289,6 +290,7 @@ struct SettingsView: View {
                         settingsRow(icon: "person.crop.circle.fill", iconColor: .indigo, title: "About Me & App", subtitle: "Created by 5phnix • v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.0")")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Shows app version, creator info, and supported engines")
 
                     Divider()
 
@@ -298,6 +300,7 @@ struct SettingsView: View {
                         settingsRow(icon: "doc.text.fill", iconColor: .teal, title: "Open Source Licenses", subtitle: "26 bundled libraries & notices")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Lists bundled open-source libraries and licenses")
 
                     Divider()
 
@@ -307,6 +310,7 @@ struct SettingsView: View {
                         settingsRow(icon: "lock.shield.fill", iconColor: .green, title: "Privacy Policy", subtitle: "100% on-device • no tracking")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Shows PocketRealm's on-device privacy policy")
 
                     Divider()
 
