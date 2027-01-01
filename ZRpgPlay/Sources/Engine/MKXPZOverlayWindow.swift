@@ -622,6 +622,7 @@ private struct MKXPZOverlayView: View {
                         Text(toastMessage)
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.white)
+                            .accessibilityAddTraits(.updatesFrequently)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
                             .background(.black.opacity(0.78), in: Capsule())
