@@ -607,15 +607,18 @@ struct GamePlayerView: View {
                         .foregroundStyle(.cyan)
                 }
                 .accessibilityLabel("Share diagnostic report")
+                .accessibilityHint("Opens share sheet with the diagnostic report")
                 .padding(.trailing, 6)
                 Button("Clear") { debugLogs.removeAll() }
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.75))
                     .accessibilityLabel("Clear debug log")
+                    .accessibilityHint("Clears captured debug log lines")
                 Button { showDebugLog = false } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.75))
                 }
                 .accessibilityLabel("Close debug log")
+                .accessibilityHint("Closes the debug log overlay")
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 3) {
