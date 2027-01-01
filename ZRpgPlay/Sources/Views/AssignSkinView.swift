@@ -130,6 +130,7 @@ struct AssignSkinView: View {
                     Text(importStatus)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.cyan)
+                        .accessibilityAddTraits(.updatesFrequently)
                         .padding(.horizontal, 16)
                 }
 
