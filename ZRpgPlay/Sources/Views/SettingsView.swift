@@ -545,6 +545,7 @@ struct SettingsView: View {
                             .keyboardType(.URL)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
+                            .submitLabel(.next)
                         TextField("Username", text: $webdavSync.username)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
