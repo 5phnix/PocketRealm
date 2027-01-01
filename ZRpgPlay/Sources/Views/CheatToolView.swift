@@ -406,6 +406,7 @@ struct CheatToolView: View {
                                 } label: {
                                     Text("×\(q)")
                                         .font(.caption2.weight(.bold))
+                                        .lineLimit(1)
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 5)
                                         .background(itemQty == q ? Color.white : Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
@@ -1421,6 +1422,7 @@ struct CheatToolView: View {
         Button(action: action) {
             Label(title, systemImage: icon)
                 .font(.caption.weight(.bold))
+                .lineLimit(1)
                 .foregroundStyle(active ? .black : .white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
