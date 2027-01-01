@@ -68,6 +68,7 @@ struct DiscoverView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Refresh Indie Catalog")
+                    .accessibilityHint("Fetches the latest free indie games catalog from GitHub")
                 }
             }
             .padding(.horizontal, 16)
