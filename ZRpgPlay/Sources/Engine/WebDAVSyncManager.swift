@@ -154,7 +154,7 @@ final class WebDAVSyncManager: ObservableObject {
             let srcRoot = fm.fileExists(atPath: tmpExtract.appendingPathComponent("Saves").path)
                 ? tmpExtract.appendingPathComponent("Saves")
                 : tmpExtract
-            if let items = try? fm.contentsOfDirectory(at: srcRoot, includingPropertiesForKeys: nil) {
+            if let items = try? fm.contentsOfDirectory(at: srcRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
                 for item in items {
                     let dest = savesDir.appendingPathComponent(item.lastPathComponent)
                     try? fm.removeItem(at: dest)
