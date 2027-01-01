@@ -409,6 +409,7 @@ private struct MKXPZOverlayView: View {
                                 HStack(spacing: 5) {
                                     Image(systemName: showToolbar ? "chevron.up" : "chevron.down")
                                         .font(.system(size: 10, weight: .bold))
+                                        .accessibilityHidden(true)
                                     if !showToolbar {
                                         Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
                                             .font(.system(size: 10, weight: .bold, design: .monospaced))
@@ -443,6 +444,7 @@ private struct MKXPZOverlayView: View {
                                         wakeControls()
                                         showQuickKeyboard.toggle()
                                     }
+                                    .accessibilityHint("Shows or hides the on-screen quick keyboard")
                                     toolbarIcon("wand.and.stars", label: "Open Cheats") {
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showCheatsSheet = true
@@ -458,6 +460,7 @@ private struct MKXPZOverlayView: View {
                                         isEditingLayout = true
                                         controlsFaded = false
                                     }
+                                    .accessibilityHint("Drag virtual buttons to reposition them")
                                     Button {
                                         wakeControls()
                                         speedMultiplier = speedMultiplier >= 3 ? 1 : speedMultiplier + 1
