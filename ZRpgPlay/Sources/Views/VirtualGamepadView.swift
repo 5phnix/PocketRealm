@@ -1131,6 +1131,9 @@ private struct DualPillSquareButton: View {
             .rotationEffect(.degrees(8))
             .scaleEffect(pressed ? 0.92 : 1.0)
             .animation(.easeOut(duration: 0.08), value: pressed)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(label) button")
+            .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
@@ -1144,6 +1147,12 @@ private struct DualPillSquareButton: View {
                         onKey(false, binding.keyCode, binding.key, binding.code)
                     }
             )
+            .onDisappear {
+                if pressed {
+                    pressed = false
+                    onKey(false, binding.keyCode, binding.key, binding.code)
+                }
+            }
     }
 }
 
@@ -1192,6 +1201,12 @@ private struct CrystalPillShoulder: View {
                         onKey(false, binding.keyCode, binding.key, binding.code)
                     }
             )
+            .onDisappear {
+                if pressed {
+                    pressed = false
+                    onKey(false, binding.keyCode, binding.key, binding.code)
+                }
+            }
     }
 }
 
@@ -1241,6 +1256,12 @@ private struct CrystalMicroPill: View {
                         onKey(false, keyCode, key, code)
                     }
             )
+            .onDisappear {
+                if pressed {
+                    pressed = false
+                    onKey(false, keyCode, key, code)
+                }
+            }
     }
 }
 
@@ -1289,6 +1310,12 @@ private struct CrystalArcButton: View {
                         onKey(false, binding.keyCode, binding.key, binding.code)
                     }
             )
+            .onDisappear {
+                if pressed {
+                    pressed = false
+                    onKey(false, binding.keyCode, binding.key, binding.code)
+                }
+            }
     }
 }
 
