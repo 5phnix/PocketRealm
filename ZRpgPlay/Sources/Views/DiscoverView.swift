@@ -120,6 +120,7 @@ struct DiscoverView: View {
                                 } label: {
                                     Text(g)
                                         .font(.caption.weight(.semibold))
+                                        .lineLimit(1)
                                         .foregroundStyle(active ? .white : AppColors.secondaryText(colorScheme))
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 7)
