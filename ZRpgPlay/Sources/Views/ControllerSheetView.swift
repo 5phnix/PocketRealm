@@ -262,6 +262,7 @@ struct ControllerSheetView: View {
                                 }
                             }
                             .pickerStyle(.segmented)
+                            .accessibilityLabel("Haptic strength")
                         }
 
                         Button {
