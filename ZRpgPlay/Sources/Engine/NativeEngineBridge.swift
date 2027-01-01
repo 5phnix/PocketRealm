@@ -431,7 +431,9 @@ enum NativeEngineBridge {
     }
 
     static func setLibretroAnalog(index: Int32, x: Int32, y: Int32, port: Int32 = 0) {
-        zrpg_libretro_set_analog_port(port, index, x, y)
+        let cx = max(-32767, min(32767, x))
+        let cy = max(-32767, min(32767, y))
+        zrpg_libretro_set_analog_port(port, index, cx, cy)
     }
 
     static func setLibretroPaused(_ paused: Bool) {
