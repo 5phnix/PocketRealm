@@ -1432,6 +1432,7 @@ struct GamePlayerView: View {
                                 }
                             }
                             .pickerStyle(.segmented)
+                            .accessibilityLabel("Aspect ratio")
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
