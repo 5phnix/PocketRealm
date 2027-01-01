@@ -153,6 +153,7 @@ struct ControllerSheetView: View {
                                 .font(.caption)
                             Slider(value: $store.controlConfig.stickSensitivity, in: 0.5...1.8, step: 0.1)
                                 .accessibilityLabel("Stick sensitivity")
+                                .accessibilityValue(String(format: "%.1fx", store.controlConfig.stickSensitivity))
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
