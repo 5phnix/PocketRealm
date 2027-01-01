@@ -118,6 +118,7 @@ struct AboutView: View {
                                 .background(Color(red: 1.0, green: 0.37, blue: 0.36), in: RoundedRectangle(cornerRadius: 12))
                             }
                             .buttonStyle(GlowPressStyle(tint: Color(red: 1.0, green: 0.37, blue: 0.36)))
+                            .accessibilityHint("Opens Ko-fi to support development")
                         }
                     }
                     .padding(16)
