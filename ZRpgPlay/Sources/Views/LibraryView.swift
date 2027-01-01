@@ -760,6 +760,7 @@ struct LibraryView: View {
                             .overlay(Capsule().stroke(Color.cyan.opacity(0.35), lineWidth: 0.7))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityHint("Creates a new library collection folder")
                 }
             }
         }
