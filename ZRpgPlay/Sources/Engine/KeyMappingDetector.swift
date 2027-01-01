@@ -86,7 +86,7 @@ enum KeyMappingDetector {
         let pluginsDir = root.appendingPathComponent("js/plugins", isDirectory: true)
 
         var enabledPluginNames: [String] = []
-        if let pluginsText = try? String(contentsOf: pluginsJSURL, encoding: .utf8) {
+        if let pluginsText = (try? String(contentsOf: pluginsJSURL, encoding: .utf8)) ?? (try? String(contentsOf: pluginsJSURL, encoding: .isoLatin1)) {
             enabledPluginNames = parseEnabledPluginNames(from: pluginsText)
         }
 
