@@ -158,6 +158,7 @@ struct GamePlayerView: View {
                         .padding(.vertical, 10)
                         .background(Color.white, in: Capsule())
                         .foregroundStyle(.black)
+                        .accessibilityHint("Closes the game and returns to your library")
                     }
                     .padding()
                 } else {
