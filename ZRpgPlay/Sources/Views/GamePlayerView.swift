@@ -373,6 +373,7 @@ struct GamePlayerView: View {
                     crystalToolIcon("wand.and.stars") {
                         showCheatsSheet = true
                     }
+                    .accessibilityLabel("Open cheats")
                     if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                         crystalToolIcon(screenRecorder.isRecording ? "record.circle.fill" : "video.fill") {
                             screenRecorder.toggleRecording()
