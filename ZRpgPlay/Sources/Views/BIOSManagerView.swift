@@ -166,6 +166,7 @@ struct BIOSManagerView: View {
                                         .font(.subheadline.weight(.semibold))
                                     Text(item.folderName)
                                         .font(.caption2.weight(.bold).monospaced())
+                                        .lineLimit(1)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
                                         .background(Color.secondary.opacity(0.16), in: Capsule())
