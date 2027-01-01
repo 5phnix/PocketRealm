@@ -106,6 +106,7 @@ final class AppStore: ObservableObject {
     }
 
     func downloadAndImportZip(from urlString: String) {
+        guard !isImporting else { return }
         guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)),
               let scheme = url.scheme?.lowercased(),
               scheme == "http" || scheme == "https" else {
@@ -125,8 +126,8 @@ final class AppStore: ObservableObject {
                     try? FileManager.default.removeItem(at: tempURL)
                     throw NSError(domain: "PocketRealm", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Server returned HTTP \(http.statusCode)."])
                 }
-                let rawName = response.suggestedFilename ?? url.lastPathComponent
-                let destName = rawName.isEmpty || rawName == "/" ? "downloaded.zip" : rawName
+                let rawName = ((response.suggestedFilename ?? url.lastPathComponent) as NSString).lastPathComponent
+                let destName = rawName.isEmpty || rawName == "/" || rawName == "." || rawName == ".." ? "downloaded.zip" : rawName
                 let destTemp = FileManager.default.temporaryDirectory.appendingPathComponent(destName)
                 try? FileManager.default.removeItem(at: destTemp)
                 try FileManager.default.moveItem(at: tempURL, to: destTemp)
@@ -432,6 +433,7 @@ final class AppStore: ObservableObject {
     }
 
     func scanGamesFolder() {
+        guard !isImporting else { return }
         let existing = Set(games.map { $0.relativeFolderPath })
         let targetDir = gamesDirectory
         isImporting = true
@@ -460,7 +462,7 @@ final class AppStore: ObservableObject {
     }
 
     func importMultiDiscM3U(from urls: [URL]) {
-        guard !urls.isEmpty else { return }
+        guard !isImporting, !urls.isEmpty else { return }
         isImporting = true
         importError = nil
         let targetDir = gamesDirectory
@@ -485,7 +487,7 @@ final class AppStore: ObservableObject {
     }
 
     func importGameArchives(from urls: [URL]) {
-        guard !urls.isEmpty else { return }
+        guard !isImporting, !urls.isEmpty else { return }
         isImporting = true
         importError = nil
         let targetDir = gamesDirectory
