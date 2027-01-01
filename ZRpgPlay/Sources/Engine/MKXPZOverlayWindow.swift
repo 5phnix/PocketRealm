@@ -392,6 +392,7 @@ private struct MKXPZOverlayView: View {
                                     if !showToolbar {
                                         Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
                                             .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                            .lineLimit(1)
                                     }
                                 }
                                 .foregroundStyle(.white.opacity(0.85))
