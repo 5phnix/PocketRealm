@@ -75,6 +75,7 @@ struct RemotePlayView: View {
                             .fontWeight(.semibold)
                     }
                     .disabled(hostIP.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityHint("Opens the selected remote play companion app")
                 }
 
                 Section("Companion Apps") {
