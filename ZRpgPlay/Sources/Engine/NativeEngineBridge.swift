@@ -424,6 +424,7 @@ enum NativeEngineBridge {
     }
 
     static func sendLibretroButton(down: Bool, code: String, port: Int32 = 0) {
+        guard !code.isEmpty else { return }
         code.withCString { ptr in
             zrpg_libretro_send_button_port(port, down ? 1 : 0, ptr)
         }
