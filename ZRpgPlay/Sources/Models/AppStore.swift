@@ -595,6 +595,7 @@ final class AppStore: ObservableObject {
         do {
             let count = try GameImporter.importSavesZip(from: zipURL, to: dir)
             scanMessage = "Restored \(count) save file\(count == 1 ? "" : "s") for \(game.title)."
+            EngineLogger.shared.log("[Saves] Restored \(count) file(s) for \(game.title)")
             objectWillChange.send()
         } catch {
             importError = "Failed to restore saves: \(error.localizedDescription)"
