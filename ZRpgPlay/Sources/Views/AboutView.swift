@@ -101,6 +101,7 @@ struct AboutView: View {
                             .background(Color(red: 0.345, green: 0.396, blue: 0.949), in: RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(GlowPressStyle(tint: Color(red: 0.345, green: 0.396, blue: 0.949)))
+                        .accessibilityHint("Opens the PocketRealm Discord invite link")
 
                         if let kofiURL = SupportLinks.kofiURL {
                             Link(destination: kofiURL) {
