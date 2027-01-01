@@ -46,6 +46,7 @@ struct GamepadMappingView: View {
                                             .background(selectedStyle.wrappedValue == style ? Color.cyan : Color.white.opacity(0.1), in: Capsule())
                                     }
                                     .buttonStyle(.plain)
+                                    .accessibilityAddTraits(selectedStyle.wrappedValue == style ? .isSelected : [])
                                 }
                             }
                             .padding(.horizontal, 16)
