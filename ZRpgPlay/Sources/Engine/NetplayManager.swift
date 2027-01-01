@@ -45,7 +45,12 @@ final class NetplayManager: ObservableObject {
 
     func connectToHost() {
         stop()
-        let host = NWEndpoint.Host(hostIP.trimmingCharacters(in: .whitespacesAndNewlines))
+        let trimmed = hostIP.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            statusText = "Enter a valid host IP first"
+            return
+        }
+        let host = NWEndpoint.Host(trimmed)
         let conn = NWConnection(host: host, port: port, using: .udp)
         setupConnection(conn, isHost: false)
     }
