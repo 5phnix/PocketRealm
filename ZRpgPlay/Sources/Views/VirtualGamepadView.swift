@@ -1188,6 +1188,7 @@ private struct CrystalMicroPill: View {
     var body: some View {
         Text(label)
             .font(.system(size: 9.5, weight: .bold))
+            .lineLimit(1)
             .tracking(0.5)
             .foregroundStyle(.white.opacity(pressed ? 1.0 : 0.88))
             .padding(.horizontal, 10)
