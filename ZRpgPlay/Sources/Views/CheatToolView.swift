@@ -382,6 +382,7 @@ struct CheatToolView: View {
                                             .foregroundStyle(active ? .black : .white.opacity(0.75))
                                     }
                                     .buttonStyle(.plain)
+                                    .accessibilityAddTraits(active ? .isSelected : [])
                                 }
                             }
                         }
