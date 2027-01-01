@@ -263,6 +263,7 @@ struct DiscoverView: View {
         .padding(14)
         .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.22 : 0.05), radius: 6, y: 2)
         .contextMenu {
             Button {
                 UIPasteboard.general.string = item.officialURL
