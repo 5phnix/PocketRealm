@@ -1577,6 +1577,7 @@ struct GamePlayerView: View {
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.purple.opacity(0.6), lineWidth: 0.8))
                                 .foregroundStyle(.white)
                         }
+                        .accessibilityHint("Opens button key mapping editor")
 
                         if activeConfig.style.isFloatingCustomizable {
                             Button {
