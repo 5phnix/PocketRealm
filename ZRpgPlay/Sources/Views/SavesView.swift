@@ -32,6 +32,7 @@ struct SavesView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        .accessibilityHidden(true)
                     TextField("Filter games...", text: $searchText)
                         .foregroundStyle(AppColors.primaryText(colorScheme))
                         .autocorrectionDisabled()
