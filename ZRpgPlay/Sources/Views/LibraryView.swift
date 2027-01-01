@@ -576,6 +576,8 @@ struct LibraryView: View {
             .shadow(color: .black.opacity(colorScheme == .dark ? 0.25 : 0.06), radius: 8, y: 3)
         }
         .buttonStyle(TactilePressStyle(scale: 0.95))
+        .accessibilityLabel("\(game.title), \(game.engine.displayName), \(game.formattedPlaytime)")
+        .accessibilityHint("Double tap to launch game, or long press for options")
         .contextMenu {
             gameContextMenu(for: game)
         }
