@@ -129,6 +129,10 @@ final class LocalGameServer {
         if path.hasPrefix("/__ruffle/") {
             let fileName = String(path.dropFirst(10)).components(separatedBy: "?").first ?? ""
             let safeName = (fileName as NSString).lastPathComponent
+            guard !safeName.isEmpty else {
+                send(status: "400 Bad Request", mime: "text/plain", data: Data("Bad request".utf8), connection: connection)
+                return
+            }
             let urlA = Bundle.main.resourceURL?.appendingPathComponent("ruffle/\(safeName)")
             let urlB = Bundle.main.resourceURL?.appendingPathComponent(safeName)
             let resolved = [urlA, urlB].compactMap { $0 }.first { FileManager.default.fileExists(atPath: $0.path) }
