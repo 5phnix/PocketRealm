@@ -186,6 +186,7 @@ struct VirtualGamepadView: View {
                     }
                     .shadow(color: .black.opacity(0.55), radius: 18, y: -4)
                     .ignoresSafeArea(edges: .bottom)
+                    .accessibilityHidden(true)
                 }
             }
             .opacity(isLandscape ? config.opacity : min(1.0, config.opacity + 0.16))
