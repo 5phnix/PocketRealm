@@ -282,6 +282,7 @@ struct AssignSkinView: View {
                         .overlay(Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Preview \(style.shortTitle) skin")
             }
             .frame(maxWidth: .infinity)
             .frame(height: isLandscapePreview ? 126 : 210)
