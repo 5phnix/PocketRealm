@@ -302,7 +302,8 @@ struct GamePlayerView: View {
                 _ = NativeEngineBridge.saveLibretroState(slot: 0)
             }
             if isSkipping {
-                webController.sendKey(down: false, keyCode: 17, key: "Control", code: "ControlLeft")
+                isSkipping = false
+                handleKey(false, 17, "Control", "ControlLeft")
             }
             if game.engine == .rpgMakerXP {
                 MKXPZOverlayWindowManager.shared.hide()
