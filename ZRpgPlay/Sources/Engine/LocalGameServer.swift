@@ -51,6 +51,9 @@ final class LocalGameServer {
     }
 
     func stop() {
+        if listener != nil {
+            EngineLogger.shared.log("[Server] Stopped (port \(port))")
+        }
         listener?.cancel()
         listener = nil
     }
