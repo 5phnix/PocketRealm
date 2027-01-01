@@ -88,5 +88,6 @@ final class EngineLogger {
 public func zrpg_engine_log(_ msg: UnsafePointer<CChar>?) {
     guard let msg else { return }
     let str = String(cString: msg)
+    guard !str.isEmpty else { return }
     EngineLogger.shared.log(str)
 }
