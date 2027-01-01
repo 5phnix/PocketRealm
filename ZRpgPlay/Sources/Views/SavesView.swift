@@ -152,6 +152,7 @@ struct SavesView: View {
                                             .padding(.vertical, 6)
                                             .background(AppColors.surface(colorScheme), in: Capsule())
                                     }
+                                    .accessibilityLabel("Backup saves for \(game.title)")
                                 }
                             }
 
