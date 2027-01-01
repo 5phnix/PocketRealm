@@ -69,6 +69,7 @@ struct ScreenshotGalleryView: View {
                                     Image(systemName: "square.and.arrow.up.on.square")
                                 }
                                 .accessibilityLabel("Share All Screenshots")
+                                .accessibilityHint("Opens share sheet for all screenshots of this game")
                             }
                         }
                     }
