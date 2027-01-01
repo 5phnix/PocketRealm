@@ -387,6 +387,7 @@ struct GamePlayerView: View {
                                 withAnimation { autoMapToast = nil }
                             }
                         }
+                        .accessibilityLabel("Step forward one frame")
                     }
                     crystalToolIcon("slider.horizontal.3") {
                         if isLibretroEngine {
