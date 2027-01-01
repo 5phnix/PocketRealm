@@ -279,7 +279,12 @@ enum NativeEngineBridge {
         }
 
         if let data = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]) {
-            try? data.write(to: configURL, options: .atomic)
+            do {
+                try data.write(to: configURL, options: .atomic)
+                EngineLogger.shared.log("[mkxp-z] Created mkxp.json (RGSS\(rgssVersion))")
+            } catch {
+                EngineLogger.shared.log("[mkxp-z] Failed creating mkxp.json: \(error.localizedDescription)")
+            }
         }
     }
 
