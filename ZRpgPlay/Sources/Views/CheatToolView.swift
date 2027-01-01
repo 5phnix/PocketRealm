@@ -746,6 +746,7 @@ struct CheatToolView: View {
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Color.pink.opacity(0.25), in: Capsule())
                         .foregroundStyle(.pink)
+                        .accessibilityLabel("Heal \(actor.name)")
 
                         Button("+10 Lv") {
                             runAction(
