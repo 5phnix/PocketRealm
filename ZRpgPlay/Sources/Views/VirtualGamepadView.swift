@@ -1699,6 +1699,7 @@ private struct HardwareSystemPill: View {
                 .foregroundStyle(spec.labelColor.opacity(0.75))
         }
         .scaleEffect(isPressed ? 0.92 : 1.0)
+        .animation(.easeOut(duration: 0.08), value: isPressed)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label) button")
         .accessibilityAddTraits(.isButton)
