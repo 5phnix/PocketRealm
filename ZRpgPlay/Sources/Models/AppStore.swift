@@ -432,7 +432,8 @@ final class AppStore: ObservableObject {
         let existing = Set(games.map { $0.relativeFolderPath })
         let targetDir = gamesDirectory
         isImporting = true
-        Task.detached(priority: .userInitiated) {
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
             let found = GameImporter.scanFolderForGames(gamesDirectory: targetDir, existingRelativePaths: existing)
             await MainActor.run {
                 self.isImporting = false
