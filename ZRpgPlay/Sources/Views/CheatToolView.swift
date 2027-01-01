@@ -638,16 +638,20 @@ struct CheatToolView: View {
 
             HStack(spacing: 8) {
                 TextField("Exact gold amount", text: $goldInput)
+                    .accessibilityLabel("Exact gold amount")
                     .keyboardType(.numberPad)
                     .submitLabel(.done)
                     .padding(10)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 Button("Set") {
-                    if let val = Int(goldInput) {
+                    if let raw = Int(goldInput.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                        let val = max(0, raw)
                         runAction(
                             js: "if (window.$gameParty) { $gameParty._gold = \(val); return 'Gold set to \(val)'; } return 'ERR: Start a game first';",
                             ruby: "raise 'Start a game first' unless $game_party; $game_party.gain_gold(\(val) - $game_party.gold); \"Gold set to #{$game_party.gold}\""
                         )
+                    } else {
+                        statusMessage = "ERR: Enter a valid gold amount"
                     }
                 }
                 .font(.subheadline.weight(.bold))
