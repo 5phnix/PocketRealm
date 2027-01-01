@@ -592,6 +592,7 @@ private struct MKXPZOverlayView: View {
                                             Image(systemName: "trash")
                                                 .foregroundStyle(.red)
                                         }
+                                        .accessibilityLabel("Clear engine log")
                                     }
                                 }
                                 ToolbarItem(placement: .topBarTrailing) {
