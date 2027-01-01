@@ -1330,6 +1330,7 @@ struct GamePlayerView: View {
                         }
                         .foregroundStyle(.white.opacity(0.85))
                         Slider(value: configBinding.scale, in: 0.7...1.4)
+                            .accessibilityLabel("Controls size")
                     }
 
                     Toggle("Haptics", isOn: configBinding.hapticsEnabled)
