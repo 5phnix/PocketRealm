@@ -416,6 +416,7 @@ struct LibraryView: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 14, weight: .medium))
+                .accessibilityHidden(true)
                 .foregroundStyle(AppColors.secondaryText(colorScheme))
 
             TextField("Search games", text: $searchText)
