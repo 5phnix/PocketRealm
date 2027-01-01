@@ -80,6 +80,7 @@ struct LibretroCheatsView: View {
                         Task { await fetchOnlineCheats() }
                     }
                     .disabled(isFetchingOnline)
+                    .accessibilityHint("Searches libretro-database on GitHub for cheat files")
                     if let onlineStatus {
                         Text(onlineStatus)
                             .font(.caption)
