@@ -100,6 +100,7 @@ struct ImportView: View {
                             ForEach(["ZIP", "RPG Maker", "Ren'Py", "HTML5", "SWF", "NDS", "GBA", "SNES", "NES", "PS1", "M3U"], id: \.self) { fmt in
                                 Text(fmt)
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .lineLimit(1)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
