@@ -207,6 +207,7 @@ struct AssignSkinView: View {
                 .background(active ? Color(red: 0.24, green: 0.24, blue: 0.28) : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     private func skinCard(style: ControlStyle, isSelected: Bool) -> some View {
