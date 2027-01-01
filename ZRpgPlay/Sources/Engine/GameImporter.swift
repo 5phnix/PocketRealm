@@ -510,7 +510,9 @@ struct GameImporter {
         let exts = ["png", "webp", "jpg", "jpeg"]
 
         // 1. Check System.json title1Name (RPG Maker MZ/MV standard title background)
-        let systemJSON = root.appendingPathComponent("data/System.json")
+        let sysLower = root.appendingPathComponent("data/System.json")
+        let sysUpper = root.appendingPathComponent("Data/System.json")
+        let systemJSON = fm.fileExists(atPath: sysLower.path) ? sysLower : sysUpper
         if let data = try? Data(contentsOf: systemJSON),
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
            let titleName = json["title1Name"] as? String,
