@@ -758,6 +758,7 @@ struct CheatToolView: View {
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Color.orange.opacity(0.25), in: Capsule())
                         .foregroundStyle(.orange)
+                        .accessibilityLabel("Increase \(actor.name) level by 10")
 
                         Button("+50 Stats") {
                             runAction(
