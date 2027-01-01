@@ -124,6 +124,7 @@ struct LibraryView: View {
                                     .foregroundStyle(favoritesOnly ? .orange : .yellow)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityAddTraits(favoritesOnly ? .isSelected : [])
                         }
                         Button {
                             withAnimation(.easeInOut(duration: 0.2)) { isListView.toggle() }
