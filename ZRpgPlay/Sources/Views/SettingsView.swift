@@ -586,6 +586,7 @@ struct SettingsView: View {
                             Task { await webdavSync.uploadBackupZip() }
                         }
                         .disabled(webdavSync.isSyncing)
+                        .accessibilityHint("Uploads a zip of local saves to your WebDAV server")
                         Button(webdavSync.isSyncing ? "Downloading…" : "Download & Restore Saves") {
                             Task { await webdavSync.downloadAndRestoreZip() }
                         }
