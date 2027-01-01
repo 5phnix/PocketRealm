@@ -302,6 +302,7 @@ private struct MKXPZOverlayView: View {
                             .font(.caption.weight(.bold))
                             .padding(.horizontal, 9)
                             .padding(.vertical, 7)
+                            .lineLimit(1)
                             .background(ctrlLocked ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
                             .accessibilityLabel(ctrlLocked ? "Unlock Control key" : "Lock Control key")
