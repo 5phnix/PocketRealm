@@ -610,6 +610,7 @@ private struct MKXPZOverlayView: View {
                                             Image(systemName: "square.and.arrow.up")
                                         }
                                         .accessibilityLabel("Share engine log")
+                                        .accessibilityHint("Exports the engine debug log file")
                                         Button {
                                             UIPasteboard.general.string = logText
                                             showToast("Log Copied")
@@ -617,12 +618,14 @@ private struct MKXPZOverlayView: View {
                                             Image(systemName: "doc.on.doc")
                                         }
                                         .accessibilityLabel("Copy engine log")
+                                        .accessibilityHint("Copies the engine debug log to clipboard")
                                         Button {
                                             logText = EngineLogger.shared.readLog()
                                         } label: {
                                             Image(systemName: "arrow.clockwise")
                                         }
                                         .accessibilityLabel("Refresh engine log")
+                                        .accessibilityHint("Reloads the latest engine log entries")
                                         Button {
                                             EngineLogger.shared.clear()
                                             logText = "(Log cleared)"
@@ -631,6 +634,7 @@ private struct MKXPZOverlayView: View {
                                                 .foregroundStyle(.red)
                                         }
                                         .accessibilityLabel("Clear engine log")
+                                        .accessibilityHint("Clears all saved engine log entries")
                                     }
                                 }
                                 ToolbarItem(placement: .topBarTrailing) {
