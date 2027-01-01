@@ -364,6 +364,7 @@ private struct MKXPZOverlayView: View {
                                         .padding(.vertical, 8)
                                         .background(Color.red.opacity(0.75), in: Capsule())
                                 }
+                                .accessibilityLabel("Reset control layout positions")
                                 Button {
                                     isEditingLayout = false
                                     onSaveConfig?(config)
