@@ -165,15 +165,16 @@ struct GameEntry: Identifiable, Codable, Equatable {
         return Self.relativeFormatter.localizedString(for: last, relativeTo: Date())
     }
 
+    private static let defaultPalettes: [[String]] = [
+        ["#4338CA", "#7E22CE", "#0F172A"],
+        ["#0F766E", "#14B8A6", "#0B192C"],
+        ["#BE123C", "#9333EA", "#18181B"],
+        ["#B45309", "#EA580C", "#1C1917"],
+        ["#1D4ED8", "#0284C7", "#0C1222"]
+    ]
+
     static func randomPaletteHex() -> [String] {
-        let palettes: [[String]] = [
-            ["#4338CA", "#7E22CE", "#0F172A"],
-            ["#0F766E", "#14B8A6", "#0B192C"],
-            ["#BE123C", "#9333EA", "#18181B"],
-            ["#B45309", "#EA580C", "#1C1917"],
-            ["#1D4ED8", "#0284C7", "#0C1222"]
-        ]
-        return palettes.randomElement() ?? palettes[0]
+        defaultPalettes.randomElement() ?? defaultPalettes[0]
     }
 }
 
