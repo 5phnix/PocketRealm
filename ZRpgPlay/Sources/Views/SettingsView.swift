@@ -174,6 +174,7 @@ struct SettingsView: View {
                         settingsRow(icon: "tshirt", iconColor: .pink, title: "Assign Skin", subtitle: "Per-engine controller skins & previews")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Assigns controller skins per game engine")
 
                     Divider()
 
