@@ -58,6 +58,7 @@ struct SavesView: View {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(statusBanner.contains("failed") ? .red : .green)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.updatesFrequently)
                     .padding(.horizontal, 18)
                     .padding(.bottom, 6)
                     .onTapGesture { self.statusBanner = nil }
