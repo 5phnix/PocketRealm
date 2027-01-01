@@ -478,6 +478,7 @@ struct LibraryView: View {
                 }
             }
             .buttonStyle(.plain)
+            .accessibilityHint(isCollapsed ? "Double tap to expand section" : "Double tap to collapse section")
 
             if !isCollapsed {
                 LazyVGrid(columns: gridColumns, spacing: 14) {
