@@ -790,6 +790,7 @@ struct LibraryView: View {
                 Image(systemName: "gamecontroller.fill")
                     .font(.system(size: 36))
                     .foregroundStyle(.white)
+                    .accessibilityHidden(true)
             }
 
             Text("No Games Yet")
