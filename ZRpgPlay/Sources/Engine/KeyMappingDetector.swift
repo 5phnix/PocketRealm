@@ -108,7 +108,7 @@ enum KeyMappingDetector {
 
         // Check plugin names for common archetypes
         let joinedLower = enabledPluginNames.joined(separator: " ").lowercased()
-        if joinedLower.contains("chrono") || joinedLower.contains("abs") || joinedLower.contains("actioncombat") {
+        if joinedLower.contains("chrono") || joinedLower.contains("abs") || joinedLower.contains("actioncombat") || joinedLower.contains("arpg") {
             slots[.a] = .z
             slots[.b] = .x
             slots[.x] = .c
