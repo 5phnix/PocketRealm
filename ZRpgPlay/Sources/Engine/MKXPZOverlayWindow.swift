@@ -399,6 +399,7 @@ private struct MKXPZOverlayView: View {
                                 .frame(minWidth: 30)
                                 .frame(height: 18)
                                 .background(Color.black.opacity(0.6), in: Capsule())
+                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.6))
                             }
                             .accessibilityLabel(showToolbar ? "Collapse toolbar" : "Expand toolbar")
 
