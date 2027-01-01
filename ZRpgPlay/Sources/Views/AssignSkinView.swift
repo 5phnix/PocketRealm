@@ -335,6 +335,7 @@ private struct SkinFullscreenPreview: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
                 .background(isAssigned ? Color.green.opacity(0.75) : Color.cyan, in: RoundedRectangle(cornerRadius: 14))
+                .accessibilityHint("Applies this skin to \(engine.displayName)")
                 .padding(.horizontal, 24)
 
                 Spacer()
