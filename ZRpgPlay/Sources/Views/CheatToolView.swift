@@ -659,6 +659,7 @@ struct CheatToolView: View {
                             .padding(.vertical, 10)
                             .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
                     }
+                    .accessibilityLabel("Set move speed to \(title)")
                 }
             }
             HStack(spacing: 10) {
