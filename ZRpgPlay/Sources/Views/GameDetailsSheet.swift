@@ -294,12 +294,14 @@ struct GameDetailsSheet: View {
                                 }
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(.orange)
+                                .accessibilityHint("Resets recorded playtime for this game to zero")
                             }
                             Button("Verify Files") {
                                 verifyMessage = verifyGameFiles()
                             }
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.cyan)
+                            .accessibilityHint("Checks that required game files exist on disk")
                         }
                         if let verifyMessage {
                             Text(verifyMessage)
