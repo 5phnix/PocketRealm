@@ -90,6 +90,7 @@ struct DiscoverView: View {
                             .font(.system(size: 14))
                             .foregroundStyle(AppColors.primaryText(colorScheme))
                             .autocorrectionDisabled()
+                            .submitLabel(.search)
                         if !searchText.isEmpty {
                             Button {
                                 searchText = ""
