@@ -262,6 +262,7 @@ struct AssignSkinView: View {
                         Text(style.shortTitle)
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.white)
+                            .lineLimit(1)
                         if isSelected {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.caption2)
