@@ -309,6 +309,7 @@ struct ControllerSheetView: View {
                             .foregroundStyle(.white.opacity(0.7))
                     }
                     .accessibilityLabel("Close Controllers")
+                    .accessibilityHint("Closes controller settings")
                 }
             }
         }
