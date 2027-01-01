@@ -70,6 +70,7 @@ struct OpenSourceLicensesView: View {
                                 Text(lib.name)
                                     .font(.subheadline.weight(.bold))
                                     .foregroundStyle(AppColors.primaryText(colorScheme))
+                                    .lineLimit(1)
                                 Spacer()
                                 Text(lib.license)
                                     .font(.system(size: 10, weight: .bold))
