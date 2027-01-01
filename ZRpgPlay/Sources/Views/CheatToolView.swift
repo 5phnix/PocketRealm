@@ -713,6 +713,7 @@ struct CheatToolView: View {
                     .padding(.vertical, 5)
                     .background(Color.green.opacity(0.25), in: Capsule())
                     .foregroundStyle(.green)
+                    .accessibilityHint("Recovers HP and MP for every party member")
                 }
                 Button("Load Party") { loadPartyActors() }
                     .font(.caption2.weight(.bold))
