@@ -396,6 +396,7 @@ struct GamePlayerView: View {
                             showMappingSheet = true
                         }
                     }
+                    .accessibilityLabel(isLibretroEngine ? "Open core options" : "Open key mapping")
                     if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                         Image(systemName: "backward.fill")
                             .font(.system(size: 13, weight: .semibold))
