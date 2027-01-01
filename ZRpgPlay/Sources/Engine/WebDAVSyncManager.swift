@@ -73,9 +73,12 @@ final class WebDAVSyncManager: ObservableObject {
             statusText = "Uploading saves to WebDAV…"
         }
         let fm = FileManager.default
-        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first!
+        guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            await MainActor.run { isSyncing = false; statusText = "Missing documents directory" }
+            return
+        }
         let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
-        let saveItems = (try? fm.contentsOfDirectory(at: savesDir, includingPropertiesForKeys: nil)) ?? []
+        let saveItems = (try? fm.contentsOfDirectory(at: savesDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
         guard fm.fileExists(atPath: savesDir.path), !saveItems.isEmpty else {
             await MainActor.run {
                 isSyncing = false
