@@ -196,10 +196,10 @@ struct VirtualGamepadView: View {
 
     // Dual Pill Pro: directionalControl (D-Pad or Analog Stick) + tilted 2x2 frosted action cluster.
     private var dualPillProOverlay: some View {
-        let l1 = config.binding(for: .l1)
-        let l2 = config.binding(for: .l2)
-        let r1 = config.binding(for: .r1)
-        let r2 = config.binding(for: .r2)
+        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
+        let l2 = config.hiddenSlots.contains(GamepadSlot.l2.rawValue) ? nil : config.binding(for: .l2)
+        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
+        let r2 = config.hiddenSlots.contains(GamepadSlot.r2.rawValue) ? nil : config.binding(for: .r2)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
@@ -280,8 +280,8 @@ struct VirtualGamepadView: View {
 
     // Neon Frame: color-coded diamond glass rings + L1/R1 tinted pills + single top-right toolbar.
     private var neonFrameOverlay: some View {
-        let l1 = config.binding(for: .l1)
-        let r1 = config.binding(for: .r1)
+        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
+        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
@@ -498,10 +498,10 @@ struct VirtualGamepadView: View {
 
     // Crystal Edge (Arc Halo): frosted Liquid Glass, ergonomic thumb arc, semantic rings, zero artwork overlap.
     private var crystalEdgeOverlay: some View {
-        let l1 = config.binding(for: .l1)
-        let l2 = config.binding(for: .l2)
-        let r1 = config.binding(for: .r1)
-        let r2 = config.binding(for: .r2)
+        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
+        let l2 = config.hiddenSlots.contains(GamepadSlot.l2.rawValue) ? nil : config.binding(for: .l2)
+        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
+        let r2 = config.hiddenSlots.contains(GamepadSlot.r2.rawValue) ? nil : config.binding(for: .r2)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
@@ -635,8 +635,8 @@ struct VirtualGamepadView: View {
     }
 
     private var joiPlayOverlay: some View {
-        let l1 = config.binding(for: .l1)
-        let r1 = config.binding(for: .r1)
+        let l1 = config.hiddenSlots.contains(GamepadSlot.l1.rawValue) ? nil : config.binding(for: .l1)
+        let r1 = config.hiddenSlots.contains(GamepadSlot.r1.rawValue) ? nil : config.binding(for: .r1)
         let bx = config.binding(for: .x)
         let by = config.binding(for: .y)
         let ba = config.binding(for: .a)
