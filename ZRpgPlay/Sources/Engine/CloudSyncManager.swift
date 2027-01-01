@@ -66,7 +66,7 @@ final class CloudSyncManager: ObservableObject {
                 }
             }
 
-            if let cloudItems = try? fm.contentsOfDirectory(at: cloudRoot, includingPropertiesForKeys: [.contentModificationDateKey]) {
+            if let cloudItems = try? fm.contentsOfDirectory(at: cloudRoot, includingPropertiesForKeys: [.contentModificationDateKey], options: .skipsHiddenFiles) {
                 for item in cloudItems {
                     let dest = localSaves.appendingPathComponent(item.lastPathComponent)
                     let cloudDate = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
