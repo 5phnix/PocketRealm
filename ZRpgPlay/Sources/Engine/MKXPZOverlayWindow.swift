@@ -331,6 +331,7 @@ private struct MKXPZOverlayView: View {
                             .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
                             .accessibilityLabel("Quick Save F5")
+                            .accessibilityHint("Sends F5 key to trigger quick save")
 
                             Button("QL") {
                                 wakeControls()
