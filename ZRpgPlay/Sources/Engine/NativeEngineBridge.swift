@@ -305,6 +305,7 @@ enum NativeEngineBridge {
     }
 
     static func stopMKXPZ() {
+        EngineLogger.shared.log("[mkxp-z] Stop requested")
         zrpg_mkxpz_stop()
     }
 
