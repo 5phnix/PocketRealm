@@ -1314,6 +1314,7 @@ struct GamePlayerView: View {
                                     } label: {
                                         Text(style.shortTitle)
                                             .font(.caption.weight(.semibold))
+                                            .lineLimit(1)
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 7)
                                             .background(
@@ -1373,6 +1374,7 @@ struct GamePlayerView: View {
                         .foregroundStyle(.white.opacity(0.85))
                         Slider(value: configBinding.scale, in: 0.7...1.4)
                             .accessibilityLabel("Controls size")
+                            .accessibilityValue(String(format: "%.1fx", activeConfig.scale))
                     }
 
                     Toggle("Haptics", isOn: configBinding.hapticsEnabled)
@@ -1395,6 +1397,7 @@ struct GamePlayerView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                        .accessibilityLabel("Screen filter")
                         .onChange(of: configBinding.wrappedValue.screenFilter) { newFilter in
                             webController.applyScreenFilter(newFilter)
                             NativeEngineBridge.setLibretroShaderMode(newFilter)
@@ -1413,6 +1416,7 @@ struct GamePlayerView: View {
                                 Text("4x 4K").tag(4)
                             }
                             .pickerStyle(.segmented)
+                            .accessibilityLabel("Internal resolution scale")
                             .onChange(of: configBinding.wrappedValue.resolutionScale) { newScale in
                                 NativeEngineBridge.setLibretroResolutionScale(newScale)
                             }
