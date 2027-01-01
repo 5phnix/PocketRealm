@@ -538,6 +538,7 @@ final class AppStore: ObservableObject {
     func renameGame(_ game: GameEntry, to newTitle: String) {
         let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        EngineLogger.shared.log("[Store] Renamed '\(games[idx].title)' to '\(trimmed)'")
         games[idx].title = trimmed
         saveGames()
     }
