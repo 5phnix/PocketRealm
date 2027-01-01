@@ -222,6 +222,7 @@ struct CheatToolView: View {
                                         .font(.caption)
                                         .foregroundStyle(.white.opacity(0.5))
                                 }
+                                .accessibilityLabel("Clear item search")
                             }
                         }
                         .padding(.horizontal, 12)
