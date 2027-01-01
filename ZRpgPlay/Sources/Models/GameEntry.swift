@@ -180,7 +180,7 @@ extension Color {
     init?(hex: String) {
         let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         var int: UInt64 = 0
-        guard Scanner(string: cleaned).scanHexInt64(&int), cleaned.count == 6 else { return nil }
+        guard cleaned.count == 6, Scanner(string: cleaned).scanHexInt64(&int) else { return nil }
         let r = Double((int >> 16) & 0xFF) / 255.0
         let g = Double((int >> 8) & 0xFF) / 255.0
         let b = Double(int & 0xFF) / 255.0
