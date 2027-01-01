@@ -188,6 +188,7 @@ struct TipJarView: View {
                 Image(systemName: "arrow.up.right")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
+                    .accessibilityHidden(true)
             }
             .padding(14)
             .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18))
