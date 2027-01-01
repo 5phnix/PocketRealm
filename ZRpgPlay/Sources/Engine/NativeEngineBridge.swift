@@ -618,7 +618,8 @@ enum NativeEngineBridge {
             smooth = true
         }
         let skip = (json["frameSkip"] as? Bool) ?? false
-        let fps = (json["fixedFramerate"] as? Int) ?? 60
+        let rawFPS = (json["fixedFramerate"] as? Int) ?? 60
+        let fps = max(15, min(120, rawFPS))
         return (smooth, skip, fps)
     }
 
