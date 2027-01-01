@@ -8,7 +8,8 @@ struct AboutView: View {
     @State private var appeared = false
     @State private var copiedVersion = false
 
-    private let engines = ["RPG Maker MZ", "RPG Maker MV", "XP / VX / VXA (mkxp-z)", "EasyRPG 2K/2K3", "Ren'Py 8", "PlayStation 1", "NDS / GBA / SNES / NES", "Arcade / DOS / PCE", "HTML5", "Flash (.swf)"]
+    private static let engines = ["RPG Maker MZ", "RPG Maker MV", "XP / VX / VXA (mkxp-z)", "EasyRPG 2K/2K3", "Ren'Py 8", "PlayStation 1", "NDS / GBA / SNES / NES", "Arcade / DOS / PCE", "HTML5", "Flash (.swf)"]
+    private static let engineColumns = [GridItem(.adaptive(minimum: 118), spacing: 8)]
 
     private var appVersionLabel: String {
         let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.0"
@@ -135,8 +136,8 @@ struct AboutView: View {
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 8)], spacing: 8) {
-                            ForEach(engines, id: \.self) { eng in
+                        LazyVGrid(columns: Self.engineColumns, spacing: 8) {
+                            ForEach(Self.engines, id: \.self) { eng in
                                 Text(eng)
                                     .font(.caption.weight(.semibold))
                                     .lineLimit(1)
@@ -162,6 +163,7 @@ struct AboutView: View {
                                 .foregroundStyle(.cyan)
                                 .frame(width: 30, height: 30)
                                 .background(Color.cyan.opacity(0.16), in: RoundedRectangle(cornerRadius: 8))
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Open Source Licenses")
                                     .font(.subheadline.weight(.semibold))
@@ -174,6 +176,7 @@ struct AboutView: View {
                             Image(systemName: "chevron.right")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                .accessibilityHidden(true)
                         }
                         .padding(16)
                         .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
