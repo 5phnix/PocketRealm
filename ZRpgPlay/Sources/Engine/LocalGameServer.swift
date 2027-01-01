@@ -428,11 +428,11 @@ final class LocalGameServer {
             (acc ^ UInt64(byte)) &* 1099511628211
         }
         let cachedURL = cacheDir.appendingPathComponent("\(String(stableHash, radix: 16))-\(fileURL.lastPathComponent)")
-        if let cached = try? Data(contentsOf: cachedURL), !cached.isEmpty {
+        if let cached = try? Data(contentsOf: cachedURL, options: .mappedIfSafe), !cached.isEmpty {
             return cached
         }
 
-        guard let raw = try? Data(contentsOf: fileURL), raw.count > 32,
+        guard let raw = try? Data(contentsOf: fileURL, options: .mappedIfSafe), raw.count > 32,
               let keyBytes = encryptionKeyBytes(gameRoot: gameRoot) else { return nil }
 
         // Strip 16-byte fake RPGMV header, XOR next 16 bytes with encryptionKey
