@@ -146,7 +146,7 @@ struct ThemeConfig: Codable, Equatable {
         accent = try c.decodeIfPresent(AccentTheme.self, forKey: .accent) ?? .nebula
         appearance = try c.decodeIfPresent(AppearanceMode.self, forKey: .appearance) ?? .dark
         gamesPerRow = max(2, min(5, try c.decodeIfPresent(Int.self, forKey: .gamesPerRow) ?? 3))
-        cardCornerRadius = try c.decodeIfPresent(Double.self, forKey: .cardCornerRadius) ?? 16
+        cardCornerRadius = max(4, min(28, try c.decodeIfPresent(Double.self, forKey: .cardCornerRadius) ?? 16))
         hideGameTitle = try c.decodeIfPresent(Bool.self, forKey: .hideGameTitle) ?? false
         hideEngineBadge = try c.decodeIfPresent(Bool.self, forKey: .hideEngineBadge) ?? false
         showPlaytimeOnCards = try c.decodeIfPresent(Bool.self, forKey: .showPlaytimeOnCards) ?? true
