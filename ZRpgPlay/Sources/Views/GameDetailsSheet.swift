@@ -329,6 +329,7 @@ struct GameDetailsSheet: View {
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(.red.opacity(0.85))
                                 .accessibilityLabel("Clear game notes")
+                                .accessibilityHint("Deletes all notes saved for this game")
                             }
                         }
                         TextEditor(text: $gameNotes)
@@ -342,6 +343,7 @@ struct GameDetailsSheet: View {
                                 UserDefaults.standard.set(newValue, forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)")
                             }
                             .accessibilityLabel("Game notes")
+                            .accessibilityHint("Write puzzle hints, passwords, or reminders for this game")
                     }
                     .padding(14)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
