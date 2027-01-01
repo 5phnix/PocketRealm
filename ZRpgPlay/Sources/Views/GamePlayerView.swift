@@ -1180,6 +1180,8 @@ struct GamePlayerView: View {
                         } label: {
                             quickActionTile(title: "\(Int(speedMultiplier))x", icon: "forward.fill", active: speedMultiplier > 1.0, activeColor: .indigo)
                         }
+                        .accessibilityLabel("Game speed \(Int(speedMultiplier))x")
+                        .accessibilityHint("Cycles game speed from 1x up to 4x")
 
                         Button {
                             isSkipping.toggle()
