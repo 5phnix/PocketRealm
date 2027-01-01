@@ -12,23 +12,33 @@ final class UpdateChecker: ObservableObject {
     @Published var availableUpdate: AppUpdateInfo?
     @Published var dismissed = false
     @Published var checkStatusMessage: String?
+    private var isChecking = false
 
     private let lastCheckKey = "zrpg.updateChecker.lastCheck.v1"
     private let latestAPIURL = URL(string: "https://api.github.com/repos/5phnix/PocketRealm/releases/latest")!
 
     func checkIfNeeded(force: Bool = false) {
+        guard !isChecking else { return }
         let now = Date().timeIntervalSince1970
         let last = UserDefaults.standard.double(forKey: lastCheckKey)
         if !force && (now - last) < 86_400 { // once every 24h
             return
         }
+        isChecking = true
         if force {
             checkStatusMessage = "Checking GitHub Releases…"
         }
 
-        Task.detached(priority: .utility) {
+        let apiURL = latestAPIURL
+        let key = lastCheckKey
+        Task.detached(priority: .utility) { [weak self] in
+            defer {
+                Task { @MainActor [weak self] in
+                    self?.isChecking = false
+                }
+            }
             do {
-                var req = URLRequest(url: self.latestAPIURL, timeoutInterval: 10)
+                var req = URLRequest(url: apiURL, timeoutInterval: 10)
                 req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
                 req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
                 let (data, response) = try await URLSession.shared.data(for: req)
@@ -38,29 +48,29 @@ final class UpdateChecker: ObservableObject {
                       let htmlURLStr = json["html_url"] as? String,
                       let htmlURL = URL(string: htmlURLStr) else {
                     if force {
-                        await MainActor.run { self.checkStatusMessage = "Could not reach GitHub Releases" }
+                        await MainActor.run { [weak self] in self?.checkStatusMessage = "Could not reach GitHub Releases" }
                     }
                     return
                 }
-                UserDefaults.standard.set(now, forKey: self.lastCheckKey)
+                UserDefaults.standard.set(now, forKey: key)
                 let latestVer = rawTag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
                 guard !latestVer.isEmpty else { return }
                 let currentVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
                 if Self.isNewer(latestVer, than: currentVer) {
-                    await MainActor.run {
-                        self.availableUpdate = AppUpdateInfo(version: latestVer, releaseURL: htmlURL)
-                        self.dismissed = false
-                        self.checkStatusMessage = "v\(latestVer) available — see Library banner!"
+                    await MainActor.run { [weak self] in
+                        self?.availableUpdate = AppUpdateInfo(version: latestVer, releaseURL: htmlURL)
+                        self?.dismissed = false
+                        self?.checkStatusMessage = "v\(latestVer) available — see Library banner!"
                         EngineLogger.shared.log("[Updater] New version available: v\(latestVer)")
                     }
                 } else if force {
-                    await MainActor.run {
-                        self.checkStatusMessage = "You're up to date (v\(currentVer)) ✓"
+                    await MainActor.run { [weak self] in
+                        self?.checkStatusMessage = "You're up to date (v\(currentVer)) ✓"
                     }
                 }
             } catch {
                 if force {
-                    await MainActor.run { self.checkStatusMessage = "Offline — check failed" }
+                    await MainActor.run { [weak self] in self?.checkStatusMessage = "Offline — check failed" }
                 }
             }
         }
