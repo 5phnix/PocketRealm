@@ -107,6 +107,14 @@ struct CoreOptionsSheetView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Closes core options")
+                }
+            }
+            .task(id: statusMessage) {
+                guard let current = statusMessage else { return }
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                if statusMessage == current {
+                    statusMessage = nil
                 }
             }
             .onAppear {
