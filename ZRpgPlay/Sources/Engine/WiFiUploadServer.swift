@@ -42,6 +42,7 @@ final class WiFiUploadServer: ObservableObject {
                         self.isRunning = true
                         UIApplication.shared.isIdleTimerDisabled = true
                         self.serverURLString = "http://\(ip):\(port)"
+                        EngineLogger.shared.log("[WiFiUpload] Listening at \(self.serverURLString)")
                         self.lastStatus = "Open on your PC browser to upload .zip games"
                     }
                 case .failed(let error):
