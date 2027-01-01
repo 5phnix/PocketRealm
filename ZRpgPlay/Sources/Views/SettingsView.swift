@@ -182,6 +182,7 @@ struct SettingsView: View {
                         settingsRow(icon: "gamecontroller", iconColor: .cyan, title: "Controllers", subtitle: "\(store.controlConfig.style.shortTitle) • \(store.controlConfig.directionalStyle.shortTitle)")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Configures virtual pad layout and physical controllers")
 
                     Divider()
 
