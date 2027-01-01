@@ -549,6 +549,9 @@ struct GameImporter {
 
     static func exportSavesZip(for game: GameEntry, saveDir: URL) throws -> URL {
         let fm = FileManager.default
+        guard fm.fileExists(atPath: saveDir.path) else {
+            throw GameImportError.indexNotFound
+        }
         let tempZip = fm.temporaryDirectory.appendingPathComponent("\(safeSlug(game.title))-saves.zip")
         try? fm.removeItem(at: tempZip)
         try fm.zipItem(at: saveDir, to: tempZip, shouldKeepParent: false)
