@@ -330,6 +330,7 @@ final class AppStore: ObservableObject {
         }
         sessionStartDate = nil
         activeGame = nil
+        MKXPZCheatSession.shared.clearCache()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
             guard self?.activeGame == nil else { return }
             AppDelegate.applyOrientation(.auto)

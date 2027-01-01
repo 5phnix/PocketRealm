@@ -118,6 +118,11 @@ final class MKXPZCheatSession: ObservableObject {
         catalogCache = map
     }
 
+    func clearCache() {
+        cachedGameId = nil
+        catalogCache.removeAll()
+    }
+
     func setGodMode(_ on: Bool) {
         godModeEnabled = on
         godTimer?.invalidate()
