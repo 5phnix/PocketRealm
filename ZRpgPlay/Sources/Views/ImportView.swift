@@ -430,6 +430,7 @@ struct ImportView: View {
             }
         }
         .onDisappear {
+            wifiServer.onZipUploaded = nil
             wifiServer.stop()
         }
     }
