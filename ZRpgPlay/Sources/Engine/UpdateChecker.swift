@@ -30,6 +30,7 @@ final class UpdateChecker: ObservableObject {
             do {
                 var req = URLRequest(url: self.latestAPIURL, timeoutInterval: 10)
                 req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
+                req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
                 let (data, response) = try await URLSession.shared.data(for: req)
                 guard let http = response as? HTTPURLResponse, http.statusCode == 200,
                       let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
