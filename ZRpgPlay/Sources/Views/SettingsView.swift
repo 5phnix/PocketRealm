@@ -251,6 +251,7 @@ struct SettingsView: View {
                         settingsRow(icon: "person.2.wave.2.fill", iconColor: .mint, title: "Wi-Fi Netplay (2P Co-op)", subtitle: netplay.statusText)
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Opens 2-player Wi-Fi Netplay host and join settings")
 
                     Divider()
 
