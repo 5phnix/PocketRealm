@@ -279,9 +279,12 @@ struct ControllerSheetView: View {
 
                         Button {
                             store.controlConfig.resetOffsets()
-                            resetFeedback = "Dragged positions reset ✓"
+                            let msg = "Dragged positions reset ✓"
+                            resetFeedback = msg
                             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                resetFeedback = nil
+                                if resetFeedback == msg {
+                                    resetFeedback = nil
+                                }
                             }
                         } label: {
                             Text(resetFeedback ?? "Reset Dragged Positions")
