@@ -223,6 +223,7 @@ struct BIOSManagerView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Closes the BIOS and RTP manager")
                 }
             }
             .sheet(isPresented: $showFileImporter) {
