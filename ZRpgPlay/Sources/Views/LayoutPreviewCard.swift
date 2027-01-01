@@ -61,6 +61,7 @@ struct LayoutPreviewCard: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(Color.black.opacity(0.55), in: Capsule())
+                        .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
                         .padding(.bottom, 6)
                 }
             }
