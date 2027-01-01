@@ -517,6 +517,8 @@ private struct MKXPZOverlayView: View {
                                 onSaveConfig?(config)
                                 showMappingSheet = false
                             }
+                            .accessibilityLabel("Save and close mapping overlay")
+                            .accessibilityAddTraits(.isButton)
 
                         GamepadMappingView(
                             mappings: $config.buttonMappings,
