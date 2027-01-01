@@ -612,6 +612,7 @@ struct GamePlayerView: View {
                 Button { showDebugLog = false } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.75))
                 }
+                .accessibilityLabel("Close debug log")
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 3) {
