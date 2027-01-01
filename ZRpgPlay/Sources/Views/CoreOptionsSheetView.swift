@@ -47,6 +47,7 @@ struct CoreOptionsSheetView: View {
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(option.desc)
                                         .font(.subheadline.weight(.semibold))
+                                        .lineLimit(2)
                                     Text(option.key)
                                         .font(.caption2.monospaced())
                                         .foregroundStyle(.secondary)
@@ -68,6 +69,8 @@ struct CoreOptionsSheetView: View {
                                         }
                                         .pickerStyle(.menu)
                                         .labelsHidden()
+                                        .accessibilityValue(option.value)
+                                        .accessibilityHint("Double tap to choose a value for \(option.desc)")
                                     }
                                 }
                                 .padding(.vertical, 4)
