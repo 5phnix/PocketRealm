@@ -373,6 +373,7 @@ struct SettingsView: View {
                         ShareLink(item: backupAllURL) {
                             Label("Share Backup (.zip)", systemImage: "square.and.arrow.up")
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 9)
                                 .background(Color.cyan.opacity(0.2), in: RoundedRectangle(cornerRadius: 10))
@@ -419,6 +420,7 @@ struct SettingsView: View {
                         Text("Zero-JIT Native + Web").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
+                    .lineLimit(1)
                     .accessibilityElement(children: .combine)
                     Divider()
                     HStack {
@@ -427,6 +429,7 @@ struct SettingsView: View {
                         Text("\(store.games.count)").foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
+                    .lineLimit(1)
                     .accessibilityElement(children: .combine)
                     .accessibilityValue("\(store.games.count)")
                     Divider()
@@ -436,6 +439,7 @@ struct SettingsView: View {
                         Text(store.totalPlaytimeFormatted).foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
+                    .lineLimit(1)
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(store.totalPlaytimeFormatted)
                     Divider()
@@ -445,6 +449,7 @@ struct SettingsView: View {
                         Text(storageSummary).foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
                     .font(.subheadline)
+                    .lineLimit(1)
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(storageSummary)
                     .onAppear { refreshStorageSummary() }
