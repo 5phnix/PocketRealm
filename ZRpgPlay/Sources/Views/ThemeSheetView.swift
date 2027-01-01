@@ -114,6 +114,7 @@ struct ThemeSheetView: View {
                                 Text("5").tag(5)
                             }
                             .pickerStyle(.segmented)
+                            .accessibilityLabel("Games per row")
                         }
 
                         VStack(alignment: .leading, spacing: 8) {
