@@ -863,7 +863,7 @@ private struct GlassDPadControl: View {
     let onKey: (Bool, Int, String, String) -> Void
 
     @State private var activeDirections: Set<String> = []
-    private let generator = UIImpactFeedbackGenerator(style: .light)
+    private static let generator = UIImpactFeedbackGenerator(style: .light)
 
     var body: some View {
         ZStack {
@@ -930,7 +930,7 @@ private struct GlassDPadControl: View {
         let removed = activeDirections.subtracting(next)
 
         if haptics && !added.isEmpty {
-            generator.impactOccurred()
+            Self.generator.impactOccurred()
         }
 
         for dir in removed { send(dir, down: false) }
@@ -958,7 +958,7 @@ private struct AnalogStickControl: View {
 
     @State private var knobOffset: CGSize = .zero
     @State private var activeDirections: Set<String> = []
-    private let generator = UIImpactFeedbackGenerator(style: .light)
+    private static let generator = UIImpactFeedbackGenerator(style: .light)
     private let maxRadius: CGFloat = 40
 
     var body: some View {
@@ -1020,7 +1020,7 @@ private struct AnalogStickControl: View {
         if next == activeDirections { return }
         let added = next.subtracting(activeDirections)
         let removed = activeDirections.subtracting(next)
-        if haptics && !added.isEmpty { generator.impactOccurred() }
+        if haptics && !added.isEmpty { Self.generator.impactOccurred() }
 
         for dir in removed { send(dir, down: false) }
         for dir in added { send(dir, down: true) }
@@ -1048,7 +1048,7 @@ private struct GlassActionButton: View {
     let onKey: (Bool, Int, String, String) -> Void
 
     @State private var isPressed = false
-    private let generator = UIImpactFeedbackGenerator(style: .medium)
+    private static let generator = UIImpactFeedbackGenerator(style: .medium)
 
     var body: some View {
         ZStack {
@@ -1076,7 +1076,7 @@ private struct GlassActionButton: View {
                 .onChanged { _ in
                     if !isPressed {
                         isPressed = true
-                        if haptics { generator.impactOccurred() }
+                        if haptics { Self.generator.impactOccurred() }
                         onKey(true, keyCode, key, code)
                     }
                 }
@@ -1284,7 +1284,7 @@ private struct JoiShoulderButton: View {
     let onKey: (Bool, Int, String, String) -> Void
 
     @State private var isPressed = false
-    private let generator = UIImpactFeedbackGenerator(style: .light)
+    private static let generator = UIImpactFeedbackGenerator(style: .light)
 
     var body: some View {
         Text(binding.label)
@@ -1306,7 +1306,7 @@ private struct JoiShoulderButton: View {
                     .onChanged { _ in
                         if !isPressed {
                             isPressed = true
-                            if haptics { generator.impactOccurred() }
+                            if haptics { Self.generator.impactOccurred() }
                             onKey(true, binding.keyCode, binding.key, binding.code)
                         }
                     }
@@ -1324,7 +1324,7 @@ private struct JoiRoundButton: View {
     let onKey: (Bool, Int, String, String) -> Void
 
     @State private var isPressed = false
-    private let generator = UIImpactFeedbackGenerator(style: .medium)
+    private static let generator = UIImpactFeedbackGenerator(style: .medium)
 
     private var shortLabel: String {
         binding.label.count > 7 ? binding.label.replacingOccurrences(of: "_LEFT", with: "") : binding.label
@@ -1376,7 +1376,7 @@ private struct GlassMiniPill: View {
     let onKey: (Bool, Int, String, String) -> Void
 
     @State private var isPressed = false
-    private let generator = UIImpactFeedbackGenerator(style: .light)
+    private static let generator = UIImpactFeedbackGenerator(style: .light)
 
     var body: some View {
         Text(label)
@@ -1398,7 +1398,7 @@ private struct GlassMiniPill: View {
                     .onChanged { _ in
                         if !isPressed {
                             isPressed = true
-                            if haptics { generator.impactOccurred() }
+                            if haptics { Self.generator.impactOccurred() }
                             onKey(true, keyCode, key, code)
                         }
                     }
