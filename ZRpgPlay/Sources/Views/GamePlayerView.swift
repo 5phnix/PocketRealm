@@ -497,6 +497,7 @@ struct GamePlayerView: View {
                         configBinding.wrappedValue = updated
                         AppDelegate.applyOrientation(next)
                     }
+                    .accessibilityLabel("Rotate screen")
                     joiToolIcon("keyboard") {
                         showQuickKeyboard.toggle()
                     }
