@@ -81,6 +81,7 @@ final class CloudSyncManager: ObservableObject {
             DispatchQueue.main.async {
                 self.isSyncing = false
                 self.lastSyncStatus = msg
+                EngineLogger.shared.log("[CloudSync] \(msg)")
             }
         }
     }
