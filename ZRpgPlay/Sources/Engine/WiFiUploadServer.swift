@@ -243,7 +243,12 @@ final class WiFiUploadServer: ObservableObject {
         let header = "HTTP/1.1 \(status)\r\nContent-Type: \(contentType)\r\nX-Content-Type-Options: nosniff\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
         var packet = Data(header.utf8)
         packet.append(body)
-        conn.send(content: packet, completion: .contentProcessed { _ in conn.cancel() })
+        conn.send(content: packet, completion: .contentProcessed { err in
+            if let err {
+                EngineLogger.shared.log("[WiFiUpload] Send error: \(err.localizedDescription)")
+            }
+            conn.cancel()
+        })
     }
 
     static func localIPAddress() -> String? {
