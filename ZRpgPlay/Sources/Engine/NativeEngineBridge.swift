@@ -32,7 +32,11 @@ private final class LibretroRumbleHandler {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
         if engine == nil {
             engine = try? CHHapticEngine()
-            try? engine?.start()
+            do {
+                try engine?.start()
+            } catch {
+                EngineLogger.shared.log("[Haptics] CHHapticEngine start error: \(error.localizedDescription)")
+            }
         }
         guard let engine else { return }
         let event = CHHapticEvent(
