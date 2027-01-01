@@ -86,6 +86,7 @@ struct OpenSourceLicensesView: View {
                                 .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.85))
                             Text(lib.copyright)
                                 .font(.caption2)
+                                .lineLimit(2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             if let link = URL(string: lib.url) {
                                 Link(lib.url, destination: link)
