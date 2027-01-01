@@ -588,14 +588,17 @@ struct SettingsView: View {
                 Form {
                     Section("WebDAV Server") {
                         TextField("https://dav.example.com/PocketRealm", text: $webdavSync.serverURL)
+                            .accessibilityLabel("WebDAV server URL")
                             .keyboardType(.URL)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                             .submitLabel(.next)
                         TextField("Username", text: $webdavSync.username)
+                            .accessibilityLabel("WebDAV username")
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                         SecureField("Password", text: $webdavSync.password)
+                            .accessibilityLabel("WebDAV password")
                         Button(webdavSync.isSyncing ? "Testing…" : "Test Connection") {
                             Task { await webdavSync.testConnection() }
                         }
