@@ -495,6 +495,7 @@ struct SettingsView: View {
                         TextField("Username", text: $raManager.username)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
+                            .submitLabel(.next)
                         SecureField("Web API Key", text: $raManager.apiKey)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
