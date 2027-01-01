@@ -104,8 +104,8 @@ final class LocalGameServer {
             let pathPart = rawTarget.components(separatedBy: "?").first ?? "/"
             let decodedPath = pathPart.removingPercentEncoding ?? pathPart
 
-            let contentLength = lines.first(where: { $0.lowercased().hasPrefix("content-length:") })
-                .flatMap { Int($0.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") } ?? 0
+            let contentLength = max(0, lines.first(where: { $0.lowercased().hasPrefix("content-length:") })
+                .flatMap { Int($0.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") } ?? 0)
 
             let bodyStart = headerRange.upperBound
             let currentBodyLength = max(0, accumulated.count - bodyStart)
@@ -158,7 +158,7 @@ final class LocalGameServer {
         let trimmed = path == "/" ? "index.html" : String(path.drop(while: { $0 == "/" }))
         var target = gameRoot.appendingPathComponent(trimmed).standardizedFileURL
 
-        guard target.path.hasPrefix(gameRoot.path) else {
+        guard target.path == gameRoot.path || target.path.hasPrefix(gameRoot.path + "/") else {
             send(status: "403 Forbidden", mime: "text/plain", data: Data("Forbidden".utf8), connection: connection)
             return
         }
@@ -193,7 +193,7 @@ final class LocalGameServer {
         if !FileManager.default.fileExists(atPath: target.path), path.contains("%") {
             let rawClean = String(path.drop(while: { $0 == "/" }))
             let rawCandidate = gameRoot.appendingPathComponent(rawClean).standardizedFileURL
-            if rawCandidate.path.hasPrefix(gameRoot.path) && FileManager.default.fileExists(atPath: rawCandidate.path) {
+            if (rawCandidate.path == gameRoot.path || rawCandidate.path.hasPrefix(gameRoot.path + "/")) && FileManager.default.fileExists(atPath: rawCandidate.path) {
                 target = rawCandidate
             }
         }
