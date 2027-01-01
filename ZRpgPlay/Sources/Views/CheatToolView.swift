@@ -670,6 +670,7 @@ struct CheatToolView: View {
                             .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
                     }
                     .accessibilityLabel("Set move speed to \(title)")
+                    .accessibilityHint("Changes player walking speed to \(title)")
                 }
             }
             HStack(spacing: 10) {
