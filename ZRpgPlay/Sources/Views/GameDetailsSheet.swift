@@ -458,20 +458,24 @@ struct GameDetailsSheet: View {
                                     ShareLink(item: zipURL) {
                                         Label("Export All (.zip)", systemImage: "archivebox")
                                             .font(.caption.weight(.semibold))
+                                            .lineLimit(1)
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 9)
                                             .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
                                             .foregroundStyle(.cyan)
                                     }
+                                    .accessibilityHint("Exports all save files as a zip archive")
                                 } else if let firstSave = saveFiles.first {
                                     ShareLink(item: firstSave) {
                                         Label("Export \(firstSave.lastPathComponent)", systemImage: "square.and.arrow.up")
                                             .font(.caption.weight(.semibold))
+                                            .lineLimit(1)
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 9)
                                             .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
                                             .foregroundStyle(.cyan)
                                     }
+                                    .accessibilityHint("Exports \(firstSave.lastPathComponent)")
                                 }
                             }
                             if !saveFiles.isEmpty {
