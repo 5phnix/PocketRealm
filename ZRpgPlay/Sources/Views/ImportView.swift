@@ -318,6 +318,7 @@ struct ImportView: View {
                                         ShareLink(item: zipURL) {
                                             Label("Backup", systemImage: "square.and.arrow.up")
                                                 .font(.caption2.weight(.semibold))
+                                                .accessibilityLabel("Backup saves for \(game.title)")
                                                 .foregroundStyle(.white)
                                                 .padding(.horizontal, 10)
                                                 .padding(.vertical, 6)
