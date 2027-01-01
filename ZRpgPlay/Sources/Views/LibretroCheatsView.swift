@@ -144,6 +144,7 @@ struct LibretroCheatsView: View {
                                 showClearAllConfirm = true
                             }
                             .foregroundStyle(.red)
+                            .accessibilityLabel("Clear all saved cheats")
 
                             Button(copiedAll ? "Copied!" : "Copy All") {
                                 let combined = cheats.map { "\($0.name): \($0.code)" }.joined(separator: "\n")
