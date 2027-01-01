@@ -552,6 +552,7 @@ struct GameImporter {
                 restoredCount += 1
             }
         }
+        EngineLogger.shared.log("[Importer] Restored \(restoredCount) save file(s) from \(zipURL.lastPathComponent)")
         return restoredCount
     }
 
