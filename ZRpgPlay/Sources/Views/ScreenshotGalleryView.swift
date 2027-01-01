@@ -49,7 +49,7 @@ struct ScreenshotGalleryView: View {
     @State private var showClearAllConfirm = false
     @State private var coverStatusMessage: String?
 
-    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+    private static let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
     var body: some View {
         NavigationStack {
@@ -125,7 +125,7 @@ struct ScreenshotGalleryView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 12) {
+                LazyVGrid(columns: Self.columns, spacing: 12) {
                     ForEach(shots, id: \.self) { url in
                         if let uiImage = UIImage(contentsOfFile: url.path) {
                             screenshotCard(url: url, uiImage: uiImage)
