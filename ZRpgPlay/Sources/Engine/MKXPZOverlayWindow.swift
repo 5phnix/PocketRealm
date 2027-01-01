@@ -313,6 +313,8 @@ private struct MKXPZOverlayView: View {
                             .foregroundStyle(.white)
                             .animation(.easeOut(duration: 0.12), value: ctrlLocked)
                             .accessibilityLabel(ctrlLocked ? "Unlock Control key" : "Lock Control key")
+                            .accessibilityAddTraits(ctrlLocked ? .isSelected : [])
+                            .accessibilityHint("Toggles holding the Control key down")
 
                             Button("QS") {
                                 wakeControls()
