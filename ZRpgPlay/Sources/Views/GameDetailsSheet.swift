@@ -214,12 +214,7 @@ struct GameDetailsSheet: View {
                             Picker("Orientation", selection: Binding(
                                 get: { store.effectiveConfig(for: liveGame).orientationMode },
                                 set: { newMode in
-                                    if !liveGame.useCustomConfig {
-                                        store.setUseCustomConfig(true, for: liveGame)
-                                    }
-                                    var cfg = store.effectiveConfig(for: liveGame)
-                                    cfg.orientationMode = newMode
-                                    store.updateEffectiveConfig(cfg, for: liveGame)
+                                    updatePerGameConfig { $0.orientationMode = newMode }
                                 }
                             )) {
                                 ForEach(OrientationMode.allCases) { mode in
@@ -238,12 +233,7 @@ struct GameDetailsSheet: View {
                             Picker("Pad Skin", selection: Binding(
                                 get: { store.effectiveConfig(for: liveGame).style },
                                 set: { newStyle in
-                                    if !liveGame.useCustomConfig {
-                                        store.setUseCustomConfig(true, for: liveGame)
-                                    }
-                                    var cfg = store.effectiveConfig(for: liveGame)
-                                    cfg.style = newStyle
-                                    store.updateEffectiveConfig(cfg, for: liveGame)
+                                    updatePerGameConfig { $0.style = newStyle }
                                 }
                             )) {
                                 ForEach(ControlStyle.allCases) { style in
@@ -268,12 +258,7 @@ struct GameDetailsSheet: View {
                             Picker("Screen Filter", selection: Binding(
                                 get: { store.effectiveConfig(for: liveGame).screenFilter },
                                 set: { newFilter in
-                                    if !liveGame.useCustomConfig {
-                                        store.setUseCustomConfig(true, for: liveGame)
-                                    }
-                                    var cfg = store.effectiveConfig(for: liveGame)
-                                    cfg.screenFilter = newFilter
-                                    store.updateEffectiveConfig(cfg, for: liveGame)
+                                    updatePerGameConfig { $0.screenFilter = newFilter }
                                 }
                             )) {
                                 ForEach(ScreenFilter.allCases) { f in
@@ -816,6 +801,15 @@ struct GameDetailsSheet: View {
                 }
             }
         }
+    }
+
+    private func updatePerGameConfig(_ transform: (inout ControlConfig) -> Void) {
+        if !liveGame.useCustomConfig {
+            store.setUseCustomConfig(true, for: liveGame)
+        }
+        var cfg = store.effectiveConfig(for: liveGame)
+        transform(&cfg)
+        store.updateEffectiveConfig(cfg, for: liveGame)
     }
 
     private func restoreConfirmationMessage(for backup: URL?) -> String {
