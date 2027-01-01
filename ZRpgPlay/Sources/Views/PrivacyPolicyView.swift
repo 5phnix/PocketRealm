@@ -56,5 +56,6 @@ struct PrivacyPolicyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+        .accessibilityElement(children: .combine)
     }
 }
