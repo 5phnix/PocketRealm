@@ -216,6 +216,7 @@ final class AppStore: ObservableObject {
 
     func removeCollection(_ name: String) {
         collections.removeAll { $0 == name }
+        EngineLogger.shared.log("[Store] Removed collection: \(name)")
         for idx in games.indices {
             games[idx].collections.removeAll { $0 == name }
         }
