@@ -73,6 +73,7 @@ struct ThemeSheetView: View {
                                         .padding(.vertical, 3)
                                         .background(Color.black.opacity(0.55), in: Capsule())
                                         .padding(7)
+                                        .accessibilityHidden(true)
                                 }
                             }
                             if !store.themeConfig.hideGameTitle {
