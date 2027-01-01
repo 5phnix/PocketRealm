@@ -94,6 +94,14 @@ enum AppearanceMode: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var iconName: String {
+        switch self {
+        case .system: return "circle.lefthalf.filled"
+        case .dark: return "moon.fill"
+        case .light: return "sun.max.fill"
+        }
+    }
+
     var colorScheme: ColorScheme? {
         switch self {
         case .system: return nil
