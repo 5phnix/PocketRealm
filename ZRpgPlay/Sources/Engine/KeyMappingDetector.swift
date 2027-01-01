@@ -147,7 +147,7 @@ enum KeyMappingDetector {
 
         if let pluginRegex {
             for file in filesToScan {
-                guard let content = try? String(contentsOf: file, encoding: .utf8),
+                guard let content = (try? String(contentsOf: file, encoding: .utf8)) ?? (try? String(contentsOf: file, encoding: .isoLatin1)),
                       content.count < 500_000 else { continue }
                 let ns = content as NSString
                 let matches = pluginRegex.matches(in: content, options: [], range: NSRange(location: 0, length: ns.length))
