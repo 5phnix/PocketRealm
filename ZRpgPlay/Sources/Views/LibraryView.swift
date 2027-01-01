@@ -418,6 +418,7 @@ struct LibraryView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Theme & Layout")
+            .accessibilityHint("Customizes accent colors, card style, and grid size")
         }
     }
 
