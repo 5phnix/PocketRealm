@@ -63,6 +63,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Adventurer Card")
                         .font(.caption.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
 
                     HStack(spacing: 14) {
@@ -924,6 +925,7 @@ struct SettingsView: View {
         .padding(.vertical, 4)
         .padding(.horizontal, 6)
         .background(AppColors.surface(colorScheme).opacity(0.55), in: RoundedRectangle(cornerRadius: 6))
+        .accessibilityElement(children: .combine)
     }
 
     private func settingsIconBadge(_ systemName: String, color: Color) -> some View {
