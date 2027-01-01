@@ -134,7 +134,7 @@ final class WebDAVSyncManager: ObservableObject {
         try? fm.removeItem(at: zipURL)
         defer { try? fm.removeItem(at: zipURL) }
         do {
-            var req = URLRequest(url: baseURL.appendingPathComponent("PocketRealm-Saves.zip"))
+            var req = URLRequest(url: baseURL.appendingPathComponent("PocketRealm-Saves.zip"), timeoutInterval: 30)
             req.httpMethod = "GET"
             applyAuthHeader(to: &req)
             let (data, resp) = try await URLSession.shared.data(for: req)
