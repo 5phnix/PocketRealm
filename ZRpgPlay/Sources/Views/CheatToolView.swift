@@ -509,6 +509,7 @@ struct CheatToolView: View {
                                         .padding(.vertical, 7)
                                         .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                                         .foregroundStyle(.white)
+                                        .accessibilityLabel("Add \(itemQty) \(item.name)")
                                     }
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 10)
