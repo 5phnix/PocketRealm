@@ -26,6 +26,7 @@ struct LayoutPreviewCard: View {
                     )
                 )
                 .aspectRatio(4 / 3, contentMode: .fit)
+                .overlay(Rectangle().strokeBorder(Color.white.opacity(0.06), lineWidth: 0.6))
                 .padding(.vertical, 6)
                 .overlay(
                     Text("4:3")
