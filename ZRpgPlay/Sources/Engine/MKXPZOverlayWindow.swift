@@ -331,6 +331,7 @@ private struct MKXPZOverlayView: View {
                             .padding(.vertical, 7)
                             .background(Color.orange.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
+                            .accessibilityLabel("Quick Load F9")
                         }
                         .padding(.horizontal, 16)
 
