@@ -13,6 +13,7 @@ struct DiscordPromptView: View {
                 .ignoresSafeArea()
                 .onTapGesture(perform: onDismiss)
                 .accessibilityLabel("Dismiss Discord prompt")
+                .accessibilityHint("Closes the prompt for this session")
                 .accessibilityAddTraits(.isButton)
 
             VStack(spacing: 16) {
