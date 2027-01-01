@@ -24,8 +24,8 @@ final class RetroAchievementsManager: ObservableObject {
     private init() {
         username = UserDefaults.standard.string(forKey: "zrpg.ra.username") ?? ""
         apiKey = UserDefaults.standard.string(forKey: "zrpg.ra.apiKey") ?? ""
-        if !username.isEmpty && !apiKey.isEmpty {
-            statusText = "Connected as \(username)"
+        if !username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            statusText = "Connected as \(username.trimmingCharacters(in: .whitespacesAndNewlines))"
         }
     }
 
