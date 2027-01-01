@@ -12,4 +12,8 @@ enum SupportLinks {
     static let kofiURL: URL? = URL(string: "https://ko-fi.com/5phnix")
     static let patreonURL: URL? = nil
     static let buyMeACoffeeURL: URL? = nil
+
+    static var hasAnyTipLink: Bool {
+        kofiURL != nil || patreonURL != nil || buyMeACoffeeURL != nil
+    }
 }
