@@ -329,12 +329,14 @@ enum NativeEngineBridge {
     }
 
     static func launchRenPy(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
+        EngineLogger.shared.log("[RenPy] Launching \(gameURL.lastPathComponent)")
         DispatchQueue.global(qos: .userInitiated).async {
             let result = gameURL.path.withCString { gamePtr in
                 saveURL.path.withCString { savePtr in
                     zrpg_renpy_run_game(gamePtr, savePtr)
                 }
             }
+            EngineLogger.shared.log("[RenPy] Exited with code \(result)")
             DispatchQueue.main.async {
                 completion(result)
             }
