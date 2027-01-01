@@ -830,6 +830,7 @@ struct SettingsView: View {
                 .background(active ? AppColors.card(colorScheme) : Color.clear, in: Circle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     private func settingsToggleRow(icon: String, color: Color, title: String, subtitle: String?, isOn: Binding<Bool>) -> some View {
