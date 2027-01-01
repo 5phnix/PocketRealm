@@ -492,7 +492,9 @@ enum NativeEngineBridge {
 
     @discardableResult
     static func saveLibretroState(slot: Int) -> Bool {
-        zrpg_libretro_save_state(Int32(slot)) == 0
+        let ok = zrpg_libretro_save_state(Int32(slot)) == 0
+        EngineLogger.shared.log("[Libretro] Save state slot \(slot): \(ok ? "OK" : "FAIL")")
+        return ok
     }
 
     @discardableResult
