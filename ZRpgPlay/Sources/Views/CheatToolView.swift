@@ -1018,6 +1018,7 @@ struct CheatToolView: View {
         card(title: isMKXPZ ? "Custom Ruby Command" : "Custom JS Command") {
             TextField("Favorite label (e.g. Max Potions)", text: $customNameInput)
                 .font(.caption)
+                .submitLabel(.next)
                 .padding(10)
                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
             TextField(isMKXPZ ? "$game_party.gain_item($data_items[1], 5)" : "$gameParty.gainItem($dataItems[1], 5);", text: $customJSInput)
