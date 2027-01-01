@@ -97,7 +97,11 @@ final class AppStore: ObservableObject {
         guard let img = UIImage(data: data),
               let jpeg = img.jpegData(compressionQuality: 0.85) else { return }
         let customFile = coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
-        try? jpeg.write(to: customFile, options: .atomic)
+        do {
+            try jpeg.write(to: customFile, options: .atomic)
+        } catch {
+            EngineLogger.shared.log("[Store] Failed to save cover for \(game.title): \(error.localizedDescription)")
+        }
         objectWillChange.send()
     }
 
