@@ -1045,6 +1045,7 @@ struct CheatToolView: View {
                         .padding(.vertical, 10)
                         .background(Color.purple.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
                 }
+                .accessibilityHint("Executes the custom script in the running game")
 
                 Button {
                     let cmd = customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
