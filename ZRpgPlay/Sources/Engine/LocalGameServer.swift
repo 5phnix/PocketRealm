@@ -17,7 +17,13 @@ final class LocalGameServer {
         try? FileManager.default.createDirectory(at: saveRoot, withIntermediateDirectories: true)
     }
 
+    deinit {
+        stop()
+    }
+
     func start(completion: @escaping (Result<UInt16, Error>) -> Void) {
+        stop()
+        var didComplete = false
         do {
             let params = NWParameters.tcp
             params.allowLocalEndpointReuse = true
@@ -30,10 +36,14 @@ final class LocalGameServer {
                     if let port = self?.listener?.port?.rawValue {
                         self?.port = port
                         EngineLogger.shared.log("[Server] Listening on 127.0.0.1:\(port)")
+                        guard !didComplete else { return }
+                        didComplete = true
                         DispatchQueue.main.async { completion(.success(port)) }
                     }
                 case .failed(let error):
                     EngineLogger.shared.log("[Server] Failed: \(error.localizedDescription)")
+                    guard !didComplete else { return }
+                    didComplete = true
                     DispatchQueue.main.async { completion(.failure(error)) }
                 default:
                     break
@@ -75,7 +85,7 @@ final class LocalGameServer {
             if let data { accumulated.append(data) }
 
             guard let headerRange = accumulated.range(of: Data("\r\n\r\n".utf8)) else {
-                if isComplete { connection.cancel() }
+                if isComplete || accumulated.count > 65_536 { connection.cancel() }
                 else { self.readRequest(connection: connection, buffer: accumulated) }
                 return
             }
