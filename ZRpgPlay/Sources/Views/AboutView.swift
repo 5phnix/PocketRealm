@@ -53,6 +53,7 @@ struct AboutView: View {
                                 .foregroundStyle(copiedVersion ? .green : AppColors.secondaryText(colorScheme))
                         }
                         .buttonStyle(.plain)
+                        .accessibilityHint("Copies app version info to clipboard")
                     }
                     .padding(.vertical, 10)
 
