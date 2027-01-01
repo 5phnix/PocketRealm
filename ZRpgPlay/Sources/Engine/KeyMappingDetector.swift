@@ -330,7 +330,9 @@ enum KeyMappingDetector {
     // MARK: - HTML5 / Flash
 
     private static func detectHTML5(at root: URL) -> DetectedKeyProfile {
-        let indexURL = root.appendingPathComponent("index.html")
+        let htmlURL = root.appendingPathComponent("index.html")
+        let htmURL = root.appendingPathComponent("index.htm")
+        let indexURL = FileManager.default.fileExists(atPath: htmlURL.path) ? htmlURL : htmURL
         var sample = (try? String(contentsOf: indexURL, encoding: .utf8)) ?? (try? String(contentsOf: indexURL, encoding: .isoLatin1)) ?? ""
         if sample.count > 200_000 { sample = String(sample.prefix(200_000)) }
         let lower = sample.lowercased()
