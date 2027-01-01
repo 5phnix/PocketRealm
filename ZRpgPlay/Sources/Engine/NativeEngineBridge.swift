@@ -145,7 +145,7 @@ enum NativeEngineBridge {
                     paths.append(resolved)
                 }
                 // Also include any direct subfolder that contains Graphics/ or Audio/
-                if let sub = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey]) {
+                if let sub = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles) {
                     for child in sub where !child.lastPathComponent.hasPrefix(".") {
                         let childGraphics = child.appendingPathComponent("Graphics", isDirectory: true)
                         let childAudio = child.appendingPathComponent("Audio", isDirectory: true)
