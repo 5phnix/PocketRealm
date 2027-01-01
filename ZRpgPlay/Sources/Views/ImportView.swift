@@ -86,6 +86,7 @@ struct ImportView: View {
                             .frame(width: 68, height: 68)
                         Image(systemName: "tray.and.arrow.down.fill")
                             .font(.system(size: 28, weight: .semibold))
+                            .accessibilityHidden(true)
                             .foregroundStyle(store.themeConfig.accent.startColor)
                     }
                     Text("Import Games & ROMs")
