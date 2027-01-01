@@ -324,7 +324,7 @@ final class LocalGameServer {
             sendJSON(["ok": true], connection: connection)
 
         case "readdirSync":
-            let entries = (try? FileManager.default.contentsOfDirectory(atPath: resolved.path)) ?? []
+            let entries = ((try? FileManager.default.contentsOfDirectory(atPath: resolved.path)) ?? []).filter { !$0.hasPrefix(".") }
             sendJSON(["entries": entries], connection: connection)
 
         default:
