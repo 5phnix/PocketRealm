@@ -1202,6 +1202,8 @@ struct GamePlayerView: View {
                         } label: {
                             quickActionTile(title: isMuted ? "Muted" : "Sound", icon: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", active: isMuted, activeColor: .orange)
                         }
+                        .accessibilityLabel(isMuted ? "Unmute audio" : "Mute audio")
+                        .accessibilityAddTraits(isMuted ? .isSelected : [])
 
                         Button {
                             showPauseMenu = false
