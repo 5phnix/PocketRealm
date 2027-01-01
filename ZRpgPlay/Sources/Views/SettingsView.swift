@@ -366,6 +366,7 @@ struct SettingsView: View {
                                 .background(Color.cyan.opacity(0.2), in: RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(.cyan)
                         }
+                        .accessibilityHint("Opens iOS Share sheet for the full backup archive")
                     }
 
                     Divider()
