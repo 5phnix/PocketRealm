@@ -90,7 +90,7 @@ final class NetplayManager: ObservableObject {
     private func receiveLoop(on conn: NWConnection) {
         conn.receiveMessage { [weak self] data, _, _, error in
             if let data, let text = String(data: data, encoding: .utf8) {
-                for line in text.split(separator: "\n") {
+                for line in text.split(separator: "\n") where !line.isEmpty {
                     let parts = line.split(separator: ":", maxSplits: 1).map(String.init)
                     if parts.count == 2 {
                         NativeEngineBridge.sendLibretroButton(down: parts[0] == "1", code: parts[1], port: 1)
