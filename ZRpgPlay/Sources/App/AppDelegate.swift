@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        EngineLogger.shared.log("[App] PocketRealm launched")
         Self.configureAudioSession(mixWithOthers: true)
         return true
     }
