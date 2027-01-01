@@ -1412,7 +1412,7 @@ private struct JoiRoundButton: View {
                 .onChanged { _ in
                     if !isPressed {
                         isPressed = true
-                        if haptics { generator.impactOccurred() }
+                        if haptics { Self.generator.impactOccurred() }
                         onKey(true, binding.keyCode, binding.key, binding.code)
                     }
                 }
