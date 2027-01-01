@@ -345,6 +345,7 @@ struct SettingsView: View {
                         settingsRow(icon: "doc.text.magnifyingglass", iconColor: .orange, title: "Engine Debug Log", subtitle: "View & copy logs (\(EngineLogger.shared.logFileSizeFormatted()))")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Opens diagnostic engine startup and error logs")
 
                     Divider()
 
@@ -354,6 +355,7 @@ struct SettingsView: View {
                         settingsRow(icon: "archivebox.fill", iconColor: .cyan, title: "Backup All Saves & Shots", subtitle: "Export one .zip before re-signing")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Creates a single zip archive of all saves and screenshots")
 
                     if let backupAllURL {
                         ShareLink(item: backupAllURL) {
