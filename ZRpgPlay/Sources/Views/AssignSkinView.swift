@@ -289,6 +289,7 @@ struct AssignSkinView: View {
                 } label: {
                     Label("Preview", systemImage: "arrow.up.left.and.arrow.down.right")
                         .font(.caption2.weight(.bold))
+                        .lineLimit(1)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -361,6 +362,7 @@ private struct SkinFullscreenPreview: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .accessibilityHint("Closes skin preview")
                 }
             }
         }
