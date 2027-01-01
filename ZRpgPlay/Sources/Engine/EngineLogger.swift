@@ -53,7 +53,7 @@ final class EngineLogger {
 
     func readLog() -> String {
         queue.sync {
-            guard let text = try? String(contentsOf: logURL, encoding: .utf8), !text.isEmpty else {
+            guard let text = (try? String(contentsOf: logURL, encoding: .utf8)) ?? (try? String(contentsOf: logURL, encoding: .isoLatin1)), !text.isEmpty else {
                 return "(No engine logs recorded yet.)"
             }
             if text.count > 32_000 {
