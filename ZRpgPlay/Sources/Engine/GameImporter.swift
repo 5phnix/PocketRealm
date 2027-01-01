@@ -556,8 +556,13 @@ struct GameImporter {
                 let isDir = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
                 if isDir { continue }
                 let dest = saveDir.appendingPathComponent(fileURL.lastPathComponent)
-                try? fm.removeItem(at: dest)
-                try fm.copyItem(at: fileURL, to: dest)
+                let staging = saveDir.appendingPathComponent(".\(fileURL.lastPathComponent).tmp-\(UUID().uuidString)")
+                try fm.copyItem(at: fileURL, to: staging)
+                if fm.fileExists(atPath: dest.path) {
+                    _ = try fm.replaceItemAt(dest, withItemAt: staging)
+                } else {
+                    try fm.moveItem(at: staging, to: dest)
+                }
                 restoredCount += 1
             }
         }
