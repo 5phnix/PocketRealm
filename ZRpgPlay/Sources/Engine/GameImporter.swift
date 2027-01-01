@@ -79,11 +79,12 @@ struct GameImporter {
             .appendingPathComponent("RTP", isDirectory: true)
             .appendingPathComponent("RPGVXAce", isDirectory: true)
         do {
-            if fm.fileExists(atPath: rtpDest.path) {
-                try fm.removeItem(at: rtpDest)
-            }
             try fm.createDirectory(at: rtpDest.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try fm.moveItem(at: root, to: rtpDest)
+            if fm.fileExists(atPath: rtpDest.path) {
+                _ = try fm.replaceItemAt(rtpDest, withItemAt: root)
+            } else {
+                try fm.moveItem(at: root, to: rtpDest)
+            }
             return true
         } catch {
             EngineLogger.shared.log("[Importer] RTP install failed: \(error.localizedDescription)")
