@@ -65,6 +65,7 @@ struct AssignSkinView: View {
                                 Image(systemName: "chevron.up.chevron.down")
                                     .font(.caption.weight(.bold))
                                     .foregroundStyle(.white.opacity(0.75))
+                                    .accessibilityHidden(true)
                             }
                         }
                         .accessibilityHint("Selects which game engine to assign a skin for")
@@ -100,6 +101,8 @@ struct AssignSkinView: View {
                             .frame(width: 34, height: 34)
                             .background(Color.white.opacity(0.1), in: Circle())
                     }
+                    .accessibilityLabel("Import Custom Skin")
+                    .accessibilityHint("Imports a custom controller skin JSON file")
 
                     Button {
                         dismiss()
