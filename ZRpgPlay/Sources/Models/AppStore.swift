@@ -22,6 +22,7 @@ final class AppStore: ObservableObject {
 
     private var sessionStartDate: Date?
     private var keyProfileCache: [UUID: DetectedKeyProfile] = [:]
+    private var isLoadingState = false
     private let gamesKey = "zrpg.games.v1"
     private let configKey = "zrpg.controlConfig.v1"
     private let themeKey = "zrpg.themeConfig.v1"
@@ -666,6 +667,8 @@ final class AppStore: ObservableObject {
     }
 
     private func loadState() {
+        isLoadingState = true
+        defer { isLoadingState = false }
         if let data = UserDefaults.standard.data(forKey: gamesKey) {
             do {
                 games = try JSONDecoder().decode([GameEntry].self, from: data)
@@ -694,24 +697,28 @@ final class AppStore: ObservableObject {
     }
 
     private func saveCollections() {
+        guard !isLoadingState else { return }
         if let data = try? JSONEncoder().encode(collections) {
             UserDefaults.standard.set(data, forKey: collectionsKey)
         }
     }
 
     private func saveGames() {
+        guard !isLoadingState else { return }
         if let data = try? JSONEncoder().encode(games) {
             UserDefaults.standard.set(data, forKey: gamesKey)
         }
     }
 
     private func saveControlConfig() {
+        guard !isLoadingState else { return }
         if let data = try? JSONEncoder().encode(controlConfig) {
             UserDefaults.standard.set(data, forKey: configKey)
         }
     }
 
     private func saveThemeConfig() {
+        guard !isLoadingState else { return }
         if let data = try? JSONEncoder().encode(themeConfig) {
             UserDefaults.standard.set(data, forKey: themeKey)
         }
