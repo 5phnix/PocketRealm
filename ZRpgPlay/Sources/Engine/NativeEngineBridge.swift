@@ -387,6 +387,7 @@ enum NativeEngineBridge {
     }
 
     static func sendEasyRPGKey(down: Bool, code: String) {
+        guard !code.isEmpty else { return }
         code.withCString { ptr in
             zrpg_easyrpg_send_key(down ? 1 : 0, ptr)
         }
