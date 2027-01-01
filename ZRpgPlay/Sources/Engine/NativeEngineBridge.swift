@@ -313,6 +313,10 @@ enum NativeEngineBridge {
     }
 
     static func evalMKXPZRuby(_ script: String, completion: @escaping (String, Bool) -> Void) {
+        guard !script.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            completion("", false)
+            return
+        }
         script.withCString { ptr in
             zrpg_mkxpz_eval_ruby(ptr) { res, isErr in
                 completion(res ?? "", isErr)
