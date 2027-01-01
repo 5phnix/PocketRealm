@@ -177,6 +177,7 @@ struct TipJarView: View {
                     .foregroundStyle(.white)
                     .frame(width: 42, height: 42)
                     .background(color, in: RoundedRectangle(cornerRadius: 12))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.subheadline.weight(.bold))
