@@ -72,6 +72,7 @@ struct GameDetailsSheet: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(liveGame.title)
                                 .font(.headline.weight(.bold))
+                                .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                 .lineLimit(2)
                             HStack(spacing: 6) {
