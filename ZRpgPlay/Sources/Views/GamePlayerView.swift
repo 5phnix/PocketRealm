@@ -1237,6 +1237,8 @@ struct GamePlayerView: View {
                         } label: {
                             quickActionTile(title: "Cheats", icon: "wand.and.stars", active: false, activeColor: .pink)
                         }
+                        .accessibilityLabel("Open cheats")
+                        .accessibilityHint("Opens Cheat Studio")
 
                         Button {
                             showDebugLog.toggle()
