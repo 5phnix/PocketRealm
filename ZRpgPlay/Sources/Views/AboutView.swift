@@ -84,6 +84,7 @@ struct AboutView: View {
                             .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
+                        .accessibilityHint("Opens the PocketRealm repository on GitHub")
                         .padding(.top, 4)
 
                         Link(destination: SupportLinks.discordURL) {
