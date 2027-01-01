@@ -1219,6 +1219,8 @@ struct GamePlayerView: View {
                         } label: {
                             quickActionTile(title: "Snap", icon: "camera.fill", active: false, activeColor: .blue)
                         }
+                        .accessibilityLabel("Take screenshot")
+                        .accessibilityHint("Captures a screenshot to Gallery and Photos")
 
                         Button {
                             showQuickKeyboard.toggle()
