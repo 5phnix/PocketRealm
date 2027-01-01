@@ -41,6 +41,7 @@ struct GamePlayerView: View {
     @State private var fadeWorkItem: DispatchWorkItem?
     @State private var useCustomForThisGame: Bool = false
     @State private var hasAutoLaunchedNative: Bool = false
+    @State private var isNDSGame: Bool = false
     private let sessionTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var configBinding: Binding<ControlConfig> {
@@ -83,13 +84,6 @@ struct GamePlayerView: View {
         case .psx: return "pcsx_rearmed"
         default: return "mgba"
         }
-    }
-
-    private var isNDSGame: Bool {
-        guard game.engine == .retro else { return false }
-        let root = store.gameRootURL(for: game)
-        let files = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
-        return files.contains { $0.pathExtension.lowercased() == "nds" }
     }
 
     private var shouldHideVirtualPad: Bool {
@@ -245,6 +239,11 @@ struct GamePlayerView: View {
             }
             if game.engine == .psx {
                 loadPSXDiscs()
+            }
+            if game.engine == .retro {
+                let root = store.gameRootURL(for: game)
+                let files = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+                isNDSGame = files.contains { $0.pathExtension.lowercased() == "nds" }
             }
             if activeConfig.autoDetectMappings && !useCustomForThisGame {
                 let profile = store.detectKeyProfile(for: game)
