@@ -348,6 +348,7 @@ private struct MKXPZOverlayView: View {
                             .background(Color.orange.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
                             .accessibilityLabel("Quick Load F9")
+                            .accessibilityHint("Sends F9 key to trigger quick load")
                         }
                         .padding(.horizontal, 16)
 
