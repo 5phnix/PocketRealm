@@ -85,6 +85,14 @@ enum GameSortMode: String, Codable, CaseIterable, Identifiable {
     case playtime = "Playtime"
 
     var id: String { rawValue }
+
+    var iconName: String {
+        switch self {
+        case .recent: return "clock.fill"
+        case .title: return "textformat.abc"
+        case .playtime: return "timer"
+        }
+    }
 }
 
 enum AppearanceMode: String, Codable, CaseIterable, Identifiable {
