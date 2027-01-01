@@ -120,6 +120,10 @@ final class GameWebController: ObservableObject {
     }
 
     func evalCheat(_ js: String, completion: ((String) -> Void)? = nil) {
+        guard !js.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            completion?("OK")
+            return
+        }
         let wrapped = """
         (function() {
           try {
