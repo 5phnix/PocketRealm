@@ -741,6 +741,7 @@ struct CheatToolView: View {
                         Text(actor.name)
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.white)
+                            .lineLimit(1)
                         Spacer()
                         Text("Lv \(actor.level) • HP \(actor.hp)/\(actor.mhp)")
                             .font(.caption2.monospaced())
