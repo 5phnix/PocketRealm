@@ -222,6 +222,7 @@ struct LibraryView: View {
                                     Image(systemName: "star.fill")
                                         .font(.caption.weight(.bold))
                                         .foregroundStyle(.orange)
+                                        .accessibilityHidden(true)
                                     Text("Favorites")
                                         .font(.headline.weight(.bold))
                                         .accessibilityAddTraits(.isHeader)
