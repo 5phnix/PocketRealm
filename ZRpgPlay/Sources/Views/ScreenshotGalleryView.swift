@@ -177,6 +177,7 @@ struct ScreenshotGalleryView: View {
                             .padding(20)
                     }
                     .accessibilityLabel("Close screenshot preview")
+                    .accessibilityHint("Dismisses full-screen screenshot preview")
                 }
                 Spacer()
             }
