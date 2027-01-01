@@ -97,6 +97,7 @@ final class AppStore: ObservableObject {
     func setCustomCover(_ data: Data, for game: GameEntry) {
         guard !data.isEmpty, let img = UIImage(data: data),
               let jpeg = img.jpegData(compressionQuality: 0.85) else { return }
+        try? FileManager.default.createDirectory(at: coversDirectory, withIntermediateDirectories: true)
         let customFile = coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
         do {
             try jpeg.write(to: customFile, options: .atomic)
@@ -294,6 +295,7 @@ final class AppStore: ObservableObject {
     }
 
     func launch(_ game: GameEntry) {
+        guard activeGame == nil else { return }
         sessionStartDate = Date()
         let targetMode: OrientationMode
         if let idx = games.firstIndex(where: { $0.id == game.id }) {
