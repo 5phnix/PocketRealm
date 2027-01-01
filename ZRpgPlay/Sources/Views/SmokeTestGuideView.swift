@@ -81,12 +81,14 @@ struct SmokeTestGuideView: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.title)
                                         .font(.subheadline.weight(.semibold))
+                                        .lineLimit(2)
                                         .foregroundStyle(.primary)
                                     Text(item.detail)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                     Text(item.category)
                                         .font(.caption2.weight(.bold))
+                                        .lineLimit(1)
                                         .foregroundStyle(.cyan)
                                         .padding(.top, 2)
                                 }
