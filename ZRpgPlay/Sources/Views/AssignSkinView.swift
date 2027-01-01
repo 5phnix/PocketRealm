@@ -286,6 +286,7 @@ struct AssignSkinView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Preview \(style.shortTitle) skin")
+                .accessibilityHint("Opens a full-screen preview of this controller layout")
             }
             .frame(maxWidth: .infinity)
             .frame(height: isLandscapePreview ? 126 : 210)
