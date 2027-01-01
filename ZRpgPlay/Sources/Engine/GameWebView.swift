@@ -193,6 +193,7 @@ struct GameWebView: UIViewRepresentable {
         webView.scrollView.backgroundColor = .black
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.bounces = false
+        webView.scrollView.bouncesZoom = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         controller.webView = webView
 
