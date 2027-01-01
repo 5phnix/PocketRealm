@@ -781,6 +781,7 @@ struct SettingsView: View {
                 .font(.caption.weight(.bold))
                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                 .padding(.leading, 6)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 12) {
                 content()
