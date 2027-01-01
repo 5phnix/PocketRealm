@@ -134,6 +134,7 @@ struct BIOSManagerView: View {
                                 importTarget = .bios(subpath: item.relativeSubpath)
                                 showFileImporter = true
                             }
+                            .lineLimit(1)
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                             .accessibilityLabel("\(installed ? "Replace" : "Import") \(item.filename)")
@@ -194,6 +195,7 @@ struct BIOSManagerView: View {
                                 importTarget = .rtp(folder: item.folderName)
                                 showFileImporter = true
                             }
+                            .lineLimit(1)
                             .disabled(isImportingRTP)
                             .buttonStyle(.bordered)
                             .controlSize(.small)
