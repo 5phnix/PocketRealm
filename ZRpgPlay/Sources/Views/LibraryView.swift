@@ -434,6 +434,7 @@ struct LibraryView: View {
                 .foregroundStyle(AppColors.secondaryText(colorScheme))
 
             TextField("Search games", text: $searchText)
+                .accessibilityLabel("Search games")
                 .font(.system(size: 14))
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .autocorrectionDisabled()
