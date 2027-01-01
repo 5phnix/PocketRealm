@@ -134,6 +134,7 @@ struct GameDetailsSheet: View {
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
+                        .accessibilityHint("Opens saved screenshots for \(liveGame.title)")
                     }
 
                     // Rename & Custom Cover Art Row
