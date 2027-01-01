@@ -135,6 +135,7 @@ struct LibraryView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(isListView ? "Switch to grid view" : "Switch to list view")
+                        .accessibilityHint("Toggles between card grid and compact list layout")
                     }
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
