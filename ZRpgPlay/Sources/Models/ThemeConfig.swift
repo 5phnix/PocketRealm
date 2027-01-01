@@ -151,7 +151,8 @@ struct ThemeConfig: Codable, Equatable {
         hideEngineBadge = try c.decodeIfPresent(Bool.self, forKey: .hideEngineBadge) ?? false
         showPlaytimeOnCards = try c.decodeIfPresent(Bool.self, forKey: .showPlaytimeOnCards) ?? true
         sortBy = try c.decodeIfPresent(GameSortMode.self, forKey: .sortBy) ?? .recent
-        nickname = try c.decodeIfPresent(String.self, forKey: .nickname) ?? "Adventurer"
+        let decodedNick = (try c.decodeIfPresent(String.self, forKey: .nickname) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        nickname = decodedNick.isEmpty ? "Adventurer" : decodedNick
         joinedDate = try c.decodeIfPresent(Date.self, forKey: .joinedDate) ?? Date()
     }
 }
