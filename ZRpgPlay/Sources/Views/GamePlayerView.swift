@@ -1255,6 +1255,8 @@ struct GamePlayerView: View {
                         } label: {
                             quickActionTile(title: "Photos", icon: "photo.on.rectangle.angled", active: false, activeColor: .teal)
                         }
+                        .accessibilityLabel("Screenshot gallery")
+                        .accessibilityHint("Opens saved screenshots for this game")
 
                         if isLibretroEngine {
                             Button {
