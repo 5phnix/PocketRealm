@@ -165,6 +165,7 @@ struct LibretroCheatsView: View {
                                 }
                             }
                             .accessibilityLabel("Copy all saved cheats")
+                            .accessibilityHint("Copies all saved cheat names and codes to clipboard")
                         }
                     }
                 }
