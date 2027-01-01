@@ -1129,6 +1129,7 @@ struct GamePlayerView: View {
                             Text(game.title)
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
+                                .accessibilityAddTraits(.isHeader)
                             Text(game.engine.displayName)
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.65))
