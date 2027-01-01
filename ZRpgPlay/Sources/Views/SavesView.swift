@@ -107,6 +107,7 @@ struct SavesView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(game.title)
                                         .font(.headline.weight(.semibold))
+                                        .lineLimit(1)
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                     Text("\(files.count) save file\(files.count == 1 ? "" : "s")\(totalSizeStr)")
                                         .font(.caption)
