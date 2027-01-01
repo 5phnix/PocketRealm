@@ -86,6 +86,7 @@ struct GameImporter {
             try fm.moveItem(at: root, to: rtpDest)
             return true
         } catch {
+            EngineLogger.shared.log("[Importer] RTP install failed: \(error.localizedDescription)")
             return false
         }
     }
