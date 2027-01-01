@@ -8,6 +8,14 @@ struct ControllerSheetView: View {
     @State private var connectedControllers: [GCController] = GCController.controllers()
     @State private var resetFeedback: String?
 
+    private static let physicalButtons: [(name: String, defaultSlot: GamepadSlot)] = [
+        ("A", .a), ("B", .b), ("X", .x), ("Y", .y),
+        ("L1", .l1), ("R1", .r1), ("L2", .l2), ("R2", .r2),
+        ("Start", .start), ("Select", .select)
+    ]
+    private static let visibilityColumns = [GridItem(.adaptive(minimum: 80))]
+    private static let visibilitySlots: [GamepadSlot] = [.l1, .r1, .l2, .r2, .x, .y, .a, .b, .select, .start]
+
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
@@ -183,34 +191,21 @@ struct ControllerSheetView: View {
                             }
                         }
 
-                        ForEach(["A", "B", "X", "Y", "L1", "R1", "L2", "R2", "Start", "Select"], id: \.self) { phys in
-                            let defaultSlot: GamepadSlot = {
-                                switch phys {
-                                case "A": return .a
-                                case "B": return .b
-                                case "X": return .x
-                                case "Y": return .y
-                                case "L1": return .l1
-                                case "R1": return .r1
-                                case "L2": return .l2
-                                case "R2": return .r2
-                                case "Start": return .start
-                                default: return .select
-                                }
-                            }()
+                        ForEach(Self.physicalButtons, id: \.name) { entry in
                             HStack {
-                                Text("Physical \(phys)")
+                                Text("Physical \(entry.name)")
                                     .font(.caption.weight(.semibold))
                                 Spacer()
-                                Picker(phys, selection: Binding(
-                                    get: { store.controlConfig.physicalRemap[phys] ?? defaultSlot },
-                                    set: { store.controlConfig.physicalRemap[phys] = $0 }
+                                Picker(entry.name, selection: Binding(
+                                    get: { store.controlConfig.physicalRemap[entry.name] ?? entry.defaultSlot },
+                                    set: { store.controlConfig.physicalRemap[entry.name] = $0 }
                                 )) {
                                     ForEach(GamepadSlot.allCases) { slot in
                                         Text(slot.displayName).tag(slot)
                                     }
                                 }
                                 .pickerStyle(.menu)
+                                .accessibilityLabel("Physical \(entry.name) remapping")
                             }
                         }
 
@@ -231,8 +226,8 @@ struct ControllerSheetView: View {
                             }
                         }
 
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
-                            ForEach([GamepadSlot.l1, .r1, .l2, .r2, .x, .y, .a, .b, .select, .start], id: \.self) { slot in
+                        LazyVGrid(columns: Self.visibilityColumns, spacing: 8) {
+                            ForEach(Self.visibilitySlots, id: \.self) { slot in
                                 let isHidden = store.controlConfig.hiddenSlots.contains(slot.rawValue)
                                 Button {
                                     if isHidden {
@@ -250,6 +245,7 @@ struct ControllerSheetView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("\(slot.displayName) \(isHidden ? "hidden" : "visible")")
+                                .accessibilityAddTraits(!isHidden ? .isSelected : [])
                             }
                         }
                         Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
