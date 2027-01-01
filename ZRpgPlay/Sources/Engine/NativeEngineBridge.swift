@@ -391,6 +391,7 @@ enum NativeEngineBridge {
     }
 
     static func stopEasyRPG() {
+        EngineLogger.shared.log("[EasyRPG] Stop requested")
         zrpg_easyrpg_stop()
     }
 
