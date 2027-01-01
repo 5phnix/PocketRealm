@@ -608,6 +608,8 @@ struct GamePlayerView: View {
                         .foregroundStyle(logCopiedToast ? Color.green : Color.cyan)
                 }
                 .padding(.trailing, 4)
+                .accessibilityLabel("Copy diagnostic report")
+                .accessibilityHint("Copies engine and device diagnostics to clipboard")
                 ShareLink(item: diagnosticReportText()) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.caption2.weight(.semibold))
