@@ -1282,6 +1282,9 @@ private struct JoiShoulderButton: View {
             .background(Color(red: 0.14, green: 0.14, blue: 0.16).opacity(isPressed ? 0.98 : 0.85), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Color.white.opacity(isPressed ? 0.65 : 0.28), lineWidth: 1))
             .scaleEffect(isPressed ? 0.94 : 1.0)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(binding.label) shoulder button")
+            .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
