@@ -135,6 +135,7 @@ struct LibretroCheatsView: View {
                                 saveAndApply()
                             }
                             .font(.caption2.weight(.semibold))
+                            .accessibilityHint("Toggles all saved cheat codes at once")
                         }
                     }
                 }
