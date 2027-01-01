@@ -196,6 +196,7 @@ struct DiscoverView: View {
                             .font(.system(size: 11, weight: .black))
                             .lineLimit(1)
                             .foregroundStyle(tint)
+                            .accessibilityHidden(true)
                     )
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(tint.opacity(0.45), lineWidth: 0.8))
 
