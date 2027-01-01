@@ -1542,6 +1542,7 @@ struct GamePlayerView: View {
                                                 .background(active ? Color.blue.opacity(0.6) : Color.white.opacity(0.1), in: Capsule())
                                                 .foregroundStyle(.white)
                                         }
+                                        .accessibilityAddTraits(active ? .isSelected : [])
                                     }
                                 }
                             }
