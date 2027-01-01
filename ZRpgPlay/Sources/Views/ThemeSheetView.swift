@@ -16,6 +16,7 @@ struct ThemeSheetView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                        .accessibilityLabel("App appearance mode")
 
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
