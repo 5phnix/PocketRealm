@@ -125,6 +125,7 @@ struct QuickKeyboardBar: View {
                             }
                             .buttonStyle(TactilePressStyle(scale: 0.92))
                             .accessibilityLabel(isModifier ? (isLocked ? "Unlock \(item.label)" : "Lock \(item.label)") : item.label)
+                            .accessibilityAddTraits(isLocked ? .isSelected : [])
                         }
                     }
                 }
