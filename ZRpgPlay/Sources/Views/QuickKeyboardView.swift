@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct QuickKeyItem: Identifiable {
-    let id = UUID()
+    var id: String { code }
     let label: String
     let keyCode: Int
     let key: String
@@ -17,7 +17,7 @@ struct QuickKeyboardBar: View {
     @State private var shiftLocked = false
     @State private var ctrlLocked = false
 
-    private let rows: [[QuickKeyItem]] = [
+    private static let rows: [[QuickKeyItem]] = [
         [
             .init(label: "ESC", keyCode: 27, key: "Escape", code: "Escape"),
             .init(label: "TAB", keyCode: 9, key: "Tab", code: "Tab"),
@@ -80,10 +80,10 @@ struct QuickKeyboardBar: View {
                 .accessibilityHint("Hides the quick keyboard bar")
             }
 
-            ForEach(0..<rows.count, id: \.self) { rowIndex in
+            ForEach(0..<Self.rows.count, id: \.self) { rowIndex in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        ForEach(rows[rowIndex]) { item in
+                        ForEach(Self.rows[rowIndex]) { item in
                             let isModifier = item.keyCode == 16 || item.keyCode == 17
                             let isLocked = (item.keyCode == 16 && shiftLocked) || (item.keyCode == 17 && ctrlLocked)
                             Button {
