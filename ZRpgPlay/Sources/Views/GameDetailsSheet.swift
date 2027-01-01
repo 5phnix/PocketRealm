@@ -149,12 +149,15 @@ struct GameDetailsSheet: View {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                             Label("Change Cover", systemImage: "photo.badge.plus")
                                 .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
                                 .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                         }
+                        .accessibilityHint("Picks a custom cover image from Photos")
 
                         Button {
                             draftTitle = liveGame.title
@@ -162,6 +165,8 @@ struct GameDetailsSheet: View {
                         } label: {
                             Label("Rename", systemImage: "pencil")
                                 .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
                                 .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
@@ -177,6 +182,8 @@ struct GameDetailsSheet: View {
                         } label: {
                             Label("Boxart", systemImage: "sparkles")
                                 .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 10)
                                 .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
