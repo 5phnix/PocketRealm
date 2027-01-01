@@ -224,7 +224,7 @@ final class AppStore: ObservableObject {
     }
 
     func toggleGame(_ game: GameEntry, inCollection name: String) {
-        guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        guard !name.isEmpty, let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
         if games[idx].collections.contains(name) {
             games[idx].collections.removeAll { $0 == name }
         } else {
