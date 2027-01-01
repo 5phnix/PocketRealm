@@ -565,17 +565,21 @@ final class AppStore: ObservableObject {
 
     func deleteGame(_ game: GameEntry) {
         EngineLogger.shared.log("[Store] Deleting game: \(game.title)")
-        let root = gameRootURL(for: game)
-        let topComponent = game.relativeFolderPath.split(separator: "/").first.map(String.init)
-        if let topComponent {
-            let topURL = gamesDirectory.appendingPathComponent(topComponent, isDirectory: true)
-            try? FileManager.default.removeItem(at: topURL)
-        } else {
-            try? FileManager.default.removeItem(at: root)
+        let trimmedRel = game.relativeFolderPath.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
+        if !trimmedRel.isEmpty && trimmedRel != "." && trimmedRel != ".." {
+            let root = gameRootURL(for: game)
+            if let topComponent = trimmedRel.split(separator: "/").first.map(String.init),
+               !topComponent.isEmpty, topComponent != ".", topComponent != ".." {
+                let topURL = gamesDirectory.appendingPathComponent(topComponent, isDirectory: true)
+                try? FileManager.default.removeItem(at: topURL)
+            } else {
+                try? FileManager.default.removeItem(at: root)
+            }
         }
         try? FileManager.default.removeItem(at: saveRootURL(for: game))
         try? FileManager.default.removeItem(at: backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true))
         try? FileManager.default.removeItem(at: ScreenshotStore.directory(for: game.id))
+        try? FileManager.default.removeItem(at: documentsDirectory.appendingPathComponent("PocketRealm/SaveThumbnails/\(game.id.uuidString)", isDirectory: true))
         try? FileManager.default.removeItem(at: coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg"))
         UserDefaults.standard.removeObject(forKey: "zrpg.gameNotes.\(game.id.uuidString)")
         UserDefaults.standard.removeObject(forKey: "zrpg.libretroCheats.\(game.id.uuidString)")
