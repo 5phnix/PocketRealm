@@ -338,6 +338,7 @@ struct GameDetailsSheet: View {
                             .onChange(of: gameNotes) { newValue in
                                 UserDefaults.standard.set(newValue, forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)")
                             }
+                            .accessibilityLabel("Game notes")
                     }
                     .padding(14)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
