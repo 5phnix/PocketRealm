@@ -187,6 +187,7 @@ struct LibraryView: View {
                                                 .overlay(
                                                     Image(systemName: game.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
                                                         .foregroundStyle(game.engine.badgeColor)
+                                                        .accessibilityHidden(true)
                                                 )
                                         }
                                         VStack(alignment: .leading, spacing: 3) {
@@ -211,12 +212,14 @@ struct LibraryView: View {
                                         Image(systemName: "play.circle.fill")
                                             .font(.title3)
                                             .foregroundStyle(store.themeConfig.accent.startColor)
+                                            .accessibilityHidden(true)
                                     }
                                     .padding(10)
                                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 14))
                                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppColors.border(colorScheme), lineWidth: 0.7))
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityHint("Launches \(game.title)")
                                 .contextMenu {
                                     gameContextMenu(for: game)
                                 }
