@@ -120,6 +120,7 @@ struct GamepadMappingView: View {
                                     .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.7))
                             }
                             .buttonStyle(.plain)
+                            .accessibilityHint("Applies \(preset.rawValue) button mapping preset")
                         }
                     }
                     .padding(.horizontal, 16)
