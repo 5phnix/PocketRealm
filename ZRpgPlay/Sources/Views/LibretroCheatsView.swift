@@ -45,6 +45,7 @@ struct LibretroCheatsView: View {
                             .font(.system(.body, design: .monospaced))
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.characters)
+                            .submitLabel(.done)
                         if UIPasteboard.general.hasStrings {
                             Button("Paste") {
                                 if let clip = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines) {
