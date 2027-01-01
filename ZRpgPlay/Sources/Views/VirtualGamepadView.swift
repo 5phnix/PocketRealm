@@ -1834,6 +1834,7 @@ private struct HardwareRibbedDPad: View {
         .contentShape(Circle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("D-Pad")
+        .accessibilityHint("Drag up, down, left, or right to move")
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in updateDirections(at: value.location) }
