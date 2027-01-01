@@ -1637,6 +1637,9 @@ private struct HardwareShoulderButton: View {
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(isPressed ? 0.65 : 0.28), lineWidth: 1))
             .shadow(color: .black.opacity(0.35), radius: 3, y: isPressed ? 0 : 2)
             .scaleEffect(isPressed ? 0.94 : 1.0)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(label) trigger button")
+            .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
