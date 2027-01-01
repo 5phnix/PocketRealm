@@ -22,6 +22,7 @@ final class EngineLogger {
     }
 
     func log(_ message: String) {
+        guard !message.isEmpty else { return }
         let now = Date()
         queue.async { [url = logURL, maxBytes] in
             let ts = Self.dateFormatter.string(from: now)
