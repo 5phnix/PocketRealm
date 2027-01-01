@@ -486,8 +486,10 @@ struct LibraryView: View {
                     HStack(spacing: 4) {
                         Text("\(games.count) \(games.count == 1 ? "Game" : "Games")")
                             .font(.caption.weight(.medium))
+                            .lineLimit(1)
                         Image(systemName: isCollapsed ? "chevron.right" : "chevron.up")
                             .font(.system(size: 11, weight: .semibold))
+                            .accessibilityHidden(true)
                     }
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
@@ -531,6 +533,7 @@ struct LibraryView: View {
                                     Image(systemName: "gamecontroller.fill")
                                         .font(.system(size: 22))
                                         .foregroundStyle(.white.opacity(0.45))
+                                        .accessibilityHidden(true)
                                 )
                             }
                         }
@@ -539,6 +542,7 @@ struct LibraryView: View {
                     if !store.themeConfig.hideEngineBadge {
                         Text(game.engine.rawValue)
                             .font(.system(size: 9, weight: .semibold))
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
