@@ -75,6 +75,7 @@ struct LibraryView: View {
                         Image(systemName: "arrow.down.circle.fill")
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(.cyan)
+                            .accessibilityHidden(true)
                         Text("PocketRealm v\(update.version) is available!")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(AppColors.primaryText(colorScheme))
@@ -93,6 +94,7 @@ struct LibraryView: View {
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
                         .accessibilityLabel("Dismiss update notice")
+                        .accessibilityHint("Hides the update banner for this session")
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 9)
@@ -139,6 +141,7 @@ struct LibraryView: View {
                         .accessibilityHint("Toggles between card grid and compact list layout")
                     }
                     .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                     .padding(.horizontal, 4)
                     engineFilterPills
