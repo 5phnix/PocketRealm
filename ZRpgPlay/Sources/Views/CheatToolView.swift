@@ -362,7 +362,7 @@ struct CheatToolView: View {
                             if isMKXPZ {
                                 quickChip("Title Screen", icon: "arrow.counterclockwise", tint: .yellow) {
                                     run("raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Title); SceneManager.goto(Scene_Title); 'Returned to Title'")
-                                    onClose?()
+                                    if let onClose { onClose() } else { dismiss() }
                                 }
                             }
                         }
@@ -492,13 +492,19 @@ struct CheatToolView: View {
                                             let safeName = item.name
                                                 .replacingOccurrences(of: "\\", with: "")
                                                 .replacingOccurrences(of: "'", with: "")
+                                                .replacingOccurrences(of: "\n", with: " ")
+                                                .replacingOccurrences(of: "\r", with: " ")
                                             let script = isMKXPZ
                                                 ? "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(itemQty)); 'Added \(itemQty)x \(safeName)'"
                                                 : "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(safeName)'; } return 'ERR: Load a save first';"
-                                            savedCheats.append(SavedCheat(name: "+\(itemQty) \(item.name)", script: script, gameId: gameId, gameTitle: gameTitle))
-                                            persistSavedCheats()
-                                            Self.successFeedback.notificationOccurred(.success)
-                                            statusMessage = "Pinned +\(itemQty) \(item.name)"
+                                            if savedCheats.contains(where: { $0.script == script && $0.gameId == gameId }) {
+                                                statusMessage = "Already pinned: +\(itemQty) \(item.name)"
+                                            } else {
+                                                savedCheats.append(SavedCheat(name: "+\(itemQty) \(item.name)", script: script, gameId: gameId, gameTitle: gameTitle))
+                                                persistSavedCheats()
+                                                Self.successFeedback.notificationOccurred(.success)
+                                                statusMessage = "Pinned +\(itemQty) \(item.name)"
+                                            }
                                         } label: {
                                             Image(systemName: "star")
                                                 .font(.caption.weight(.bold))
