@@ -298,6 +298,7 @@ struct AssignSkinView: View {
             )
         }
         .buttonStyle(TactilePressStyle(scale: 0.96))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
