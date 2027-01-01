@@ -363,6 +363,7 @@ private struct MKXPZOverlayView: View {
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 8)
                                         .background(Color.red.opacity(0.75), in: Capsule())
+                                        .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                                 }
                                 .accessibilityLabel("Reset control layout positions")
                                 Button {
