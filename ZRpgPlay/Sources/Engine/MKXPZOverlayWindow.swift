@@ -571,6 +571,7 @@ private struct MKXPZOverlayView: View {
                                         ShareLink(item: EngineLogger.shared.logURL) {
                                             Image(systemName: "square.and.arrow.up")
                                         }
+                                        .accessibilityLabel("Share engine log")
                                         Button {
                                             UIPasteboard.general.string = logText
                                             showToast("Log Copied")
