@@ -144,6 +144,7 @@ struct TipJarView: View {
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
                             }
+                            .accessibilityElement(children: .combine)
                         }
                     }
                     .padding(16)
