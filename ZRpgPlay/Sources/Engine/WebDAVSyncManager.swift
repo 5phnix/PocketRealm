@@ -178,6 +178,7 @@ final class WebDAVSyncManager: ObservableObject {
     private func applyAuthHeader(to req: inout URLRequest) {
         guard !username.isEmpty else { return }
         let creds = "\(username):\(password)".data(using: .utf8)?.base64EncodedString() ?? ""
+        req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
         req.setValue("Basic \(creds)", forHTTPHeaderField: "Authorization")
     }
 }
