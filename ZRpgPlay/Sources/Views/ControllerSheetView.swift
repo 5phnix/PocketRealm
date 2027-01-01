@@ -220,6 +220,7 @@ struct ControllerSheetView: View {
                                 }
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.cyan)
+                                .accessibilityLabel("Show all on-screen buttons")
                             }
                         }
 
