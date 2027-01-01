@@ -135,6 +135,7 @@ struct TipJarView: View {
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: perk.icon)
                                     .font(.subheadline.weight(.bold))
+                                    .accessibilityHidden(true)
                                     .foregroundStyle(store.themeConfig.accent.startColor)
                                     .frame(width: 24)
                                 VStack(alignment: .leading, spacing: 2) {
