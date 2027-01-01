@@ -424,7 +424,7 @@ private struct MKXPZOverlayView: View {
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showMappingSheet = true
                                     }
-                                    toolbarIcon("arrow.up.and.down.and.arrow.left.and.right") {
+                                    toolbarIcon("arrow.up.and.down.and.arrow.left.and.right", label: "Edit Control Layout") {
                                         showPad = true
                                         isEditingLayout = true
                                         controlsFaded = false
