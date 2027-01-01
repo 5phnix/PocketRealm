@@ -212,6 +212,7 @@ struct AssignSkinView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
+        .accessibilityHint("Previews skins in \(title.lowercased()) orientation")
     }
 
     private func skinCard(style: ControlStyle, isSelected: Bool) -> some View {
