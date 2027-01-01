@@ -989,6 +989,7 @@ struct CheatToolView: View {
                                 .background(Color.cyan.opacity(0.16), in: Circle())
                         }
                         .accessibilityLabel("Export favorite cheats")
+                        .accessibilityHint("Exports saved cheat favorites to JSON")
                     }
                     Button {
                         showFavoritesImporter = true
@@ -1000,9 +1001,11 @@ struct CheatToolView: View {
                             .background(Color.green.opacity(0.16), in: Circle())
                     }
                     .accessibilityLabel("Import favorite cheats")
+                    .accessibilityHint("Imports saved cheat favorites from JSON")
                 }
                 if savedCheats.count > 2 {
                     TextField("Search favorites...", text: $savedSearch)
+                        .accessibilityLabel("Search saved favorite cheats")
                         .font(.caption)
                         .autocorrectionDisabled()
                         .submitLabel(.search)
@@ -1197,9 +1200,18 @@ struct CheatToolView: View {
         }
         return JSON.stringify(out);
         """
+        let reqID = UUID()
+        loadRequestID = reqID
         isLoadingCatalog = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
+            if self.loadRequestID == reqID && self.isLoadingCatalog {
+                self.isLoadingCatalog = false
+                self.statusMessage = "ERR: WebView timeout (open Cheats while in-game)"
+            }
+        }
         webController.evalCheat(js) { result in
             DispatchQueue.main.async {
+                guard self.loadRequestID == reqID else { return }
                 self.isLoadingCatalog = false
                 if result.hasPrefix("ERR:") {
                     self.catalogItems = []
