@@ -981,7 +981,7 @@ struct CheatToolView: View {
                             run(cheat.script)
                         } label: {
                             HStack {
-                                Image(systemName: "star.fill").foregroundStyle(.yellow)
+                                Image(systemName: "star.fill").foregroundStyle(.yellow).accessibilityHidden(true)
                                 Text(cheat.name)
                                     .font(.caption.weight(.bold))
                                     .foregroundStyle(.white)
