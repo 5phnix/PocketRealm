@@ -157,7 +157,7 @@ enum KeyMappingDetector {
                           let binding = KeyBinding.binding(forKeyCode: codeVal) else { continue }
                     let action = ns.substring(with: match.range(at: 2)).lowercased()
                     switch action {
-                    case "ok":
+                    case "ok", "confirm":
                         slots[.a] = binding
                         customOverridesFound += 1
                     case "escape", "cancel", "menu":
