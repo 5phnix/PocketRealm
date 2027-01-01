@@ -2006,6 +2006,7 @@ private struct HardwareFaceCluster: View {
                 Circle()
                     .fill(spec.wellColor)
                     .frame(width: 126, height: 126)
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.8))
 
                 if let bx {
                     HardwareRoundButton(
