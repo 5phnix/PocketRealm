@@ -246,6 +246,8 @@ struct ImportView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Import from URL")
+                    .accessibilityHint("Downloads and imports a game from a direct link")
                 }
 
                 Button {
