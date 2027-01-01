@@ -514,6 +514,7 @@ struct GamePlayerView: View {
                         showQuickKeyboard.toggle()
                     }
                     .accessibilityLabel("Toggle quick keyboard")
+                    .accessibilityHint("Shows or hides the quick keyboard bar")
                     joiToolIcon("slider.horizontal.3") {
                         showMappingSheet = true
                     }
