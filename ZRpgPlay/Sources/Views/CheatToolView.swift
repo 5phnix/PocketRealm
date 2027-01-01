@@ -1025,6 +1025,7 @@ struct CheatToolView: View {
                 .font(.caption.monospaced())
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .submitLabel(.done)
                 .padding(10)
                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
             HStack(spacing: 10) {
