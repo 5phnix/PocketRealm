@@ -146,6 +146,7 @@ struct GamePlayerView: View {
                         Text("Failed to launch game")
                             .font(.headline)
                             .foregroundStyle(.white)
+                            .accessibilityAddTraits(.isHeader)
                         Text(serverError)
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.7))
