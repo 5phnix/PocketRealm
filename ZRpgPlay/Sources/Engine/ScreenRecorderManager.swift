@@ -7,12 +7,14 @@ final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewCont
 
     @Published var isRecording: Bool = false
     @Published var statusMessage: String?
+    private var isTransitioning: Bool = false
 
     private override init() {
         super.init()
     }
 
     func toggleRecording() {
+        guard !isTransitioning else { return }
         let recorder = RPScreenRecorder.shared()
         guard recorder.isAvailable else {
             DispatchQueue.main.async { [weak self] in
@@ -20,10 +22,12 @@ final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewCont
             }
             return
         }
+        isTransitioning = true
         if isRecording {
             recorder.stopRecording { [weak self] preview, error in
                 DispatchQueue.main.async {
                     guard let self else { return }
+                    self.isTransitioning = false
                     self.isRecording = false
                     if let error {
                         self.statusMessage = "Record error: \(error.localizedDescription)"
@@ -52,12 +56,14 @@ final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewCont
         } else {
             recorder.startRecording { [weak self] error in
                 DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.isTransitioning = false
                     if let error {
-                        self?.statusMessage = "Record error: \(error.localizedDescription)"
+                        self.statusMessage = "Record error: \(error.localizedDescription)"
                         EngineLogger.shared.log("[Recorder] Start error: \(error.localizedDescription)")
                     } else {
-                        self?.isRecording = true
-                        self?.statusMessage = "Recording…"
+                        self.isRecording = true
+                        self.statusMessage = "Recording…"
                         EngineLogger.shared.log("[Recorder] Started recording")
                     }
                 }
