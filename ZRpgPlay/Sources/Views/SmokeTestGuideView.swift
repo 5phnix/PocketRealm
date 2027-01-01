@@ -87,6 +87,7 @@ struct SmokeTestGuideView: View {
                             .padding(.vertical, 2)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(isDone ? .isSelected : [])
                     }
                 }
 
