@@ -211,6 +211,7 @@ struct SettingsView: View {
                     }
                     .disabled(cloudSync.isSyncing)
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Syncs save files with iCloud Drive or local CloudMirror")
 
                     Divider()
 
