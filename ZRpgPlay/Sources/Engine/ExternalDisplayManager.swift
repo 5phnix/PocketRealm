@@ -46,6 +46,7 @@ final class ExternalDisplayManager: ObservableObject {
             isExternalDisplayConnected = true
             let bounds = scene.coordinateSpace.bounds
             externalResolutionLabel = "\(Int(bounds.width))×\(Int(bounds.height)) TV"
+            EngineLogger.shared.log("[Display] External TV connected: \(externalResolutionLabel)")
         } else {
             isExternalDisplayConnected = false
             externalResolutionLabel = ""
