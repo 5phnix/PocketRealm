@@ -528,6 +528,7 @@ struct GameDetailsSheet: View {
                                                 .background(Color.red.opacity(0.18), in: Circle())
                                                 .foregroundStyle(.red)
                                         }
+                                        .accessibilityLabel("Delete \(file.lastPathComponent)")
                                     }
                                 }
                             }
