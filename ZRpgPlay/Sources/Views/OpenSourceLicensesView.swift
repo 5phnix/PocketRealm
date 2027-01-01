@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct OpenSourceLibrary: Identifiable {
-    let id = UUID()
+    var id: String { name }
     let name: String
     let license: String
     let role: String
@@ -14,7 +14,7 @@ struct OpenSourceLicensesView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var query = ""
 
-    private let libraries: [OpenSourceLibrary] = [
+    private static let libraries: [OpenSourceLibrary] = [
         .init(name: "mkxp-z", license: "GPLv2+", role: "RPG Maker XP / VX / VX Ace native engine", copyright: "Copyright (C) mkxp-z contributors & Ancurio", url: "https://github.com/mkxp-z/mkxp-z"),
         .init(name: "PCSX-ReARMed", license: "GPLv2+", role: "PlayStation 1 (PSX) no-JIT libretro core", copyright: "Copyright (C) notaz & libretro contributors", url: "https://github.com/libretro/pcsx_rearmed"),
         .init(name: "Ren'Py 8", license: "MIT", role: "Visual novel engine runtime", copyright: "Copyright (C) Tom Rothamel", url: "https://www.renpy.org"),
@@ -45,8 +45,8 @@ struct OpenSourceLicensesView: View {
 
     private var filtered: [OpenSourceLibrary] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return libraries }
-        return libraries.filter {
+        guard !trimmed.isEmpty else { return Self.libraries }
+        return Self.libraries.filter {
             $0.name.localizedCaseInsensitiveContains(trimmed) ||
             $0.license.localizedCaseInsensitiveContains(trimmed) ||
             $0.role.localizedCaseInsensitiveContains(trimmed)
