@@ -167,7 +167,7 @@ final class WebDAVSyncManager: ObservableObject {
                 ? tmpExtract.appendingPathComponent("Saves")
                 : tmpExtract
             if let items = try? fm.contentsOfDirectory(at: srcRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
-                for item in items {
+                for item in items where item.lastPathComponent != "__MACOSX" && !item.lastPathComponent.hasPrefix("._") {
                     let dest = savesDir.appendingPathComponent(item.lastPathComponent)
                     let staging = savesDir.appendingPathComponent(".\(item.lastPathComponent).tmp-\(UUID().uuidString)")
                     do {
