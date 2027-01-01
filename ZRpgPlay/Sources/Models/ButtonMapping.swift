@@ -86,6 +86,7 @@ enum GamepadSlot: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var displayName: String { rawValue.replacingOccurrences(of: "BUTTON_", with: "") }
+    var isFaceButton: Bool { self == .a || self == .b || self == .x || self == .y }
 }
 
 struct GamepadMapping: Codable, Equatable, Identifiable {
