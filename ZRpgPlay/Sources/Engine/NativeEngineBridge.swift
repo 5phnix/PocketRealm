@@ -574,6 +574,7 @@ enum NativeEngineBridge {
     static func syncRetroAchievementsSession() {
         let ra = RetroAchievementsManager.shared
         if ra.isConfigured {
+            EngineLogger.shared.log("[RA] Synced credentials for \(ra.username)")
             ra.username.withCString { uPtr in
                 ra.apiKey.withCString { kPtr in
                     zrpg_libretro_set_ra_credentials(uPtr, kPtr)
