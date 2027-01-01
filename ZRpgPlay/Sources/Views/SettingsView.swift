@@ -572,6 +572,7 @@ struct SettingsView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { showWebDAVSheet = false }
+                            .fontWeight(.semibold)
                     }
                 }
             }
