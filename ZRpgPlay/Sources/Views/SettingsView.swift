@@ -475,6 +475,7 @@ struct SettingsView: View {
                         }
                         .fontWeight(.semibold)
                         Button("Done") { showEngineLogSheet = false }
+                            .fontWeight(.semibold)
                     }
                 }
             }
