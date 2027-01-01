@@ -532,6 +532,7 @@ struct SettingsView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { showRASheet = false }
+                            .fontWeight(.semibold)
                     }
                 }
             }
