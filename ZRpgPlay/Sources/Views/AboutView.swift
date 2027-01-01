@@ -130,6 +130,7 @@ struct AboutView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label("Supported Engines", systemImage: "cpu.fill")
                             .font(.headline.weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 8)], spacing: 8) {
