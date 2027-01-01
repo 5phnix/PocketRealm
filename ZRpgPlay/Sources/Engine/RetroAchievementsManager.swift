@@ -98,6 +98,7 @@ final class RetroAchievementsManager: ObservableObject {
                 self.motto = profile.Motto ?? ""
                 self.statusText = "Connected: \(resolvedUser) (\(self.totalPoints) pts)"
                 EngineLogger.shared.log("[RA] Verified user \(resolvedUser) (\(self.totalPoints) pts)")
+                NativeEngineBridge.syncRetroAchievementsSession()
             }
         } catch {
             await MainActor.run {
