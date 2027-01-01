@@ -301,9 +301,7 @@ struct GamePlayerView: View {
                 if activeConfig.style != .neonFrame {
                     HStack(spacing: 4) {
                         crystalToolIcon("xmark") {
-                            stopServer()
-                            if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
-                            store.closeActiveGame()
+                            exitActiveGame()
                         }
                         .accessibilityLabel("Exit game")
                     .accessibilityHint("Returns to the game library")
@@ -352,9 +350,7 @@ struct GamePlayerView: View {
                 HStack(spacing: 4) {
                     if activeConfig.style == .neonFrame {
                         crystalToolIcon("xmark") {
-                            stopServer()
-                            if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
-                            store.closeActiveGame()
+                            exitActiveGame()
                         }
                         .accessibilityLabel("Exit game")
                     .accessibilityHint("Returns to the game library")
@@ -1712,6 +1708,12 @@ struct GamePlayerView: View {
                 self.serverError = error.localizedDescription
             }
         }
+    }
+
+    private func exitActiveGame() {
+        stopServer()
+        if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
+        store.closeActiveGame()
     }
 
     private func rotateOrientation() {
