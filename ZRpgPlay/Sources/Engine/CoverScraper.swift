@@ -69,7 +69,9 @@ enum CoverScraper {
                 }
                 for imgURLStr in imageCandidates {
                     if let imgURL = URL(string: imgURLStr),
-                       let (imgData, imgResp) = try? await URLSession.shared.data(for: URLRequest(url: imgURL, timeoutInterval: 6)),
+                       var imgReq = URLRequest(url: imgURL, timeoutInterval: 6)
+                       imgReq.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
+                       let (imgData, imgResp) = try? await URLSession.shared.data(for: imgReq),
                        let imgHttp = imgResp as? HTTPURLResponse, imgHttp.statusCode == 200,
                        imgData.count > 1024 {
                         return imgData
