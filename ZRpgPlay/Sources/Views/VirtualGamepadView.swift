@@ -861,6 +861,7 @@ struct VirtualGamepadView: View {
                 .overlay(alignment: .top) {
                     Text(title)
                         .font(.system(size: 10, weight: .bold))
+                        .lineLimit(1)
                         .foregroundStyle(.black)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
