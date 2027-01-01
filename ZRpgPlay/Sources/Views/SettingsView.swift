@@ -82,6 +82,7 @@ struct SettingsView: View {
                             Image(systemName: "gamecontroller.fill")
                                 .font(.system(size: 30))
                                 .foregroundStyle(.white)
+                                .accessibilityHidden(true)
                         }
                     }
 
