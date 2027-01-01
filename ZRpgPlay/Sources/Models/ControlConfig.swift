@@ -212,7 +212,7 @@ struct ControlConfig: Codable, Equatable {
         style = try c.decodeIfPresent(ControlStyle.self, forKey: .style) ?? .glassFloat
         directionalStyle = try c.decodeIfPresent(DirectionalStyle.self, forKey: .directionalStyle) ?? .dpad
         orientationMode = try c.decodeIfPresent(OrientationMode.self, forKey: .orientationMode) ?? .auto
-        opacity = try c.decodeIfPresent(Double.self, forKey: .opacity) ?? 0.78
+        opacity = max(0.2, min(1.0, try c.decodeIfPresent(Double.self, forKey: .opacity) ?? 0.78))
         scale = try c.decodeIfPresent(Double.self, forKey: .scale) ?? 1.0
         hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
         showExtraKeys = try c.decodeIfPresent(Bool.self, forKey: .showExtraKeys) ?? true
