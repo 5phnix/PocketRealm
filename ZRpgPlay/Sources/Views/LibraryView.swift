@@ -843,10 +843,10 @@ struct LibraryView: View {
                 } label: {
                     Label("Scan Files", systemImage: "folder.badge.gearshape")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
-                        .background(Color.white.opacity(0.12), in: Capsule())
+                        .background(AppColors.surface(colorScheme), in: Capsule())
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.96))
                 .accessibilityHint("Scans the PocketRealm Games folder for new games")
