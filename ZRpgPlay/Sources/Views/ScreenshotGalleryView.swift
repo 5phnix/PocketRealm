@@ -64,6 +64,7 @@ struct ScreenshotGalleryView: View {
                                     showClearAllConfirm = true
                                 }
                                 .foregroundStyle(.red)
+                                .accessibilityLabel("Clear all screenshots")
                                 ShareLink(items: shots) {
                                     Image(systemName: "square.and.arrow.up.on.square")
                                 }
