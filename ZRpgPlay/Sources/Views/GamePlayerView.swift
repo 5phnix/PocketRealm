@@ -1140,6 +1140,7 @@ struct GamePlayerView: View {
                                 .font(.title3)
                                 .foregroundStyle(.white.opacity(0.75))
                         }
+                        .accessibilityLabel("Close pause menu")
                     }
 
                     // Quick Action Grid (Speed, Skip, Mute, Snap, Keys, Cheats, Logs)
