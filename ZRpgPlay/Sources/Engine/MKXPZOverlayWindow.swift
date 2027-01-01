@@ -288,6 +288,7 @@ private struct MKXPZOverlayView: View {
                             .padding(.vertical, 7)
                             .background(shiftLocked ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
+                            .accessibilityLabel(shiftLocked ? "Unlock Shift key" : "Lock Shift key")
 
                             Button(ctrlLocked ? "CTRL🔒" : "CTRL") {
                                 wakeControls()
