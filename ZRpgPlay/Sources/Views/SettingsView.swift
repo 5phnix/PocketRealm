@@ -670,6 +670,7 @@ struct SettingsView: View {
                     }
                     Section("Join as Player 2") {
                         TextField("Host IP (e.g. 192.168.1.100)", text: $netplay.hostIP)
+                            .accessibilityLabel("Netplay host IP")
                             .keyboardType(.URL)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
@@ -707,6 +708,7 @@ struct SettingsView: View {
         }
         .alert("Edit Nickname", isPresented: $editingNickname) {
             TextField("Nickname", text: $draftNickname)
+                .accessibilityLabel("Adventurer nickname")
             Button("Save") {
                 let trimmed = draftNickname.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty {
