@@ -615,6 +615,7 @@ struct CheatToolView: View {
                             .padding(.vertical, 8)
                             .background(Color.yellow, in: RoundedRectangle(cornerRadius: 10))
                     }
+                    .accessibilityLabel("Add \(amt) gold")
                 }
             }
 
