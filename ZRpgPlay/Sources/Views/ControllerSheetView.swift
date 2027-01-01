@@ -104,6 +104,7 @@ struct ControllerSheetView: View {
                                     } label: {
                                         Text(style.shortTitle)
                                             .font(.caption.weight(.semibold))
+                                            .lineLimit(1)
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 7)
                                             .background(
@@ -134,6 +135,7 @@ struct ControllerSheetView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                        .accessibilityLabel("Directional control style")
 
                         Picker("Rotation", selection: $store.controlConfig.orientationMode) {
                             ForEach(OrientationMode.allCases) { mode in
@@ -141,6 +143,7 @@ struct ControllerSheetView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                        .accessibilityLabel("Screen orientation mode")
 
                         Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
                         Toggle("Show Action Labels (OK / ESC / RUN)", isOn: $store.controlConfig.showActionLabels)
