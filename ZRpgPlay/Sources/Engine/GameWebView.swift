@@ -7,8 +7,14 @@ final class GameWebController: ObservableObject {
 
     func sendKey(down: Bool, keyCode: Int, key: String, code: String = "") {
         let eventType = down ? "keydown" : "keyup"
-        let safeKey = key.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
-        let safeCode = code.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+        let escapeJS: (String) -> String = { s in
+            s.replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "'", with: "\\'")
+                .replacingOccurrences(of: "\n", with: "\\n")
+                .replacingOccurrences(of: "\r", with: "\\r")
+        }
+        let safeKey = escapeJS(key)
+        let safeCode = escapeJS(code)
         let js = "if (window.__zrpgDispatchKey) { window.__zrpgDispatchKey('\(eventType)', \(keyCode), '\(safeKey)', '\(safeCode)'); }"
         DispatchQueue.main.async { [weak self] in
             self?.webView?.evaluateJavaScript(js, completionHandler: nil)
@@ -164,6 +170,7 @@ struct GameWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKScriptMessageHandler {
         let onLog: (String) -> Void
+        var lastLoadedURL: URL?
         init(onLog: @escaping (String) -> Void) { self.onLog = onLog }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -198,15 +205,15 @@ struct GameWebView: UIViewRepresentable {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         controller.webView = webView
 
+        context.coordinator.lastLoadedURL = url
         webView.load(URLRequest(url: url))
         return webView
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        if uiView.url == nil || uiView.url != url {
-            if uiView.url == nil {
-                uiView.load(URLRequest(url: url))
-            }
+        if context.coordinator.lastLoadedURL != url {
+            context.coordinator.lastLoadedURL = url
+            uiView.load(URLRequest(url: url))
         }
     }
 
