@@ -781,6 +781,7 @@ struct LibraryView: View {
         Button(action: action) {
             Text(title)
                 .font(.caption.weight(.semibold))
+                .lineLimit(1)
                 .foregroundStyle(isSelected ? Color.white : AppColors.primaryText(colorScheme))
                 .padding(.horizontal, 13)
                 .padding(.vertical, 6.5)
