@@ -69,6 +69,7 @@ struct CoreOptionsSheetView: View {
                                     }
                                 }
                                 .padding(.vertical, 4)
+                                .accessibilityElement(children: .combine)
                             }
                         } header: {
                             Text(gameTitle)
