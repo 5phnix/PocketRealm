@@ -142,6 +142,7 @@ struct GamePlayerView: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.largeTitle)
                             .foregroundStyle(.orange)
+                            .accessibilityHidden(true)
                         Text("Failed to launch game")
                             .font(.headline)
                             .foregroundStyle(.white)
