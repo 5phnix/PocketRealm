@@ -72,6 +72,7 @@ struct SmokeTestGuideView: View {
                                 Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                                     .font(.title3)
                                     .foregroundStyle(isDone ? .green : .secondary)
+                                    .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.title)
                                         .font(.subheadline.weight(.semibold))
