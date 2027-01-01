@@ -23,6 +23,7 @@ struct ZRpgPlayApp: App {
                 }
             }
             .onOpenURL { url in
+                EngineLogger.shared.log("[App] Opened URL: \(url.lastPathComponent)")
                 showSplash = false
                 store.importGameArchive(from: url)
             }
