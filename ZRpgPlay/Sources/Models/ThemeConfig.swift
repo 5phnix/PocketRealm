@@ -115,6 +115,14 @@ struct ThemeConfig: Codable, Equatable {
     var nickname: String = "Adventurer"
     var joinedDate: Date = Date()
 
+    var clampedGamesPerRow: Int {
+        max(2, min(5, gamesPerRow))
+    }
+
+    var clampedCornerRadius: Double {
+        max(4, min(28, cardCornerRadius))
+    }
+
     init() {}
 
     init(from decoder: Decoder) throws {
