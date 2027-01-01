@@ -69,6 +69,7 @@ struct BIOSManagerView: View {
                         Text(statusBanner ?? "Importing RTP…")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle((statusBanner ?? "").contains("failed") ? Color.red : Color.green)
+                            .accessibilityAddTraits(.updatesFrequently)
                         Spacer()
                     }
                     .padding(.horizontal, 16)
