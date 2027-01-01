@@ -443,7 +443,8 @@ enum NativeEngineBridge {
     }
 
     static func setLibretroVolume(_ gain: Double) {
-        zrpg_libretro_set_volume(Float(gain))
+        let clamped = max(0.0, min(2.0, gain))
+        zrpg_libretro_set_volume(Float(clamped))
     }
 
     static func setLibretroVideoLayer(_ layer: CALayer?) {
