@@ -103,6 +103,7 @@ struct QuickKeyboardBar: View {
                                     if isModifier {
                                         Image(systemName: isLocked ? "lock.fill" : "lock.open")
                                             .font(.system(size: 9, weight: .bold))
+                                            .accessibilityHidden(true)
                                     }
                                     Text(item.label)
                                         .font(.system(size: 11, weight: .bold, design: .rounded))
