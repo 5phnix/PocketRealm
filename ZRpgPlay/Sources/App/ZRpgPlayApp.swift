@@ -28,6 +28,9 @@ struct ZRpgPlayApp: App {
                 store.importGameArchive(from: url)
             }
             .onChange(of: scenePhase) { newPhase in
+                if newPhase == .active {
+                    EngineLogger.shared.log("[App] Scene became active")
+                }
                 if newPhase == .background, let active = store.activeGame {
                     EngineLogger.shared.log("[App] Background backup for \(active.title)")
                     store.backupSavesOnExit(for: active)
