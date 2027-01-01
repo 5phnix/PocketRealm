@@ -305,6 +305,7 @@ private struct MKXPZOverlayView: View {
                                 showToast(ctrlLocked ? "Ctrl Hold Locked" : "Ctrl Released")
                             }
                             .font(.caption.weight(.bold))
+                            .minimumScaleFactor(0.8)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 7)
                             .lineLimit(1)
@@ -324,6 +325,7 @@ private struct MKXPZOverlayView: View {
                                 showToast("Quick Save (F5)")
                             }
                             .font(.caption.weight(.bold))
+                            .minimumScaleFactor(0.8)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 7)
                             .lineLimit(1)
@@ -341,6 +343,7 @@ private struct MKXPZOverlayView: View {
                                 showToast("Quick Load (F9)")
                             }
                             .font(.caption.weight(.bold))
+                            .minimumScaleFactor(0.8)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 7)
                             .lineLimit(1)
