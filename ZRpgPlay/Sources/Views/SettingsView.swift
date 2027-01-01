@@ -164,6 +164,7 @@ struct SettingsView: View {
                         settingsRow(icon: "paintpalette", iconColor: .orange, title: "Theme", subtitle: "\(store.themeConfig.accent.rawValue) • \(store.themeConfig.gamesPerRow) per row")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
+                    .accessibilityHint("Customizes accent theme, card corners, and grid columns")
 
                     Divider()
 
