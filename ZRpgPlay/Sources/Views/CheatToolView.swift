@@ -910,6 +910,7 @@ struct CheatToolView: View {
                 .background(Color.green.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.white)
                 .accessibilityLabel("Turn switch ON")
+                .accessibilityHint("Sets the entered switch ID to ON")
 
                 Button("OFF") {
                     if let id = Int(switchIDInput) {
@@ -924,6 +925,7 @@ struct CheatToolView: View {
                 .background(Color.red.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.white)
                 .accessibilityLabel("Turn switch OFF")
+                .accessibilityHint("Sets the entered switch ID to OFF")
             }
 
             HStack(spacing: 8) {
