@@ -77,6 +77,7 @@ struct OpenSourceLicensesView: View {
                                     .padding(.vertical, 3)
                                     .background(Color.cyan.opacity(0.16), in: Capsule())
                                     .foregroundStyle(.cyan)
+                                    .accessibilityLabel("License: \(lib.license)")
                             }
                             Text(lib.role)
                                 .font(.caption)
