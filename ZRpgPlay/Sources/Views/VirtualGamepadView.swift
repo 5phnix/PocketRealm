@@ -1822,6 +1822,7 @@ private struct HardwareRibbedDPad: View {
             Circle()
                 .fill(spec.wellColor)
                 .frame(width: 124, height: 124)
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.8))
 
             // Cross Arms
             RoundedRectangle(cornerRadius: 7, style: .continuous)
