@@ -70,6 +70,7 @@ final class ExternalDisplayManager: ObservableObject {
 
     func detachExternalView() {
         externalWindow?.isHidden = true
+        externalWindow?.rootViewController = nil
         externalWindow = nil
     }
 }
