@@ -1517,6 +1517,7 @@ struct GamePlayerView: View {
                                         .foregroundStyle(.white)
                                 }
                                 .buttonStyle(TactilePressStyle(scale: 0.95))
+                                .accessibilityHint("Loads saved progress from slot \(selectedSaveSlot)")
                             }
                         }
                     }
