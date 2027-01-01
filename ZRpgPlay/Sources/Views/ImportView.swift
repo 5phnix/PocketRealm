@@ -168,6 +168,7 @@ struct ImportView: View {
                         ))
                         .labelsHidden()
                         .tint(store.themeConfig.accent.startColor)
+                        .accessibilityLabel("Enable WiFi Upload")
                     }
 
                     if wifiServer.isRunning && !wifiServer.serverURLString.isEmpty {
