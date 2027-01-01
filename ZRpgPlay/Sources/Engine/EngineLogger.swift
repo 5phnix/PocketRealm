@@ -5,6 +5,7 @@ import Foundation
 /// startup steps, window attachment, and frame timings can be copied straight from Settings.
 final class EngineLogger {
     static let shared = EngineLogger()
+    private init() {}
 
     private let queue = DispatchQueue(label: "com.pocketrealm.enginelogger")
     private let maxBytes = 512 * 1024
