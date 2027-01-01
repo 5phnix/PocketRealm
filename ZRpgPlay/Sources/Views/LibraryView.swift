@@ -224,6 +224,7 @@ struct LibraryView: View {
                                         .foregroundStyle(.orange)
                                     Text("Favorites")
                                         .font(.headline.weight(.bold))
+                                        .accessibilityAddTraits(.isHeader)
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                     Text("\(pinnedFavoriteGames.count)")
                                         .font(.caption2.weight(.bold))
