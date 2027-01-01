@@ -126,6 +126,7 @@ struct TipJarView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Supporter Perks")
                             .font(.caption.weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                             .textCase(.uppercase)
 
