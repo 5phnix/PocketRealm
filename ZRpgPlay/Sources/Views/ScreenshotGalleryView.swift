@@ -3,7 +3,8 @@ import UIKit
 
 enum ScreenshotStore {
     static func directory(for gameID: UUID) -> URL {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
         return docs
             .appendingPathComponent("PocketRealm", isDirectory: true)
             .appendingPathComponent("Screenshots", isDirectory: true)
@@ -148,8 +149,10 @@ struct ScreenshotGalleryView: View {
                 .background(Color.green.opacity(0.9), in: Capsule())
                 .padding(.bottom, 20)
                 .allowsHitTesting(false)
-                .onAppear {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                .task(id: coverStatusMessage) {
+                    let current = coverStatusMessage
+                    try? await Task.sleep(nanoseconds: 2_200_000_000)
+                    if self.coverStatusMessage == current {
                         self.coverStatusMessage = nil
                     }
                 }
