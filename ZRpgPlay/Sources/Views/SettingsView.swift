@@ -92,8 +92,10 @@ struct SettingsView: View {
                                 HStack(spacing: 5) {
                                     Image(systemName: badge.icon)
                                         .font(.system(size: 10, weight: .bold))
+                                        .accessibilityHidden(true)
                                     Text(badge.title)
                                         .font(.system(size: 10, weight: .semibold))
+                                        .lineLimit(1)
                                 }
                                 .foregroundStyle(badge.unlocked ? badge.color : AppColors.secondaryText(colorScheme).opacity(0.55))
                                 .padding(.horizontal, 9)
@@ -108,6 +110,8 @@ struct SettingsView: View {
                                         lineWidth: 0.7
                                     )
                                 )
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel("\(badge.title), \(badge.unlocked ? "Unlocked" : "Locked")")
                             }
                         }
                     }
@@ -153,7 +157,7 @@ struct SettingsView: View {
                             .accessibilityAddTraits(store.themeConfig.appearance == .system ? .isSelected : [])
                         }
                         .padding(3)
-                        .background(Color.white.opacity(0.08), in: Capsule())
+                        .background(AppColors.surface(colorScheme), in: Capsule())
                     }
                     .padding(.vertical, 2)
 
