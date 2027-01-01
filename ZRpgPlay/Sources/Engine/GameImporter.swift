@@ -522,6 +522,7 @@ struct GameImporter {
         let tempZip = fm.temporaryDirectory.appendingPathComponent("\(safeSlug(game.title))-saves.zip")
         try? fm.removeItem(at: tempZip)
         try fm.zipItem(at: saveDir, to: tempZip, shouldKeepParent: false)
+        EngineLogger.shared.log("[Importer] Exported saves zip for \(game.title)")
         return tempZip
     }
 
