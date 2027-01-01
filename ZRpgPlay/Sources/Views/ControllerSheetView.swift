@@ -77,6 +77,7 @@ struct ControllerSheetView: View {
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.white.opacity(0.55))
                             .textCase(.uppercase)
+                            .accessibilityAddTraits(.isHeader)
 
                         LayoutPreviewCard(
                             style: store.controlConfig.style,
