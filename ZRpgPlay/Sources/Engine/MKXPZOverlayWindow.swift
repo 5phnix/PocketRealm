@@ -420,7 +420,7 @@ private struct MKXPZOverlayView: View {
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showCheatsSheet = true
                                     }
-                                    toolbarIcon("slider.horizontal.3") {
+                                    toolbarIcon("slider.horizontal.3", label: "Open Key Mapping") {
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showMappingSheet = true
                                     }
