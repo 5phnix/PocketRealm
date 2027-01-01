@@ -518,6 +518,7 @@ struct GamePlayerView: View {
                             NativeEngineBridge.setLibretroSpeed(speedMultiplier)
                         }
                     }
+                    .accessibilityLabel("Cycle game speed")
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
