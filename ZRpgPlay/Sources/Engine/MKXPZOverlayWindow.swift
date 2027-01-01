@@ -376,6 +376,7 @@ private struct MKXPZOverlayView: View {
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
                                         .background(Color.cyan, in: Capsule())
+                                        .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                                 }
                                 .accessibilityHint("Saves your updated control layout positions")
                             }
