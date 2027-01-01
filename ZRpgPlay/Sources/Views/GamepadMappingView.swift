@@ -282,6 +282,7 @@ struct GamepadMappingView: View {
                                 .font(.title3)
                                 .foregroundStyle(.white.opacity(0.7))
                         }
+                        .accessibilityLabel("Close Gamepad Mapping")
                     }
                 }
             }
