@@ -286,6 +286,7 @@ private struct MKXPZOverlayView: View {
                                 showToast(shiftLocked ? "Shift Hold Locked" : "Shift Released")
                             }
                             .font(.caption.weight(.bold))
+                            .minimumScaleFactor(0.8)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 7)
                             .background(shiftLocked ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
