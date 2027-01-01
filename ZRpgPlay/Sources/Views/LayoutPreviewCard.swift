@@ -66,6 +66,8 @@ struct LayoutPreviewCard: View {
         }
         .frame(height: 118)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(style.shortTitle) controller layout preview")
     }
 
     @ViewBuilder
