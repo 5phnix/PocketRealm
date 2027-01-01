@@ -1362,6 +1362,7 @@ struct GamePlayerView: View {
                         .foregroundStyle(.white.opacity(0.85))
                         Slider(value: configBinding.opacity, in: 0.2...1.0)
                             .accessibilityLabel("Controls opacity")
+                            .accessibilityValue("\(Int(activeConfig.opacity * 100)) percent")
 
                         HStack {
                             Text("Size").font(.caption)
