@@ -505,6 +505,7 @@ final class AppStore: ObservableObject {
                     }
                     await self.finishGameImport(entry, sourceFilename: url.lastPathComponent, clearImporting: false)
                 } catch {
+                    EngineLogger.shared.log("[Import] Failed \(url.lastPathComponent): \(error.localizedDescription)")
                     errors.append("\(url.lastPathComponent): \(error.localizedDescription)")
                 }
             }
