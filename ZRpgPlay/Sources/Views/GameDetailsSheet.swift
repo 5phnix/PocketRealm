@@ -511,6 +511,7 @@ struct GameDetailsSheet: View {
                                                 .background(Color.white.opacity(0.1), in: Circle())
                                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                         }
+                                        .accessibilityLabel("Duplicate \(file.lastPathComponent)")
                                         ShareLink(item: file) {
                                             Image(systemName: "square.and.arrow.up")
                                                 .font(.caption2.weight(.bold))
