@@ -559,6 +559,7 @@ final class AppStore: ObservableObject {
     }
 
     func deleteGame(_ game: GameEntry) {
+        EngineLogger.shared.log("[Store] Deleting game: \(game.title)")
         let root = gameRootURL(for: game)
         let topComponent = game.relativeFolderPath.split(separator: "/").first.map(String.init)
         if let topComponent {
