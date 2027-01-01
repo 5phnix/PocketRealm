@@ -308,11 +308,7 @@ struct GamePlayerView: View {
                         .accessibilityLabel("Exit game")
                     .accessibilityHint("Returns to the game library")
                         crystalToolIcon("rotate.right") {
-                            let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
-                            var updated = activeConfig
-                            updated.orientationMode = next
-                            configBinding.wrappedValue = updated
-                            AppDelegate.applyOrientation(next)
+                            rotateOrientation()
                         }
                         .accessibilityLabel("Rotate orientation")
                         crystalToolIcon("keyboard") {
@@ -363,11 +359,7 @@ struct GamePlayerView: View {
                         .accessibilityLabel("Exit game")
                     .accessibilityHint("Returns to the game library")
                         crystalToolIcon("rotate.right") {
-                            let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
-                            var updated = activeConfig
-                            updated.orientationMode = next
-                            configBinding.wrappedValue = updated
-                            AppDelegate.applyOrientation(next)
+                            rotateOrientation()
                         }
                         .accessibilityLabel("Rotate orientation")
                         crystalToolIcon("keyboard") {
@@ -497,11 +489,7 @@ struct GamePlayerView: View {
                     .accessibilityLabel("Exit game")
                     .accessibilityHint("Returns to the game library")
                     joiToolIcon("rotate.right") {
-                        let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
-                        var updated = activeConfig
-                        updated.orientationMode = next
-                        configBinding.wrappedValue = updated
-                        AppDelegate.applyOrientation(next)
+                        rotateOrientation()
                     }
                     .accessibilityLabel("Rotate screen")
                     .accessibilityHint("Switches between portrait and landscape")
@@ -1724,6 +1712,14 @@ struct GamePlayerView: View {
                 self.serverError = error.localizedDescription
             }
         }
+    }
+
+    private func rotateOrientation() {
+        let next: OrientationMode = activeConfig.orientationMode == .landscape ? .portrait : .landscape
+        var updated = activeConfig
+        updated.orientationMode = next
+        configBinding.wrappedValue = updated
+        AppDelegate.applyOrientation(next)
     }
 
     private func cycleGameSpeed() {
