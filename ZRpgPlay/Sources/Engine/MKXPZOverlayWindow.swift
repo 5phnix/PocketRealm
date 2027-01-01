@@ -474,6 +474,8 @@ private struct MKXPZOverlayView: View {
                                         let label = touchMode == 0 ? "Normal Touch" : (touchMode == 1 ? "Right-Click Touch ON" : "Trackpad Mouse ON")
                                         showToast(label)
                                     }
+                                    .accessibilityValue(touchMode == 0 ? "Normal" : (touchMode == 1 ? "Right-Click" : "Trackpad"))
+                                    .accessibilityHint("Cycles between Normal, Right-Click, and Trackpad mouse modes")
                                     toolbarIcon(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", label: isMuted ? "Unmute Audio" : "Mute Audio", active: isMuted) {
                                         wakeControls()
                                         isMuted.toggle()
