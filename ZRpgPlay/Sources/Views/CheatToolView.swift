@@ -520,6 +520,8 @@ struct CheatToolView: View {
                                             let safeName = item.name
                                                 .replacingOccurrences(of: "\\", with: "")
                                                 .replacingOccurrences(of: "'", with: "")
+                                                .replacingOccurrences(of: "\n", with: " ")
+                                                .replacingOccurrences(of: "\r", with: " ")
                                             runAction(
                                                 js: "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(safeName)'; } return 'ERR: Load a save first';",
                                                 ruby: "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(itemQty)); 'Added \(itemQty)x \(safeName)'"
@@ -556,12 +558,14 @@ struct CheatToolView: View {
                                     Image(systemName: showMoreTools ? "chevron.up" : "chevron.down")
                                         .font(.caption.weight(.bold))
                                         .foregroundStyle(.white.opacity(0.6))
+                                        .accessibilityHidden(true)
                                 }
                                 .padding(14)
                                 .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 14))
                                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
                             }
                             .buttonStyle(.plain)
+                            .accessibilityValue(showMoreTools ? "Expanded" : "Collapsed")
                             .accessibilityHint(showMoreTools ? "Double tap to collapse extra cheat tools" : "Double tap to expand gold, party, switches, and saved cheats")
 
                             if showMoreTools {
