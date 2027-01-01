@@ -221,6 +221,7 @@ struct GamepadMappingView: View {
                                 .frame(width: 44, height: 42)
                                 .background(Color.cyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                         }
+                        .accessibilityLabel("Export controller mapping profile")
                     }
 
                     Button {
