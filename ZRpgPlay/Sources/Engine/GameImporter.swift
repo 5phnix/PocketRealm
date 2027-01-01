@@ -511,9 +511,11 @@ struct GameImporter {
         }
 
         // 3. Fallback: icon/icon.png
-        let iconURL = root.appendingPathComponent("icon/icon.png")
-        if fm.fileExists(atPath: iconURL.path) {
-            return iconURL
+        for rel in ["icon/icon.png", "icon/Icon.png"] {
+            let iconURL = root.appendingPathComponent(rel)
+            if fm.fileExists(atPath: iconURL.path) {
+                return iconURL
+            }
         }
 
         return nil
