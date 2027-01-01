@@ -203,6 +203,7 @@ enum KeyMappingDetector {
     }
 
     private static func parseEnabledPluginNames(from pluginsJS: String) -> [String] {
+        guard !pluginsJS.isEmpty else { return [] }
         // Matches {"name":"Foo","status":true,...}
         guard let regex = try? NSRegularExpression(
             pattern: #"\{[^}]*"name"\s*:\s*"([^"]+)"[^}]*"status"\s*:\s*true"#,
