@@ -167,6 +167,7 @@ struct GamePlayerView: View {
                         Text("Starting \(game.title)...")
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.8))
+                            .accessibilityAddTraits(.updatesFrequently)
                     }
                 }
 
