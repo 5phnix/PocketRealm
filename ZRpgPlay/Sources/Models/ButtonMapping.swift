@@ -138,6 +138,14 @@ enum MappingPreset: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var iconName: String {
+        switch self {
+        case .rpgMaker: return "shield.fill"
+        case .action: return "bolt.fill"
+        case .visualNovel: return "book.fill"
+        }
+    }
+
     var mappings: [GamepadMapping] {
         switch self {
         case .rpgMaker: return GamepadMapping.rpgMakerPreset
