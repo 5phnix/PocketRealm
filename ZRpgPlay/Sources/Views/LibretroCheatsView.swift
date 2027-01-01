@@ -131,6 +131,7 @@ struct LibretroCheatsView: View {
                 } header: {
                     HStack {
                         Text("Active Cheats (\(cheats.filter(\.enabled).count)/\(cheats.count))")
+                            .lineLimit(1)
                         Spacer()
                         if !cheats.isEmpty {
                             let anyEnabled = cheats.contains(where: \.enabled)
