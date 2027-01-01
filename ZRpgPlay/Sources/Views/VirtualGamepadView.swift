@@ -922,6 +922,9 @@ private struct GlassDPadControl: View {
                     applyDirections([])
                 }
         )
+        .onDisappear {
+            applyDirections([])
+        }
     }
 
     private func applyDirections(_ next: Set<String>) {
@@ -1014,6 +1017,11 @@ private struct AnalogStickControl: View {
                     if analogIndex == 0 { applyDirections([]) }
                 }
         )
+        .onDisappear {
+            knobOffset = .zero
+            NativeEngineBridge.setLibretroAnalog(index: analogIndex, x: 0, y: 0)
+            if analogIndex == 0 { applyDirections([]) }
+        }
     }
 
     private func applyDirections(_ next: Set<String>) {
@@ -1762,6 +1770,7 @@ private struct HardwareSonyDPad: View {
                 .onChanged { value in updateDirections(at: value.location) }
                 .onEnded { _ in releaseAll() }
         )
+        .onDisappear { releaseAll() }
     }
 
     private func wedge(icon: String, active: Bool) -> some View {
@@ -1866,6 +1875,7 @@ private struct HardwareRibbedDPad: View {
                 .onChanged { value in updateDirections(at: value.location) }
                 .onEnded { _ in releaseAll() }
         )
+        .onDisappear { releaseAll() }
     }
 
     private func updateDirections(at pt: CGPoint) {
