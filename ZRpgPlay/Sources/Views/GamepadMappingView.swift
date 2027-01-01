@@ -71,6 +71,7 @@ struct GamepadMappingView: View {
                                     Slider(value: opacity, in: 0.2...1.0)
                                         .tint(.cyan)
                                         .accessibilityLabel("Controls opacity")
+                                        .accessibilityValue("\(Int(opacity.wrappedValue * 100)) percent")
                                 }
                                 HStack(spacing: 6) {
                                     Text("Size \(Int(scale.wrappedValue * 100))%")
@@ -79,6 +80,7 @@ struct GamepadMappingView: View {
                                     Slider(value: scale, in: 0.7...1.35)
                                         .tint(.cyan)
                                         .accessibilityLabel("Controls scale")
+                                        .accessibilityValue("\(Int(scale.wrappedValue * 100)) percent")
                                 }
                             }
                             .padding(.horizontal, 16)
