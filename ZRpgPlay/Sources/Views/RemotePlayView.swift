@@ -50,6 +50,7 @@ struct RemotePlayView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Clear Recent Hosts")
+                                .accessibilityHint("Removes all saved remote play host IP addresses")
                             }
                         }
                     }
