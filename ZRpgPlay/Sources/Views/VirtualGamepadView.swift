@@ -406,10 +406,10 @@ struct VirtualGamepadView: View {
 
     private var handheldRightWing: some View {
         let r1 = visibleBinding(.r1)
-        let bx = config.binding(for: .x)
-        let by = config.binding(for: .y)
-        let ba = config.binding(for: .a)
-        let bb = config.binding(for: .b)
+        let bx = visibleBinding(.x)
+        let by = visibleBinding(.y)
+        let ba = visibleBinding(.a)
+        let bb = visibleBinding(.b)
         return VStack(spacing: 14) {
             if let r1 {
                 CrystalPillShoulder(label: "R1 · BACK", tint: Color(red: 0.98, green: 0.44, blue: 0.52), binding: r1, haptics: config.hapticsEnabled, onKey: onKey)
