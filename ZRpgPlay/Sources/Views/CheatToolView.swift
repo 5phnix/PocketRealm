@@ -965,6 +965,7 @@ struct CheatToolView: View {
                             .padding(7)
                             .background(Color.green.opacity(0.16), in: Circle())
                     }
+                    .accessibilityLabel("Import favorite cheats")
                 }
                 if savedCheats.count > 2 {
                     TextField("Search favorites...", text: $savedSearch)
