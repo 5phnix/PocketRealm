@@ -519,6 +519,7 @@ struct GamePlayerView: View {
                         showMappingSheet = true
                     }
                     .accessibilityLabel("Open key mapping")
+                    .accessibilityHint("Opens button key mapping editor")
                     joiToolIcon("wand.and.stars") {
                         showCheatsSheet = true
                     }
