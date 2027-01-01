@@ -367,6 +367,7 @@ struct GameDetailsSheet: View {
                         if let redetectMessage {
                             Text(redetectMessage)
                                 .font(.caption2.weight(.semibold))
+                                .accessibilityAddTraits(.updatesFrequently)
                                 .foregroundStyle(.green)
                         }
 
