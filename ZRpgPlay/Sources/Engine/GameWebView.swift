@@ -135,7 +135,11 @@ final class GameWebController: ObservableObject {
         })();
         """
         DispatchQueue.main.async { [weak self] in
-            self?.webView?.evaluateJavaScript(wrapped) { value, error in
+            guard let webView = self?.webView else {
+                completion?("ERR: WebView not ready")
+                return
+            }
+            webView.evaluateJavaScript(wrapped) { value, error in
                 if let error {
                     completion?("ERR: \(error.localizedDescription)")
                 } else if let str = value as? String {
