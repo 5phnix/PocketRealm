@@ -253,6 +253,7 @@ struct DiscoverView: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
                 .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
+                .accessibilityHint("Opens the Import tab")
             }
         }
         .padding(14)
