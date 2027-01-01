@@ -916,6 +916,7 @@ struct CheatToolView: View {
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 TextField("Value", text: $variableValueInput)
                     .keyboardType(.numbersAndPunctuation)
+                    .submitLabel(.done)
                     .padding(9)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 Button("Set") {
