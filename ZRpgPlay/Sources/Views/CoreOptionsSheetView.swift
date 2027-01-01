@@ -50,6 +50,7 @@ struct CoreOptionsSheetView: View {
                                     Text(option.key)
                                         .font(.caption2.monospaced())
                                         .foregroundStyle(.secondary)
+                                        .lineLimit(1)
                                     if !option.values.isEmpty {
                                         Picker(option.desc, selection: Binding(
                                             get: { option.value },
