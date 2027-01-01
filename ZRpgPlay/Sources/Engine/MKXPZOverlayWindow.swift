@@ -412,7 +412,7 @@ private struct MKXPZOverlayView: View {
                                         onSaveConfig?(config)
                                         AppDelegate.applyOrientation(next)
                                     }
-                                    toolbarIcon("keyboard", active: showQuickKeyboard) {
+                                    toolbarIcon("keyboard", label: "Toggle Quick Keyboard", active: showQuickKeyboard) {
                                         wakeControls()
                                         showQuickKeyboard.toggle()
                                     }
