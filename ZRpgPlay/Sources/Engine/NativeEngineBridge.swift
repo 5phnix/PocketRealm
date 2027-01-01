@@ -343,6 +343,7 @@ enum NativeEngineBridge {
     }
 
     static func sendRenPyKey(down: Bool, code: String) {
+        guard !code.isEmpty else { return }
         code.withCString { ptr in
             zrpg_renpy_send_key(down ? 1 : 0, ptr)
         }
