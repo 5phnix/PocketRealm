@@ -30,13 +30,20 @@ final class WebDAVSyncManager: ObservableObject {
         return df
     }()
 
+    private static func validatedBaseURL(from raw: String) -> URL? {
+        let baseStr = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: baseStr),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https" else {
+            return nil
+        }
+        return url
+    }
+
     func testConnection() async {
         let alreadySyncing = await MainActor.run { isSyncing }
         guard !alreadySyncing else { return }
-        let baseStr = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let baseURL = URL(string: baseStr),
-              let scheme = baseURL.scheme?.lowercased(),
-              scheme == "http" || scheme == "https" else {
+        guard let baseURL = Self.validatedBaseURL(from: serverURL) else {
             await MainActor.run { statusText = "Invalid WebDAV URL (use http:// or https://)" }
             return
         }
@@ -67,10 +74,7 @@ final class WebDAVSyncManager: ObservableObject {
     func uploadBackupZip() async {
         let alreadySyncing = await MainActor.run { isSyncing }
         guard !alreadySyncing else { return }
-        let baseStr = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let baseURL = URL(string: baseStr),
-              let scheme = baseURL.scheme?.lowercased(),
-              scheme == "http" || scheme == "https" else {
+        guard let baseURL = Self.validatedBaseURL(from: serverURL) else {
             await MainActor.run { statusText = "Invalid WebDAV URL (use http:// or https://)" }
             return
         }
@@ -123,10 +127,7 @@ final class WebDAVSyncManager: ObservableObject {
     func downloadAndRestoreZip() async {
         let alreadySyncing = await MainActor.run { isSyncing }
         guard !alreadySyncing else { return }
-        let baseStr = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let baseURL = URL(string: baseStr),
-              let scheme = baseURL.scheme?.lowercased(),
-              scheme == "http" || scheme == "https" else {
+        guard let baseURL = Self.validatedBaseURL(from: serverURL) else {
             await MainActor.run { statusText = "Invalid WebDAV URL (use http:// or https://)" }
             return
         }
