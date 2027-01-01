@@ -121,6 +121,7 @@ struct SettingsView: View {
                     draftNickname = store.themeConfig.nickname
                     editingNickname = true
                 }
+                .accessibilityHint("Tap to edit your adventurer nickname")
 
                 // General Section (Manic EMU style: small colored logo icon on every row!)
                 settingsGroup(title: "General") {
