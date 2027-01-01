@@ -141,6 +141,7 @@ struct ImportView: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .foregroundStyle(AppColors.secondaryText(colorScheme).opacity(0.6))
+                            .accessibilityHidden(true)
                     }
                     .padding(16)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -272,6 +273,7 @@ struct ImportView: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .foregroundStyle(AppColors.secondaryText(colorScheme).opacity(0.6))
+                            .accessibilityHidden(true)
                     }
                     .padding(14)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
