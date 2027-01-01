@@ -661,6 +661,7 @@ struct GamePlayerView: View {
         VStack {
             Label("Screenshot saved to Gallery ✓", systemImage: "camera.fill")
                 .font(.caption.weight(.bold))
+                .accessibilityAddTraits(.updatesFrequently)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
