@@ -14,7 +14,7 @@ struct AssignSkinView: View {
         store.controlConfig.engineSkins[selectedEngine.rawValue] ?? ControlStyle.recommended(for: selectedEngine)
     }
 
-    private let columns = [
+    private static let columns = [
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12)
     ]
@@ -139,7 +139,7 @@ struct AssignSkinView: View {
 
                 // 2-Column Skin Cards Grid (Manic EMU style)
                 ScrollView(showsIndicators: false) {
-                    LazyVGrid(columns: columns, spacing: 12) {
+                    LazyVGrid(columns: Self.columns, spacing: 12) {
                         ForEach(ControlStyle.allCases) { style in
                             let isSelected = assignedStyle == style
                             skinCard(style: style, isSelected: isSelected)
@@ -153,6 +153,7 @@ struct AssignSkinView: View {
                                 Image(systemName: "plus.circle.fill")
                                     .font(.title)
                                     .foregroundStyle(.white.opacity(0.65))
+                                    .accessibilityHidden(true)
                                 Text("New Skin")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.white.opacity(0.7))
@@ -190,8 +191,10 @@ struct AssignSkinView: View {
                     if let data = try? Data(contentsOf: url),
                        let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
                        !decoded.isEmpty {
-                        store.controlConfig.buttonMappings = decoded
-                        importStatus = "Imported \(decoded.count) bindings from \(url.lastPathComponent)"
+                        var seen = Set<GamepadSlot>()
+                        let unique = decoded.filter { seen.insert($0.slot).inserted }
+                        store.controlConfig.buttonMappings = unique
+                        importStatus = "Imported \(unique.count) bindings from \(url.lastPathComponent)"
                     } else {
                         importStatus = "Drop a valid PocketRealm controller .json file."
                     }
