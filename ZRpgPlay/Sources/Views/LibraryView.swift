@@ -457,6 +457,7 @@ struct LibraryView: View {
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
                 .accessibilityLabel("Clear search")
+                .accessibilityHint("Clears the library search text")
             }
         }
         .padding(.horizontal, 12)
@@ -501,6 +502,8 @@ struct LibraryView: View {
                 }
             }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
             .accessibilityHint(isCollapsed ? "Double tap to expand section" : "Double tap to collapse section")
 
             if !isCollapsed {
@@ -888,6 +891,7 @@ struct LibraryView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color(red: 0.345, green: 0.396, blue: 0.949))
             }
+            .accessibilityHint("Opens the PocketRealm Discord community invite")
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 48)
