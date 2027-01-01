@@ -12,7 +12,7 @@ struct SmokeTestGuideView: View {
     @AppStorage("zrpg.smokeTest.checked.v1") private var checkedRaw: String = ""
     @State private var copiedReport = false
 
-    private let items: [SmokeTestItem] = [
+    private static let items: [SmokeTestItem] = [
         SmokeTestItem(id: "mv_encrypt", title: "Encrypted RPG Maker MV/MZ Game", detail: "Confirm title screen loads, no 'Header is wrong' error, and .rpgmvo/.rpgmvm audio plays cleanly.", category: "Core Engines"),
         SmokeTestItem(id: "automap", title: "Auto-Detected Key Mapping", detail: "Check launch toast shows 'Keys: …' and A = OK / B = ESC / X = RUN / Y = SKIP work in menus.", category: "Controls"),
         SmokeTestItem(id: "layouts", title: "Controller Layouts & Analog Stick", detail: "Switch layouts in Pause Menu & verify D-Pad / Analog Stick works in every layout.", category: "Controls"),
@@ -34,7 +34,7 @@ struct SmokeTestGuideView: View {
     }
 
     private var checkedCount: Int {
-        items.filter { checkedSet.contains($0.id) }.count
+        Self.items.filter { checkedSet.contains($0.id) }.count
     }
 
     private func toggle(_ id: String) {
@@ -53,11 +53,11 @@ struct SmokeTestGuideView: View {
                                 .font(.caption.weight(.bold))
                                 .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(.secondary)
-                            Text("\(checkedCount) / \(items.count) verified on device")
+                            Text("\(checkedCount) / \(Self.items.count) verified on device")
                                 .font(.headline.weight(.bold))
                         }
                         Spacer()
-                        ProgressView(value: Double(checkedCount), total: Double(items.count))
+                        ProgressView(value: Double(checkedCount), total: Double(Self.items.count))
                             .frame(width: 90)
                             .tint(.cyan)
                             .accessibilityLabel("Checklist completion")
@@ -66,7 +66,7 @@ struct SmokeTestGuideView: View {
                 }
 
                 Section("Real-Device Checklist (v\(appVersion))") {
-                    ForEach(items) { item in
+                    ForEach(Self.items) { item in
                         let isDone = checkedSet.contains(item.id)
                         Button {
                             withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
@@ -110,11 +110,11 @@ struct SmokeTestGuideView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(copiedReport ? "Copied!" : "Copy Report") {
-                        let lines = items.map { item in
+                        let lines = Self.items.map { item in
                             let mark = checkedSet.contains(item.id) ? "✓" : " "
                             return "[\(mark)] \(item.title)"
                         }
-                        let header = "PocketRealm v\(appVersion) (\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)) Smoke Test: \(checkedCount)/\(items.count)"
+                        let header = "PocketRealm v\(appVersion) (\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)) Smoke Test: \(checkedCount)/\(Self.items.count)"
                         UIPasteboard.general.string = ([header] + lines).joined(separator: "\n")
                         copiedReport = true
                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
