@@ -535,6 +535,7 @@ struct GamePlayerView: View {
                         }
                     }
                     .accessibilityLabel("Cycle game speed")
+                    .accessibilityHint("Cycles game speed from 1x up to 4x")
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
