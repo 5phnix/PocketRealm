@@ -59,6 +59,7 @@ struct ImportView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Import File")
+                .accessibilityHint("Opens Files picker to import games or archives")
                 Button {
                     store.scanGamesFolder()
                 } label: {
