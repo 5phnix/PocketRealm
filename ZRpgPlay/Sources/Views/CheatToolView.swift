@@ -796,6 +796,7 @@ struct CheatToolView: View {
             if !systemEntries.isEmpty {
                 TextField("Filter switch or variable name...", text: $systemSearch)
                     .font(.caption)
+                    .submitLabel(.search)
                     .padding(8)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
                 let matchedSys = systemEntries.filter {
