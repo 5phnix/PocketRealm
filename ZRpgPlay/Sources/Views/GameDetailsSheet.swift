@@ -236,7 +236,7 @@ struct GameDetailsSheet: View {
                                 }
                             }
                             .pickerStyle(.segmented)
-                            .accessibilityLabel("Target FPS")
+                            .accessibilityLabel("Orientation")
                             .frame(maxWidth: 210)
                         }
                         Divider()
