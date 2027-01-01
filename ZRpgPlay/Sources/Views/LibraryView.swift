@@ -696,9 +696,11 @@ struct LibraryView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(game.engine.displayName)
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
                         Text("\(game.formattedPlaytime) • \(game.lastPlayedLabel)")
                             .font(.caption2)
+                            .lineLimit(1)
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                     }
 
@@ -706,6 +708,7 @@ struct LibraryView: View {
 
                     Text("Resume")
                         .font(.caption.weight(.bold))
+                        .lineLimit(1)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 7)
@@ -720,6 +723,7 @@ struct LibraryView: View {
             .shadow(color: .black.opacity(colorScheme == .dark ? 0.28 : 0.08), radius: 12, y: 4)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Continue playing \(game.title), \(game.engine.displayName)")
         .accessibilityHint("Resumes \(game.title)")
         .contextMenu {
             gameContextMenu(for: game)
