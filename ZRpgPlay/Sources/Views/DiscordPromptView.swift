@@ -76,6 +76,7 @@ struct DiscordPromptView: View {
             )
             .shadow(color: .black.opacity(0.55), radius: 28, y: 12)
             .padding(20)
+            .accessibilityAddTraits(.isModal)
         }
     }
 }
