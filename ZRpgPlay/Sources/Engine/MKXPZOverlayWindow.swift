@@ -492,12 +492,14 @@ private struct MKXPZOverlayView: View {
                                         toolbarIcon("camera.fill", label: "Screenshot") {
                                             captureGameScreenshot()
                                         }
+                                        .accessibilityHint("Saves a screenshot to Gallery and Photos")
                                     }
                                     toolbarIcon("doc.text", label: "Engine Log") {
                                         logText = EngineLogger.shared.readLog()
                                         MKXPZOverlayWindowManager.shared.ensureKeyWindow()
                                         showLogSheet = true
                                     }
+                                    .accessibilityHint("Opens mkxp-z diagnostic log")
                                     toolbarIcon(showPad ? "gamecontroller.fill" : "gamecontroller", label: showPad ? "Hide Virtual Pad" : "Show Virtual Pad", active: showPad) {
                                         showPad.toggle()
                                     }
