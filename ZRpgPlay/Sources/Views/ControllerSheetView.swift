@@ -248,6 +248,7 @@ struct ControllerSheetView: View {
                                         .foregroundStyle(isHidden ? .red : .green)
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityLabel("\(slot.displayName) \(isHidden ? "hidden" : "visible")")
                             }
                         }
                         Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
