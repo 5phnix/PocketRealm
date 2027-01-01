@@ -262,6 +262,7 @@ struct ImportView: View {
                         Image(systemName: "opticaldisc")
                             .font(.title3)
                             .foregroundStyle(.purple)
+                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Multi-Disc .m3u Builder")
                                 .font(.subheadline.weight(.bold))
@@ -298,6 +299,7 @@ struct ImportView: View {
                                     .fill(LinearGradient(colors: game.gradientColors, startPoint: .topLeading, endPoint: .bottomTrailing))
                                     .frame(width: 40, height: 40)
                                     .overlay(Text(game.engine.rawValue).font(.system(size: 10, weight: .bold)).foregroundStyle(.white))
+                                    .accessibilityHidden(true)
 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(game.title)
