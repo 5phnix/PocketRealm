@@ -609,7 +609,12 @@ enum NativeEngineBridge {
         json["frameSkip"] = frameSkip
         json["fixedFramerate"] = max(15, min(120, fixedFramerate))
         if let out = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
-            try? out.write(to: configURL, options: .atomic)
+            do {
+                try out.write(to: configURL, options: .atomic)
+                EngineLogger.shared.log("[mkxp-z] Updated mkxp.json (smooth=\(smoothScaling), skip=\(frameSkip), fps=\(json["fixedFramerate"] ?? fixedFramerate))")
+            } catch {
+                EngineLogger.shared.log("[mkxp-z] Failed writing mkxp.json: \(error.localizedDescription)")
+            }
         }
     }
 }
