@@ -301,6 +301,7 @@ private struct MKXPZOverlayView: View {
                             .padding(.vertical, 7)
                             .background(ctrlLocked ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
+                            .accessibilityLabel(ctrlLocked ? "Unlock Control key" : "Lock Control key")
 
                             Button("QS") {
                                 wakeControls()
