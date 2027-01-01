@@ -498,6 +498,7 @@ struct CheatToolView: View {
                                                 .foregroundStyle(.yellow)
                                         }
                                         .accessibilityLabel("Pin \(item.name) to favorites")
+                                        .accessibilityHint("Saves +\(itemQty) \(item.name) to your favorite cheats")
                                         Button("+\(itemQty)") {
                                             let arr = item.category.dataArrayName
                                             let rArr = item.category.rubyArrayName
