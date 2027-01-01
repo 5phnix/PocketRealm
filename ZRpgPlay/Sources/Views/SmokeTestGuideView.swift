@@ -95,6 +95,7 @@ struct SmokeTestGuideView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(isDone ? .isSelected : [])
+                        .accessibilityHint(isDone ? "Double tap to mark unverified" : "Double tap to mark verified")
                     }
                 }
 
