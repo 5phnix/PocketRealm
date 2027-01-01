@@ -93,9 +93,6 @@ struct TipJarView: View {
                     Button {
                         UIPasteboard.general.string = SupportLinks.altStoreSourceString
                         withAnimation { copiedSource = true }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                            withAnimation { copiedSource = false }
-                        }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: copiedSource ? "checkmark.circle.fill" : "square.and.arrow.down.on.square.fill")
@@ -122,6 +119,11 @@ struct TipJarView: View {
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.96))
                     .accessibilityHint("Copies the AltStore and SideStore source URL to clipboard")
+                    .task(id: copiedSource) {
+                        guard copiedSource else { return }
+                        try? await Task.sleep(nanoseconds: 2_000_000_000)
+                        withAnimation { copiedSource = false }
+                    }
 
                     // Supporter Perks
                     VStack(alignment: .leading, spacing: 12) {
