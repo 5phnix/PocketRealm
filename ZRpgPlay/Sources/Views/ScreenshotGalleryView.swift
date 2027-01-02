@@ -64,6 +64,7 @@ struct ScreenshotGalleryView: View {
                                 Button("Clear All", role: .destructive) {
                                     showClearAllConfirm = true
                                 }
+                                .lineLimit(1)
                                 .foregroundStyle(.red)
                                 .accessibilityLabel("Clear all screenshots")
                                 .accessibilityHint("Prompts to delete all screenshots for this game")
@@ -78,6 +79,7 @@ struct ScreenshotGalleryView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Done") { dismiss() }
                             .fontWeight(.semibold)
+                            .lineLimit(1)
                             .accessibilityHint("Closes the screenshot gallery")
                     }
                 }
