@@ -140,6 +140,7 @@ struct SavesView: View {
                                             .padding(.horizontal, 9)
                                             .padding(.vertical, 6)
                                             .background(Color.green.opacity(0.14), in: Capsule())
+                                            .contentShape(Capsule())
                                     }
                                     .accessibilityLabel("Create Save Snapshot")
                                     .accessibilityHint("Saves a timestamped backup snapshot of current save files")
@@ -156,6 +157,7 @@ struct SavesView: View {
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
                                         .background(AppColors.surface(colorScheme), in: Capsule())
+                                        .contentShape(Capsule())
                                 }
                                 .accessibilityLabel("Import save file for \(game.title)")
                                 .accessibilityHint("Imports a save file into \(game.title)")
@@ -170,6 +172,7 @@ struct SavesView: View {
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 6)
                                             .background(AppColors.surface(colorScheme), in: Capsule())
+                                            .contentShape(Capsule())
                                     }
                                     .accessibilityLabel("Backup saves for \(game.title)")
                                     .accessibilityHint("Exports all save files as a zip archive")
