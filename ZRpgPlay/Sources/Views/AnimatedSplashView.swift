@@ -91,7 +91,7 @@ struct AnimatedSplashView: View {
             }
         }
         .opacity(dismissing ? 0 : 1)
-        .scaleEffect(dismissing ? 1.04 : 1.0)
+        .scaleEffect((dismissing && !reduceMotion) ? 1.04 : 1.0)
         .allowsHitTesting(!dismissing)
         .contentShape(Rectangle())
         .onTapGesture {
