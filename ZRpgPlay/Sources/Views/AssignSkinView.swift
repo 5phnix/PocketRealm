@@ -137,6 +137,7 @@ struct AssignSkinView: View {
                 if let importStatus {
                     Text(importStatus)
                         .font(.caption.weight(.semibold))
+                        .lineLimit(2)
                         .foregroundStyle(.cyan)
                         .accessibilityAddTraits(.updatesFrequently)
                         .padding(.horizontal, 16)
@@ -214,6 +215,7 @@ struct AssignSkinView: View {
         Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
                 .foregroundStyle(active ? .white : .white.opacity(0.55))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
