@@ -87,6 +87,7 @@ struct LibretroCheatsView: View {
                     if let onlineStatus {
                         Text(onlineStatus)
                             .font(.caption)
+                            .lineLimit(2)
                             .foregroundStyle(.secondary)
                             .accessibilityAddTraits(.updatesFrequently)
                     }
@@ -95,6 +96,7 @@ struct LibretroCheatsView: View {
                 Section {
                     if cheats.isEmpty {
                         Text("No cheat codes saved for \(gameTitle).")
+                            .lineLimit(2)
                             .foregroundStyle(.secondary)
                     } else {
                         if cheats.count > 5 {
