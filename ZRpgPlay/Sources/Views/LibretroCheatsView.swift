@@ -62,6 +62,7 @@ struct LibretroCheatsView: View {
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                             .accessibilityLabel("Paste cheat code from clipboard")
+                            .accessibilityHint("Pastes clipboard text into the cheat code field")
                         }
                     }
                     Button("Add & Enable Cheat") {
