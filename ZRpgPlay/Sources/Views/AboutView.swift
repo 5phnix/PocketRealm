@@ -118,6 +118,7 @@ struct AboutView: View {
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
                             .background(Color(red: 0.345, green: 0.396, blue: 0.949), in: RoundedRectangle(cornerRadius: 12))
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(GlowPressStyle(tint: Color(red: 0.345, green: 0.396, blue: 0.949)))
                         .accessibilityHint("Opens the PocketRealm Discord invite link")
@@ -139,6 +140,7 @@ struct AboutView: View {
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 10)
                                 .background(Color(red: 1.0, green: 0.37, blue: 0.36), in: RoundedRectangle(cornerRadius: 12))
+                                .contentShape(RoundedRectangle(cornerRadius: 12))
                             }
                             .buttonStyle(GlowPressStyle(tint: Color(red: 1.0, green: 0.37, blue: 0.36)))
                             .accessibilityHint("Opens Ko-fi to support development")
@@ -203,6 +205,7 @@ struct AboutView: View {
                         .padding(16)
                         .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.96))
                     .accessibilityHint("Shows licenses for bundled open-source libraries")
