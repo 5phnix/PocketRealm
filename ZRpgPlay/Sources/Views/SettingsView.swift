@@ -52,6 +52,7 @@ struct SettingsView: View {
             Text("Settings")
                 .font(.system(size: 30, weight: .bold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -490,6 +491,7 @@ struct SettingsView: View {
                             engineLogSizeText = "0 KB"
                         }
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .foregroundStyle(.red)
                         .accessibilityHint("Clears the saved engine debug log")
                     }
