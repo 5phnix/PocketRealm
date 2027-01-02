@@ -341,12 +341,19 @@ struct GamepadMappingView: View {
             }
             .sheet(isPresented: $showImportProfile) {
                 JSONFileDocumentPicker { url in
-                    if let data = try? Data(contentsOf: url),
-                       let unique = GamepadMapping.decodeUniqueMappings(from: data) {
-                        mappings = unique
-                        detectedBanner = "Imported \(unique.count) button mappings from \(url.lastPathComponent)"
-                    } else {
-                        detectedBanner = "Invalid mapping profile JSON."
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        let data = try Data(contentsOf: url)
+                        if let unique = GamepadMapping.decodeUniqueMappings(from: data) {
+                            mappings = unique
+                            detectedBanner = "Imported \(unique.count) button mappings from \(url.lastPathComponent)"
+                        } else {
+                            detectedBanner = "Invalid mapping profile JSON."
+                        }
+                    } catch {
+                        EngineLogger.shared.log("[Mapping] Failed reading profile JSON: \(error.localizedDescription)")
+                        detectedBanner = "Failed to read \(url.lastPathComponent)."
                     }
                 }
             }
