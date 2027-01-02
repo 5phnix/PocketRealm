@@ -621,6 +621,7 @@ struct LibraryView: View {
                     .stroke(AppColors.border(colorScheme), lineWidth: 0.7)
             )
             .shadow(color: .black.opacity(colorScheme == .dark ? 0.25 : 0.06), radius: 8, y: 3)
+            .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
         .buttonStyle(TactilePressStyle(scale: 0.95))
         .accessibilityLabel("\(game.title), \(game.engine.displayName), \(game.formattedPlaytime)")
@@ -879,6 +880,7 @@ struct LibraryView: View {
                         .padding(.vertical, 12)
                         .background(store.themeConfig.accent.gradient, in: Capsule())
                         .shadow(color: store.themeConfig.accent.startColor.opacity(0.4), radius: 12, y: 5)
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
                 .accessibilityHint("Opens the Import tab to add games")
@@ -894,6 +896,7 @@ struct LibraryView: View {
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
                         .background(AppColors.surface(colorScheme), in: Capsule())
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.96))
                 .accessibilityHint("Scans the PocketRealm Games folder for new games")
