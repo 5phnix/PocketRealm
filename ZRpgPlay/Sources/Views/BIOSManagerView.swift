@@ -3,7 +3,7 @@ import UIKit
 import UniformTypeIdentifiers
 import ZIPFoundation
 
-struct BIOSItem: Identifiable {
+struct BIOSItem: Identifiable, Sendable {
     let id: String
     let system: String
     let filename: String
@@ -11,14 +11,14 @@ struct BIOSItem: Identifiable {
     let note: String
 }
 
-struct RTPPackItem: Identifiable {
+struct RTPPackItem: Identifiable, Sendable {
     let id: String
     let engine: String
     let folderName: String
     let note: String
 }
 
-private enum BIOSImportTarget {
+private enum BIOSImportTarget: Sendable {
     case bios(subpath: String)
     case rtp(folder: String)
 }
