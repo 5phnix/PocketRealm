@@ -99,6 +99,7 @@ struct SettingsView: View {
                                     Text(badge.title)
                                         .font(.system(size: 10, weight: .semibold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                 }
                                 .foregroundStyle(badge.unlocked ? badge.color : AppColors.secondaryText(colorScheme).opacity(0.55))
                                 .padding(.horizontal, 9)
@@ -378,6 +379,7 @@ struct SettingsView: View {
                             Label("Share Backup (.zip)", systemImage: "square.and.arrow.up")
                                 .font(.caption.weight(.bold))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 9)
                                 .background(Color.cyan.opacity(0.2), in: RoundedRectangle(cornerRadius: 10))
