@@ -369,6 +369,7 @@ struct ControllerSheetView: View {
                             .foregroundStyle(.white.opacity(0.7))
                             .contentShape(Circle())
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.92))
                     .accessibilityLabel("Close Controllers")
                     .accessibilityHint("Closes controller settings")
                 }
