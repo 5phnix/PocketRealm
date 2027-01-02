@@ -788,7 +788,11 @@ struct GamePlayerView: View {
                         nativeEngineStatus = "Starting EasyRPG Player (RM2k/2k3)…"
                         let gameRoot = store.gameRootURL(for: game)
                         let saveURL = store.saveRootURL(for: game)
-                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                        do {
+                            try FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+                        } catch {
+                            EngineLogger.shared.log("[EasyRPG] Failed to create save directory: \(error.localizedDescription)")
+                        }
                         NativeEngineBridge.launchEasyRPG(gameURL: gameRoot, saveURL: saveURL) { code in
                             store.backupSavesOnExit(for: game)
                             isLaunchingNative = false
