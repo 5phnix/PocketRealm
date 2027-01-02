@@ -129,6 +129,7 @@ struct LibraryView: View {
                                 }
                             } label: {
                                 Label("\(favs) Fav", systemImage: favoritesOnly ? "star.circle.fill" : "star.fill")
+                                    .lineLimit(1)
                                     .foregroundStyle(favoritesOnly ? .orange : .yellow)
                             }
                             .buttonStyle(.plain)
@@ -155,6 +156,7 @@ struct LibraryView: View {
                         VStack(spacing: 10) {
                             Text(searchText.isEmpty ? "No games match the selected filter." : "No games match \"\(searchText)\".")
                                 .font(.subheadline)
+                                .lineLimit(2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Button("Reset Filters") {
                                 withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
