@@ -1868,10 +1868,10 @@ struct GamePlayerView: View {
     private func showAutoToast(_ message: String, duration: TimeInterval = 2.0) {
         let apply = {
             autoToastWorkItem?.cancel()
-            withAnimation { autoMapToast = message }
+            withAnimation(reduceMotion ? nil : .default) { autoMapToast = message }
             let work = DispatchWorkItem {
                 if autoMapToast == message {
-                    withAnimation { autoMapToast = nil }
+                    withAnimation(reduceMotion ? nil : .default) { autoMapToast = nil }
                 }
             }
             autoToastWorkItem = work
@@ -1965,20 +1965,27 @@ private struct LibretroVideoHost: UIViewRepresentable {
 }
 
 private enum SaveThumbnailStore {
-    static func fileURL(for gameID: UUID, slot: Int) -> URL {
+    static func fileURL(for gameID: UUID, slot: Int, createDirectory: Bool = false) -> URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
         let dir = docs
             .appendingPathComponent("PocketRealm", isDirectory: true)
             .appendingPathComponent("SaveThumbnails", isDirectory: true)
             .appendingPathComponent(gameID.uuidString, isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        if createDirectory {
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
         return dir.appendingPathComponent("slot_\(slot).png")
     }
 
     static func save(_ image: UIImage, for gameID: UUID, slot: Int) {
         guard let data = image.jpegData(compressionQuality: 0.6) else { return }
-        try? data.write(to: fileURL(for: gameID, slot: slot), options: .atomic)
+        let url = fileURL(for: gameID, slot: slot, createDirectory: true)
+        do {
+            try data.write(to: url, options: .atomic)
+        } catch {
+            EngineLogger.shared.log("[SaveThumbnail] Failed saving slot \(slot): \(error.localizedDescription)")
+        }
     }
 
     static func load(for gameID: UUID, slot: Int) -> UIImage? {
