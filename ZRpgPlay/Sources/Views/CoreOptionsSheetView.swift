@@ -115,6 +115,7 @@ struct CoreOptionsSheetView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .lineLimit(1)
                         .accessibilityHint("Closes core options")
                 }
             }
