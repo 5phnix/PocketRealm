@@ -79,6 +79,7 @@ struct DiscoverView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("100% legal free indie games & demos from official creator pages. Download the game archive, then add it in Import.")
                         .font(.caption)
+                        .lineLimit(3)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
 
                     // Search bar
@@ -216,6 +217,7 @@ struct DiscoverView: View {
                                 .padding(.vertical, 2)
                                 .background(Color.green.opacity(0.16), in: Capsule())
                                 .accessibilityLabel("Already installed")
+                                .accessibilityHint("This game is already in your library")
                         }
                     }
                     Text("\(item.author) • \(item.genre)")
