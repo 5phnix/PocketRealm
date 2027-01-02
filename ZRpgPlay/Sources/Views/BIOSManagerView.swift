@@ -115,6 +115,7 @@ struct BIOSManagerView: View {
                                     Text(item.system)
                                         .font(.caption2.weight(.bold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
                                         .background(Color.secondary.opacity(0.16), in: Capsule())
