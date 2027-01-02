@@ -171,13 +171,7 @@ struct LayoutPreviewCard: View {
                     Circle().fill(accent.opacity(0.25)).overlay(Circle().strokeBorder(accent.opacity(0.75), lineWidth: 1.4)).frame(width: 24, height: 24)
                 }
             case .neonFrame:
-                ZStack {
-                    Circle().strokeBorder(Color.purple, lineWidth: 1.5).frame(width: 16, height: 16).offset(y: -14)
-                    Circle().strokeBorder(Color.orange, lineWidth: 1.5).frame(width: 16, height: 16).offset(x: -14)
-                    Circle().strokeBorder(Color.pink, lineWidth: 1.5).frame(width: 16, height: 16).offset(x: 14)
-                    Circle().strokeBorder(Color.cyan, lineWidth: 1.5).frame(width: 16, height: 16).offset(y: 14)
-                }
-                .frame(width: 46, height: 46)
+                diamondCluster(colors: [.purple, .orange, .pink, .cyan], size: 16, offset: 14, stroked: true)
             case .crystalEdge:
                 ZStack {
                     Circle().strokeBorder(Color.purple.opacity(0.8), lineWidth: 1.4).frame(width: 14, height: 14).offset(x: -4, y: -26)
@@ -187,34 +181,21 @@ struct LayoutPreviewCard: View {
                 }
                 .frame(width: 46, height: 46, alignment: .bottomTrailing)
             case .ps1Matte:
-                ZStack {
-                    Circle().strokeBorder(Color(white: 0.72), lineWidth: 1.4).frame(width: 15, height: 15).offset(y: -14)
-                    Circle().strokeBorder(Color(white: 0.72), lineWidth: 1.4).frame(width: 15, height: 15).offset(x: -14)
-                    Circle().strokeBorder(Color(white: 0.72), lineWidth: 1.4).frame(width: 15, height: 15).offset(x: 14)
-                    Circle().strokeBorder(Color(white: 0.72), lineWidth: 1.4).frame(width: 15, height: 15).offset(y: 14)
-                }
-                .frame(width: 46, height: 46)
+                diamondCluster(colors: Array(repeating: Color(white: 0.72), count: 4), size: 15, offset: 14, stroked: true)
             case .gbaIndigo:
                 HStack(spacing: 6) {
                     Circle().fill(Color(red: 0.66, green: 0.65, blue: 0.72)).frame(width: 18, height: 18).offset(y: 4)
                     Circle().fill(Color(red: 0.66, green: 0.65, blue: 0.72)).frame(width: 18, height: 18).offset(y: -4)
                 }
             case .snesClassic:
-                ZStack {
-                    Circle().fill(Color(red: 0.68, green: 0.60, blue: 0.88)).frame(width: 14, height: 14).offset(y: -13)
-                    Circle().fill(Color(red: 0.68, green: 0.60, blue: 0.88)).frame(width: 14, height: 14).offset(x: -13)
-                    Circle().fill(Color(red: 0.38, green: 0.25, blue: 0.66)).frame(width: 14, height: 14).offset(x: 13)
-                    Circle().fill(Color(red: 0.38, green: 0.25, blue: 0.66)).frame(width: 14, height: 14).offset(y: 13)
-                }
-                .frame(width: 46, height: 46)
+                diamondCluster(colors: [
+                    Color(red: 0.68, green: 0.60, blue: 0.88),
+                    Color(red: 0.68, green: 0.60, blue: 0.88),
+                    Color(red: 0.38, green: 0.25, blue: 0.66),
+                    Color(red: 0.38, green: 0.25, blue: 0.66)
+                ], size: 14, offset: 13)
             case .titaniumPro:
-                ZStack {
-                    Circle().fill(Color(white: 0.22)).overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1)).frame(width: 15, height: 15).offset(y: -14)
-                    Circle().fill(Color(white: 0.22)).overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1)).frame(width: 15, height: 15).offset(x: -14)
-                    Circle().fill(Color(white: 0.22)).overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1)).frame(width: 15, height: 15).offset(x: 14)
-                    Circle().fill(Color(white: 0.22)).overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1)).frame(width: 15, height: 15).offset(y: 14)
-                }
-                .frame(width: 46, height: 46)
+                diamondCluster(colors: Array(repeating: Color(white: 0.22), count: 4), size: 15, offset: 14, borderColor: .white.opacity(0.25))
             case .gamecubeIndigo:
                 HStack(spacing: 5) {
                     Circle().fill(Color(red: 0.85, green: 0.18, blue: 0.14)).frame(width: 12, height: 12)
@@ -245,13 +226,7 @@ struct LayoutPreviewCard: View {
                     }
                 }
             case .ndsOnyx, .pspBlack:
-                ZStack {
-                    Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1)).frame(width: 14, height: 14).offset(y: -13)
-                    Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1)).frame(width: 14, height: 14).offset(x: -13)
-                    Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1)).frame(width: 14, height: 14).offset(x: 13)
-                    Circle().fill(Color(white: 0.18)).overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1)).frame(width: 14, height: 14).offset(y: 13)
-                }
-                .frame(width: 46, height: 46)
+                diamondCluster(colors: Array(repeating: Color(white: 0.18), count: 4), size: 14, offset: 13, borderColor: .white.opacity(0.2))
             case .n64Charcoal:
                 HStack(spacing: 5) {
                     Circle().fill(Color(red: 0.12, green: 0.68, blue: 0.36)).frame(width: 16, height: 16)
@@ -259,26 +234,24 @@ struct LayoutPreviewCard: View {
                     Circle().fill(Color(red: 0.90, green: 0.72, blue: 0.10)).frame(width: 13, height: 13).offset(y: -8)
                 }
             case .dreamcastPearl:
-                ZStack {
-                    Circle().fill(Color(red: 0.95, green: 0.76, blue: 0.16)).frame(width: 13, height: 13).offset(y: -13)
-                    Circle().fill(Color(red: 0.18, green: 0.46, blue: 0.88)).frame(width: 13, height: 13).offset(x: -13)
-                    Circle().fill(Color(red: 0.88, green: 0.24, blue: 0.24)).frame(width: 13, height: 13).offset(x: 13)
-                    Circle().fill(Color(red: 0.18, green: 0.70, blue: 0.38)).frame(width: 13, height: 13).offset(y: 13)
-                }
-                .frame(width: 46, height: 46)
+                diamondCluster(colors: [
+                    Color(red: 0.95, green: 0.76, blue: 0.16),
+                    Color(red: 0.18, green: 0.46, blue: 0.88),
+                    Color(red: 0.88, green: 0.24, blue: 0.24),
+                    Color(red: 0.18, green: 0.70, blue: 0.38)
+                ], size: 13, offset: 13)
             case .wiiClassic:
                 HStack(spacing: 6) {
                     RoundedRectangle(cornerRadius: 4).fill(Color.white.opacity(0.85)).frame(width: 14, height: 22)
                     Circle().fill(Color(red: 0.14, green: 0.72, blue: 0.96)).frame(width: 16, height: 16)
                 }
             case .ps2DualShock2:
-                ZStack {
-                    Circle().fill(Color(red: 0.25, green: 0.85, blue: 0.64)).frame(width: 12, height: 12).offset(y: -13)
-                    Circle().fill(Color(red: 0.89, green: 0.53, blue: 0.80)).frame(width: 12, height: 12).offset(x: -13)
-                    Circle().fill(Color(red: 0.96, green: 0.42, blue: 0.42)).frame(width: 12, height: 12).offset(x: 13)
-                    Circle().fill(Color(red: 0.49, green: 0.66, blue: 1.00)).frame(width: 12, height: 12).offset(y: 13)
-                }
-                .frame(width: 46, height: 46)
+                diamondCluster(colors: [
+                    Color(red: 0.25, green: 0.85, blue: 0.64),
+                    Color(red: 0.89, green: 0.53, blue: 0.80),
+                    Color(red: 0.96, green: 0.42, blue: 0.42),
+                    Color(red: 0.49, green: 0.66, blue: 1.00)
+                ], size: 12, offset: 13)
             case .n3dsPearl:
                 HStack(spacing: 6) {
                     Circle().fill(Color(red: 0.14, green: 0.76, blue: 0.96)).frame(width: 14, height: 14)
@@ -311,5 +284,39 @@ struct LayoutPreviewCard: View {
         .padding(style == .handheldWings ? 8 : 0)
         .background(style == .handheldWings ? Color.white.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityHidden(true)
+    }
+
+    private func diamondCluster(
+        colors: [Color],
+        size: CGFloat,
+        offset: CGFloat,
+        stroked: Bool = false,
+        borderColor: Color? = nil
+    ) -> some View {
+        let offsets: [CGSize] = [
+            CGSize(width: 0, height: -offset),
+            CGSize(width: -offset, height: 0),
+            CGSize(width: offset, height: 0),
+            CGSize(width: 0, height: offset)
+        ]
+        return ZStack {
+            ForEach(0..<min(4, colors.count), id: \.self) { idx in
+                if stroked {
+                    Circle()
+                        .strokeBorder(colors[idx], lineWidth: 1.4)
+                        .frame(width: size, height: size)
+                        .offset(offsets[idx])
+                } else {
+                    Circle()
+                        .fill(colors[idx])
+                        .overlay(
+                            Circle().strokeBorder(borderColor ?? .clear, lineWidth: borderColor == nil ? 0 : 1)
+                        )
+                        .frame(width: size, height: size)
+                        .offset(offsets[idx])
+                }
+            }
+        }
+        .frame(width: 46, height: 46)
     }
 }
