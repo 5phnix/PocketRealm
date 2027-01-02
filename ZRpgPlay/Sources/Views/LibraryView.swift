@@ -173,6 +173,7 @@ struct LibraryView: View {
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
                             .background(store.themeConfig.accent.gradient, in: Capsule())
+                            .contentShape(Capsule())
                             .accessibilityHint("Clears search text and resets all filters")
                         }
                         .frame(maxWidth: .infinity)
@@ -227,6 +228,7 @@ struct LibraryView: View {
                                     .padding(10)
                                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 14))
                                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppColors.border(colorScheme), lineWidth: 0.7))
+                                    .contentShape(RoundedRectangle(cornerRadius: 14))
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityHint("Launches \(game.title)")
@@ -521,6 +523,7 @@ struct LibraryView: View {
                     }
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isHeader)
