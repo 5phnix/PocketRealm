@@ -964,7 +964,7 @@ struct GameDetailsSheet: View {
         case .rpgMakerXP:
             let hasLooseData = GameImporter.isRPGMakerXPFolder(root)
             let hasArchive = ((try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [])
-                .contains { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) }
+                .contains { GameImporter.rgssArchiveExtensions.contains($0.pathExtension.lowercased()) }
             return (hasLooseData || hasArchive)
                 ? (hasArchive ? "Encrypted RGSS archive verified ✓" : "Core RPG Maker scripts & data verified ✓")
                 : "Missing Data/Scripts.* or .rgss3a/.rgss2a/.rgssad"
