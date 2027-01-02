@@ -594,6 +594,7 @@ struct GameDetailsSheet: View {
                                                 .contentShape(Circle())
                                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                         }
+                                        .buttonStyle(TactilePressStyle(scale: 0.92))
                                         .accessibilityLabel("Duplicate \(file.lastPathComponent)")
                                         .accessibilityHint("Creates a backup copy of this save file")
                                         ShareLink(item: file) {
@@ -616,6 +617,7 @@ struct GameDetailsSheet: View {
                                                 .contentShape(Circle())
                                                 .foregroundStyle(.red)
                                         }
+                                        .buttonStyle(TactilePressStyle(scale: 0.92))
                                         .accessibilityLabel("Delete \(file.lastPathComponent)")
                                         .accessibilityHint("Prompts to permanently delete this save file")
                                     }
@@ -646,6 +648,7 @@ struct GameDetailsSheet: View {
                                         .background(Color.green.opacity(0.22), in: Capsule())
                                         .contentShape(Capsule())
                                         .foregroundStyle(.green)
+                                        .buttonStyle(TactilePressStyle(scale: 0.94))
                                         .accessibilityHint("Prompts to restore saves from \(backup.lastPathComponent)")
 
                                         ShareLink(item: backup) {
