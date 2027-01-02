@@ -169,18 +169,7 @@ final class WebDAVSyncManager: ObservableObject {
             if let items = try? fm.contentsOfDirectory(at: srcRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
                 for item in items where item.lastPathComponent != "__MACOSX" && !item.lastPathComponent.hasPrefix("._") {
                     let dest = savesDir.appendingPathComponent(item.lastPathComponent)
-                    let staging = savesDir.appendingPathComponent(".\(item.lastPathComponent).tmp-\(UUID().uuidString)")
-                    do {
-                        try fm.copyItem(at: item, to: staging)
-                        if fm.fileExists(atPath: dest.path) {
-                            _ = try fm.replaceItemAt(dest, withItemAt: staging)
-                        } else {
-                            try fm.moveItem(at: staging, to: dest)
-                        }
-                    } catch {
-                        try? fm.removeItem(at: staging)
-                        throw error
-                    }
+                    try GameImporter.safeReplaceCopy(from: item, to: dest)
                 }
             }
             await MainActor.run {
