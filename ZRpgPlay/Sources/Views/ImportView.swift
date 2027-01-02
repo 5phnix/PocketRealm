@@ -167,6 +167,7 @@ struct ImportView: View {
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Transfer .zip, .swf, or ROMs from your PC browser on the same WiFi.")
                                 .font(.caption2)
+                                .lineLimit(2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
                         Spacer()
