@@ -137,6 +137,8 @@ struct LibraryView: View {
                                 Label("\(favs) Fav", systemImage: favoritesOnly ? "star.circle.fill" : "star.fill")
                                     .lineLimit(1)
                                     .foregroundStyle(favoritesOnly ? .orange : .yellow)
+                                    .padding(.vertical, 4)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(favoritesOnly ? .isSelected : [])
@@ -148,6 +150,8 @@ struct LibraryView: View {
                             Image(systemName: isListView ? "square.grid.2x2" : "list.bullet")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(store.themeConfig.accent.startColor)
+                                .padding(4)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(isListView ? "Switch to grid view" : "Switch to list view")
@@ -173,6 +177,7 @@ struct LibraryView: View {
                                 }
                             }
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
