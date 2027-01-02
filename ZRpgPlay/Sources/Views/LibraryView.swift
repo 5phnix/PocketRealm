@@ -424,7 +424,7 @@ struct LibraryView: View {
                     .background(Color(.secondarySystemFill), in: Circle())
                     .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(TactilePressStyle(scale: 0.92))
             .accessibilityLabel("Import Game")
             .accessibilityHint("Opens the Import tab to add games or ROMs")
 
@@ -461,7 +461,7 @@ struct LibraryView: View {
                     .background(Color(.secondarySystemFill), in: Circle())
                     .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(TactilePressStyle(scale: 0.92))
             .accessibilityLabel("Controllers")
             .accessibilityHint("Configures virtual gamepad and Bluetooth controllers")
 
@@ -473,7 +473,7 @@ struct LibraryView: View {
                     .background(Color(.secondarySystemFill), in: Circle())
                     .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(TactilePressStyle(scale: 0.92))
             .accessibilityLabel("Theme & Layout")
             .accessibilityHint("Customizes accent colors, card style, and grid size")
         }
