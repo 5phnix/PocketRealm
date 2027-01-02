@@ -40,6 +40,7 @@ struct AboutView: View {
                         Text("PocketRealm")
                             .font(.system(size: 24, weight: .bold, design: .rounded))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
@@ -72,6 +73,7 @@ struct AboutView: View {
                         Label("About the Creator", systemImage: "person.crop.circle.fill")
                             .font(.headline.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
@@ -121,6 +123,7 @@ struct AboutView: View {
                         Label("Supported Engines", systemImage: "cpu.fill")
                             .font(.headline.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
