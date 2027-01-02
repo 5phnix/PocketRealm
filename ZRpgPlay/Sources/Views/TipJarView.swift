@@ -1,5 +1,12 @@
 import SwiftUI
 
+private struct SupporterPerk: Identifiable, Sendable {
+    var id: String { title }
+    let icon: String
+    let title: String
+    let detail: String
+}
+
 struct TipJarView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
@@ -7,11 +14,11 @@ struct TipJarView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copiedSource = false
 
-    private let perks: [(icon: String, title: String, detail: String)] = [
-        ("bolt.fill", "Early-Access Beta IPAs", "Try new Cheat Studio upgrades, touch modes, and engine optimizations early."),
-        ("crown.fill", "Discord Supporter Role", "Special badge & supporter chat inside the PocketRealm Discord."),
-        ("ladybug.fill", "Priority Bug Fixes", "Submit Diagnostic Reports to jump to the front of the fix queue."),
-        ("checkmark.seal.fill", "Vote on the Roadmap", "Help decide which engine or controller skin gets built next.")
+    private static let perks: [SupporterPerk] = [
+        SupporterPerk(icon: "bolt.fill", title: "Early-Access Beta IPAs", detail: "Try new Cheat Studio upgrades, touch modes, and engine optimizations early."),
+        SupporterPerk(icon: "crown.fill", title: "Discord Supporter Role", detail: "Special badge & supporter chat inside the PocketRealm Discord."),
+        SupporterPerk(icon: "ladybug.fill", title: "Priority Bug Fixes", detail: "Submit Diagnostic Reports to jump to the front of the fix queue."),
+        SupporterPerk(icon: "checkmark.seal.fill", title: "Vote on the Roadmap", detail: "Help decide which engine or controller skin gets built next.")
     ]
 
     var body: some View {
@@ -144,7 +151,7 @@ struct TipJarView: View {
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                             .textCase(.uppercase)
 
-                        ForEach(perks, id: \.title) { perk in
+                        ForEach(Self.perks) { perk in
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: perk.icon)
                                     .font(.subheadline.weight(.bold))
