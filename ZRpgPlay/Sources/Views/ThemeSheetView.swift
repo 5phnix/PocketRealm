@@ -46,6 +46,7 @@ struct ThemeSheetView: View {
                                     }
                                     .buttonStyle(TactilePressStyle(scale: 0.9))
                                     .accessibilityLabel("\(theme.rawValue) Theme")
+                                    .accessibilityHint("Applies \(theme.rawValue) accent theme")
                                     .accessibilityAddTraits(selected ? .isSelected : [])
                                 }
                             }
@@ -88,6 +89,8 @@ struct ThemeSheetView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 4)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Card corner radius preview")
 
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
