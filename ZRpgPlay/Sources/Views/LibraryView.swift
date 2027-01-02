@@ -376,6 +376,7 @@ struct LibraryView: View {
         HStack(alignment: .center, spacing: 10) {
             Text("Library")
                 .font(.system(size: 30, weight: .bold))
+                .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
 
@@ -811,6 +812,7 @@ struct LibraryView: View {
                 )
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title.replacingOccurrences(of: "★ ", with: "").replacingOccurrences(of: "📁 ", with: "") + " filter")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
