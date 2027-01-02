@@ -842,14 +842,10 @@ struct GameDetailsSheet: View {
                     boxartStatusMessage = "Searching boxart…"
                     Task {
                         if let art = await CoverScraper.fetchBoxart(title: q, engine: liveGame.engine) {
-                            await MainActor.run {
-                                store.setCustomCover(art, for: liveGame)
-                                boxartStatusMessage = "Updated boxart ✓"
-                            }
+                            store.setCustomCover(art, for: liveGame)
+                            boxartStatusMessage = "Updated boxart ✓"
                         } else {
-                            await MainActor.run {
-                                boxartStatusMessage = "No matching boxart found for \"\(q)\"."
-                            }
+                            boxartStatusMessage = "No matching boxart found for \"\(q)\"."
                         }
                     }
                 }
@@ -858,11 +854,15 @@ struct GameDetailsSheet: View {
             .onChange(of: selectedPhotoItem) { newItem in
                 guard let newItem else { return }
                 Task {
-                    if let data = try? await newItem.loadTransferable(type: Data.self) {
-                        await MainActor.run {
+                    do {
+                        if let data = try await newItem.loadTransferable(type: Data.self) {
                             store.setCustomCover(data, for: liveGame)
+                            boxartStatusMessage = "Updated cover art ✓"
                         }
+                    } catch {
+                        EngineLogger.shared.log("[Details] Failed loading picked cover: \(error.localizedDescription)")
                     }
+                    selectedPhotoItem = nil
                 }
             }
             .task(id: saveRefreshTick) {
