@@ -109,6 +109,7 @@ struct ControllerSheetView: View {
                                         Text(style.shortTitle)
                                             .font(.caption.weight(.semibold))
                                             .lineLimit(1)
+                                            .minimumScaleFactor(0.85)
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 7)
                                             .background(
@@ -295,6 +296,7 @@ struct ControllerSheetView: View {
                             Text(resetFeedback ?? "Reset Dragged Positions")
                                 .font(.subheadline.weight(.semibold))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(resetFeedback != nil ? .green : .white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
