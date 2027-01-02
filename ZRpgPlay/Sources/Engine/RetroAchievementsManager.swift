@@ -43,6 +43,7 @@ final class RetroAchievementsManager: ObservableObject {
         totalTruePoints = 0
         motto = ""
         statusText = "Not connected"
+        NativeEngineBridge.syncRetroAchievementsSession()
     }
 
     func verifyCredentials() async {
