@@ -197,6 +197,8 @@ struct GameWebView: UIViewRepresentable {
            let shimSource = try? String(contentsOf: shimURL, encoding: .utf8) {
             let script = WKUserScript(source: shimSource, injectionTime: .atDocumentStart, forMainFrameOnly: false)
             config.userContentController.addUserScript(script)
+        } else {
+            EngineLogger.shared.log("[WebView] nw_shim.js missing or unreadable")
         }
 
         let webView = WKWebView(frame: .zero, configuration: config)
