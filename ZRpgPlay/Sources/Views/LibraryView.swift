@@ -355,15 +355,15 @@ struct LibraryView: View {
         .onChange(of: pickedPhotoItem) { newItem in
             guard let newItem, let targetGame = gamePendingCover else { return }
             Task {
-                if let data = try? await newItem.loadTransferable(type: Data.self) {
-                    await MainActor.run {
+                do {
+                    if let data = try await newItem.loadTransferable(type: Data.self) {
                         store.setCustomCover(data, for: targetGame)
                     }
+                } catch {
+                    EngineLogger.shared.log("[Library] Failed loading picked cover: \(error.localizedDescription)")
                 }
-                await MainActor.run {
-                    pickedPhotoItem = nil
-                    gamePendingCover = nil
-                }
+                pickedPhotoItem = nil
+                gamePendingCover = nil
             }
         }
         .confirmationDialog(
