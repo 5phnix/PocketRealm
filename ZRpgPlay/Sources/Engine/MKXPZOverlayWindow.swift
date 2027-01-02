@@ -181,6 +181,7 @@ private struct MKXPZOverlayView: View {
                             .onChanged { value in
                                 wakeControls()
                                 if isEditingLayout || touchMode == 1 { return }
+                                guard value.location.x.isFinite, value.location.y.isFinite else { return }
                                 if touchMode == 2 {
                                     if let prev = lastDragLoc {
                                         let dx = (value.location.x - prev.x) / max(1, geo.size.width)
@@ -221,6 +222,7 @@ private struct MKXPZOverlayView: View {
                                 }
                                 let nx = Float(max(0, min(1, value.location.x / max(1, geo.size.width))))
                                 let ny = Float(max(0, min(1, value.location.y / max(1, geo.size.height))))
+                                guard nx.isFinite, ny.isFinite else { return }
                                 NativeEngineBridge.sendTouch(engine: .rpgMakerXP, phase: 2, x: nx, y: ny)
                             }
                     )
