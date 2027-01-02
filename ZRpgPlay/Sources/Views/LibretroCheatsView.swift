@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct LibretroCheatCode: Codable, Identifiable, Equatable {
+struct LibretroCheatCode: Codable, Identifiable, Equatable, Sendable {
     var id: UUID = UUID()
     var name: String
     var code: String
