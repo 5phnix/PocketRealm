@@ -747,6 +747,7 @@ private struct MKXPZOverlayView: View {
                 .frame(width: 26, height: 26)
                 .contentShape(Rectangle())
         }
+        .buttonStyle(TactilePressStyle(scale: 0.9))
         .accessibilityLabel(label ?? systemName)
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
     }
@@ -809,6 +810,7 @@ private struct MKXPZOverlayView: View {
         .contentShape(RoundedRectangle(cornerRadius: 10))
         .foregroundStyle(.white)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: isLocked.wrappedValue)
+        .buttonStyle(TactilePressStyle(scale: 0.94))
         .accessibilityLabel(isLocked.wrappedValue ? "Unlock \(accessibilityName) key" : "Lock \(accessibilityName) key")
         .accessibilityAddTraits(isLocked.wrappedValue ? .isSelected : [])
         .accessibilityHint("Toggles holding the \(accessibilityName) key down")
