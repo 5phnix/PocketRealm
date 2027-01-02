@@ -254,6 +254,7 @@ struct ScreenshotGalleryView: View {
                         .padding(4)
                         .contentShape(Rectangle())
                 }
+                .buttonStyle(TactilePressStyle(scale: 0.92))
                 .accessibilityLabel("Set as Game Cover")
                 .accessibilityHint("Uses this screenshot as the library cover art")
                 Spacer()
@@ -271,6 +272,7 @@ struct ScreenshotGalleryView: View {
                         .padding(4)
                         .contentShape(Rectangle())
                 }
+                .buttonStyle(TactilePressStyle(scale: 0.92))
                 .accessibilityLabel("Delete Screenshot")
                 .accessibilityHint("Permanently deletes this screenshot")
             }
