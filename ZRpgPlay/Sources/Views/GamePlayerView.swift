@@ -983,54 +983,8 @@ struct GamePlayerView: View {
                 if activeConfig.macroButtonsEnabled && !shouldHideVirtualPad {
                     VStack(spacing: 8) {
                         HStack(spacing: 8) {
-                            Button("L1+R1") {}
-                                .font(.caption2.weight(.bold))
-                                .lineLimit(1)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(.ultraThinMaterial, in: Capsule())
-                                .foregroundStyle(.white)
-                                .simultaneousGesture(
-                                    DragGesture(minimumDistance: 0)
-                                        .onChanged { _ in
-                                            NativeEngineBridge.sendLibretroButton(down: true, code: "KeyQ")
-                                            NativeEngineBridge.sendLibretroButton(down: true, code: "KeyW")
-                                        }
-                                        .onEnded { _ in
-                                            NativeEngineBridge.sendLibretroButton(down: false, code: "KeyQ")
-                                            NativeEngineBridge.sendLibretroButton(down: false, code: "KeyW")
-                                        }
-                                )
-                                .onDisappear {
-                                    NativeEngineBridge.sendLibretroButton(down: false, code: "KeyQ")
-                                    NativeEngineBridge.sendLibretroButton(down: false, code: "KeyW")
-                                }
-                                .accessibilityLabel("Macro L1 plus R1")
-                                .accessibilityHint("Holds L1 and R1 together")
-                            Button("A+B") {}
-                                .font(.caption2.weight(.bold))
-                                .lineLimit(1)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(.ultraThinMaterial, in: Capsule())
-                                .foregroundStyle(.white)
-                                .simultaneousGesture(
-                                    DragGesture(minimumDistance: 0)
-                                        .onChanged { _ in
-                                            NativeEngineBridge.sendLibretroButton(down: true, code: "KeyZ")
-                                            NativeEngineBridge.sendLibretroButton(down: true, code: "KeyX")
-                                        }
-                                        .onEnded { _ in
-                                            NativeEngineBridge.sendLibretroButton(down: false, code: "KeyZ")
-                                            NativeEngineBridge.sendLibretroButton(down: false, code: "KeyX")
-                                        }
-                                )
-                                .onDisappear {
-                                    NativeEngineBridge.sendLibretroButton(down: false, code: "KeyZ")
-                                    NativeEngineBridge.sendLibretroButton(down: false, code: "KeyX")
-                                }
-                                .accessibilityLabel("Macro A plus B")
-                                .accessibilityHint("Holds A and B together")
+                            macroComboPill(title: "L1+R1", codes: ["KeyQ", "KeyW"], accessibilityLabel: "Macro L1 plus R1", accessibilityHint: "Holds L1 and R1 together")
+                            macroComboPill(title: "A+B", codes: ["KeyZ", "KeyX"], accessibilityLabel: "Macro A plus B", accessibilityHint: "Holds A and B together")
                         }
                         Spacer()
                     }
@@ -1775,6 +1729,36 @@ struct GamePlayerView: View {
             .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
             .accessibilityAddTraits(.isModal)
         }
+    }
+
+    private func macroComboPill(
+        title: String,
+        codes: [String],
+        accessibilityLabel: String,
+        accessibilityHint: String
+    ) -> some View {
+        Button(title) {}
+            .font(.caption2.weight(.bold))
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(.ultraThinMaterial, in: Capsule())
+            .contentShape(Capsule())
+            .foregroundStyle(.white)
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        for code in codes { NativeEngineBridge.sendLibretroButton(down: true, code: code) }
+                    }
+                    .onEnded { _ in
+                        for code in codes { NativeEngineBridge.sendLibretroButton(down: false, code: code) }
+                    }
+            )
+            .onDisappear {
+                for code in codes { NativeEngineBridge.sendLibretroButton(down: false, code: code) }
+            }
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityHint(accessibilityHint)
     }
 
     private func crystalToolIcon(_ systemName: String, action: @escaping () -> Void) -> some View {
