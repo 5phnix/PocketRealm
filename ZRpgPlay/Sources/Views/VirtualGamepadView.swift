@@ -1746,6 +1746,7 @@ private struct HardwareShoulderButton: View {
             .animation(.easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) trigger button")
+            .accessibilityHint("Press and hold to send \(binding.key)")
             .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -1798,6 +1799,7 @@ private struct HardwareSystemPill: View {
         .animation(.easeOut(duration: 0.08), value: isPressed)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label) button")
+        .accessibilityHint("Press and hold to send \(binding.key)")
         .accessibilityAddTraits(.isButton)
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -2193,6 +2195,7 @@ private struct HardwareRoundButton: View {
             .animation(.easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(accessibilityName ?? title) button")
+            .accessibilityHint("Press and hold to send \(binding.key)")
             .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
