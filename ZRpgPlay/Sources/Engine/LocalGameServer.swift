@@ -376,15 +376,20 @@ final class LocalGameServer: @unchecked Sendable {
         return String(hash, radix: 16)
     }
 
-    private static func cachedDecodeOggToWav(sourceURL: URL, oggData: Data) -> Data? {
+    private static func cacheDirectory(named folder: String) -> URL? {
         let fm = FileManager.default
-        guard let cachesDir = fm.urls(for: .cachesDirectory, in: .userDomainMask).first else { return decodeOggToWav(oggData) }
-        let cacheRoot = cachesDir.appendingPathComponent("ZRpgOggCache", isDirectory: true)
+        guard let cachesBase = fm.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+        let dir = cachesBase.appendingPathComponent(folder, isDirectory: true)
         do {
-            try fm.createDirectory(at: cacheRoot, withIntermediateDirectories: true)
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         } catch {
-            EngineLogger.shared.log("[Server] Failed to create Ogg cache directory: \(error.localizedDescription)")
+            EngineLogger.shared.log("[Server] Failed to create cache directory \(folder): \(error.localizedDescription)")
         }
+        return dir
+    }
+
+    private static func cachedDecodeOggToWav(sourceURL: URL, oggData: Data) -> Data? {
+        guard let cacheRoot = cacheDirectory(named: "ZRpgOggCache") else { return decodeOggToWav(oggData) }
 
         let key = "\(fnv1aHex(sourceURL.lastPathComponent))-\(oggData.count).wav"
         let cacheFile = cacheRoot.appendingPathComponent(key)
@@ -447,13 +452,7 @@ final class LocalGameServer: @unchecked Sendable {
 
     private static func decryptRPGMakerAsset(at fileURL: URL, gameRoot: URL) -> Data? {
         // Check fast disk cache first so encrypted games load 3x faster on repeat launches
-        guard let cachesBase = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        let cacheDir = cachesBase.appendingPathComponent("PocketRealmDecryptCache", isDirectory: true)
-        do {
-            try FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
-        } catch {
-            EngineLogger.shared.log("[Server] Failed to create decrypt cache directory: \(error.localizedDescription)")
-        }
+        guard let cacheDir = cacheDirectory(named: "PocketRealmDecryptCache") else { return nil }
         let relKey = "\(gameRoot.lastPathComponent)/\(fileURL.deletingLastPathComponent().lastPathComponent)/\(fileURL.lastPathComponent)"
         let cachedURL = cacheDir.appendingPathComponent("\(fnv1aHex(relKey))-\(fileURL.lastPathComponent)")
         if let cached = try? Data(contentsOf: cachedURL, options: .mappedIfSafe), !cached.isEmpty {
