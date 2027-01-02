@@ -2,6 +2,7 @@ import SwiftUI
 
 struct GamePlayerView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let game: GameEntry
 
     @StateObject private var webController = GameWebController()
@@ -484,7 +485,7 @@ struct GamePlayerView: View {
                     .accessibilityLabel("Game speed \(Int(speedMultiplier))x")
                     .accessibilityHint("Cycles game speed from 1x up to 4x")
                     crystalToolIcon("pause.fill") {
-                        withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.85)) {
                             showPauseMenu = true
                         }
                     }
@@ -508,7 +509,7 @@ struct GamePlayerView: View {
     if activeConfig.style == .joiPlayPad && !showPauseMenu && !isEditingLayout {
         VStack(spacing: 4) {
             Button {
-                withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.85)) {
                     showJoiToolbar.toggle()
                 }
             } label: {
@@ -599,7 +600,7 @@ struct GamePlayerView: View {
 
             if !(activeConfig.style == .crystalEdge || activeConfig.style == .dualPillPro || activeConfig.style == .neonFrame) || showPauseMenu || isEditingLayout {
                 Button {
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.85)) {
                         showPauseMenu.toggle()
                         wakeControls()
                     }
@@ -1334,7 +1335,7 @@ struct GamePlayerView: View {
                             HStack(spacing: 8) {
                                 ForEach(ControlStyle.allCases) { style in
                                     Button {
-                                        withAnimation(.spring(response: 0.28, dampingFraction: 0.74)) {
+                                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.74)) {
                                             var updated = activeConfig
                                             updated.autoLayoutByEngine = false
                                             updated.style = style
