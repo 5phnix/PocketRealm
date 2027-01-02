@@ -2,7 +2,7 @@ import Foundation
 import GameController
 import SwiftUI
 
-final class GameControllerBridge: ObservableObject {
+final class GameControllerBridge: ObservableObject, @unchecked Sendable {
     @Published var isControllerConnected: Bool = false
     @Published var controllerName: String = ""
 
