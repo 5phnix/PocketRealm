@@ -23,6 +23,7 @@ struct SavesView: View {
             Text("Saves")
                 .font(.system(size: 28, weight: .bold, design: .rounded))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -209,6 +210,7 @@ struct SavesView: View {
                                             Text(String(format: "%.1f KB%@", sizeKB, modStr.isEmpty ? "" : " • \(modStr)"))
                                                 .font(.caption2)
                                                 .lineLimit(1)
+                                                .minimumScaleFactor(0.85)
                                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                         }
                                         Spacer()
