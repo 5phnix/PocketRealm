@@ -145,6 +145,7 @@ struct ScreenshotGalleryView: View {
         if let coverStatusMessage {
             Text(coverStatusMessage)
                 .font(.caption.weight(.semibold))
+                .lineLimit(1)
                 .foregroundStyle(.white)
                 .accessibilityAddTraits(.updatesFrequently)
                 .padding(.horizontal, 14)
