@@ -200,6 +200,7 @@ struct ImportView: View {
                                 Text(copiedWiFiURL ? "Copied ✓" : "Copy URL")
                                     .font(.caption2.weight(.semibold))
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 4)
                                     .background(Color.white.opacity(0.12), in: Capsule())
