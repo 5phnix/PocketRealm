@@ -26,12 +26,7 @@ enum CoverScraper {
                                   let url = URL(string: "https://thumbnails.libretro.com/\(escSys)/\(folder)/\(escName)") else {
                                 continue
                             }
-                            var req = URLRequest(url: url, timeoutInterval: 6)
-                            req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
-                            if let (data, resp) = try? await URLSession.shared.data(for: req),
-                               let http = resp as? HTTPURLResponse, http.statusCode == 200,
-                               (http.mimeType?.hasPrefix("image/") ?? true),
-                               data.count > 1024 {
+                            if let data = await fetchImageData(from: url) {
                                 return data
                             }
                         }
@@ -74,12 +69,7 @@ enum CoverScraper {
                 }
                 for imgURLStr in imageCandidates {
                     guard let imgURL = URL(string: imgURLStr) else { continue }
-                    var imgReq = URLRequest(url: imgURL, timeoutInterval: 6)
-                    imgReq.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
-                    if let (imgData, imgResp) = try? await URLSession.shared.data(for: imgReq),
-                       let imgHttp = imgResp as? HTTPURLResponse, imgHttp.statusCode == 200,
-                       (imgHttp.mimeType?.hasPrefix("image/") ?? true),
-                       imgData.count > 1024 {
+                    if let imgData = await fetchImageData(from: imgURL) {
                         return imgData
                     }
                 }
@@ -87,6 +77,18 @@ enum CoverScraper {
         }
 
         return nil
+    }
+
+    private static func fetchImageData(from url: URL) async -> Data? {
+        var req = URLRequest(url: url, timeoutInterval: 6)
+        req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
+        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              let http = resp as? HTTPURLResponse, http.statusCode == 200,
+              (http.mimeType?.hasPrefix("image/") ?? true),
+              data.count > 1024 else {
+            return nil
+        }
+        return data
     }
 
     private static func candidateTitles(from title: String, romFilename: String?) -> [String] {
