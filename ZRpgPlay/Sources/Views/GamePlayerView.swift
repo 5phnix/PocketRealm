@@ -459,6 +459,8 @@ struct GamePlayerView: View {
                                 }
                             }
                             .accessibilityLabel("Hold to rewind")
+                            .accessibilityHint("Rewinds gameplay while held")
+                            .accessibilityAddTraits(.isButton)
                     }
                     if isNDSGame {
                         crystalToolIcon("rectangle.split.1x2") {
@@ -519,6 +521,7 @@ struct GamePlayerView: View {
                     .foregroundStyle(.white.opacity(0.8))
                     .frame(width: 28, height: 18)
                     .background(Color.black.opacity(0.55), in: Capsule())
+                    .contentShape(Capsule())
                     .accessibilityHidden(true)
             }
             .accessibilityLabel(showJoiToolbar ? "Collapse toolbar" : "Expand toolbar")
