@@ -544,7 +544,7 @@ private struct MKXPZOverlayView: View {
                         .shadow(color: .black.opacity(0.55), radius: 24)
                         .accessibilityAddTraits(.isModal)
                     }
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
                 }
 
                 // In-window modal for Gamepad Mapping (persists per-game custom mappings on close)
