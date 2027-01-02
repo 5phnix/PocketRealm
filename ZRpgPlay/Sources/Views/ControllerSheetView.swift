@@ -276,7 +276,9 @@ struct ControllerSheetView: View {
                             }
                         }
                         Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
+                            .accessibilityHint("Fades virtual controls after inactivity")
                         Toggle("Haptic Feedback", isOn: $store.controlConfig.hapticsEnabled)
+                            .accessibilityHint("Enables tactile vibration on virtual button presses")
 
                         if store.controlConfig.hapticsEnabled {
                             Picker("Haptic Strength", selection: $store.controlConfig.hapticStrength) {
@@ -298,6 +300,7 @@ struct ControllerSheetView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
                                 .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 12))
+                                .contentShape(RoundedRectangle(cornerRadius: 12))
                         }
                         .accessibilityHint("Opens detailed per-slot key mapping editor")
 
