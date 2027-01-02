@@ -224,6 +224,7 @@ struct LibraryView: View {
                                                     .font(.subheadline.weight(.semibold))
                                                     .foregroundStyle(AppColors.primaryText(colorScheme))
                                                     .lineLimit(1)
+                                                    .minimumScaleFactor(0.85)
                                             }
                                             Text("\(game.engine.displayName) • \(game.formattedPlaytime) • \(game.lastPlayedLabel)")
                                                 .font(.caption2)
@@ -615,6 +616,7 @@ struct LibraryView: View {
                                     .font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(AppColors.primaryText(colorScheme))
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                             }
                         }
 
@@ -740,6 +742,7 @@ struct LibraryView: View {
                             .font(.title3.weight(.bold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
                     .padding(14)
                 }
