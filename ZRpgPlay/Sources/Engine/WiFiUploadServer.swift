@@ -18,7 +18,11 @@ final class WiFiUploadServer: ObservableObject, @unchecked Sendable {
     init(uploadDir: URL) {
         self.uploadDir = uploadDir
         try? FileManager.default.removeItem(at: uploadDir)
-        try? FileManager.default.createDirectory(at: uploadDir, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: uploadDir, withIntermediateDirectories: true)
+        } catch {
+            EngineLogger.shared.log("[WiFiUpload] Failed to create upload directory: \(error.localizedDescription)")
+        }
     }
 
     deinit {
