@@ -310,7 +310,11 @@ enum NativeEngineBridge {
     }
 
     static func launchMKXPZ(gameURL: URL, saveURL: URL, completion: @escaping (Int32) -> Void) {
-        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+        } catch {
+            EngineLogger.shared.log("[mkxp-z] Failed to create save directory: \(error.localizedDescription)")
+        }
         installFallbackFontIfNeeded(in: gameURL)
         ensureMKXPConfig(in: gameURL)
         // SDL2 on iOS creates its UIWindow/CADisplayLink and pumps UIKit events on the main thread.
