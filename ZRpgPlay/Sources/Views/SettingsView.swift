@@ -460,6 +460,7 @@ struct SettingsView: View {
                     .lineLimit(1)
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(storageSummary)
+                    .accessibilityAddTraits(.updatesFrequently)
                     .onAppear {
                         refreshStorageSummary()
                         engineLogSizeText = EngineLogger.shared.logFileSizeFormatted()
