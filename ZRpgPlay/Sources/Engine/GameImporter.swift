@@ -55,7 +55,7 @@ struct GameImporter {
         return makeEntry(id: id, fallbackTitle: baseName, gameRoot: gameRoot, gamesDirectory: gamesDirectory)
     }
 
-    private static func tryInstallRTPPack(from folder: URL, gamesDirectory: URL) -> Bool {
+    static func unwrapRTPDirectory(from folder: URL) -> URL {
         let fm = FileManager.default
         var root = folder
         for _ in 0..<2 {
@@ -70,6 +70,12 @@ struct GameImporter {
                 break
             }
         }
+        return root
+    }
+
+    private static func tryInstallRTPPack(from folder: URL, gamesDirectory: URL) -> Bool {
+        let fm = FileManager.default
+        let root = unwrapRTPDirectory(from: folder)
         let hasGraphics = fm.fileExists(atPath: root.appendingPathComponent("Graphics").path)
         let hasAudio = fm.fileExists(atPath: root.appendingPathComponent("Audio").path)
         let hasData = fm.fileExists(atPath: root.appendingPathComponent("Data").path)
