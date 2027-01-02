@@ -377,7 +377,11 @@ final class LocalGameServer: @unchecked Sendable {
         let fm = FileManager.default
         guard let cachesDir = fm.urls(for: .cachesDirectory, in: .userDomainMask).first else { return decodeOggToWav(oggData) }
         let cacheRoot = cachesDir.appendingPathComponent("ZRpgOggCache", isDirectory: true)
-        try? fm.createDirectory(at: cacheRoot, withIntermediateDirectories: true)
+        do {
+            try fm.createDirectory(at: cacheRoot, withIntermediateDirectories: true)
+        } catch {
+            EngineLogger.shared.log("[Server] Failed to create Ogg cache directory: \(error.localizedDescription)")
+        }
 
         let key = "\(fnv1aHex(sourceURL.lastPathComponent))-\(oggData.count).wav"
         let cacheFile = cacheRoot.appendingPathComponent(key)
@@ -387,7 +391,11 @@ final class LocalGameServer: @unchecked Sendable {
         }
 
         guard let decoded = decodeOggToWav(oggData) else { return nil }
-        try? decoded.write(to: cacheFile, options: .atomic)
+        do {
+            try decoded.write(to: cacheFile, options: .atomic)
+        } catch {
+            EngineLogger.shared.log("[Server] Failed to write Ogg cache \(key): \(error.localizedDescription)")
+        }
         return decoded
     }
 
@@ -438,7 +446,11 @@ final class LocalGameServer: @unchecked Sendable {
         // Check fast disk cache first so encrypted games load 3x faster on repeat launches
         guard let cachesBase = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
         let cacheDir = cachesBase.appendingPathComponent("PocketRealmDecryptCache", isDirectory: true)
-        try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
+        } catch {
+            EngineLogger.shared.log("[Server] Failed to create decrypt cache directory: \(error.localizedDescription)")
+        }
         let relKey = "\(gameRoot.lastPathComponent)/\(fileURL.deletingLastPathComponent().lastPathComponent)/\(fileURL.lastPathComponent)"
         let cachedURL = cacheDir.appendingPathComponent("\(fnv1aHex(relKey))-\(fileURL.lastPathComponent)")
         if let cached = try? Data(contentsOf: cachedURL, options: .mappedIfSafe), !cached.isEmpty {
@@ -453,7 +465,11 @@ final class LocalGameServer: @unchecked Sendable {
         for i in 0..<min(16, out.count) {
             out[i] ^= keyBytes[i]
         }
-        try? out.write(to: cachedURL, options: .atomic)
+        do {
+            try out.write(to: cachedURL, options: .atomic)
+        } catch {
+            EngineLogger.shared.log("[Server] Failed to cache decrypted asset \(fileURL.lastPathComponent): \(error.localizedDescription)")
+        }
         return out
     }
 
@@ -527,7 +543,10 @@ final class LocalGameServer: @unchecked Sendable {
         if !headOnly {
             packet.append(data)
         }
-        connection.send(content: packet, completion: .contentProcessed { _ in
+        connection.send(content: packet, completion: .contentProcessed { error in
+            if let error {
+                EngineLogger.shared.log("[Server] Send error (\(status)): \(error.localizedDescription)")
+            }
             connection.cancel()
         })
     }
