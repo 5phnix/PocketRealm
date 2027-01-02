@@ -80,13 +80,13 @@ struct RootTabView: View {
             if showDiscordPrompt {
                 DiscordPromptView(
                     onDismiss: {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.85)) {
                             showDiscordPrompt = false
                         }
                     },
                     onDontShowAgain: {
                         hideDiscordPrompt = true
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.85)) {
                             showDiscordPrompt = false
                         }
                     }
@@ -99,7 +99,7 @@ struct RootTabView: View {
             if !hideDiscordPrompt {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
                     guard !hideDiscordPrompt, store.activeGame == nil else { return }
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.82)) {
                         showDiscordPrompt = true
                     }
                 }
