@@ -880,7 +880,15 @@ struct SettingsView: View {
                 return
             }
             let tempDir = fm.temporaryDirectory.appendingPathComponent("PocketRealmRestore-\(UUID().uuidString.prefix(6))", isDirectory: true)
-            defer { try? fm.removeItem(at: tempDir) }
+            defer {
+                if fm.fileExists(atPath: tempDir.path) {
+                    do {
+                        try fm.removeItem(at: tempDir)
+                    } catch {
+                        EngineLogger.shared.log("[Backup] Temp cleanup failed: \(error.localizedDescription)")
+                    }
+                }
+            }
             do {
                 try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
                 try fm.unzipItem(at: url, to: tempDir)
