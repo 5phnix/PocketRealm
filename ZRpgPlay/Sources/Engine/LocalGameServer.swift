@@ -154,7 +154,7 @@ final class LocalGameServer {
             let resolved = [urlA, urlB].compactMap { $0 }.first { FileManager.default.fileExists(atPath: $0.path) }
 
             if let resolved, let ruffleData = try? Data(contentsOf: resolved, options: .mappedIfSafe) {
-                send(status: "200 OK", mime: mimeType(for: resolved), data: ruffleData, connection: connection)
+                send(status: "200 OK", mime: mimeType(for: resolved), data: ruffleData, headOnly: method == "HEAD", connection: connection)
                 return
             }
             send(status: "404 Not Found", mime: "text/plain", data: Data("Ruffle asset missing".utf8), connection: connection)
