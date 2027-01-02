@@ -204,6 +204,7 @@ struct GamepadMappingView: View {
                                 } label: {
                                     Text("REMOVE")
                                         .font(.system(size: 11, weight: .bold))
+                                        .lineLimit(1)
                                         .foregroundStyle(.red.opacity(0.95))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 7)
