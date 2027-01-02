@@ -629,6 +629,7 @@ struct GamePlayerView: View {
             HStack {
                 Text("Debug Log (\(debugLogs.count))")
                     .font(.caption.weight(.bold))
+                    .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(.yellow)
                 Spacer()
@@ -638,6 +639,7 @@ struct GamePlayerView: View {
                 } label: {
                     Text(logCopiedToast ? "Copied!" : "Report")
                         .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
                         .foregroundStyle(logCopiedToast ? Color.green : Color.cyan)
                 }
                 .padding(.trailing, 4)
@@ -652,17 +654,22 @@ struct GamePlayerView: View {
                     Image(systemName: "square.and.arrow.up")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.cyan)
+                        .padding(4)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Share diagnostic report")
                 .accessibilityHint("Opens share sheet with the diagnostic report")
                 .padding(.trailing, 6)
                 Button("Clear") { debugLogs.removeAll() }
                     .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
                     .foregroundStyle(.white.opacity(0.75))
                     .accessibilityLabel("Clear debug log")
                     .accessibilityHint("Clears captured debug log lines")
                 Button { showDebugLog = false } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.white.opacity(0.75))
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.white.opacity(0.75))
+                        .contentShape(Circle())
                 }
                 .accessibilityLabel("Close debug log")
                 .accessibilityHint("Closes the debug log overlay")
