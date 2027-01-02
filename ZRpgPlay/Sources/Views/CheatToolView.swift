@@ -501,7 +501,7 @@ struct CheatToolView: View {
                                             } else {
                                                 savedCheats.append(SavedCheat(name: "+\(itemQty) \(item.name)", script: script, gameId: gameId, gameTitle: gameTitle))
                                                 persistSavedCheats()
-                                                Self.successFeedback.notificationOccurred(.success)
+                                                notifySuccess()
                                                 statusMessage = "Pinned +\(itemQty) \(item.name)"
                                             }
                                         } label: {
@@ -509,6 +509,7 @@ struct CheatToolView: View {
                                                 .font(.caption.weight(.bold))
                                                 .padding(7)
                                                 .background(Color.yellow.opacity(0.16), in: RoundedRectangle(cornerRadius: 9))
+                                                .contentShape(RoundedRectangle(cornerRadius: 9))
                                                 .foregroundStyle(.yellow)
                                         }
                                         .accessibilityLabel("Pin \(item.name) to favorites")
@@ -1411,11 +1412,16 @@ struct CheatToolView: View {
         run(isMKXPZ ? ruby : js)
     }
 
+    private func notifySuccess() {
+        Self.successFeedback.prepare()
+        Self.successFeedback.notificationOccurred(.success)
+    }
+
     private func run(_ script: String) {
         if isMKXPZ {
             NativeEngineBridge.evalMKXPZRuby(script) { result, isErr in
                 DispatchQueue.main.async {
-                    if !isErr { Self.successFeedback.notificationOccurred(.success) }
+                    if !isErr { self.notifySuccess() }
                     self.statusMessage = isErr ? "ERR: \(result)" : (result.isEmpty ? "OK" : result)
                 }
             }
@@ -1423,7 +1429,7 @@ struct CheatToolView: View {
         }
         webController.evalCheat(script) { result in
             DispatchQueue.main.async {
-                if !result.hasPrefix("ERR") { Self.successFeedback.notificationOccurred(.success) }
+                if !result.hasPrefix("ERR") { self.notifySuccess() }
                 self.statusMessage = result
             }
         }
