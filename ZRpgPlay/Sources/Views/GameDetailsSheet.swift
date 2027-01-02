@@ -564,11 +564,14 @@ struct GameDetailsSheet: View {
                                                 .font(.caption2.monospaced())
                                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                                 .lineLimit(1)
+                                                .minimumScaleFactor(0.85)
                                             Text(modStr.isEmpty ? "\(kb) KB" : "\(kb) KB · \(modStr)")
                                                 .font(.system(size: 10))
                                                 .lineLimit(1)
+                                                .minimumScaleFactor(0.85)
                                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                         }
+                                        .accessibilityElement(children: .combine)
                                         Spacer()
                                         Button {
                                             let base = file.deletingPathExtension().lastPathComponent
