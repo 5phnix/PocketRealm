@@ -1924,6 +1924,7 @@ struct GamePlayerView: View {
             Text(title)
                 .font(.system(size: 10, weight: .semibold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 9)
