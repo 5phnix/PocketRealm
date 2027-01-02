@@ -384,6 +384,7 @@ struct SettingsView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 9)
                                 .background(Color.cyan.opacity(0.2), in: RoundedRectangle(cornerRadius: 10))
+                                .contentShape(RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(.cyan)
                         }
                         .accessibilityHint("Opens iOS Share sheet for the full backup archive")
