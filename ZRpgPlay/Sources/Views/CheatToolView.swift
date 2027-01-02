@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct SavedCheat: Codable, Identifiable, Equatable {
+struct SavedCheat: Codable, Identifiable, Equatable, Sendable {
     var id: UUID = UUID()
     var name: String
     var script: String
@@ -8,7 +8,7 @@ struct SavedCheat: Codable, Identifiable, Equatable {
     var gameTitle: String? = nil
 }
 
-struct CheatCatalogItem: Codable, Identifiable {
+struct CheatCatalogItem: Codable, Identifiable, Sendable {
     let id: Int
     let name: String
     var category: ItemCategory = .items
@@ -20,7 +20,7 @@ struct CheatCatalogItem: Codable, Identifiable {
     }
 }
 
-struct CheatActorInfo: Identifiable {
+struct CheatActorInfo: Identifiable, Sendable {
     let id: Int
     let name: String
     let level: Int
@@ -30,7 +30,7 @@ struct CheatActorInfo: Identifiable {
     let mmp: Int
 }
 
-struct CheatSystemEntry: Identifiable {
+struct CheatSystemEntry: Identifiable, Sendable {
     let id: Int
     let name: String
     let isSwitch: Bool
@@ -39,7 +39,7 @@ struct CheatSystemEntry: Identifiable {
     var uid: String { "\(isSwitch ? "sw" : "var")-\(id)" }
 }
 
-enum ItemCategory: String, Codable, CaseIterable, Identifiable {
+enum ItemCategory: String, Codable, CaseIterable, Identifiable, Sendable {
     case items = "Items"
     case weapons = "Weapons"
     case armors = "Armors"
@@ -71,7 +71,7 @@ enum ItemCategory: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum ItemFilter: String, CaseIterable, Identifiable {
+enum ItemFilter: String, CaseIterable, Identifiable, Sendable {
     case all = "All"
     case items = "Items"
     case weapons = "Weapons"
