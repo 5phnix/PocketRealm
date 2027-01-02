@@ -121,6 +121,7 @@ struct LibretroCheatsView: View {
                                     Text(cheats[idx].name)
                                         .font(.subheadline.weight(.semibold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                     Text(cheats[idx].code)
                                         .font(.caption.monospaced())
                                         .foregroundStyle(.secondary)
