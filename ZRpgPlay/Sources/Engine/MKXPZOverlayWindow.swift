@@ -396,6 +396,7 @@ private struct MKXPZOverlayView: View {
                                     Label("Done Editing Layout", systemImage: "checkmark.circle.fill")
                                         .font(.caption.weight(.bold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(.black)
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
