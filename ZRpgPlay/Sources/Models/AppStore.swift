@@ -713,6 +713,8 @@ final class AppStore: ObservableObject {
         keyProfileCache.removeAll()
     }
 
+    private static let rtpFolderNames = ["RPGVXAce", "RPGVX", "RPGXP", ""]
+
     func rpgMakerAssetStatus(for game: GameEntry) -> (hasBundled: Bool, hasSharedRTP: Bool) {
         let fm = FileManager.default
         let gameRoot = gameRootURL(for: game)
@@ -720,8 +722,7 @@ final class AppStore: ObservableObject {
             || fm.fileExists(atPath: gameRoot.appendingPathComponent("graphics/tilesets").path)
             || (((try? fm.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [])
                 .contains { GameImporter.rgssArchiveExtensions.contains($0.pathExtension.lowercased()) })
-        let rtpFolders = ["RPGVXAce", "RPGVX", "RPGXP", ""]
-        let hasSharedRTP = rtpFolders.contains { name in
+        let hasSharedRTP = Self.rtpFolderNames.contains { name in
             let dir = name.isEmpty ? rtpDirectory : rtpDirectory.appendingPathComponent(name, isDirectory: true)
             return fm.fileExists(atPath: dir.appendingPathComponent("Graphics").path)
                 || fm.fileExists(atPath: dir.appendingPathComponent("Audio").path)
