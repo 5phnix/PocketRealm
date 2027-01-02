@@ -1476,6 +1476,7 @@ struct GamePlayerView: View {
                                                 .lineLimit(1)
                                                 .foregroundStyle(isSelected ? .cyan : .white.opacity(0.7))
                                         }
+                                        .contentShape(RoundedRectangle(cornerRadius: 8))
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("Save slot \(slot)")
