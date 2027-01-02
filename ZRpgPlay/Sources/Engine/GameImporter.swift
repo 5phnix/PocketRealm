@@ -33,22 +33,30 @@ struct GameImporter {
             try fm.unzipItem(at: sourceURL, to: destFolder)
         } catch {
             EngineLogger.shared.log("[Importer] Failed to extract \(sourceURL.lastPathComponent): \(error.localizedDescription)")
-            try? fm.removeItem(at: destFolder)
+            cleanupFolder(destFolder)
             throw GameImportError.invalidArchive
         }
 
         guard let gameRoot = locateGameRoot(inside: destFolder) else {
             if tryInstallRTPPack(from: destFolder, gamesDirectory: gamesDirectory) {
                 EngineLogger.shared.log("[Importer] Installed RTP pack from \(sourceURL.lastPathComponent)")
-                try? fm.removeItem(at: destFolder)
+                cleanupFolder(destFolder)
                 throw GameImportError.installedAsRTP
             }
             EngineLogger.shared.log("[Importer] No supported game found in \(sourceURL.lastPathComponent)")
-            try? fm.removeItem(at: destFolder)
+            cleanupFolder(destFolder)
             throw GameImportError.indexNotFound
         }
 
         return makeEntry(id: id, fallbackTitle: baseName, gameRoot: gameRoot, gamesDirectory: gamesDirectory)
+    }
+
+    private static func cleanupFolder(_ url: URL) {
+        do {
+            try FileManager.default.removeItem(at: url)
+        } catch {
+            EngineLogger.shared.log("[Importer] Failed cleaning up \(url.lastPathComponent): \(error.localizedDescription)")
+        }
     }
 
     static func unwrapRTPDirectory(from folder: URL) -> URL {
@@ -307,7 +315,7 @@ struct GameImporter {
         do {
             try fm.copyItem(at: sourceURL, to: romDest)
         } catch {
-            try? fm.removeItem(at: destFolder)
+            cleanupFolder(destFolder)
             throw error
         }
         EngineLogger.shared.log("[Importer] Imported ROM \(sourceURL.lastPathComponent) as \(engine.rawValue)")
@@ -331,7 +339,8 @@ struct GameImporter {
         let sorted = urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
         guard let first = sorted.first else { throw GameImportError.indexNotFound }
         let fm = FileManager.default
-        let baseTitle = title.isEmpty ? first.deletingPathExtension().lastPathComponent : title
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let baseTitle = trimmedTitle.isEmpty ? first.deletingPathExtension().lastPathComponent : trimmedTitle
         let (id, destFolder) = try makeDestinationFolder(baseName: baseTitle, in: gamesDirectory)
 
         var lines: [String] = []
@@ -349,7 +358,7 @@ struct GameImporter {
             try lines.joined(separator: "\n").write(to: m3uURL, atomically: true, encoding: .utf8)
             EngineLogger.shared.log("[Importer] Created M3U playlist \(m3uURL.lastPathComponent) (\(lines.count) discs)")
         } catch {
-            try? fm.removeItem(at: destFolder)
+            cleanupFolder(destFolder)
             throw error
         }
         let engine = detectEngine(at: destFolder)
@@ -420,7 +429,7 @@ struct GameImporter {
         """
             try html.write(to: destFolder.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
         } catch {
-            try? fm.removeItem(at: destFolder)
+            cleanupFolder(destFolder)
             throw error
         }
 
