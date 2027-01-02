@@ -454,19 +454,7 @@ struct ImportView: View {
             }
         }
         .task(id: store.games.count) {
-            let snapshots = store.games.map { game in
-                (game: game, saveDir: store.saveRootURL(for: game), hasFiles: !store.saveFiles(for: game).isEmpty)
-            }
-            let built: [UUID: URL] = await Task.detached(priority: .utility) {
-                var map: [UUID: URL] = [:]
-                for item in snapshots where item.hasFiles {
-                    if let url = try? GameImporter.exportSavesZip(for: item.game, saveDir: item.saveDir) {
-                        map[item.game.id] = url
-                    }
-                }
-                return map
-            }.value
-            exportedSaveZips = built
+            exportedSaveZips = await store.buildExportedSaveZips()
         }
         .onAppear {
             wifiServer.onZipUploaded = { tempURL in
