@@ -934,6 +934,37 @@ private extension View {
             .offset(offset)
             .gesture(isEditing ? dragGesture : nil)
     }
+
+    func pressHoldKey(
+        pressed: Binding<Bool>,
+        keyCode: Int,
+        key: String,
+        code: String,
+        haptics: Bool,
+        strength: UIImpactFeedbackGenerator.FeedbackStyle = .light,
+        onKey: @escaping (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
+    ) -> some View {
+        self
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard !pressed.wrappedValue else { return }
+                        pressed.wrappedValue = true
+                        if haptics { HapticEngine.trigger(enabled: true, strength: strength) }
+                        onKey(true, keyCode, key, code)
+                    }
+                    .onEnded { _ in
+                        pressed.wrappedValue = false
+                        onKey(false, keyCode, key, code)
+                    }
+            )
+            .onDisappear {
+                if pressed.wrappedValue {
+                    pressed.wrappedValue = false
+                    onKey(false, keyCode, key, code)
+                }
+            }
+    }
 }
 
 private struct GlassDPadControl: View {
@@ -1150,29 +1181,7 @@ private struct GlassActionButton: View {
         .accessibilityLabel("\(label) button")
         .accessibilityHint("Press and hold to send \(key)")
         .accessibilityAddTraits(.isButton)
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in
-                    if !isPressed {
-                        isPressed = true
-                        if haptics {
-                            Self.generator.prepare()
-                            Self.generator.impactOccurred()
-                        }
-                        onKey(true, keyCode, key, code)
-                    }
-                }
-                .onEnded { _ in
-                    isPressed = false
-                    onKey(false, keyCode, key, code)
-                }
-        )
-        .onDisappear {
-            if isPressed {
-                isPressed = false
-                onKey(false, keyCode, key, code)
-            }
-        }
+        .pressHoldKey(pressed: $isPressed, keyCode: keyCode, key: key, code: code, haptics: haptics, strength: .medium, onKey: onKey)
     }
 }
 
@@ -1211,25 +1220,7 @@ private struct DualPillSquareButton: View {
             .accessibilityLabel("\(label) button")
             .accessibilityHint("Press and hold to send \(binding.key)")
             .accessibilityAddTraits(.isButton)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !pressed else { return }
-                        pressed = true
-                        if haptics { HapticEngine.trigger(enabled: true, strength: .medium) }
-                        onKey(true, binding.keyCode, binding.key, binding.code)
-                    }
-                    .onEnded { _ in
-                        pressed = false
-                        onKey(false, binding.keyCode, binding.key, binding.code)
-                    }
-            )
-            .onDisappear {
-                if pressed {
-                    pressed = false
-                    onKey(false, binding.keyCode, binding.key, binding.code)
-                }
-            }
+            .pressHoldKey(pressed: $pressed, keyCode: binding.keyCode, key: binding.key, code: binding.code, haptics: haptics, strength: .medium, onKey: onKey)
     }
 }
 
@@ -1269,25 +1260,7 @@ private struct CrystalPillShoulder: View {
             .accessibilityLabel("\(label) shoulder button")
             .accessibilityHint("Press and hold to send \(binding.key)")
             .accessibilityAddTraits(.isButton)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !pressed else { return }
-                        pressed = true
-                        if haptics { HapticEngine.trigger(enabled: true, strength: .light) }
-                        onKey(true, binding.keyCode, binding.key, binding.code)
-                    }
-                    .onEnded { _ in
-                        pressed = false
-                        onKey(false, binding.keyCode, binding.key, binding.code)
-                    }
-            )
-            .onDisappear {
-                if pressed {
-                    pressed = false
-                    onKey(false, binding.keyCode, binding.key, binding.code)
-                }
-            }
+            .pressHoldKey(pressed: $pressed, keyCode: binding.keyCode, key: binding.key, code: binding.code, haptics: haptics, onKey: onKey)
     }
 }
 
@@ -1328,25 +1301,7 @@ private struct CrystalMicroPill: View {
             .accessibilityLabel("\(label) button")
             .accessibilityHint("Press and hold to send \(key)")
             .accessibilityAddTraits(.isButton)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !pressed else { return }
-                        pressed = true
-                        if haptics { HapticEngine.trigger(enabled: true, strength: .light) }
-                        onKey(true, keyCode, key, code)
-                    }
-                    .onEnded { _ in
-                        pressed = false
-                        onKey(false, keyCode, key, code)
-                    }
-            )
-            .onDisappear {
-                if pressed {
-                    pressed = false
-                    onKey(false, keyCode, key, code)
-                }
-            }
+            .pressHoldKey(pressed: $pressed, keyCode: keyCode, key: key, code: code, haptics: haptics, onKey: onKey)
     }
 }
 
@@ -1385,25 +1340,7 @@ private struct CrystalArcButton: View {
             .accessibilityLabel("\(label) button")
             .accessibilityHint("Press and hold to send \(binding.key)")
             .accessibilityAddTraits(.isButton)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !pressed else { return }
-                        pressed = true
-                        if haptics { HapticEngine.trigger(enabled: true, strength: .medium) }
-                        onKey(true, binding.keyCode, binding.key, binding.code)
-                    }
-                    .onEnded { _ in
-                        pressed = false
-                        onKey(false, binding.keyCode, binding.key, binding.code)
-                    }
-            )
-            .onDisappear {
-                if pressed {
-                    pressed = false
-                    onKey(false, binding.keyCode, binding.key, binding.code)
-                }
-            }
+            .pressHoldKey(pressed: $pressed, keyCode: binding.keyCode, key: binding.key, code: binding.code, haptics: haptics, strength: .medium, onKey: onKey)
     }
 }
 
