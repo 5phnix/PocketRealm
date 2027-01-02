@@ -525,9 +525,11 @@ struct CheatToolView: View {
                                             runAction(js: scripts.js, ruby: scripts.ruby)
                                         }
                                         .font(.caption.weight(.bold))
+                                        .lineLimit(1)
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 7)
                                         .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
+                                        .contentShape(RoundedRectangle(cornerRadius: 10))
                                         .foregroundStyle(.white)
                                         .accessibilityLabel("Add \(itemQty) \(item.name)")
                                         .accessibilityHint("Grants \(itemQty) of \(item.name) to your party")
