@@ -136,10 +136,12 @@ struct DiscoverView: View {
                                         .padding(.vertical, 7)
                                         .background(active ? AnyShapeStyle(store.themeConfig.accent.gradient) : AnyShapeStyle(AppColors.card(colorScheme)), in: Capsule())
                                         .overlay(Capsule().stroke(AppColors.border(colorScheme), lineWidth: 0.7))
+                                        .contentShape(Capsule())
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("\(g) genre filter")
                                 .accessibilityAddTraits(active ? .isSelected : [])
+                                .accessibilityHint("Filters catalog to \(g) games")
                             }
                         }
                     }
