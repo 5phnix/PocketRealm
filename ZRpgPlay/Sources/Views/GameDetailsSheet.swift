@@ -680,6 +680,7 @@ struct GameDetailsSheet: View {
                                     mkxpStatusMessage = "Reset mkxp.json to defaults ✓"
                                 }
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 9)
                                 .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
