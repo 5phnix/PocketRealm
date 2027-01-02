@@ -767,6 +767,7 @@ struct GamePlayerView: View {
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                    .accessibilityHint("Starts the mkxp-z native engine")
                     .onAppear {
                         if !hasAutoLaunchedNative && !isLaunchingNative {
                             hasAutoLaunchedNative = true
@@ -789,6 +790,7 @@ struct GamePlayerView: View {
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                    .accessibilityHint("Starts the Ren'Py native engine")
                     .onAppear {
                         if !hasAutoLaunchedNative && !isLaunchingNative {
                             hasAutoLaunchedNative = true
@@ -822,6 +824,7 @@ struct GamePlayerView: View {
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                    .accessibilityHint("Starts the EasyRPG native engine")
                 } else if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                     let coreLabel = libretroCoreLabel
                     let coreHint = libretroCoreHint
@@ -841,6 +844,7 @@ struct GamePlayerView: View {
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+                    .accessibilityHint("Starts the \(coreLabel) libretro core")
 
                     if autoSaveExists && !isLaunchingNative {
                         Button {
