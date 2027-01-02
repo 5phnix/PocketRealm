@@ -393,6 +393,7 @@ struct CheatToolView: View {
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 5)
                                             .background(active ? Color.cyan : Color.white.opacity(0.08), in: Capsule())
+                                            .contentShape(Capsule())
                                             .foregroundStyle(active ? .black : .white.opacity(0.75))
                                     }
                                     .buttonStyle(.plain)
@@ -413,6 +414,7 @@ struct CheatToolView: View {
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 5)
                                         .background(itemQty == q ? Color.white : Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                                        .contentShape(RoundedRectangle(cornerRadius: 8))
                                         .foregroundStyle(itemQty == q ? .black : .white)
                                 }
                                 .buttonStyle(.plain)
@@ -450,6 +452,7 @@ struct CheatToolView: View {
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 8)
                                     .background(Color.cyan, in: Capsule())
+                                    .contentShape(Capsule())
                                     .foregroundStyle(.black)
                                     .accessibilityHint("Loads items, weapons, and armors from the active game")
                                 }
@@ -474,6 +477,7 @@ struct CheatToolView: View {
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 4)
                                         .background(Color.white.opacity(0.08), in: Capsule())
+                                        .contentShape(Capsule())
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(sortItemsAlphabetically ? "Sort items by ID" : "Sort items alphabetically")
