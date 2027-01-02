@@ -770,17 +770,7 @@ struct SettingsView: View {
     private func refreshStorageSummary() {
         let dirs = [store.gamesDirectory, store.savesDirectory, store.backupsDirectory, store.rtpDirectory]
         Task.detached(priority: .utility) {
-            let fm = FileManager.default
-            var totalBytes: Int64 = 0
-            for dir in dirs {
-                if let e = fm.enumerator(at: dir, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]) {
-                    for case let url as URL in e {
-                        if let sz = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-                            totalBytes += Int64(sz)
-                        }
-                    }
-                }
-            }
+            let totalBytes = dirs.reduce(Int64(0)) { $0 + GameImporter.directoryByteSize(at: $1) }
             let formatted = ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file)
             await MainActor.run {
                 storageSummary = formatted
