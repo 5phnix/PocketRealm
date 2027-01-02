@@ -1,6 +1,6 @@
 import Foundation
 
-final class CloudSyncManager: ObservableObject {
+final class CloudSyncManager: ObservableObject, @unchecked Sendable {
     static let shared = CloudSyncManager()
 
     @Published var isICloudAvailable: Bool = false
