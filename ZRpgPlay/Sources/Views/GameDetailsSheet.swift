@@ -760,6 +760,8 @@ struct GameDetailsSheet: View {
             .sheet(isPresented: $showSaveImporter) {
                 SaveFileDocumentPicker { src in
                     guard let src else { return }
+                    let accessed = src.startAccessingSecurityScopedResource()
+                    defer { if accessed { src.stopAccessingSecurityScopedResource() } }
                     let saveDir = store.saveRootURL(for: liveGame)
                     let dest = saveDir.appendingPathComponent(src.lastPathComponent)
                     do {
@@ -767,6 +769,7 @@ struct GameDetailsSheet: View {
                         saveRefreshTick += 1
                         saveActionMessage = "Imported \(src.lastPathComponent)!"
                     } catch {
+                        EngineLogger.shared.log("[Saves] Import failed: \(error.localizedDescription)")
                         saveActionMessage = "Import failed: \(error.localizedDescription)"
                     }
                 }
