@@ -248,10 +248,12 @@ struct LibraryView: View {
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                     Text("\(pinnedFavoriteGames.count)")
                                         .font(.caption2.weight(.bold))
+                                        .lineLimit(1)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 3)
                                         .background(AppColors.surface(colorScheme), in: Capsule())
+                                        .accessibilityLabel("\(pinnedFavoriteGames.count) favorite games")
                                     Spacer()
                                 }
                                 LazyVGrid(columns: gridColumns, spacing: 14) {
@@ -887,8 +889,11 @@ struct LibraryView: View {
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                 Label("1. Zip your RPG Maker, HTML5, or .swf game", systemImage: "doc.zipper")
+                    .lineLimit(2)
                 Label("2. Import via Files, Wi-Fi Upload, or Games folder", systemImage: "folder.fill")
+                    .lineLimit(2)
                 Label("3. Pick your controller skin & press Play", systemImage: "gamecontroller.fill")
+                    .lineLimit(2)
             }
             .font(.caption)
             .foregroundStyle(AppColors.secondaryText(colorScheme))
