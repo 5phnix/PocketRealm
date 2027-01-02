@@ -493,6 +493,7 @@ struct GameDetailsSheet: View {
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 9)
                                         .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
+                                        .contentShape(RoundedRectangle(cornerRadius: 10))
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                 }
                                 .accessibilityHint("Imports a save file into this game's Saves folder")
@@ -505,6 +506,7 @@ struct GameDetailsSheet: View {
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 9)
                                             .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
+                                            .contentShape(RoundedRectangle(cornerRadius: 10))
                                             .foregroundStyle(.cyan)
                                     }
                                     .accessibilityHint("Exports all save files as a zip archive")
@@ -516,6 +518,7 @@ struct GameDetailsSheet: View {
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 9)
                                             .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
+                                            .contentShape(RoundedRectangle(cornerRadius: 10))
                                             .foregroundStyle(.cyan)
                                     }
                                     .accessibilityHint("Exports \(firstSave.lastPathComponent)")
