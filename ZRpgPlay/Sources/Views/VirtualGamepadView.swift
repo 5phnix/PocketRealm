@@ -408,10 +408,14 @@ struct VirtualGamepadView: View {
         .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 26))
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
         .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
-        .scaleEffect(config.scale)
-        .opacity(isEditingLayout ? 1.0 : config.opacity)
-        .offset(currentOffsets.dpadOffset)
-        .gesture(isEditingLayout ? dpadDragGesture : nil)
+        .clusterPlacement(
+            title: "D-PAD",
+            scale: config.scale,
+            opacity: isEditingLayout ? 1.0 : config.opacity,
+            isEditing: isEditingLayout,
+            offset: currentOffsets.dpadOffset,
+            dragGesture: dpadDragGesture
+        )
         .padding(.leading, isLandscape ? 12 : 8)
         .padding(.vertical, isLandscape ? 12 : 24)
     }
@@ -449,10 +453,14 @@ struct VirtualGamepadView: View {
         .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 26))
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
         .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
-        .scaleEffect(config.scale)
-        .opacity(isEditingLayout ? 1.0 : config.opacity)
-        .offset(currentOffsets.actionsOffset)
-        .gesture(isEditingLayout ? actionsDragGesture : nil)
+        .clusterPlacement(
+            title: "BUTTONS",
+            scale: config.scale,
+            opacity: isEditingLayout ? 1.0 : config.opacity,
+            isEditing: isEditingLayout,
+            offset: currentOffsets.actionsOffset,
+            dragGesture: actionsDragGesture
+        )
         .padding(.trailing, isLandscape ? 12 : 8)
         .padding(.vertical, isLandscape ? 12 : 24)
     }
