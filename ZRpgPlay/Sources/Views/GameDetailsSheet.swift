@@ -713,7 +713,14 @@ struct GameDetailsSheet: View {
 
                                 Button("Reset") {
                                     let root = store.gameRootURL(for: liveGame)
-                                    try? FileManager.default.removeItem(at: root.appendingPathComponent("mkxp.json"))
+                                    let mkxpURL = root.appendingPathComponent("mkxp.json")
+                                    if FileManager.default.fileExists(atPath: mkxpURL.path) {
+                                        do {
+                                            try FileManager.default.removeItem(at: mkxpURL)
+                                        } catch {
+                                            EngineLogger.shared.log("[mkxp-z] Failed to remove mkxp.json: \(error.localizedDescription)")
+                                        }
+                                    }
                                     NativeEngineBridge.ensureMKXPConfig(in: root)
                                     let s = NativeEngineBridge.readMKXPSettings(in: root)
                                     smoothScaling = s.smoothScaling
