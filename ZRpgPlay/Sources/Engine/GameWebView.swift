@@ -5,16 +5,17 @@ final class GameWebController: ObservableObject, @unchecked Sendable {
     weak var webView: WKWebView?
     var onLog: ((String) -> Void)?
 
+    private static func escapeJS(_ s: String) -> String {
+        s.replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "'", with: "\\'")
+            .replacingOccurrences(of: "\n", with: "\\n")
+            .replacingOccurrences(of: "\r", with: "\\r")
+    }
+
     func sendKey(down: Bool, keyCode: Int, key: String, code: String = "") {
         let eventType = down ? "keydown" : "keyup"
-        let escapeJS: (String) -> String = { s in
-            s.replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "'", with: "\\'")
-                .replacingOccurrences(of: "\n", with: "\\n")
-                .replacingOccurrences(of: "\r", with: "\\r")
-        }
-        let safeKey = escapeJS(key)
-        let safeCode = escapeJS(code)
+        let safeKey = Self.escapeJS(key)
+        let safeCode = Self.escapeJS(code)
         let js = "if (window.__zrpgDispatchKey) { window.__zrpgDispatchKey('\(eventType)', \(keyCode), '\(safeKey)', '\(safeCode)'); }"
         evalJS(js)
     }
