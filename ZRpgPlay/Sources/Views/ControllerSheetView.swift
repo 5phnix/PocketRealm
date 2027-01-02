@@ -4,6 +4,7 @@ import GameController
 struct ControllerSheetView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showMappingSheet = false
     @State private var connectedControllers: [GCController] = GCController.controllers()
     @State private var resetFeedback: String?
@@ -101,7 +102,7 @@ struct ControllerSheetView: View {
                             HStack(spacing: 8) {
                                 ForEach(ControlStyle.allCases) { style in
                                     Button {
-                                        withAnimation(.spring(response: 0.28, dampingFraction: 0.74)) {
+                                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.74)) {
                                             store.controlConfig.autoLayoutByEngine = false
                                             store.controlConfig.style = style
                                         }
