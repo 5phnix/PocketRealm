@@ -265,10 +265,10 @@ private struct MKXPZOverlayView: View {
 
                 modalOverlays(size: geo.size)
 
-                if let toastMessage {
+                if let toast = toastMessage {
                     VStack {
                         Spacer()
-                        Text(toastMessage)
+                        Text(toast)
                             .font(.caption.weight(.bold))
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
