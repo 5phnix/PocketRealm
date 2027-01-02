@@ -66,6 +66,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Adventurer Card")
                         .font(.caption.weight(.semibold))
+                        .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
 
