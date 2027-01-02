@@ -23,6 +23,7 @@ struct GamepadMappingView: View {
             VStack(spacing: 0) {
                 Text("Tap a mapped key to change it, pick a preset, or add/remove buttons below.")
                     .font(.subheadline)
+                    .lineLimit(2)
                     .foregroundStyle(.white.opacity(0.72))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
