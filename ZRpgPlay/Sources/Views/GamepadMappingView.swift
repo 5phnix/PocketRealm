@@ -134,6 +134,7 @@ struct GamepadMappingView: View {
                 if let detectedBanner {
                     Text(detectedBanner)
                         .font(.caption2.weight(.semibold))
+                        .lineLimit(2)
                         .foregroundStyle(.cyan)
                         .accessibilityAddTraits(.updatesFrequently)
                         .padding(.horizontal, 16)
@@ -216,6 +217,7 @@ struct GamepadMappingView: View {
                             } label: {
                                 Label("Add Missing Button", systemImage: "plus.circle.fill")
                                     .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
                                     .foregroundStyle(.cyan)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
