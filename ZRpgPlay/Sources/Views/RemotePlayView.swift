@@ -97,6 +97,7 @@ struct RemotePlayView: View {
                 Section("Status") {
                     Text(statusText)
                         .font(.caption)
+                        .lineLimit(3)
                         .foregroundStyle(.secondary)
                         .accessibilityAddTraits(.updatesFrequently)
                 }
