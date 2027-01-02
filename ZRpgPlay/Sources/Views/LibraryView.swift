@@ -243,6 +243,7 @@ struct LibraryView: View {
                                         .accessibilityHidden(true)
                                     Text("Favorites")
                                         .font(.headline.weight(.bold))
+                                        .lineLimit(1)
                                         .accessibilityAddTraits(.isHeader)
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                     Text("\(pinnedFavoriteGames.count)")
@@ -839,11 +840,13 @@ struct LibraryView: View {
 
             Text("No Games Yet")
                 .font(.title3.weight(.bold))
+                .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
 
             Text("Import RPG Maker (XP/VX/VXA/MV/MZ), HTML5, or Flash games from the Import tab, or drop folders/.zip files into Files → PocketRealm → Games.")
                 .font(.subheadline)
+                .lineLimit(4)
                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12)
