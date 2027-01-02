@@ -70,6 +70,7 @@ struct GamepadMappingView: View {
                                 HStack(spacing: 6) {
                                     Text("Alpha \(Int(opacity.wrappedValue * 100))%")
                                         .font(.caption2.weight(.semibold).monospacedDigit())
+                                        .lineLimit(1)
                                         .foregroundStyle(.white.opacity(0.65))
                                         .accessibilityHidden(true)
                                     Slider(value: opacity, in: 0.2...1.0)
@@ -80,6 +81,7 @@ struct GamepadMappingView: View {
                                 HStack(spacing: 6) {
                                     Text("Size \(Int(scale.wrappedValue * 100))%")
                                         .font(.caption2.weight(.semibold).monospacedDigit())
+                                        .lineLimit(1)
                                         .foregroundStyle(.white.opacity(0.65))
                                         .accessibilityHidden(true)
                                     Slider(value: scale, in: 0.7...1.35)
