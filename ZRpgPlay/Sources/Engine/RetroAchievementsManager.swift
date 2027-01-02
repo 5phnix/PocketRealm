@@ -1,6 +1,6 @@
 import Foundation
 
-struct RAUserProfile: Codable {
+struct RAUserProfile: Codable, Sendable {
     let User: String?
     let TotalPoints: Int?
     let TotalTruePoints: Int?
