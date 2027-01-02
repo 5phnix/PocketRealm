@@ -583,6 +583,7 @@ struct GamePlayerView: View {
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
                         .background(Color.cyan, in: Capsule())
+                        .contentShape(Capsule())
                 }
                 .accessibilityHint("Saves your moved touch control positions")
             } else if hardwareController.isControllerConnected {
@@ -1185,6 +1186,7 @@ struct GamePlayerView: View {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.title3)
                                 .foregroundStyle(.white.opacity(0.75))
+                                .contentShape(Circle())
                         }
                         .accessibilityLabel("Close pause menu")
                         .accessibilityHint("Closes the pause menu and resumes gameplay")
@@ -1193,16 +1195,7 @@ struct GamePlayerView: View {
                     // Quick Action Grid (Speed, Skip, Mute, Snap, Keys, Cheats, Logs)
                     LazyVGrid(columns: Self.quickActionColumns, spacing: 8) {
                         Button {
-                            let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
-                            speedMultiplier = next
-                            var updated = activeConfig
-                            updated.preferredSpeed = next
-                            configBinding.wrappedValue = updated
-                            if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                NativeEngineBridge.setLibretroSpeed(speedMultiplier)
-                            } else {
-                                webController.setSpeed(speedMultiplier)
-                            }
+                            cycleGameSpeed(persist: true)
                         } label: {
                             quickActionTile(title: "\(Int(speedMultiplier))x", icon: "forward.fill", active: speedMultiplier > 1.0, activeColor: .indigo)
                         }
@@ -1237,7 +1230,7 @@ struct GamePlayerView: View {
                                 guard let img else { return }
                                 ScreenshotStore.save(img, for: game.id)
                                 UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
-                                withAnimation { snapshotToast = true }
+                                withAnimation(reduceMotion ? nil : .default) { snapshotToast = true }
                             }
                         } label: {
                             quickActionTile(title: "Snap", icon: "camera.fill", active: false, activeColor: .blue)
@@ -1804,12 +1797,18 @@ struct GamePlayerView: View {
         AppDelegate.applyOrientation(next)
     }
 
-    private func cycleGameSpeed() {
+    private func cycleGameSpeed(persist: Bool = false) {
         let next: Double = speedMultiplier >= 4.0 ? 1.0 : (speedMultiplier == 1.0 ? 2.0 : speedMultiplier + 1.0)
         speedMultiplier = next
-        webController.setSpeed(speedMultiplier)
+        if persist {
+            var updated = activeConfig
+            updated.preferredSpeed = next
+            configBinding.wrappedValue = updated
+        }
         if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
             NativeEngineBridge.setLibretroSpeed(speedMultiplier)
+        } else {
+            webController.setSpeed(speedMultiplier)
         }
     }
 
