@@ -101,17 +101,10 @@ final class CloudSyncManager: ObservableObject {
     }
 
     private static func safeReplaceCopy(from src: URL, to dest: URL, using fm: FileManager) -> Bool {
-        let staging = dest.deletingLastPathComponent().appendingPathComponent(".\(dest.lastPathComponent).tmp-\(UUID().uuidString)")
         do {
-            try fm.copyItem(at: src, to: staging)
-            if fm.fileExists(atPath: dest.path) {
-                _ = try fm.replaceItemAt(dest, withItemAt: staging)
-            } else {
-                try fm.moveItem(at: staging, to: dest)
-            }
+            try GameImporter.safeReplaceCopy(from: src, to: dest)
             return true
         } catch {
-            try? fm.removeItem(at: staging)
             EngineLogger.shared.log("[CloudSync] Copy failed for \(dest.lastPathComponent): \(error.localizedDescription)")
             return false
         }
