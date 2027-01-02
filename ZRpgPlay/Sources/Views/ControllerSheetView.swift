@@ -157,6 +157,7 @@ struct ControllerSheetView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Stick Deadzone: \(Int(store.controlConfig.stickDeadzone * 100))%")
                                 .font(.caption)
+                                .accessibilityHidden(true)
                             Slider(value: $store.controlConfig.stickDeadzone, in: 0.0...0.40, step: 0.02)
                                 .accessibilityLabel("Stick deadzone")
                                 .accessibilityValue("\(Int(store.controlConfig.stickDeadzone * 100)) percent")
@@ -165,6 +166,7 @@ struct ControllerSheetView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Stick Sensitivity: \(String(format: "%.1fx", store.controlConfig.stickSensitivity))")
                                 .font(.caption)
+                                .accessibilityHidden(true)
                             Slider(value: $store.controlConfig.stickSensitivity, in: 0.5...1.8, step: 0.1)
                                 .accessibilityLabel("Stick sensitivity")
                                 .accessibilityValue(String(format: "%.1fx", store.controlConfig.stickSensitivity))
@@ -173,6 +175,7 @@ struct ControllerSheetView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Button Size: \(String(format: "%.1fx", store.controlConfig.buttonScale))")
                                 .font(.caption)
+                                .accessibilityHidden(true)
                             Slider(value: $store.controlConfig.buttonScale, in: 0.7...1.5, step: 0.1)
                                 .accessibilityLabel("Button size")
                                 .accessibilityValue(String(format: "%.1fx", store.controlConfig.buttonScale))
