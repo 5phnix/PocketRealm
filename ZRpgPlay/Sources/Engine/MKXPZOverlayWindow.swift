@@ -304,12 +304,7 @@ private struct MKXPZOverlayView: View {
                             )
 
                             Button("QS") {
-                                wakeControls()
-                                onKey(true, 116, "F5", "F5")
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-                                    onKey(false, 116, "F5", "F5")
-                                }
-                                showToast("Quick Save (F5)")
+                                sendQuickKey(keyCode: 116, key: "F5", code: "F5", toast: "Quick Save (F5)")
                             }
                             .font(.caption.weight(.bold))
                             .minimumScaleFactor(0.8)
@@ -323,12 +318,7 @@ private struct MKXPZOverlayView: View {
                             .accessibilityHint("Sends F5 key to trigger quick save")
 
                             Button("QL") {
-                                wakeControls()
-                                onKey(true, 120, "F9", "F9")
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-                                    onKey(false, 120, "F9", "F9")
-                                }
-                                showToast("Quick Load (F9)")
+                                sendQuickKey(keyCode: 120, key: "F9", code: "F9", toast: "Quick Load (F9)")
                             }
                             .font(.caption.weight(.bold))
                             .minimumScaleFactor(0.8)
@@ -757,6 +747,15 @@ private struct MKXPZOverlayView: View {
         }
         .accessibilityLabel(label ?? systemName)
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func sendQuickKey(keyCode: Int, key: String, code: String, toast: String) {
+        wakeControls()
+        onKey(true, keyCode, key, code)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+            onKey(false, keyCode, key, code)
+        }
+        showToast(toast)
     }
 
     private func modifierLockButton(
