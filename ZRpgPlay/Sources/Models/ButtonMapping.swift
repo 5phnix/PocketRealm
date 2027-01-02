@@ -101,10 +101,14 @@ struct GamepadMapping: Codable, Equatable, Identifiable, Sendable {
     var binding: KeyBinding
 
     static func decodeUniqueMappings(from data: Data) -> [GamepadMapping]? {
-        guard let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
-              !decoded.isEmpty else {
+        let decoded: [GamepadMapping]
+        do {
+            decoded = try JSONDecoder().decode([GamepadMapping].self, from: data)
+        } catch {
+            EngineLogger.shared.log("[Mapping] Failed decoding gamepad mappings: \(error.localizedDescription)")
             return nil
         }
+        guard !decoded.isEmpty else { return nil }
         var seen = Set<GamepadSlot>()
         return decoded.filter { seen.insert($0.slot).inserted }
     }
