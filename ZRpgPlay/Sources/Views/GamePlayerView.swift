@@ -829,16 +829,7 @@ struct GamePlayerView: View {
                 }
                 Button("Return to Library") {
                     if isLaunchingNative {
-                        if game.engine == .renpy {
-                            NativeEngineBridge.stopRenPy()
-                        } else if game.engine == .rpgMaker2k {
-                            NativeEngineBridge.stopEasyRPG()
-                        } else if isLibretroEngine {
-                            NativeEngineBridge.stopLibretro()
-                            NativeEngineBridge.setLibretroVideoLayer(nil)
-                        } else {
-                            NativeEngineBridge.stopMKXPZ()
-                        }
+                        stopActiveNativeEngine()
                     }
                     store.closeActiveGame()
                 }
@@ -902,6 +893,7 @@ struct GamePlayerView: View {
                         .gesture(
                             DragGesture(minimumDistance: 0)
                                 .onChanged { value in
+                                    guard value.location.x.isFinite, value.location.y.isFinite else { return }
                                     let nx = (value.location.x / max(1, geo.size.width)) * 2.0 - 1.0
                                     let ny = (value.location.y / max(1, geo.size.height)) * 2.0 - 1.0
                                     let px = Int32(max(-32767, min(32767, nx * 32767.0)))
@@ -1800,9 +1792,22 @@ struct GamePlayerView: View {
         }
     }
 
+    private func stopActiveNativeEngine() {
+        if game.engine == .renpy {
+            NativeEngineBridge.stopRenPy()
+        } else if game.engine == .rpgMaker2k {
+            NativeEngineBridge.stopEasyRPG()
+        } else if isLibretroEngine {
+            NativeEngineBridge.stopLibretro()
+            NativeEngineBridge.setLibretroVideoLayer(nil)
+        } else {
+            NativeEngineBridge.stopMKXPZ()
+        }
+    }
+
     private func exitActiveGame() {
         stopServer()
-        if isLaunchingNative { NativeEngineBridge.stopMKXPZ() }
+        if isLaunchingNative { stopActiveNativeEngine() }
         store.closeActiveGame()
     }
 
