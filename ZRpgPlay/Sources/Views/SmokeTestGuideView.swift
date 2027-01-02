@@ -106,6 +106,7 @@ struct SmokeTestGuideView: View {
                     Button("Reset Checklist", role: .destructive) {
                         checkedRaw = ""
                     }
+                    .lineLimit(1)
                     .accessibilityHint("Unchecks all smoke-test checklist items")
                 }
             }
