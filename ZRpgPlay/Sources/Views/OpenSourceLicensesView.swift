@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct OpenSourceLibrary: Identifiable {
+struct OpenSourceLibrary: Identifiable, Sendable {
     var id: String { name }
     let name: String
     let license: String
