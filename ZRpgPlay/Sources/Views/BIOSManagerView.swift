@@ -135,9 +135,11 @@ struct BIOSManagerView: View {
                                     Text(sizeStr.map { "Installed ✓ • \($0)" } ?? "Installed ✓")
                                         .font(.caption2.weight(.semibold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(.green)
                                 }
                             }
+                            .accessibilityElement(children: .combine)
                             Spacer()
                             Button(installed ? "Replace" : "Import") {
                                 importTarget = .bios(subpath: item.relativeSubpath)
@@ -205,9 +207,11 @@ struct BIOSManagerView: View {
                                     Text(rtpSummary(at: destURL))
                                         .font(.caption2.weight(.semibold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(.green)
                                 }
                             }
+                            .accessibilityElement(children: .combine)
                             Spacer()
                             Button(installed ? "Replace" : (isImportingRTP ? "Importing…" : "Import .zip")) {
                                 importTarget = .rtp(folder: item.folderName)
