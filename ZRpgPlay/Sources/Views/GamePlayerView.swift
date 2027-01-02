@@ -46,6 +46,7 @@ struct GamePlayerView: View {
     @State private var isNDSGame: Bool = false
     private let sessionTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     private static let quickActionColumns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
+    private static let ndsLayouts = ["top_bottom", "left_right", "hybrid_top"]
 
     private var configBinding: Binding<ControlConfig> {
         Binding(
@@ -443,10 +444,9 @@ struct GamePlayerView: View {
                     }
                     if isNDSGame {
                         crystalToolIcon("rectangle.split.1x2") {
-                            let layouts = ["top_bottom", "left_right", "hybrid_top"]
                             let current = UserDefaults.standard.string(forKey: "zrpg.ndsLayout") ?? "top_bottom"
-                            let nextIdx = ((layouts.firstIndex(of: current) ?? 0) + 1) % layouts.count
-                            let next = layouts[nextIdx]
+                            let nextIdx = ((Self.ndsLayouts.firstIndex(of: current) ?? 0) + 1) % Self.ndsLayouts.count
+                            let next = Self.ndsLayouts[nextIdx]
                             UserDefaults.standard.set(next, forKey: "zrpg.ndsLayout")
                             NativeEngineBridge.setLibretroOption(key: "melonds_screen_layout", value: next)
                             showAutoToast("DS Layout: \(next.replacingOccurrences(of: "_", with: " ").capitalized)", duration: 1.8)
