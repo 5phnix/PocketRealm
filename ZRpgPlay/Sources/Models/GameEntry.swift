@@ -111,7 +111,7 @@ struct GameEntry: Identifiable, Codable, Equatable {
         self.coverGradientHex = coverGradientHex
         self.addedAt = addedAt
         self.lastPlayedAt = lastPlayedAt
-        self.totalPlaytimeSeconds = totalPlaytimeSeconds
+        self.totalPlaytimeSeconds = totalPlaytimeSeconds.isFinite ? max(0, totalPlaytimeSeconds) : 0
         self.useCustomConfig = useCustomConfig
         self.customConfig = customConfig
         self.isFavorite = isFavorite
@@ -125,7 +125,8 @@ struct GameEntry: Identifiable, Codable, Equatable {
         engine = try c.decode(GameEngine.self, forKey: .engine)
         relativeFolderPath = try c.decode(String.self, forKey: .relativeFolderPath)
         coverRelativePath = try c.decodeIfPresent(String.self, forKey: .coverRelativePath)
-        coverGradientHex = (try? c.decodeIfPresent([String].self, forKey: .coverGradientHex)) ?? Self.randomPaletteHex()
+        let decodedPalette = (try? c.decodeIfPresent([String].self, forKey: .coverGradientHex)) ?? []
+        coverGradientHex = decodedPalette.isEmpty ? Self.randomPaletteHex() : decodedPalette
         addedAt = try c.decode(Date.self, forKey: .addedAt)
         lastPlayedAt = try c.decodeIfPresent(Date.self, forKey: .lastPlayedAt)
         let rawPlaytime = try c.decodeIfPresent(TimeInterval.self, forKey: .totalPlaytimeSeconds) ?? 0
