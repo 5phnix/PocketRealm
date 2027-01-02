@@ -409,6 +409,7 @@ struct GamePlayerView: View {
                         }
                     }
                     .accessibilityLabel(isLibretroEngine ? "Open core options" : "Open key mapping")
+                    .accessibilityHint(isLibretroEngine ? "Configures core options" : "Opens button key mapping editor")
                     if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                         Image(systemName: "backward.fill")
                             .font(.system(size: 13, weight: .semibold))
@@ -750,6 +751,7 @@ struct GamePlayerView: View {
                     .accessibilityHidden(true)
                 Text(game.engine.displayName)
                     .font(.title3.weight(.bold))
+                    .lineLimit(1)
                     .foregroundStyle(.white)
                     .accessibilityAddTraits(.isHeader)
                 Text(nativeEngineStatus ?? NativeEngineBridge.statusMessage(for: game.engine))
