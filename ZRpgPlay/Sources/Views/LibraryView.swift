@@ -97,6 +97,8 @@ struct LibraryView: View {
                             Image(systemName: "xmark")
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                .padding(4)
+                                .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Dismiss update notice")
                         .accessibilityHint("Hides the update banner for this session")
