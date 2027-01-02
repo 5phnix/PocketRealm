@@ -287,6 +287,7 @@ private struct MKXPZOverlayView: View {
                             .background(typedTextInput.isEmpty ? Color.cyan.opacity(0.4) : Color.cyan, in: RoundedRectangle(cornerRadius: 10))
                             .contentShape(RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.black)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: typedTextInput.isEmpty)
 
                             modifierLockButton(
@@ -773,6 +774,7 @@ private struct MKXPZOverlayView: View {
         .background(color.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
         .contentShape(RoundedRectangle(cornerRadius: 10))
         .foregroundStyle(.white)
+        .buttonStyle(TactilePressStyle(scale: 0.94))
         .accessibilityLabel(label)
         .accessibilityHint(hint)
     }
