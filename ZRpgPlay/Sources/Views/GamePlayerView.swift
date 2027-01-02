@@ -1291,6 +1291,7 @@ struct GamePlayerView: View {
                         Text("Rotation")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.7))
+                            .accessibilityHidden(true)
                         Picker("Rotation", selection: configBinding.orientationMode) {
                             ForEach(OrientationMode.allCases) { mode in
                                 Text(mode.shortTitle).tag(mode)
@@ -1352,6 +1353,7 @@ struct GamePlayerView: View {
                         Text("Direction Input")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.7))
+                            .accessibilityHidden(true)
                         Picker("Directional", selection: configBinding.directionalStyle) {
                             ForEach(DirectionalStyle.allCases) { dir in
                                 Text(dir.shortTitle).tag(dir)
@@ -1399,6 +1401,7 @@ struct GamePlayerView: View {
                         Text("Screen Filter")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.7))
+                            .accessibilityHidden(true)
                         Picker("Filter", selection: configBinding.screenFilter) {
                             ForEach(ScreenFilter.allCases) { f in
                                 Text(f.rawValue).tag(f)
@@ -1417,6 +1420,7 @@ struct GamePlayerView: View {
                             Text("Internal Resolution (3D Quality)")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.white.opacity(0.7))
+                                .accessibilityHidden(true)
                             Picker("Resolution", selection: configBinding.resolutionScale) {
                                 Text("1x").tag(1)
                                 Text("2x HD").tag(2)
@@ -1434,6 +1438,7 @@ struct GamePlayerView: View {
                             Text("Aspect Ratio")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.white.opacity(0.7))
+                                .accessibilityHidden(true)
                             Picker("Aspect", selection: configBinding.aspectMode) {
                                 ForEach(AspectMode.allCases) { mode in
                                     Text(mode.rawValue).tag(mode)
