@@ -47,6 +47,7 @@ struct GamePlayerView: View {
     private let sessionTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     private static let quickActionColumns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
     private static let ndsLayouts = ["top_bottom", "left_right", "hybrid_top"]
+    private static let psxDiscExtensions: Set<String> = ["chd", "pbp", "cue", "iso"]
 
     private var configBinding: Binding<ControlConfig> {
         Binding(
@@ -1893,8 +1894,7 @@ struct GamePlayerView: View {
                 .filter { !$0.isEmpty && !$0.hasPrefix("#") }
             psxDiscs = lines.map { root.appendingPathComponent($0) }
         } else {
-            let exts: Set<String> = ["chd", "pbp", "cue", "iso"]
-            psxDiscs = files.filter { exts.contains($0.pathExtension.lowercased()) }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+            psxDiscs = files.filter { Self.psxDiscExtensions.contains($0.pathExtension.lowercased()) }.sorted { $0.lastPathComponent < $1.lastPathComponent }
         }
     }
 
