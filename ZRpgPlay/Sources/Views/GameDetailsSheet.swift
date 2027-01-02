@@ -325,6 +325,7 @@ struct GameDetailsSheet: View {
                                 }
                                 .font(.caption2.weight(.bold))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(.orange)
                                 .contentShape(Rectangle())
                                 .accessibilityHint("Resets recorded playtime for this game to zero")
@@ -334,6 +335,7 @@ struct GameDetailsSheet: View {
                             }
                             .font(.caption2.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(.cyan)
                             .contentShape(Rectangle())
                             .accessibilityHint("Checks that required game files exist on disk")
@@ -405,6 +407,7 @@ struct GameDetailsSheet: View {
                             }
                             .font(.caption2.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(.cyan)
                             .contentShape(Rectangle())
                             .accessibilityHint("Scans game scripts to auto-map recommended controls")
@@ -485,6 +488,7 @@ struct GameDetailsSheet: View {
                                     Label("Backup Now", systemImage: "clock.arrow.circlepath")
                                         .font(.caption2.weight(.bold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(.cyan)
                                         .contentShape(Rectangle())
                                 }
