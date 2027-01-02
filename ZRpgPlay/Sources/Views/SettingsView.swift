@@ -424,6 +424,7 @@ struct SettingsView: View {
                     .font(.subheadline)
                     .lineLimit(1)
                     .accessibilityElement(children: .combine)
+                    .accessibilityValue("Zero-JIT Native plus Web")
                     Divider()
                     HStack {
                         Text("Games Installed")
