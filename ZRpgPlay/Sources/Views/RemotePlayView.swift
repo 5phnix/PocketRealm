@@ -80,6 +80,7 @@ struct RemotePlayView: View {
                         Label(cleanHost.isEmpty ? "Connect to Host" : "Connect to \(cleanHost)", systemImage: "play.tv.fill")
                             .fontWeight(.semibold)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
                     .disabled(hostIP.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityHint("Opens the selected remote play companion app")
