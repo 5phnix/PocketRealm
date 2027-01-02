@@ -256,6 +256,7 @@ struct BIOSManagerView: View {
                         Image(systemName: "arrow.clockwise")
                             .contentShape(Rectangle())
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.92))
                     .accessibilityLabel("Refresh BIOS & RTP Status")
                     .accessibilityHint("Re-checks installed BIOS files and RTP packs")
                 }
