@@ -165,6 +165,7 @@ struct AboutView: View {
                                     .lineLimit(2)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             }
+                            .accessibilityElement(children: .combine)
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.caption.weight(.semibold))
