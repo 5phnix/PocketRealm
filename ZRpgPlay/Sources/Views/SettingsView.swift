@@ -565,6 +565,7 @@ struct SettingsView: View {
                                 await raManager.verifyCredentials()
                             }
                         }
+                        .lineLimit(1)
                         .disabled(raManager.isVerifying || !raManager.isConfigured)
                         .accessibilityHint("Verifies your RetroAchievements username and Web API key")
                         if raManager.isConfigured {
@@ -624,16 +625,19 @@ struct SettingsView: View {
                         Button(webdavSync.isSyncing ? "Testing…" : "Test Connection") {
                             Task { await webdavSync.testConnection() }
                         }
+                        .lineLimit(1)
                         .disabled(webdavSync.isSyncing)
                         .accessibilityHint("Tests connectivity to your WebDAV server")
                         Button(webdavSync.isSyncing ? "Uploading…" : "Upload Saves Backup") {
                             Task { await webdavSync.uploadBackupZip() }
                         }
+                        .lineLimit(1)
                         .disabled(webdavSync.isSyncing)
                         .accessibilityHint("Uploads a zip of local saves to your WebDAV server")
                         Button(webdavSync.isSyncing ? "Downloading…" : "Download & Restore Saves") {
                             Task { await webdavSync.downloadAndRestoreZip() }
                         }
+                        .lineLimit(1)
                         .disabled(webdavSync.isSyncing)
                         .accessibilityHint("Downloads and restores saves from your WebDAV server")
                     }
@@ -678,6 +682,7 @@ struct SettingsView: View {
                         Button(netplay.isHosting ? "Stop Hosting" : "Host P2 Session") {
                             if netplay.isHosting { netplay.stop() } else { netplay.startHosting() }
                         }
+                        .lineLimit(1)
                         .accessibilityHint("Starts or stops hosting a 2-player Wi-Fi Netplay session")
                         if netplay.isHosting, let ip = WiFiUploadServer.localIPAddress() {
                             Button {
@@ -707,6 +712,7 @@ struct SettingsView: View {
                         Button(netplay.isConnected ? "Disconnect" : "Connect to Host") {
                             if netplay.isConnected { netplay.stop() } else { netplay.connectToHost() }
                         }
+                        .lineLimit(1)
                         .disabled(!netplay.isConnected && netplay.hostIP.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityHint("Connects to or disconnects from the Netplay host IP")
                     }
