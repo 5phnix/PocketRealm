@@ -494,6 +494,7 @@ struct SettingsView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                         .foregroundStyle(.red)
+                        .buttonStyle(TactilePressStyle(scale: 0.94))
                         .accessibilityHint("Clears the saved engine debug log")
                     }
                     ToolbarItemGroup(placement: .topBarTrailing) {
@@ -509,6 +510,8 @@ struct SettingsView: View {
                         }
                         .fontWeight(.semibold)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .buttonStyle(TactilePressStyle(scale: 0.94))
                         .accessibilityHint("Copies the engine debug log text to clipboard")
                         .task(id: copiedEngineLog) {
                             guard copiedEngineLog else { return }
@@ -518,6 +521,8 @@ struct SettingsView: View {
                         Button("Done") { showEngineLogSheet = false }
                             .fontWeight(.semibold)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Closes the engine debug log viewer")
                     }
                 }
