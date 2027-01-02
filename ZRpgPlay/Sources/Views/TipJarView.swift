@@ -4,6 +4,7 @@ struct TipJarView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copiedSource = false
 
     private let perks: [(icon: String, title: String, detail: String)] = [
@@ -95,7 +96,7 @@ struct TipJarView: View {
                     // One-Tap AltStore / SideStore Source Copy
                     Button {
                         UIPasteboard.general.string = SupportLinks.altStoreSourceString
-                        withAnimation { copiedSource = true }
+                        withAnimation(reduceMotion ? nil : .default) { copiedSource = true }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: copiedSource ? "checkmark.circle.fill" : "square.and.arrow.down.on.square.fill")
@@ -124,13 +125,14 @@ struct TipJarView: View {
                         .padding(14)
                         .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18))
                         .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                        .contentShape(RoundedRectangle(cornerRadius: 18))
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.96))
                     .accessibilityHint("Copies the AltStore and SideStore source URL to clipboard")
                     .task(id: copiedSource) {
                         guard copiedSource else { return }
                         try? await Task.sleep(nanoseconds: 2_000_000_000)
-                        withAnimation { copiedSource = false }
+                        withAnimation(reduceMotion ? nil : .default) { copiedSource = false }
                     }
 
                     // Supporter Perks
