@@ -141,7 +141,7 @@ private struct MKXPZOverlayView: View {
         guard let gameId else { return }
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let sdlWin = scenes.flatMap { $0.windows }.first { NSStringFromClass(type(of: $0)).contains("SDL") }
-        guard let target = sdlWin else {
+        guard let target = sdlWin, !target.bounds.isEmpty else {
             showToast("Game window not ready")
             return
         }
