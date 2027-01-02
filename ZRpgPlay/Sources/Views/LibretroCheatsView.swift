@@ -159,6 +159,7 @@ struct LibretroCheatsView: View {
                             Button("Clear All", role: .destructive) {
                                 showClearAllConfirm = true
                             }
+                            .lineLimit(1)
                             .foregroundStyle(.red)
                             .accessibilityLabel("Clear all saved cheats")
                             .accessibilityHint("Prompts to remove all saved cheat codes for this game")
