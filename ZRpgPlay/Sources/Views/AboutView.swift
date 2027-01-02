@@ -39,6 +39,7 @@ struct AboutView: View {
 
                         Text("PocketRealm")
                             .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .lineLimit(1)
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
@@ -158,6 +159,7 @@ struct AboutView: View {
                                     .foregroundStyle(AppColors.primaryText(colorScheme))
                                 Text("mkxp-z, SDL2, Ruby, Ruffle, OpenAL Soft & more")
                                     .font(.caption)
+                                    .lineLimit(2)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             }
                             Spacer()
