@@ -82,6 +82,7 @@ struct GameDetailsSheet: View {
                                 .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                 .lineLimit(2)
+                                .minimumScaleFactor(0.85)
                             HStack(spacing: 6) {
                                 Text(liveGame.engine.displayName)
                                     .font(.caption2.weight(.bold))
