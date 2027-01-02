@@ -259,12 +259,15 @@ struct BIOSManagerView: View {
                     let target = importTarget ?? .rtp(folder: "RPGVXAce")
                     switch target {
                     case .bios(let subpath):
+                        let accessed = src.startAccessingSecurityScopedResource()
+                        defer { if accessed { src.stopAccessingSecurityScopedResource() } }
                         let dest = biosDirectory.appendingPathComponent(subpath)
                         do {
                             try GameImporter.safeReplaceCopy(from: src, to: dest)
                             refreshToken = UUID()
                             statusBanner = "Imported \(dest.lastPathComponent)!"
                         } catch {
+                            EngineLogger.shared.log("[BIOS] Import failed: \(error.localizedDescription)")
                             statusBanner = "Import failed: \(error.localizedDescription)"
                         }
                     case .rtp(let folder):
