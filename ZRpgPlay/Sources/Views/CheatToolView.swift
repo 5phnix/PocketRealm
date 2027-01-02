@@ -849,6 +849,7 @@ struct CheatToolView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Color.cyan, in: Capsule())
+                    .contentShape(Capsule())
                     .foregroundStyle(.black)
                     .accessibilityHint("Loads named switches and variables from the active game")
             }
@@ -887,6 +888,7 @@ struct CheatToolView: View {
                                     .font(.caption2.weight(.bold))
                                     .padding(.horizontal, 10).padding(.vertical, 4)
                                     .background(entry.boolValue ? Color.green.opacity(0.75) : Color.red.opacity(0.55), in: Capsule())
+                                    .contentShape(Capsule())
                                     .foregroundStyle(.white)
                                     .accessibilityLabel("Switch \(entry.id) \(entry.name) is \(entry.boolValue ? "ON" : "OFF")")
                                     .accessibilityHint("Toggles this game switch between ON and OFF")
@@ -896,34 +898,22 @@ struct CheatToolView: View {
                                         .lineLimit(1)
                                         .foregroundStyle(.cyan)
                                     Button("+10") {
-                                        let next = entry.intValue + 10
-                                        runAction(
-                                            js: "if (window.$gameVariables) { $gameVariables.setValue(\(entry.id), \(next)); return 'Var \(entry.id) = \(next)'; } return 'ERR: Not ready';",
-                                            ruby: "raise 'Not ready' unless $game_variables; $game_variables[\(entry.id)] = \(next); 'Var \(entry.id) = \(next)'"
-                                        )
-                                        if let idx = systemEntries.firstIndex(where: { $0.id == entry.id && !$0.isSwitch }) {
-                                            systemEntries[idx].intValue = next
-                                        }
+                                        incrementVariable(entry, by: 10)
                                     }
                                     .font(.caption2.weight(.bold))
                                     .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(Color.cyan.opacity(0.8), in: Capsule())
+                                    .contentShape(Capsule())
                                     .foregroundStyle(.black)
                                     .accessibilityLabel("Add 10 to variable \(entry.id)")
                                     .accessibilityHint("Increments variable \(entry.id) by 10")
                                     Button("+100") {
-                                        let next = entry.intValue + 100
-                                        runAction(
-                                            js: "if (window.$gameVariables) { $gameVariables.setValue(\(entry.id), \(next)); return 'Var \(entry.id) = \(next)'; } return 'ERR: Not ready';",
-                                            ruby: "raise 'Not ready' unless $game_variables; $game_variables[\(entry.id)] = \(next); 'Var \(entry.id) = \(next)'"
-                                        )
-                                        if let idx = systemEntries.firstIndex(where: { $0.id == entry.id && !$0.isSwitch }) {
-                                            systemEntries[idx].intValue = next
-                                        }
+                                        incrementVariable(entry, by: 100)
                                     }
                                     .font(.caption2.weight(.bold))
                                     .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(Color.white.opacity(0.16), in: Capsule())
+                                    .contentShape(Capsule())
                                     .foregroundStyle(.cyan)
                                     .accessibilityLabel("Add 100 to variable \(entry.id)")
                                     .accessibilityHint("Increments variable \(entry.id) by 100")
@@ -1428,6 +1418,17 @@ struct CheatToolView: View {
     private func notifySuccess() {
         Self.successFeedback.prepare()
         Self.successFeedback.notificationOccurred(.success)
+    }
+
+    private func incrementVariable(_ entry: CheatSystemEntry, by delta: Int) {
+        let next = entry.intValue + delta
+        runAction(
+            js: "if (window.$gameVariables) { $gameVariables.setValue(\(entry.id), \(next)); return 'Var \(entry.id) = \(next)'; } return 'ERR: Not ready';",
+            ruby: "raise 'Not ready' unless $game_variables; $game_variables[\(entry.id)] = \(next); 'Var \(entry.id) = \(next)'"
+        )
+        if let idx = systemEntries.firstIndex(where: { $0.id == entry.id && !$0.isSwitch }) {
+            systemEntries[idx].intValue = next
+        }
     }
 
     private func run(_ script: String) {
