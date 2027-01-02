@@ -68,7 +68,10 @@ struct SavesView: View {
                     .accessibilityAddTraits(.updatesFrequently)
                     .padding(.horizontal, 18)
                     .padding(.bottom, 6)
+                    .contentShape(Rectangle())
                     .onTapGesture { self.statusBanner = nil }
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("Tap to dismiss status message")
                     .task(id: statusBanner) {
                         let current = statusBanner
                         try? await Task.sleep(nanoseconds: 3_000_000_000)
