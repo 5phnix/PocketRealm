@@ -759,20 +759,9 @@ struct GamePlayerView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 28)
                 if game.engine == .rpgMakerXP && NativeEngineBridge.isMKXPZLinked {
-                    Button(isLaunchingNative ? "Launching mkxp-z…" : "Launch Game (mkxp-z)") {
+                    nativeLaunchButton(isLaunchingNative ? "Launching mkxp-z…" : "Launch Game (mkxp-z)", hint: "Starts the mkxp-z native engine") {
                         launchMKXPZGame()
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .disabled(isLaunchingNative)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 11)
-                    .background(game.engine.badgeColor, in: Capsule())
-                    .contentShape(Capsule())
-                    .foregroundStyle(.white)
-                    .fontWeight(.semibold)
-                    .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                    .accessibilityHint("Starts the mkxp-z native engine")
                     .onAppear {
                         if !hasAutoLaunchedNative && !isLaunchingNative {
                             hasAutoLaunchedNative = true
@@ -782,20 +771,9 @@ struct GamePlayerView: View {
                         }
                     }
                 } else if game.engine == .renpy && NativeEngineBridge.isRenPyLinked {
-                    Button(isLaunchingNative ? "Launching Ren'Py…" : "Launch Game (Ren'Py 8)") {
+                    nativeLaunchButton(isLaunchingNative ? "Launching Ren'Py…" : "Launch Game (Ren'Py 8)", hint: "Starts the Ren'Py native engine") {
                         launchRenPyGame()
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .disabled(isLaunchingNative)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 11)
-                    .background(game.engine.badgeColor, in: Capsule())
-                    .contentShape(Capsule())
-                    .foregroundStyle(.white)
-                    .fontWeight(.semibold)
-                    .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                    .accessibilityHint("Starts the Ren'Py native engine")
                     .onAppear {
                         if !hasAutoLaunchedNative && !isLaunchingNative {
                             hasAutoLaunchedNative = true
@@ -805,7 +783,7 @@ struct GamePlayerView: View {
                         }
                     }
                 } else if game.engine == .rpgMaker2k && NativeEngineBridge.isEasyRPGLinked {
-                    Button(isLaunchingNative ? "Launching EasyRPG…" : "Launch Game (EasyRPG)") {
+                    nativeLaunchButton(isLaunchingNative ? "Launching EasyRPG…" : "Launch Game (EasyRPG)", hint: "Starts the EasyRPG native engine") {
                         isLaunchingNative = true
                         nativeEngineStatus = "Starting EasyRPG Player (RM2k/2k3)…"
                         let gameRoot = store.gameRootURL(for: game)
@@ -819,37 +797,15 @@ struct GamePlayerView: View {
                                 : "EasyRPG exited with code \(code)."
                         }
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .disabled(isLaunchingNative)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 11)
-                    .background(game.engine.badgeColor, in: Capsule())
-                    .contentShape(Capsule())
-                    .foregroundStyle(.white)
-                    .fontWeight(.semibold)
-                    .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                    .accessibilityHint("Starts the EasyRPG native engine")
                 } else if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
                     let coreLabel = libretroCoreLabel
                     let coreHint = libretroCoreHint
                     let autoSaveExists = FileManager.default.fileExists(
                         atPath: store.saveRootURL(for: game).appendingPathComponent("state_slot_0.state").path
                     )
-                    Button(isLaunchingNative ? "Running \(coreLabel)…" : "Launch Game (\(coreLabel))") {
+                    nativeLaunchButton(isLaunchingNative ? "Running \(coreLabel)…" : "Launch Game (\(coreLabel))", hint: "Starts the \(coreLabel) libretro core") {
                         launchLibretroGame(loadAutoSave: activeConfig.autoLoadLastState && autoSaveExists)
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .disabled(isLaunchingNative)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 11)
-                    .background(game.engine.badgeColor, in: Capsule())
-                    .contentShape(Capsule())
-                    .foregroundStyle(.white)
-                    .fontWeight(.semibold)
-                    .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
-                    .accessibilityHint("Starts the \(coreLabel) libretro core")
 
                     if autoSaveExists && !isLaunchingNative {
                         Button {
@@ -1770,6 +1726,21 @@ struct GamePlayerView: View {
         }
         .accessibilityLabel("Toggle quick keyboard")
         .accessibilityHint("Shows or hides the quick keyboard bar")
+    }
+
+    private func nativeLaunchButton(_ title: String, hint: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .disabled(isLaunchingNative)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 11)
+            .background(game.engine.badgeColor, in: Capsule())
+            .contentShape(Capsule())
+            .foregroundStyle(.white)
+            .fontWeight(.semibold)
+            .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
+            .accessibilityHint(hint)
     }
 
     private func crystalToolIcon(_ systemName: String, action: @escaping () -> Void) -> some View {
