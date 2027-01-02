@@ -153,7 +153,7 @@ struct ScreenshotGalleryView: View {
                 .accessibilityAddTraits(.updatesFrequently)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(Color.green.opacity(0.9), in: Capsule())
+                .background((coverStatusMessage.contains("failed") ? Color.red : Color.green).opacity(0.9), in: Capsule())
                 .padding(.bottom, 20)
                 .allowsHitTesting(false)
                 .task(id: coverStatusMessage) {
