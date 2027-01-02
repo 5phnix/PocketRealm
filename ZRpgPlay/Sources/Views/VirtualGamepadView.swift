@@ -1304,6 +1304,7 @@ private struct CrystalArcButton: View {
                 Circle()
                     .strokeBorder(pressed ? tint : tint.opacity(0.65), lineWidth: 1.5)
             )
+            .contentShape(Circle())
             .shadow(color: pressed ? tint.opacity(0.65) : tint.opacity(0.18), radius: pressed ? 14 : 6)
             .scaleEffect(pressed ? 0.91 : 1.0)
             .animation(.easeOut(duration: 0.08), value: pressed)
