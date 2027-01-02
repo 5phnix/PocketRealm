@@ -24,33 +24,13 @@ enum KeyMappingDetector {
             return DetectedKeyProfile(
                 profileName: engine.displayName,
                 reason: "A/B/X/Y/L1/R1/L2/R2/Start/Select",
-                mappings: [
-                    GamepadMapping(slot: .l1, binding: KeyBinding(label: "L1", keyCode: 81, key: "q", code: "KeyQ")),
-                    GamepadMapping(slot: .r1, binding: KeyBinding(label: "R1", keyCode: 87, key: "w", code: "KeyW")),
-                    GamepadMapping(slot: .l2, binding: KeyBinding(label: "L2", keyCode: 69, key: "e", code: "KeyE")),
-                    GamepadMapping(slot: .r2, binding: KeyBinding(label: "R2", keyCode: 82, key: "r", code: "KeyR")),
-                    GamepadMapping(slot: .x, binding: KeyBinding(label: "X", keyCode: 65, key: "a", code: "KeyA")),
-                    GamepadMapping(slot: .y, binding: KeyBinding(label: "Y", keyCode: 83, key: "s", code: "KeyS")),
-                    GamepadMapping(slot: .a, binding: KeyBinding(label: "A", keyCode: 90, key: "z", code: "KeyZ")),
-                    GamepadMapping(slot: .b, binding: KeyBinding(label: "B", keyCode: 88, key: "x", code: "KeyX")),
-                    GamepadMapping(slot: .start, binding: KeyBinding(label: "START", keyCode: 13, key: "Enter", code: "Enter")),
-                    GamepadMapping(slot: .select, binding: KeyBinding(label: "SELECT", keyCode: 16, key: "Shift", code: "ShiftLeft"))
-                ]
+                mappings: Self.consoleMappings(l1Label: "L1", r1Label: "R1")
             )
         case .retro:
             return DetectedKeyProfile(
                 profileName: "Retro Handheld",
                 reason: "A/B/X/Y/L/R console layout",
-                mappings: [
-                    GamepadMapping(slot: .l1, binding: KeyBinding(label: "L", keyCode: 81, key: "q", code: "KeyQ")),
-                    GamepadMapping(slot: .r1, binding: KeyBinding(label: "R", keyCode: 87, key: "w", code: "KeyW")),
-                    GamepadMapping(slot: .x, binding: KeyBinding(label: "X", keyCode: 65, key: "a", code: "KeyA")),
-                    GamepadMapping(slot: .y, binding: KeyBinding(label: "Y", keyCode: 83, key: "s", code: "KeyS")),
-                    GamepadMapping(slot: .a, binding: KeyBinding(label: "A", keyCode: 90, key: "z", code: "KeyZ")),
-                    GamepadMapping(slot: .b, binding: KeyBinding(label: "B", keyCode: 88, key: "x", code: "KeyX")),
-                    GamepadMapping(slot: .start, binding: KeyBinding(label: "START", keyCode: 13, key: "Enter", code: "Enter")),
-                    GamepadMapping(slot: .select, binding: KeyBinding(label: "SELECT", keyCode: 16, key: "Shift", code: "ShiftLeft"))
-                ]
+                mappings: Self.consoleMappings(l1Label: "L", r1Label: "R")
             )
         case .renpy:
             return DetectedKeyProfile(
@@ -76,6 +56,21 @@ enum KeyMappingDetector {
                 ]
             )
         }
+    }
+
+    private static func consoleMappings(l1Label: String, r1Label: String) -> [GamepadMapping] {
+        [
+            GamepadMapping(slot: .l1, binding: KeyBinding(label: l1Label, keyCode: 81, key: "q", code: "KeyQ")),
+            GamepadMapping(slot: .r1, binding: KeyBinding(label: r1Label, keyCode: 87, key: "w", code: "KeyW")),
+            GamepadMapping(slot: .l2, binding: KeyBinding(label: "L2", keyCode: 69, key: "e", code: "KeyE")),
+            GamepadMapping(slot: .r2, binding: KeyBinding(label: "R2", keyCode: 82, key: "r", code: "KeyR")),
+            GamepadMapping(slot: .x, binding: KeyBinding(label: "X", keyCode: 65, key: "a", code: "KeyA")),
+            GamepadMapping(slot: .y, binding: KeyBinding(label: "Y", keyCode: 83, key: "s", code: "KeyS")),
+            GamepadMapping(slot: .a, binding: KeyBinding(label: "A", keyCode: 90, key: "z", code: "KeyZ")),
+            GamepadMapping(slot: .b, binding: KeyBinding(label: "B", keyCode: 88, key: "x", code: "KeyX")),
+            GamepadMapping(slot: .start, binding: KeyBinding(label: "START", keyCode: 13, key: "Enter", code: "Enter")),
+            GamepadMapping(slot: .select, binding: KeyBinding(label: "SELECT", keyCode: 16, key: "Shift", code: "ShiftLeft"))
+        ]
     }
 
     // MARK: - RPG Maker MV / MZ
