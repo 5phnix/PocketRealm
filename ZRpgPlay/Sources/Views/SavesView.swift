@@ -129,6 +129,7 @@ struct SavesView: View {
                                         .minimumScaleFactor(0.85)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
+                                .accessibilityElement(children: .combine)
 
                                 Spacer()
 
