@@ -434,6 +434,7 @@ struct CheatToolView: View {
                                      ? "Tap Reload while in-game to list all items, weapons & armors."
                                      : "No items match \"\(itemSearch)\".")
                                     .font(.subheadline)
+                                    .lineLimit(3)
                                     .foregroundStyle(.white.opacity(0.65))
                                     .multilineTextAlignment(.center)
                                     .padding(.horizontal, 16)
@@ -822,6 +823,7 @@ struct CheatToolView: View {
             HStack {
                 Text(systemEntries.isEmpty ? "Load named switches & variables" : "\(systemEntries.count) named entries")
                     .font(.caption2)
+                    .lineLimit(1)
                     .foregroundStyle(.white.opacity(0.6))
                 Spacer()
                 Button("Load Names") { loadSystemEntries() }
