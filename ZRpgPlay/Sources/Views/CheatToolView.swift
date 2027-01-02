@@ -442,6 +442,7 @@ struct CheatToolView: View {
                                         loadCatalog(forceRefresh: true)
                                     }
                                     .font(.caption.weight(.bold))
+                                    .lineLimit(1)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 8)
                                     .background(Color.cyan, in: Capsule())
@@ -486,6 +487,7 @@ struct CheatToolView: View {
                                                 .fixedSize(horizontal: false, vertical: true)
                                             Text("\(item.category.singularTag) • #\(item.id)")
                                                 .font(.caption2.monospaced())
+                                                .lineLimit(1)
                                                 .foregroundStyle(.white.opacity(0.5))
                                         }
                                         Spacer(minLength: 8)
@@ -653,6 +655,7 @@ struct CheatToolView: View {
                     }
                 }
                 .font(.subheadline.weight(.bold))
+                .lineLimit(1)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
@@ -733,6 +736,7 @@ struct CheatToolView: View {
                         )
                     }
                     .font(.caption2.weight(.bold))
+                    .lineLimit(1)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Color.green.opacity(0.25), in: Capsule())
@@ -741,6 +745,7 @@ struct CheatToolView: View {
                 }
                 Button("Load Party") { loadPartyActors() }
                     .font(.caption2.weight(.bold))
+                    .lineLimit(1)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Color.cyan, in: Capsule())
