@@ -86,6 +86,7 @@ struct RemotePlayView: View {
                             .minimumScaleFactor(0.85)
                     }
                     .disabled(hostIP.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityLabel("Connect to remote play host")
                     .accessibilityHint("Opens the selected remote play companion app")
                 }
 
