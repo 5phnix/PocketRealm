@@ -226,6 +226,8 @@ struct GameDetailsSheet: View {
                                 }
                             }
                             .pickerStyle(.menu)
+                            .accessibilityLabel("Game Engine")
+                            .accessibilityHint("Overrides the detected engine for this game")
                         }
                         Divider()
                         HStack {
@@ -266,6 +268,8 @@ struct GameDetailsSheet: View {
                                 }
                             }
                             .pickerStyle(.menu)
+                            .accessibilityLabel("Virtual Pad Skin")
+                            .accessibilityHint("Chooses a controller skin for this game")
                         }
                         Divider()
                         Toggle("Per-Game Custom Controls", isOn: Binding(
@@ -274,6 +278,7 @@ struct GameDetailsSheet: View {
                         ))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        .accessibilityHint("Saves separate control settings for this game only")
                         Divider()
                         HStack {
                             Label("Screen Filter", systemImage: "tv")
@@ -292,6 +297,8 @@ struct GameDetailsSheet: View {
                                 }
                             }
                             .pickerStyle(.menu)
+                            .accessibilityLabel("Screen Filter")
+                            .accessibilityHint("Selects a retro display shader for this game")
                         }
                         Divider()
                         HStack {
@@ -647,7 +654,9 @@ struct GameDetailsSheet: View {
                                 .foregroundStyle(hasAnyRTP ? .green : .orange)
                             }
                             Toggle("Smooth Scaling", isOn: $smoothScaling)
+                                .accessibilityHint("Enables bilinear smoothing in mkxp-z")
                             Toggle("Frame Skip", isOn: $frameSkip)
+                                .accessibilityHint("Allows mkxp-z to skip frames to maintain speed")
                             Picker("Target FPS", selection: $fixedFramerate) {
                                 Text("30 FPS").tag(30)
                                 Text("60 FPS").tag(60)
@@ -678,6 +687,7 @@ struct GameDetailsSheet: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 9)
                                 .background(Color.cyan.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
+                                .contentShape(RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(.cyan)
                                 .accessibilityHint("Writes smooth scaling, frame skip, and FPS to mkxp.json")
 
