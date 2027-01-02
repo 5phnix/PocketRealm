@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-struct QuickKeyItem: Identifiable {
+struct QuickKeyItem: Identifiable, Sendable {
     var id: String { code }
     let label: String
     let keyCode: Int
