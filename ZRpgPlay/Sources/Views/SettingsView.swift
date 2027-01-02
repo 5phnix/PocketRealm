@@ -868,18 +868,7 @@ struct SettingsView: View {
                 if let items = try? fm.contentsOfDirectory(at: restoredRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
                     for item in items where item.lastPathComponent != "__MACOSX" {
                         let target = destRoot.appendingPathComponent(item.lastPathComponent)
-                        let staging = destRoot.appendingPathComponent(".\(item.lastPathComponent).tmp-\(UUID().uuidString)")
-                        do {
-                            try fm.copyItem(at: item, to: staging)
-                            if fm.fileExists(atPath: target.path) {
-                                _ = try fm.replaceItemAt(target, withItemAt: staging)
-                            } else {
-                                try fm.moveItem(at: staging, to: target)
-                            }
-                        } catch {
-                            try? fm.removeItem(at: staging)
-                            throw error
-                        }
+                        try GameImporter.safeReplaceCopy(from: item, to: target)
                     }
                 }
                 await MainActor.run {
