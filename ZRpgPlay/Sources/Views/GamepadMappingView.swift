@@ -62,6 +62,7 @@ struct GamepadMappingView: View {
                             }
                             .pickerStyle(.segmented)
                             .accessibilityLabel("Directional control style")
+                            .accessibilityHint("Switches between D-Pad and Analog Stick")
                             .padding(.horizontal, 16)
                         }
 
