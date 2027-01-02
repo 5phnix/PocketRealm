@@ -869,6 +869,7 @@ struct VirtualGamepadView: View {
     private var dpadDragGesture: some Gesture {
         DragGesture()
             .onChanged { value in
+                guard value.translation.width.isFinite, value.translation.height.isFinite else { return }
                 let start = dpadDragStart ?? currentOffsets.dpadOffset
                 if dpadDragStart == nil { dpadDragStart = start }
                 updateDpadOffset(CGSize(
@@ -884,6 +885,7 @@ struct VirtualGamepadView: View {
     private var actionsDragGesture: some Gesture {
         DragGesture()
             .onChanged { value in
+                guard value.translation.width.isFinite, value.translation.height.isFinite else { return }
                 let start = actionsDragStart ?? currentOffsets.actionsOffset
                 if actionsDragStart == nil { actionsDragStart = start }
                 updateActionsOffset(CGSize(
