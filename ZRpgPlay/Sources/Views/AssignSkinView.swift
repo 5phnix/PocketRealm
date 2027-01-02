@@ -355,10 +355,13 @@ private struct SkinFullscreenPreview: View {
 
                 Text(style.rawValue)
                     .font(.title3.weight(.bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(.white)
                 Text("Recommended for \(engine.displayName) in \(isLandscape ? "Landscape" : "Portrait").")
                     .font(.caption)
+                    .lineLimit(2)
                     .foregroundStyle(.white.opacity(0.65))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
