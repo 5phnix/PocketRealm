@@ -13,6 +13,7 @@ final class WiFiUploadServer: ObservableObject, @unchecked Sendable {
     var onZipUploaded: ((URL) -> Void)?
 
     private let uploadDir: URL
+    private static let headerSeparator = Data("\r\n\r\n".utf8)
 
     init(uploadDir: URL) {
         self.uploadDir = uploadDir
@@ -107,7 +108,7 @@ final class WiFiUploadServer: ObservableObject, @unchecked Sendable {
             var acc = buffer
             if let data { acc.append(data) }
 
-            guard let headerRange = acc.range(of: Data("\r\n\r\n".utf8)) else {
+            guard let headerRange = acc.range(of: Self.headerSeparator) else {
                 if isComplete || acc.count > 65_536 { conn.cancel() } else { self.readRequest(conn: conn, buffer: acc) }
                 return
             }
