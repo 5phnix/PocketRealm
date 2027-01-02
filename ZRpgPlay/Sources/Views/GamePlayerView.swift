@@ -476,6 +476,7 @@ struct GamePlayerView: View {
                     } label: {
                         Text("\(Int(speedMultiplier))×")
                             .font(.system(size: 11, weight: .bold))
+                            .lineLimit(1)
                             .foregroundStyle(speedMultiplier > 1.0 ? Color.cyan : .white.opacity(0.9))
                             .frame(width: 28, height: 26)
                     }
@@ -590,6 +591,7 @@ struct GamePlayerView: View {
                     .padding(.vertical, 6)
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.7))
+                    .accessibilityLabel("Connected controller: \(hardwareController.controllerName)")
             }
 
             Spacer()
