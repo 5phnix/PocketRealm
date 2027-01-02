@@ -31,6 +31,7 @@ struct CoreOptionsSheetView: View {
                             .accessibilityAddTraits(.isHeader)
                         Text("Launch the game first so the active libretro core registers its graphics, resolution, and audio options.")
                             .font(.caption)
+                            .lineLimit(4)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 28)
