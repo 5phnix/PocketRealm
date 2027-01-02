@@ -176,6 +176,7 @@ struct AssignSkinView: View {
                                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                                     .strokeBorder(Color.white.opacity(0.14), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
                             )
+                            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.96))
                         .accessibilityHint("Imports a custom controller mapping JSON file")
@@ -290,6 +291,7 @@ struct AssignSkinView: View {
                     }
                     .padding(.bottom, 10)
                 }
+                .accessibilityHidden(true)
 
                 // Centered frosted "Preview" pill (Manic EMU style)
                 Button {
