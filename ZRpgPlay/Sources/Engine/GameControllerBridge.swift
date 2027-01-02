@@ -102,13 +102,19 @@ final class GameControllerBridge: ObservableObject {
         pad.dpad.left.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowLeft") }
         pad.dpad.right.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowRight") }
         pad.leftThumbstick.valueChangedHandler = { [weak self] _, x, y in
-            let cx = max(-1.0, min(1.0, x)); let cy = max(-1.0, min(1.0, y))
-            self?.onPlayer2Analog?(0, Int32(cx * 32767.0), Int32(-cy * 32767.0))
+            let s = Self.scaledStickAxes(x: x, y: y)
+            self?.onPlayer2Analog?(0, s.intX, s.intY)
         }
         pad.rightThumbstick.valueChangedHandler = { [weak self] _, x, y in
-            let cx = max(-1.0, min(1.0, x)); let cy = max(-1.0, min(1.0, y))
-            self?.onPlayer2Analog?(1, Int32(cx * 32767.0), Int32(-cy * 32767.0))
+            let s = Self.scaledStickAxes(x: x, y: y)
+            self?.onPlayer2Analog?(1, s.intX, s.intY)
         }
+    }
+
+    private static func scaledStickAxes(x: Float, y: Float) -> (clampedX: Float, clampedY: Float, intX: Int32, intY: Int32) {
+        let sx = x.isFinite ? max(-1.0, min(1.0, x)) : 0
+        let sy = y.isFinite ? max(-1.0, min(1.0, y)) : 0
+        return (sx, sy, Int32(sx * 32767.0), Int32(-sy * 32767.0))
     }
 
     private func fire(slot: GamepadSlot, pressed: Bool, fallback: KeyBinding) {
@@ -169,13 +175,13 @@ final class GameControllerBridge: ObservableObject {
             self?.applyAxes(x: xValue, y: yValue)
         }
         pad.leftThumbstick.valueChangedHandler = { [weak self] _, xValue, yValue in
-            let cx = max(-1.0, min(1.0, xValue)); let cy = max(-1.0, min(1.0, yValue))
-            self?.applyAxes(x: cx, y: cy)
-            self?.onAnalog?(0, Int32(cx * 32767.0), Int32(-cy * 32767.0))
+            let s = Self.scaledStickAxes(x: xValue, y: yValue)
+            self?.applyAxes(x: s.clampedX, y: s.clampedY)
+            self?.onAnalog?(0, s.intX, s.intY)
         }
         pad.rightThumbstick.valueChangedHandler = { [weak self] _, xValue, yValue in
-            let cx = max(-1.0, min(1.0, xValue)); let cy = max(-1.0, min(1.0, yValue))
-            self?.onAnalog?(1, Int32(cx * 32767.0), Int32(-cy * 32767.0))
+            let s = Self.scaledStickAxes(x: xValue, y: yValue)
+            self?.onAnalog?(1, s.intX, s.intY)
         }
     }
 
