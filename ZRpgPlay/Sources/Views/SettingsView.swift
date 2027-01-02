@@ -984,6 +984,7 @@ struct SettingsView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 if let subtitle {
                     Text(subtitle)
                         .font(.caption)
@@ -1021,6 +1022,7 @@ struct SettingsView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 Text(subtitle)
                     .font(.caption)
                     .lineLimit(2)
