@@ -50,6 +50,7 @@ struct SettingsView: View {
             // Pinned Settings header safely below Dynamic Island / notch
             Text("Settings")
                 .font(.system(size: 30, weight: .bold))
+                .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -887,6 +888,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
                 .font(.caption.weight(.bold))
+                .lineLimit(1)
                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                 .padding(.leading, 6)
                 .accessibilityAddTraits(.isHeader)
@@ -908,6 +910,7 @@ struct SettingsView: View {
                 .frame(width: 3, height: 18)
             HStack(spacing: 4) {
                 Text("\(label):")
+                    .lineLimit(1)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                 Text(value)
                     .fontWeight(.semibold)
@@ -956,6 +959,7 @@ struct SettingsView: View {
                 if let subtitle {
                     Text(subtitle)
                         .font(.caption)
+                        .lineLimit(2)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
             }
@@ -979,6 +983,7 @@ struct SettingsView: View {
                     .lineLimit(1)
                 Text(subtitle)
                     .font(.caption)
+                    .lineLimit(2)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
             }
 
