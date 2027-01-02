@@ -229,8 +229,7 @@ enum NativeEngineBridge {
         }
 
         if fm.fileExists(atPath: configURL.path),
-           let data = try? Data(contentsOf: configURL),
-           var existing = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+           var existing = readMKXPJSON(at: configURL) {
             var changed = false
             if (existing["allowSymlinks"] as? Bool) != true {
                 existing["allowSymlinks"] = true
@@ -383,24 +382,20 @@ enum NativeEngineBridge {
         guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
         let rtpRoot = docs.appendingPathComponent("RTP", isDirectory: true)
 
-        let rtp2k = ["RPG2000", "2000", "RPG Maker 2000"]
-            .map { rtpRoot.appendingPathComponent($0, isDirectory: true) }
-            .first { fm.fileExists(atPath: $0.path) }
-        if let rtp2k {
-            setenv("RPG2K_RTP_PATH", rtp2k.path, 1)
-            EngineLogger.shared.log("[EasyRPG] RPG2K_RTP_PATH=\(rtp2k.lastPathComponent)")
-        } else {
-            unsetenv("RPG2K_RTP_PATH")
-        }
-
-        let rtp2k3 = ["RPG2003", "2003", "RPG Maker 2003"]
-            .map { rtpRoot.appendingPathComponent($0, isDirectory: true) }
-            .first { fm.fileExists(atPath: $0.path) }
-        if let rtp2k3 {
-            setenv("RPG2K3_RTP_PATH", rtp2k3.path, 1)
-            EngineLogger.shared.log("[EasyRPG] RPG2K3_RTP_PATH=\(rtp2k3.lastPathComponent)")
-        } else {
-            unsetenv("RPG2K3_RTP_PATH")
+        let specs: [(env: String, candidates: [String])] = [
+            ("RPG2K_RTP_PATH", ["RPG2000", "2000", "RPG Maker 2000"]),
+            ("RPG2K3_RTP_PATH", ["RPG2003", "2003", "RPG Maker 2003"])
+        ]
+        for spec in specs {
+            let match = spec.candidates
+                .map { rtpRoot.appendingPathComponent($0, isDirectory: true) }
+                .first { fm.fileExists(atPath: $0.path) }
+            if let match {
+                setenv(spec.env, match.path, 1)
+                EngineLogger.shared.log("[EasyRPG] \(spec.env)=\(match.lastPathComponent)")
+            } else {
+                unsetenv(spec.env)
+            }
         }
     }
 
