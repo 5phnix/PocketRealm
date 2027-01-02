@@ -1289,6 +1289,10 @@ struct CheatToolView: View {
         """
         webController.evalCheat(js) { result in
             DispatchQueue.main.async {
+                if result.hasPrefix("ERR:") {
+                    self.statusMessage = result
+                    return
+                }
                 struct WebActor: Codable { let id: Int; let name: String; let lv: Int; let hp: Int; let mhp: Int; let mp: Int; let mmp: Int }
                 guard let data = result.data(using: .utf8),
                       let decoded = try? JSONDecoder().decode([WebActor].self, from: data) else { return }
@@ -1348,6 +1352,10 @@ struct CheatToolView: View {
         """
         webController.evalCheat(js) { result in
             DispatchQueue.main.async {
+                if result.hasPrefix("ERR:") {
+                    self.statusMessage = result
+                    return
+                }
                 struct WebSys: Codable { let id: Int; let n: String; let sw: Bool; let v: Int }
                 guard let data = result.data(using: .utf8),
                       let decoded = try? JSONDecoder().decode([WebSys].self, from: data) else { return }
