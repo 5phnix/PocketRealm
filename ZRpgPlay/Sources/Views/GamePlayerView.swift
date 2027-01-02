@@ -1572,10 +1572,10 @@ struct GamePlayerView: View {
                                         .padding(.vertical, 10)
                                         .background(Color.green.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
                                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.55), lineWidth: 0.8))
+                                        .contentShape(RoundedRectangle(cornerRadius: 12))
                                         .foregroundStyle(.white)
                                 }
                                 .buttonStyle(TactilePressStyle(scale: 0.95))
-                        .accessibilityHint("Resumes from the most recent auto-save state")
                                 .accessibilityHint("Saves current progress to slot \(selectedSaveSlot)")
 
                                 Button {
@@ -1597,10 +1597,10 @@ struct GamePlayerView: View {
                                         .padding(.vertical, 10)
                                         .background(Color.blue.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
                                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.blue.opacity(0.55), lineWidth: 0.8))
+                                        .contentShape(RoundedRectangle(cornerRadius: 12))
                                         .foregroundStyle(.white)
                                 }
                                 .buttonStyle(TactilePressStyle(scale: 0.95))
-                        .accessibilityHint("Resumes from the most recent auto-save state")
                                 .accessibilityHint("Loads saved progress from slot \(selectedSaveSlot)")
                             }
                         }
@@ -1627,6 +1627,7 @@ struct GamePlayerView: View {
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 7)
                                                 .background(active ? Color.blue.opacity(0.6) : Color.white.opacity(0.1), in: Capsule())
+                                                .contentShape(Capsule())
                                                 .foregroundStyle(.white)
                                         }
                                         .accessibilityAddTraits(active ? .isSelected : [])
