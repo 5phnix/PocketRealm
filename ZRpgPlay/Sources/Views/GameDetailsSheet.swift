@@ -95,9 +95,11 @@ struct GameDetailsSheet: View {
                                 Text("\(liveGame.formattedPlaytime) • \(liveGame.lastPlayedLabel)")
                                     .font(.caption2)
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             }
                         }
+                        .accessibilityElement(children: .combine)
                         Spacer()
                         Button {
                             store.toggleFavorite(for: liveGame)
