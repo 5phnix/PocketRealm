@@ -948,6 +948,7 @@ struct CheatToolView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Color.green.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.white)
                 .accessibilityLabel("Turn switch ON")
                 .accessibilityHint("Sets the entered switch ID to ON")
@@ -966,6 +967,7 @@ struct CheatToolView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Color.red.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.white)
                 .accessibilityLabel("Turn switch OFF")
                 .accessibilityHint("Sets the entered switch ID to OFF")
@@ -1000,6 +1002,7 @@ struct CheatToolView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Color.cyan.opacity(0.8), in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.black)
                 .accessibilityLabel("Set variable value")
                 .accessibilityHint("Assigns the entered value to the entered variable ID")
@@ -1025,6 +1028,7 @@ struct CheatToolView: View {
                                 .foregroundStyle(.cyan)
                                 .padding(7)
                                 .background(Color.cyan.opacity(0.16), in: Circle())
+                                .contentShape(Circle())
                         }
                         .accessibilityLabel("Export favorite cheats")
                         .accessibilityHint("Exports saved cheat favorites to JSON")
@@ -1037,6 +1041,7 @@ struct CheatToolView: View {
                             .foregroundStyle(.green)
                             .padding(7)
                             .background(Color.green.opacity(0.16), in: Circle())
+                            .contentShape(Circle())
                     }
                     .accessibilityLabel("Import favorite cheats")
                     .accessibilityHint("Imports saved cheat favorites from JSON")
@@ -1074,6 +1079,7 @@ struct CheatToolView: View {
                             }
                             .padding(10)
                             .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
                         .accessibilityHint("Runs saved cheat \(cheat.name)")
@@ -1129,6 +1135,7 @@ struct CheatToolView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                         .background(Color.purple.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
+                        .contentShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .disabled(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .opacity(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1.0)
