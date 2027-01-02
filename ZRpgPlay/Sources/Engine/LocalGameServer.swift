@@ -123,6 +123,12 @@ final class LocalGameServer {
         }
     }
 
+    private func emitLog(_ msg: String) {
+        DispatchQueue.main.async { [weak self] in
+            self?.onLog?(msg)
+        }
+    }
+
     private func route(method: String, path: String, body: Data, rangeHeader: String?, connection: NWConnection) {
         if method == "OPTIONS" {
             send(status: "204 No Content", mime: "text/plain", data: Data(), connection: connection)
@@ -235,13 +241,11 @@ final class LocalGameServer {
             if trimmed.lowercased().hasPrefix("img/") {
                 let ext = target.pathExtension.lowercased()
                 if ext == "png" {
-                    let msg = "404 fallback PNG: \(trimmed)"
-                    DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
+                    emitLog("404 fallback PNG: \(trimmed)")
                     send(status: "200 OK", mime: "image/png", data: Self.transparentPixelPNG, connection: connection)
                     return
                 } else if ext == "rpgmvp" || ext == "png_" {
-                    let msg = "404 fallback encrypted PNG: \(trimmed)"
-                    DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
+                    emitLog("404 fallback encrypted PNG: \(trimmed)")
                     let wrapped = Self.wrapAsRPGMV(Self.transparentPixelPNG, gameRoot: gameRoot)
                     send(status: "200 OK", mime: "application/octet-stream", data: wrapped, connection: connection)
                     return
@@ -252,19 +256,16 @@ final class LocalGameServer {
             if trimmed.lowercased().hasPrefix("audio/") {
                 let ext = target.pathExtension.lowercased()
                 if ext == "rpgmvm" || ext == "rpgmvo" {
-                    let msg = "404 silent RPGMV WAV: \(trimmed)"
-                    DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
+                    emitLog("404 silent RPGMV WAV: \(trimmed)")
                     let wrapped = Self.wrapAsRPGMV(Self.silentWAV, gameRoot: gameRoot)
                     send(status: "200 OK", mime: "application/octet-stream", data: wrapped, connection: connection)
                     return
                 }
-                let msg = "404 silent WAV: \(trimmed)"
-                DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
+                emitLog("404 silent WAV: \(trimmed)")
                 send(status: "200 OK", mime: "audio/wav", data: Self.silentWAV, connection: connection)
                 return
             }
-            let msg = "404 Not Found: \(trimmed)"
-            DispatchQueue.main.async { [weak self] in self?.onLog?(msg) }
+            emitLog("404 Not Found: \(trimmed)")
             send(status: "404 Not Found", mime: "text/plain", data: Data("Not Found".utf8), connection: connection)
             return
         }
