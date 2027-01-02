@@ -110,6 +110,7 @@ struct ThemeSheetView: View {
                                 .font(.subheadline)
                                 .lineLimit(1)
                                 .foregroundStyle(.white.opacity(0.9))
+                                .accessibilityHidden(true)
                             Picker("Games per Row", selection: $store.themeConfig.gamesPerRow) {
                                 Text("2").tag(2)
                                 Text("3").tag(3)
@@ -125,6 +126,7 @@ struct ThemeSheetView: View {
                                 .font(.subheadline)
                                 .lineLimit(1)
                                 .foregroundStyle(.white.opacity(0.9))
+                                .accessibilityHidden(true)
                             Picker("Sort By", selection: $store.themeConfig.sortBy) {
                                 ForEach(GameSortMode.allCases) { mode in
                                     Text(mode.rawValue).tag(mode)
