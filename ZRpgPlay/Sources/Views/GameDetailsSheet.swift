@@ -542,6 +542,7 @@ struct GameDetailsSheet: View {
                                 Divider()
                                 Text("Save Files (\(saveFiles.count))")
                                     .font(.caption2.weight(.bold))
+                                    .lineLimit(1)
                                     .accessibilityAddTraits(.isHeader)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 ForEach(saveFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }), id: \.path) { file in
