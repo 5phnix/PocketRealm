@@ -1648,12 +1648,14 @@ struct GamePlayerView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
                             .foregroundStyle(.white)
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.95))
                     .accessibilityHint("Opens saved screenshots for \(game.title)")
                     Toggle("Extra Keys (Menu / Shift / F5)", isOn: configBinding.showExtraKeys)
                         .font(.subheadline).foregroundStyle(.white)
+                        .accessibilityHint("Shows extra shortcut keys above the virtual pad")
 
                     HStack(spacing: 10) {
                         Button {
@@ -1668,6 +1670,7 @@ struct GamePlayerView: View {
                                 .padding(.vertical, 10)
                                 .background(Color.purple.opacity(0.32), in: RoundedRectangle(cornerRadius: 12))
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.purple.opacity(0.6), lineWidth: 0.8))
+                                .contentShape(RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
                         .accessibilityHint("Opens button key mapping editor")
@@ -1685,6 +1688,7 @@ struct GamePlayerView: View {
                                     .padding(.vertical, 10)
                                     .background(Color.cyan.opacity(0.25), in: RoundedRectangle(cornerRadius: 12))
                                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.6), lineWidth: 0.8))
+                                    .contentShape(RoundedRectangle(cornerRadius: 12))
                                     .foregroundStyle(.white)
                             }
                             .accessibilityHint("Lets you drag on-screen controls to custom positions")
@@ -1699,6 +1703,7 @@ struct GamePlayerView: View {
                                 .font(.caption.weight(.semibold))
                                 .frame(width: 40, height: 34)
                                 .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                .contentShape(RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
                         .accessibilityLabel("Reset control positions")
@@ -1721,6 +1726,7 @@ struct GamePlayerView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
                                 .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+                                .contentShape(RoundedRectangle(cornerRadius: 14))
                                 .foregroundStyle(.white)
                         }
                         .accessibilityHint("Restarts the active game session")
@@ -1735,6 +1741,7 @@ struct GamePlayerView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
                                 .background(Color.red.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
+                                .contentShape(RoundedRectangle(cornerRadius: 14))
                                 .foregroundStyle(.white)
                         }
                         .accessibilityHint("Closes the game and returns to the library")
