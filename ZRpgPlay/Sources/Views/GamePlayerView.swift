@@ -1952,7 +1952,8 @@ struct GamePlayerView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
             let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first,
-                  let window = scene.windows.first(where: { $0.isKeyWindow }) ?? scene.windows.first else {
+                  let window = scene.windows.first(where: { $0.isKeyWindow }) ?? scene.windows.first,
+                  !window.bounds.isEmpty else {
                 completion(nil)
                 return
             }
