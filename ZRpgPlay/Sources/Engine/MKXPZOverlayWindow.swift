@@ -102,13 +102,14 @@ private struct MKXPZOverlayView: View {
         showToast(sent > 0 ? "Sent \(sent) keys" : "No supported keys")
     }
 
+    private static let typedPunctuation: [Character: String] = [
+        " ": "Space", "-": "Minus", "=": "Equal", ".": "Period",
+        ",": "Comma", "/": "Slash", ";": "Semicolon", "'": "Quote",
+        "[": "BracketLeft", "]": "BracketRight", "\\": "Backslash"
+    ]
+
     @discardableResult
     private func sendTypedString(_ text: String) -> Int {
-        let punctuation: [Character: String] = [
-            " ": "Space", "-": "Minus", "=": "Equal", ".": "Period",
-            ",": "Comma", "/": "Slash", ";": "Semicolon", "'": "Quote",
-            "[": "BracketLeft", "]": "BracketRight", "\\": "Backslash"
-        ]
         let chars = Array(text.uppercased())
         var sentCount = 0
         for ch in chars {
@@ -118,7 +119,7 @@ private struct MKXPZOverlayView: View {
             } else if ch >= "0" && ch <= "9" {
                 code = "Digit\(ch)"
             } else {
-                code = punctuation[ch]
+                code = Self.typedPunctuation[ch]
             }
             guard let code else { continue }
             let delay = Double(sentCount) * 0.03
