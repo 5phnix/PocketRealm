@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 struct AssignSkinView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedEngine: GameEngine = .rpgMakerMV
     @State private var isLandscapePreview = false
     @State private var previewingStyle: ControlStyle?
@@ -29,7 +30,7 @@ struct AssignSkinView: View {
                             ForEach(GameEngine.allCases) { eng in
                                 let hasCustom = store.controlConfig.engineSkins[eng.rawValue] != nil
                                 Button {
-                                    withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                    withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) {
                                         selectedEngine = eng
                                     }
                                 } label: {
@@ -79,7 +80,7 @@ struct AssignSkinView: View {
 
                     if store.controlConfig.engineSkins[selectedEngine.rawValue] != nil {
                         Button {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) {
                                 store.controlConfig.engineSkins.removeValue(forKey: selectedEngine.rawValue)
                                 importStatus = "Reset \(selectedEngine.rawValue) skin to recommended default."
                             }
@@ -124,10 +125,10 @@ struct AssignSkinView: View {
                 // Portrait / Landscape segmented capsule
                 HStack(spacing: 0) {
                     orientationTab(title: "Portrait", active: !isLandscapePreview) {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { isLandscapePreview = false }
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) { isLandscapePreview = false }
                     }
                     orientationTab(title: "Landscape", active: isLandscapePreview) {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { isLandscapePreview = true }
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) { isLandscapePreview = true }
                     }
                 }
                 .padding(3)
@@ -229,7 +230,7 @@ struct AssignSkinView: View {
 
     private func skinCard(style: ControlStyle, isSelected: Bool) -> some View {
         Button {
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.78)) {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.78)) {
                 store.controlConfig.engineSkins[selectedEngine.rawValue] = style
             }
         } label: {
