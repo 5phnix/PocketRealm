@@ -1,6 +1,11 @@
 import Foundation
 
 enum CoverScraper {
+    private static let libretroRegions = [
+        "", " (USA)", " (USA) (En,Fr,Es)", " (Europe)", " (Europe) (En,Fr,De,Es,It)", " (USA, Europe)", " (Japan)", " (World)"
+    ]
+    private static let libretroFolders = ["Named_Boxarts", "Named_Titles"]
+
     /// Attempts to fetch matching boxart (with title-screen & Steam Store fallback).
     static func fetchBoxart(title: String, engine: GameEngine, romFilename: String? = nil) async -> Data? {
         guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
@@ -9,18 +14,16 @@ enum CoverScraper {
 
         let systems = candidateSystems(for: engine, romFilename: romFilename)
         if !systems.isEmpty {
-            let regions = ["", " (USA)", " (USA) (En,Fr,Es)", " (Europe)", " (Europe) (En,Fr,De,Es,It)", " (USA, Europe)", " (Japan)", " (World)"]
-            let folders = ["Named_Boxarts", "Named_Titles"]
-
             for sys in systems {
+                guard !Task.isCancelled else { return nil }
                 guard let escSys = sys.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { continue }
-                for folder in folders {
+                for folder in libretroFolders {
                     for rawCandidate in candidates {
                         let encodedTitle = rawCandidate
                             .replacingOccurrences(of: "&", with: "_")
                             .replacingOccurrences(of: "/", with: "_")
                             .replacingOccurrences(of: ":", with: "_")
-                        for region in regions {
+                        for region in libretroRegions {
                             let name = "\(encodedTitle)\(region).png"
                             guard let escName = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
                                   let url = URL(string: "https://thumbnails.libretro.com/\(escSys)/\(folder)/\(escName)") else {
