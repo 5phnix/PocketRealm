@@ -123,6 +123,11 @@ final class WiFiUploadServer: ObservableObject, @unchecked Sendable {
 
             let contentLength = max(0, lines.first(where: { $0.lowercased().hasPrefix("content-length:") })
                 .flatMap { Int($0.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") } ?? 0)
+            let maxUploadBytes = 2 * 1024 * 1024 * 1024
+            if contentLength > maxUploadBytes {
+                self.sendResponse(status: "413 Payload Too Large", contentType: "application/json", body: Data("{\"ok\":false,\"error\":\"too_large\"}".utf8), conn: conn)
+                return
+            }
             let bodyStart = headerRange.upperBound
             let currentLen = max(0, acc.count - bodyStart)
 
