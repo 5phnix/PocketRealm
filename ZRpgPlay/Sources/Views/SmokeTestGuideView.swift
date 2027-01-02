@@ -9,6 +9,7 @@ struct SmokeTestItem: Identifiable {
 
 struct SmokeTestGuideView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("zrpg.smokeTest.checked.v1") private var checkedRaw: String = ""
     @State private var copiedReport = false
 
@@ -71,7 +72,7 @@ struct SmokeTestGuideView: View {
                     ForEach(Self.items) { item in
                         let isDone = checkedSet.contains(item.id)
                         Button {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) {
                                 toggle(item.id)
                             }
                         } label: {
