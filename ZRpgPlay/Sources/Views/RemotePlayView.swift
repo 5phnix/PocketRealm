@@ -58,7 +58,9 @@ struct RemotePlayView: View {
                         }
                     }
                 } header: {
-                    Text("Stream Target").accessibilityAddTraits(.isHeader)
+                    Text("Stream Target")
+                        .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
                 }
 
                 Section("Launch") {
