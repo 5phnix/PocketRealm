@@ -1356,6 +1356,7 @@ struct GamePlayerView: View {
                                                 )
                                             )
                                             .foregroundStyle(.white)
+                                            .contentShape(Capsule())
                                     }
                                     .buttonStyle(TactilePressStyle(scale: 0.92))
                                     .accessibilityLabel("\(style.shortTitle) control style")
@@ -1406,14 +1407,19 @@ struct GamePlayerView: View {
 
                     Toggle("Haptics", isOn: configBinding.hapticsEnabled)
                         .font(.subheadline).foregroundStyle(.white)
+                        .accessibilityHint("Enables tactile vibration on virtual button presses")
                     Toggle("Auto-Fade Idle Controls", isOn: configBinding.autoFadeControls)
                         .font(.subheadline).foregroundStyle(.white)
+                        .accessibilityHint("Fades touch controls after inactivity")
                     Toggle("Auto Layout Per Engine", isOn: configBinding.autoLayoutByEngine)
                         .font(.subheadline).foregroundStyle(.white)
+                        .accessibilityHint("Automatically picks a recommended controller layout per engine")
                     Toggle("Auto-Detect Game Keys", isOn: configBinding.autoDetectMappings)
                         .font(.subheadline).foregroundStyle(.white)
+                        .accessibilityHint("Detects optimal key bindings from game files")
                     Toggle("Action Labels (OK / RUN / SKIP)", isOn: configBinding.showActionLabels)
                         .font(.subheadline).foregroundStyle(.white)
+                        .accessibilityHint("Shows RPG action names instead of raw key labels")
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Screen Filter")
                             .font(.caption.weight(.semibold))
