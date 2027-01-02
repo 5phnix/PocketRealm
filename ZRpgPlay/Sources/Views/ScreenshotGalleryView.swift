@@ -71,6 +71,7 @@ struct ScreenshotGalleryView: View {
                                 .accessibilityHint("Prompts to delete all screenshots for this game")
                                 ShareLink(items: shots) {
                                     Image(systemName: "square.and.arrow.up.on.square")
+                                        .contentShape(Rectangle())
                                 }
                                 .accessibilityLabel("Share All Screenshots")
                                 .accessibilityHint("Opens share sheet for all screenshots of this game")
