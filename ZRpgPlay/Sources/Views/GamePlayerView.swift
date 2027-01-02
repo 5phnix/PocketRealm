@@ -1713,7 +1713,6 @@ struct GamePlayerView: View {
             .accessibilityHint("Closes the game and returns to the library")
         }
     }
-    }
 
     private func macroComboPill(
         title: String,
