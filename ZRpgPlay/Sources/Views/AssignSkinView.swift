@@ -235,7 +235,7 @@ struct AssignSkinView: View {
                 .background(active ? Color(red: 0.24, green: 0.24, blue: 0.28) : Color.clear, in: Capsule())
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactilePressStyle(scale: 0.96))
         .accessibilityAddTraits(active ? .isSelected : [])
         .accessibilityHint("Previews skins in \(title.lowercased()) orientation")
     }
@@ -318,7 +318,7 @@ struct AssignSkinView: View {
                         .overlay(Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TactilePressStyle(scale: 0.92))
                 .accessibilityLabel("Preview \(style.shortTitle) skin")
                 .accessibilityHint("Opens a full-screen preview of this controller layout")
             }
