@@ -361,6 +361,7 @@ private struct SkinFullscreenPreview: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
                 .background(isAssigned ? Color.green.opacity(0.75) : Color.cyan, in: RoundedRectangle(cornerRadius: 14))
+                .contentShape(RoundedRectangle(cornerRadius: 14))
                 .accessibilityHint("Applies this skin to \(engine.displayName)")
                 .padding(.horizontal, 24)
 
@@ -373,6 +374,7 @@ private struct SkinFullscreenPreview: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .lineLimit(1)
                         .accessibilityHint("Closes skin preview")
                 }
             }
