@@ -1060,6 +1060,7 @@ private struct GlassActionButton: View {
     let haptics: Bool
     let onKey: (Bool, Int, String, String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPressed = false
     private static let generator = UIImpactFeedbackGenerator(style: .medium)
 
@@ -1399,6 +1400,7 @@ private struct JoiRoundButton: View {
     let haptics: Bool
     let onKey: (Bool, Int, String, String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPressed = false
     private static let generator = UIImpactFeedbackGenerator(style: .medium)
 
@@ -1422,8 +1424,8 @@ private struct JoiRoundButton: View {
                 .padding(.horizontal, 4)
         }
         .contentShape(Circle())
-        .scaleEffect(isPressed ? 0.92 : 1.0)
-        .animation(.easeOut(duration: 0.08), value: isPressed)
+        .scaleEffect((isPressed && !reduceMotion) ? 0.92 : 1.0)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: isPressed)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(shortLabel) button")
         .accessibilityHint("Press and hold to send \(binding.key)")
@@ -1477,8 +1479,8 @@ private struct GlassMiniPill: View {
             .overlay(Capsule().stroke(Color.white.opacity(isPressed ? 0.65 : 0.22), lineWidth: 0.8))
             .contentShape(Capsule())
             .shadow(color: .black.opacity(0.28), radius: isPressed ? 2 : 4, y: isPressed ? 0 : 2)
-            .scaleEffect(isPressed ? 0.92 : 1.0)
-            .animation(.easeOut(duration: 0.08), value: isPressed)
+            .scaleEffect((isPressed && !reduceMotion) ? 0.92 : 1.0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) button")
             .accessibilityHint("Press and hold to send \(key)")
@@ -1781,6 +1783,7 @@ private struct HardwareShoulderButton: View {
     let strength: HapticStrength
     let onKey: (Bool, Int, String, String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPressed = false
 
     var body: some View {
@@ -1794,8 +1797,8 @@ private struct HardwareShoulderButton: View {
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(isPressed ? 0.65 : 0.28), lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .shadow(color: .black.opacity(0.35), radius: 3, y: isPressed ? 0 : 2)
-            .scaleEffect(isPressed ? 0.94 : 1.0)
-            .animation(.easeOut(duration: 0.08), value: isPressed)
+            .scaleEffect((isPressed && !reduceMotion) ? 0.94 : 1.0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) trigger button")
             .accessibilityHint("Press and hold to send \(binding.key)")
@@ -1832,6 +1835,7 @@ private struct HardwareSystemPill: View {
     let strength: HapticStrength
     let onKey: (Bool, Int, String, String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPressed = false
 
     var body: some View {
@@ -1848,8 +1852,8 @@ private struct HardwareSystemPill: View {
                 .foregroundStyle(spec.labelColor.opacity(0.75))
         }
         .contentShape(Rectangle())
-        .scaleEffect(isPressed ? 0.92 : 1.0)
-        .animation(.easeOut(duration: 0.08), value: isPressed)
+        .scaleEffect((isPressed && !reduceMotion) ? 0.92 : 1.0)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: isPressed)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label) button")
         .accessibilityHint("Press and hold to send \(binding.key)")
@@ -2222,6 +2226,7 @@ private struct HardwareRoundButton: View {
     let strength: HapticStrength
     let onKey: (Bool, Int, String, String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPressed = false
 
     var body: some View {
@@ -2235,8 +2240,8 @@ private struct HardwareRoundButton: View {
             .overlay(Circle().strokeBorder(Color.white.opacity(isPressed ? 0.6 : 0.24), lineWidth: 1))
             .contentShape(Circle())
             .shadow(color: .black.opacity(0.45), radius: 4, y: isPressed ? 0 : 2)
-            .scaleEffect(isPressed ? 0.91 : 1.0)
-            .animation(.easeOut(duration: 0.08), value: isPressed)
+            .scaleEffect((isPressed && !reduceMotion) ? 0.91 : 1.0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(accessibilityName ?? title) button")
             .accessibilityHint("Press and hold to send \(binding.key)")
