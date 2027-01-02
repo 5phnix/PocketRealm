@@ -602,6 +602,7 @@ struct GamePlayerView: View {
                 }
                 .accessibilityLabel(showPauseMenu ? "Close pause menu" : "Open pause menu")
                 .accessibilityHint("Opens or closes the in-game pause menu")
+                .buttonStyle(TactilePressStyle(scale: 0.92))
             }
         }
         .padding(.horizontal, isLandscape ? 20 : 16)
@@ -1675,6 +1676,7 @@ struct GamePlayerView: View {
                                 .contentShape(RoundedRectangle(cornerRadius: 14))
                                 .foregroundStyle(.white)
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.95))
                         .accessibilityHint("Restarts the active game session")
 
                         Button {
@@ -1690,6 +1692,7 @@ struct GamePlayerView: View {
                                 .contentShape(RoundedRectangle(cornerRadius: 14))
                                 .foregroundStyle(.white)
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.95))
                         .accessibilityHint("Closes the game and returns to the library")
                     }
                 }
@@ -1776,6 +1779,7 @@ struct GamePlayerView: View {
                 .frame(width: 28, height: 26)
                 .contentShape(Rectangle())
         }
+        .buttonStyle(TactilePressStyle(scale: 0.9))
     }
 
     private func joiToolIcon(_ systemName: String, action: @escaping () -> Void) -> some View {
