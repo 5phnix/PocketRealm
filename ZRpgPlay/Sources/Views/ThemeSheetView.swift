@@ -3,6 +3,7 @@ import SwiftUI
 struct ThemeSheetView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -23,7 +24,7 @@ struct ThemeSheetView: View {
                                 ForEach(AccentTheme.allCases) { theme in
                                     let selected = store.themeConfig.accent == theme
                                     Button {
-                                        withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+                                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.78)) {
                                             store.themeConfig.accent = theme
                                         }
                                     } label: {
@@ -141,7 +142,7 @@ struct ThemeSheetView: View {
                     }
 
                     Button {
-                        withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.78)) {
                             store.themeConfig.resetAppearanceToDefaults()
                         }
                     } label: {
