@@ -307,6 +307,7 @@ struct LibraryView: View {
             TextField("Collection name (e.g. Cozy RPGs)", text: $newCollectionName)
                 .accessibilityLabel("Collection name")
                 .accessibilityHint("Enter a name for the new library folder")
+                .submitLabel(.done)
             Button("Create") {
                 store.addCollection(newCollectionName)
                 newCollectionName = ""
@@ -321,6 +322,7 @@ struct LibraryView: View {
                 .accessibilityLabel("Game title")
                 .accessibilityHint("Enter a new display title for this game")
                 .autocorrectionDisabled()
+                .submitLabel(.done)
             Button("Save") {
                 if let g = gamePendingRename {
                     store.renameGame(g, to: renameDraft)
