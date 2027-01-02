@@ -799,6 +799,7 @@ struct SettingsView: View {
                     backupAlertMessage = "Backup ready! Tap 'Share Backup (.zip)' below to save it to Files or iCloud."
                 }
             } catch {
+                EngineLogger.shared.log("[Backup] Full backup failed: \(error.localizedDescription)")
                 await MainActor.run {
                     backupAlertMessage = "Backup failed: \(error.localizedDescription)"
                 }
@@ -895,17 +896,19 @@ struct SettingsView: View {
                 let destRoot = docs.appendingPathComponent("PocketRealm", isDirectory: true)
                 try fm.createDirectory(at: destRoot, withIntermediateDirectories: true)
                 if let items = try? fm.contentsOfDirectory(at: restoredRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
-                    for item in items where item.lastPathComponent != "__MACOSX" {
+                    for item in items where item.lastPathComponent != "__MACOSX" && !item.lastPathComponent.hasPrefix("._") {
                         let target = destRoot.appendingPathComponent(item.lastPathComponent)
                         try GameImporter.safeReplaceCopy(from: item, to: target)
                     }
                 }
+                EngineLogger.shared.log("[Backup] Restored full backup archive")
                 await MainActor.run {
                     store.scanGamesFolder()
                     refreshStorageSummary()
                     backupAlertMessage = "Backup restored! Restart or scan to see all restored saves and games."
                 }
             } catch {
+                EngineLogger.shared.log("[Backup] Restore failed: \(error.localizedDescription)")
                 await MainActor.run {
                     backupAlertMessage = "Restore failed: \(error.localizedDescription)"
                 }
