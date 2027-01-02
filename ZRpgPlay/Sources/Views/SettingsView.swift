@@ -18,6 +18,7 @@ struct SettingsView: View {
     @State private var showEngineLogSheet = false
     @State private var engineLogText = ""
     @State private var copiedEngineLog = false
+    @State private var copiedNetplayIP = false
     @State private var showAssignSkinSheet = false
     @State private var showBIOSManager = false
     @State private var showRestoreBackupPicker = false
@@ -678,6 +679,7 @@ struct SettingsView: View {
                         if netplay.isHosting, let ip = WiFiUploadServer.localIPAddress() {
                             Button {
                                 UIPasteboard.general.string = ip
+                                copiedNetplayIP = true
                             } label: {
                                 HStack {
                                     Text("Your IP: \(ip) · UDP 55435")
@@ -685,14 +687,20 @@ struct SettingsView: View {
                                         .lineLimit(1)
                                         .foregroundStyle(.green)
                                     Spacer()
-                                    Label("Copy", systemImage: "doc.on.doc")
+                                    Label(copiedNetplayIP ? "Copied!" : "Copy", systemImage: copiedNetplayIP ? "checkmark" : "doc.on.doc")
                                         .font(.caption2.weight(.semibold))
                                         .lineLimit(1)
+                                        .foregroundStyle(copiedNetplayIP ? .green : .accentColor)
                                 }
                                 .contentShape(Rectangle())
                             }
                             .accessibilityLabel("Copy Netplay host IP \(ip)")
                             .accessibilityHint("Copies your local IP address to clipboard")
+                            .task(id: copiedNetplayIP) {
+                                guard copiedNetplayIP else { return }
+                                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                                copiedNetplayIP = false
+                            }
                         }
                     }
                     Section("Join as Player 2") {
