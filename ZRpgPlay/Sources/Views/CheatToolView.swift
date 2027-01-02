@@ -405,7 +405,7 @@ struct CheatToolView: View {
                                             .contentShape(Capsule())
                                             .foregroundStyle(active ? .black : .white.opacity(0.75))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(TactilePressStyle(scale: 0.94))
                                     .accessibilityAddTraits(active ? .isSelected : [])
                                     .accessibilityHint("Filters catalog to \(filter.rawValue)")
                                 }
@@ -426,7 +426,7 @@ struct CheatToolView: View {
                                         .contentShape(RoundedRectangle(cornerRadius: 8))
                                         .foregroundStyle(itemQty == q ? .black : .white)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(TactilePressStyle(scale: 0.92))
                                 .accessibilityLabel("Quantity \(q)")
                                 .accessibilityAddTraits(itemQty == q ? .isSelected : [])
                                 .accessibilityHint("Sets item grant quantity to \(q)")
@@ -491,7 +491,7 @@ struct CheatToolView: View {
                                         .background(Color.white.opacity(0.08), in: Capsule())
                                         .contentShape(Capsule())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(TactilePressStyle(scale: 0.92))
                                 .accessibilityLabel(sortItemsAlphabetically ? "Sort items by ID" : "Sort items alphabetically")
                                 .accessibilityHint("Toggles catalog sorting between numeric ID and A to Z")
                             }
@@ -580,7 +580,7 @@ struct CheatToolView: View {
                                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
                                 .contentShape(RoundedRectangle(cornerRadius: 14))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(TactilePressStyle(scale: 0.96))
                             .accessibilityValue(showMoreTools ? "Expanded" : "Collapsed")
                             .accessibilityHint(showMoreTools ? "Double tap to collapse extra cheat tools" : "Double tap to expand gold, party, switches, and saved cheats")
 
