@@ -129,6 +129,7 @@ struct ScreenshotGalleryView: View {
                 Text("No Screenshots Yet")
                     .font(.headline.weight(.bold))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                 Text("Tap Screenshot in the pause menu while playing to save moments here.")
