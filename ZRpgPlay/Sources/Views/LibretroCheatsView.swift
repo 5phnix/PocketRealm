@@ -75,6 +75,7 @@ struct LibretroCheatsView: View {
                         saveAndApply()
                     }
                     .disabled(newCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .lineLimit(1)
                     .accessibilityHint("Saves and activates the new cheat code")
                 }
 
@@ -83,6 +84,7 @@ struct LibretroCheatsView: View {
                         Task { await fetchOnlineCheats() }
                     }
                     .disabled(isFetchingOnline)
+                    .lineLimit(1)
                     .accessibilityHint("Searches libretro-database on GitHub for cheat files")
                     if let onlineStatus {
                         Text(onlineStatus)
