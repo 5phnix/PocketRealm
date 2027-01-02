@@ -104,6 +104,7 @@ struct RemotePlayView: View {
                             Label("Get Moonlight on App Store", systemImage: "arrow.up.right.square")
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.85)
+                                .contentShape(Rectangle())
                         }
                         .accessibilityHint("Opens the App Store page for Moonlight Game Streaming")
                     }
