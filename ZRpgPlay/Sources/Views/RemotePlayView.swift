@@ -20,6 +20,7 @@ struct RemotePlayView: View {
                         Text("Moonlight / Sunshine (PC)").tag("Moonlight / Sunshine (PC)")
                     }
                     .accessibilityLabel("Remote play protocol")
+                    .accessibilityHint("Chooses between Chiaki and Moonlight streaming protocols")
                     TextField("Host IP (e.g. 192.168.1.100)", text: $hostIP)
                         .accessibilityLabel("Remote play host IP")
                         .textContentType(.URL)
