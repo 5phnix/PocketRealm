@@ -145,6 +145,7 @@ struct ControllerSheetView: View {
                         }
                         .pickerStyle(.segmented)
                         .accessibilityLabel("Directional control style")
+                        .accessibilityHint("Switches between D-Pad and Analog Stick")
 
                         Picker("Rotation", selection: $store.controlConfig.orientationMode) {
                             ForEach(OrientationMode.allCases) { mode in
@@ -153,10 +154,14 @@ struct ControllerSheetView: View {
                         }
                         .pickerStyle(.segmented)
                         .accessibilityLabel("Screen orientation mode")
+                        .accessibilityHint("Sets Auto, Portrait, or Landscape orientation lock")
 
                         Toggle("Hide Pad on Bluetooth Controller", isOn: $store.controlConfig.hideOnController)
+                            .accessibilityHint("Hides virtual buttons when a physical controller is connected")
                         Toggle("Show Action Labels (OK / ESC / RUN)", isOn: $store.controlConfig.showActionLabels)
+                            .accessibilityHint("Shows RPG action names instead of raw key labels")
                         Toggle("Auto-Detect Key Mappings", isOn: $store.controlConfig.autoDetectMappings)
+                            .accessibilityHint("Automatically detects best key bindings from game files")
                         Toggle("Swap Physical A↔B / X↔Y", isOn: $store.controlConfig.swapPhysicalABXY)
                             .accessibilityHint("Swaps Nintendo and Xbox face button layout for physical controllers")
                         Toggle("Compact Portrait Grip", isOn: $store.controlConfig.compactPortraitGrip)
@@ -288,6 +293,7 @@ struct ControllerSheetView: View {
                             }
                             .pickerStyle(.segmented)
                             .accessibilityLabel("Haptic strength")
+                            .accessibilityHint("Sets vibration intensity for virtual button presses")
                         }
 
                         Button {
