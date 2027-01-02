@@ -788,11 +788,7 @@ struct GamePlayerView: View {
                         nativeEngineStatus = "Starting EasyRPG Player (RM2k/2k3)…"
                         let gameRoot = store.gameRootURL(for: game)
                         let saveURL = store.saveRootURL(for: game)
-                        do {
-                            try FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                        } catch {
-                            EngineLogger.shared.log("[EasyRPG] Failed to create save directory: \(error.localizedDescription)")
-                        }
+                        ensureSaveDirectory(saveURL, engine: "EasyRPG")
                         NativeEngineBridge.launchEasyRPG(gameURL: gameRoot, saveURL: saveURL) { code in
                             store.backupSavesOnExit(for: game)
                             isLaunchingNative = false
@@ -959,13 +955,21 @@ struct GamePlayerView: View {
         }
     }
 
+    private func ensureSaveDirectory(_ url: URL, engine: String) {
+        do {
+            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        } catch {
+            EngineLogger.shared.log("[\(engine)] Failed to create save directory: \(error.localizedDescription)")
+        }
+    }
+
     private func launchMKXPZGame() {
         guard !isLaunchingNative else { return }
         isLaunchingNative = true
         nativeEngineStatus = "Starting mkxp-z native engine…"
         let gameRoot = store.gameRootURL(for: game)
         let saveURL = store.saveRootURL(for: game)
-        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+        ensureSaveDirectory(saveURL, engine: "mkxp-z")
         MKXPZOverlayWindowManager.shared.show(
             config: configBinding,
             gameId: game.id,
@@ -997,7 +1001,7 @@ struct GamePlayerView: View {
         nativeEngineStatus = "Starting Ren'Py 8 native engine…"
         let gameRoot = store.gameRootURL(for: game)
         let saveURL = store.saveRootURL(for: game)
-        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+        ensureSaveDirectory(saveURL, engine: "Ren'Py")
         NativeEngineBridge.launchRenPy(gameURL: gameRoot, saveURL: saveURL) { code in
             store.backupSavesOnExit(for: game)
             isLaunchingNative = false
@@ -1832,7 +1836,7 @@ struct GamePlayerView: View {
         isLaunchingNative = true
         NativeEngineBridge.installLibretroRumbleHandler(true)
         let saveURL = store.saveRootURL(for: game)
-        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+        ensureSaveDirectory(saveURL, engine: "Libretro")
         NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
         NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
         NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
@@ -1980,7 +1984,11 @@ private enum SaveThumbnailStore {
             .appendingPathComponent("SaveThumbnails", isDirectory: true)
             .appendingPathComponent(gameID.uuidString, isDirectory: true)
         if createDirectory {
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            do {
+                try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            } catch {
+                EngineLogger.shared.log("[SaveThumbnail] Failed creating directory: \(error.localizedDescription)")
+            }
         }
         return dir.appendingPathComponent("slot_\(slot).png")
     }
