@@ -303,6 +303,7 @@ struct GameDetailsSheet: View {
                                     store.resetPlaytime(for: liveGame)
                                 }
                                 .font(.caption2.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(.orange)
                                 .accessibilityHint("Resets recorded playtime for this game to zero")
                             }
@@ -341,6 +342,7 @@ struct GameDetailsSheet: View {
                                     UserDefaults.standard.removeObject(forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)")
                                 }
                                 .font(.caption2.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(.red.opacity(0.85))
                                 .accessibilityLabel("Clear game notes")
                                 .accessibilityHint("Deletes all notes saved for this game")
@@ -587,6 +589,7 @@ struct GameDetailsSheet: View {
                                             pendingRestoreBackup = backup
                                         }
                                         .font(.caption2.weight(.bold))
+                                        .lineLimit(1)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
                                         .background(Color.green.opacity(0.22), in: Capsule())
@@ -713,6 +716,7 @@ struct GameDetailsSheet: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .lineLimit(1)
                         .accessibilityHint("Closes Game Details")
                 }
             }
