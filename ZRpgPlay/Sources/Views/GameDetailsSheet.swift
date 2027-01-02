@@ -887,7 +887,12 @@ struct GameDetailsSheet: View {
                     return
                 }
                 let zipURL = await Task.detached(priority: .utility) {
-                    try? GameImporter.exportSavesZip(for: targetGame, saveDir: saveDir)
+                    do {
+                        return try GameImporter.exportSavesZip(for: targetGame, saveDir: saveDir)
+                    } catch {
+                        EngineLogger.shared.log("[Details] Failed exporting saves zip for \(targetGame.title): \(error.localizedDescription)")
+                        return nil
+                    }
                 }.value
                 exportedSavesZipURL = zipURL
             }
