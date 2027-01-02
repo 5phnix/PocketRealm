@@ -36,6 +36,7 @@ struct TipJarView: View {
                             .foregroundStyle(AppColors.primaryText(colorScheme))
                         Text("PocketRealm is free and open-source. Zero ads, zero Apple cut — support directly via community links below.")
                             .font(.caption)
+                            .lineLimit(3)
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 12)
@@ -152,6 +153,7 @@ struct TipJarView: View {
                                         .lineLimit(1)
                                     Text(perk.detail)
                                         .font(.caption)
+                                        .lineLimit(3)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
                             }
@@ -194,6 +196,7 @@ struct TipJarView: View {
                         .lineLimit(1)
                     Text(subtitle)
                         .font(.caption)
+                        .lineLimit(2)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
                 Spacer()
