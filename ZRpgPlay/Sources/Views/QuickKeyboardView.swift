@@ -54,6 +54,7 @@ struct QuickKeyboardBar: View {
                 Text("Quick Keys")
                     .font(.caption.weight(.bold))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(.white.opacity(0.85))
                 if shiftLocked || ctrlLocked {
