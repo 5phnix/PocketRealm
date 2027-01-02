@@ -453,6 +453,7 @@ struct LibraryView: View {
 
             TextField("Search games", text: $searchText)
                 .accessibilityLabel("Search games")
+                .accessibilityHint("Filters your game library by title")
                 .font(.system(size: 14))
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .autocorrectionDisabled()
@@ -565,6 +566,7 @@ struct LibraryView: View {
                             .padding(.vertical, 3)
                             .background(Color.black.opacity(0.52), in: Capsule())
                             .padding(7)
+                            .accessibilityHidden(true)
                     }
                 }
 
