@@ -96,6 +96,7 @@ struct OpenSourceLicensesView: View {
                                     .font(.caption2)
                                     .lineLimit(1)
                                     .foregroundStyle(.cyan)
+                                    .accessibilityLabel("Open \(lib.name) repository")
                                     .accessibilityHint("Opens the repository for \(lib.name)")
                             }
                         }
