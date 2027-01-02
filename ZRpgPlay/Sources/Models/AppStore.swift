@@ -656,6 +656,22 @@ final class AppStore: ObservableObject {
         keyProfileCache.removeAll()
     }
 
+    func rpgMakerAssetStatus(for game: GameEntry) -> (hasBundled: Bool, hasSharedRTP: Bool) {
+        let fm = FileManager.default
+        let gameRoot = gameRootURL(for: game)
+        let hasBundled = fm.fileExists(atPath: gameRoot.appendingPathComponent("Graphics/Tilesets").path)
+            || fm.fileExists(atPath: gameRoot.appendingPathComponent("graphics/tilesets").path)
+            || (((try? fm.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [])
+                .contains { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) })
+        let rtpFolders = ["RPGVXAce", "RPGVX", "RPGXP", ""]
+        let hasSharedRTP = rtpFolders.contains { name in
+            let dir = name.isEmpty ? rtpDirectory : rtpDirectory.appendingPathComponent(name, isDirectory: true)
+            return fm.fileExists(atPath: dir.appendingPathComponent("Graphics").path)
+                || fm.fileExists(atPath: dir.appendingPathComponent("Audio").path)
+        }
+        return (hasBundled, hasSharedRTP)
+    }
+
     private func loadState() {
         isLoadingState = true
         defer { isLoadingState = false }
