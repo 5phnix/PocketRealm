@@ -106,6 +106,8 @@ struct GameImporter {
 
         var discovered: [GameEntry] = []
         for child in children {
+            let name = child.lastPathComponent
+            if name == "__MACOSX" || name.hasPrefix("._") { continue }
             let isDir = (try? child.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
             if !isDir {
                 // Handle loose ROMs or Flash .swf dropped directly into PocketRealm -> Games
@@ -212,7 +214,7 @@ struct GameImporter {
                 if fileURL.path.contains("__MACOSX") || lower.hasPrefix("._") {
                     continue
                 }
-                if lower == "index.html" {
+                if lower == "index.html" || lower == "index.htm" {
                     return fileURL.deletingLastPathComponent()
                 }
                 if lower == "game.ini" && isRPGMakerXPFolder(fileURL.deletingLastPathComponent()) {
