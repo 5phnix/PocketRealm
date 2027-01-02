@@ -1021,6 +1021,7 @@ private struct GlassDPadControl: View {
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
+                    guard value.location.x.isFinite, value.location.y.isFinite else { return }
                     let dx = value.location.x - 66
                     let dy = value.location.y - 66
                     let threshold: CGFloat = 18
@@ -1090,6 +1091,7 @@ private struct AnalogStickControl: View {
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
+                    guard value.location.x.isFinite, value.location.y.isFinite else { return }
                     let dx = value.location.x - 66
                     let dy = value.location.y - 66
                     guard dx.isFinite, dy.isFinite else { return }
@@ -1357,6 +1359,7 @@ private struct JoiShoulderButton: View {
             .font(.system(size: 10, weight: .bold, design: .rounded))
             .foregroundStyle(.white)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .frame(minWidth: 74, minHeight: 34)
             .padding(.horizontal, 10)
             .background(Color(red: 0.14, green: 0.14, blue: 0.16).opacity(isPressed ? 0.98 : 0.85), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -1831,6 +1834,7 @@ private struct HardwareSonyDPad: View {
     }
 
     private func updateDirections(at pt: CGPoint) {
+        guard pt.x.isFinite, pt.y.isFinite else { return }
         let next = computeHardwareDPadDirections(dx: pt.x - 63, dy: pt.y - 63)
         applyDPadTransition(to: next, activeDirections: &activeDirections, haptics: haptics, strength: strength, onKey: onKey)
     }
@@ -1900,6 +1904,7 @@ private struct HardwareRibbedDPad: View {
     }
 
     private func updateDirections(at pt: CGPoint) {
+        guard pt.x.isFinite, pt.y.isFinite else { return }
         let next = computeHardwareDPadDirections(dx: pt.x - 62, dy: pt.y - 62)
         applyDPadTransition(to: next, activeDirections: &activeDirections, haptics: haptics, strength: strength, onKey: onKey)
     }
