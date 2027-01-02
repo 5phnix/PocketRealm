@@ -42,12 +42,11 @@ enum CoverScraper {
 
         // Fallback for PC / RPG Maker / Ren'Py / indie / console games via Steam Store Search
         for rawCandidate in candidates {
-            let clean = cleanGameTitle(rawCandidate)
-                .replacingOccurrences(of: "_", with: " ")
-                .replacingOccurrences(of: " - ", with: " ")
-                .replacingOccurrences(of: ":", with: " ")
-                .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let clean = cleanGameTitle(
+                rawCandidate
+                    .replacingOccurrences(of: " - ", with: " ")
+                    .replacingOccurrences(of: ":", with: " ")
+            )
             var searchComps = URLComponents(string: "https://store.steampowered.com/api/storesearch/")
             searchComps?.queryItems = [
                 URLQueryItem(name: "term", value: clean),
