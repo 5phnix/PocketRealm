@@ -921,6 +921,9 @@ private struct GlassDPadControl: View {
             .frame(width: 92)
         }
         .contentShape(Circle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("D-Pad")
+        .accessibilityHint("Drag up, down, left, or right to move")
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
@@ -1513,6 +1516,21 @@ private func computeHardwareDPadDirections(dx: CGFloat, dy: CGFloat) -> Set<Stri
     return next
 }
 
+private func applyDPadTransition(
+    to next: Set<String>,
+    activeDirections: inout Set<String>,
+    haptics: Bool,
+    strength: HapticStrength,
+    onKey: (Bool, Int, String, String) -> Void
+) {
+    let added = next.subtracting(activeDirections)
+    let removed = activeDirections.subtracting(next)
+    if !added.isEmpty { HapticEngine.trigger(enabled: haptics, strength: strength) }
+    for d in removed { emitDPadDirection(d, down: false, onKey: onKey) }
+    for d in added { emitDPadDirection(d, down: true, onKey: onKey) }
+    activeDirections = next
+}
+
 private func emitDPadDirection(_ dir: String, down: Bool, onKey: (Bool, Int, String, String) -> Void) {
     switch dir {
     case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
@@ -1907,12 +1925,7 @@ private struct HardwareSonyDPad: View {
 
     private func updateDirections(at pt: CGPoint) {
         let next = computeHardwareDPadDirections(dx: pt.x - 63, dy: pt.y - 63)
-        let added = next.subtracting(activeDirections)
-        let removed = activeDirections.subtracting(next)
-        if !added.isEmpty { HapticEngine.trigger(enabled: haptics, strength: strength) }
-        for d in removed { emitDPadDirection(d, down: false, onKey: onKey) }
-        for d in added { emitDPadDirection(d, down: true, onKey: onKey) }
-        activeDirections = next
+        applyDPadTransition(to: next, activeDirections: &activeDirections, haptics: haptics, strength: strength, onKey: onKey)
     }
 
     private func releaseAll() {
@@ -1981,12 +1994,7 @@ private struct HardwareRibbedDPad: View {
 
     private func updateDirections(at pt: CGPoint) {
         let next = computeHardwareDPadDirections(dx: pt.x - 62, dy: pt.y - 62)
-        let added = next.subtracting(activeDirections)
-        let removed = activeDirections.subtracting(next)
-        if !added.isEmpty { HapticEngine.trigger(enabled: haptics, strength: strength) }
-        for d in removed { emitDPadDirection(d, down: false, onKey: onKey) }
-        for d in added { emitDPadDirection(d, down: true, onKey: onKey) }
-        activeDirections = next
+        applyDPadTransition(to: next, activeDirections: &activeDirections, haptics: haptics, strength: strength, onKey: onKey)
     }
 
     private func releaseAll() {
