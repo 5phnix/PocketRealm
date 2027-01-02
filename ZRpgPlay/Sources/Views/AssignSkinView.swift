@@ -254,6 +254,7 @@ struct AssignSkinView: View {
                                 .strokeBorder(isSelected ? store.themeConfig.accent.startColor : Color.white.opacity(0.45), lineWidth: 1.5)
                                 .frame(width: 34, height: 34)
                                 .overlay(Circle().fill(Color.white.opacity(0.22)).frame(width: 14, height: 14))
+                                .accessibilityHidden(true)
                         } else {
                             Image(systemName: "dpad.fill")
                                 .font(.system(size: 32))
@@ -302,6 +303,7 @@ struct AssignSkinView: View {
                         .padding(.vertical, 6)
                         .background(.ultraThinMaterial, in: Capsule())
                         .overlay(Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7))
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Preview \(style.shortTitle) skin")
