@@ -59,32 +59,8 @@ final class CloudSyncManager: ObservableObject {
 
             try? fm.createDirectory(at: cloudRoot, withIntermediateDirectories: true)
             var syncedCount = 0
-
-            if let localItems = try? fm.contentsOfDirectory(at: localSaves, includingPropertiesForKeys: [.contentModificationDateKey], options: .skipsHiddenFiles) {
-                for item in localItems where !item.lastPathComponent.contains(".tmp-") {
-                    let dest = cloudRoot.appendingPathComponent(item.lastPathComponent)
-                    let localDate = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-                    let destDate = (try? dest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-                    if !fm.fileExists(atPath: dest.path) || localDate > destDate {
-                        if Self.safeReplaceCopy(from: item, to: dest, using: fm) {
-                            syncedCount += 1
-                        }
-                    }
-                }
-            }
-
-            if let cloudItems = try? fm.contentsOfDirectory(at: cloudRoot, includingPropertiesForKeys: [.contentModificationDateKey], options: .skipsHiddenFiles) {
-                for item in cloudItems where !item.lastPathComponent.contains(".tmp-") {
-                    let dest = localSaves.appendingPathComponent(item.lastPathComponent)
-                    let cloudDate = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-                    let destDate = (try? dest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-                    if !fm.fileExists(atPath: dest.path) || cloudDate > destDate {
-                        if Self.safeReplaceCopy(from: item, to: dest, using: fm) {
-                            syncedCount += 1
-                        }
-                    }
-                }
-            }
+            syncedCount += Self.mirrorNewerItems(from: localSaves, to: cloudRoot, using: fm)
+            syncedCount += Self.mirrorNewerItems(from: cloudRoot, to: localSaves, using: fm)
 
             let stamp = Self.timeFormatter.string(from: Date())
             let msg = usedICloud
@@ -98,6 +74,28 @@ final class CloudSyncManager: ObservableObject {
                 EngineLogger.shared.log("[CloudSync] \(msg)")
             }
         }
+    }
+
+    private static func mirrorNewerItems(from sourceDir: URL, to destDir: URL, using fm: FileManager) -> Int {
+        guard let items = try? fm.contentsOfDirectory(
+            at: sourceDir,
+            includingPropertiesForKeys: [.contentModificationDateKey],
+            options: .skipsHiddenFiles
+        ) else {
+            return 0
+        }
+        var count = 0
+        for item in items where !item.lastPathComponent.contains(".tmp-") {
+            let dest = destDir.appendingPathComponent(item.lastPathComponent)
+            let srcDate = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            let destDate = (try? dest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            if !fm.fileExists(atPath: dest.path) || srcDate > destDate {
+                if safeReplaceCopy(from: item, to: dest, using: fm) {
+                    count += 1
+                }
+            }
+        }
+        return count
     }
 
     private static func safeReplaceCopy(from src: URL, to dest: URL, using fm: FileManager) -> Bool {
