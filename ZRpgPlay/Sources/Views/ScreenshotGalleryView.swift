@@ -224,6 +224,8 @@ struct ScreenshotGalleryView: View {
                         .font(.caption2.weight(.semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
+                        .padding(4)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Share screenshot")
                 .accessibilityHint("Opens share sheet for this screenshot")
@@ -236,17 +238,25 @@ struct ScreenshotGalleryView: View {
                     Image(systemName: "photo.badge.checkmark")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.cyan)
+                        .padding(4)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Set as Game Cover")
                 .accessibilityHint("Uses this screenshot as the library cover art")
                 Spacer()
                 Button(role: .destructive) {
-                    try? FileManager.default.removeItem(at: url)
-                    shots.removeAll { $0 == url }
+                    do {
+                        try FileManager.default.removeItem(at: url)
+                        shots.removeAll { $0 == url }
+                    } catch {
+                        coverStatusMessage = "Delete failed: \(error.localizedDescription)"
+                    }
                 } label: {
                     Image(systemName: "trash")
                         .font(.caption2)
                         .foregroundStyle(.red)
+                        .padding(4)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Delete Screenshot")
                 .accessibilityHint("Permanently deletes this screenshot")
