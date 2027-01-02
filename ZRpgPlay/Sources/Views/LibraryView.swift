@@ -115,8 +115,11 @@ struct LibraryView: View {
                     searchBar
                     HStack(spacing: 10) {
                         Label("\(store.games.count) Games", systemImage: "square.grid.2x2.fill")
+                            .accessibilityLabel("\(store.games.count) games in library")
                         Text("•")
+                            .accessibilityHidden(true)
                         Label(store.totalPlaytimeFormatted, systemImage: "clock.fill")
+                            .accessibilityLabel("Total playtime \(store.totalPlaytimeFormatted)")
                         Spacer()
                         let favs = store.games.filter(\.isFavorite).count
                         if favs > 0 {
@@ -870,6 +873,7 @@ struct LibraryView: View {
                 Text("QUICK START")
                     .font(.system(size: 10, weight: .bold))
                     .tracking(1)
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                 Label("1. Zip your RPG Maker, HTML5, or .swf game", systemImage: "doc.zipper")
                 Label("2. Import via Files, Wi-Fi Upload, or Games folder", systemImage: "folder.fill")
