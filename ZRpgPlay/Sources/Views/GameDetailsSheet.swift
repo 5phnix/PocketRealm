@@ -431,10 +431,12 @@ struct GameDetailsSheet: View {
                                         Text("📁 \(col)")
                                             .font(.caption2.weight(.semibold))
                                             .lineLimit(1)
+                                            .minimumScaleFactor(0.85)
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 4)
                                             .background(AppColors.surface(colorScheme), in: Capsule())
                                             .foregroundStyle(AppColors.primaryText(colorScheme))
+                                            .accessibilityLabel("Collection \(col)")
                                     }
                                 }
                             }
