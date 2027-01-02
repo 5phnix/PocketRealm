@@ -67,6 +67,7 @@ struct BIOSManagerView: View {
                         if isImportingRTP {
                             ProgressView()
                                 .controlSize(.small)
+                                .accessibilityLabel("Importing RTP")
                         }
                         Text(statusBanner ?? "Importing RTP…")
                             .font(.caption.weight(.semibold))
