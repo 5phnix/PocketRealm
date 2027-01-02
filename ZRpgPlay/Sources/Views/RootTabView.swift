@@ -154,7 +154,7 @@ struct RootTabView: View {
                     .padding(.bottom, 6)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TactilePressStyle(scale: 0.94))
                 .accessibilityLabel(tab.displayTitle)
                 .accessibilityValue((tab == .settings && updateChecker.availableUpdate != nil && !updateChecker.dismissed) ? "Update available" : "")
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
