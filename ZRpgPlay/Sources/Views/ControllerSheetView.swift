@@ -283,6 +283,7 @@ struct ControllerSheetView: View {
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("\(slot.displayName) \(isHidden ? "hidden" : "visible")")
                                 .accessibilityAddTraits(!isHidden ? .isSelected : [])
+                                .accessibilityHint(isHidden ? "Double tap to show \(slot.displayName) on screen" : "Double tap to hide \(slot.displayName) on screen")
                             }
                         }
                         Toggle("Auto-Fade Idle Controls", isOn: $store.controlConfig.autoFadeControls)
