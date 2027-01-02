@@ -35,6 +35,7 @@ struct ControllerSheetView: View {
                         if let controller = connectedControllers.first {
                             Text(controller.vendorName ?? "Controller Connected")
                                 .font(.headline.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(.white)
                             if connectedControllers.count > 1 {
                                 VStack(spacing: 4) {
@@ -199,6 +200,7 @@ struct ControllerSheetView: View {
                             HStack {
                                 Text("Physical \(entry.name)")
                                     .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
                                 Spacer()
                                 Picker(entry.name, selection: Binding(
                                     get: { store.controlConfig.physicalRemap[entry.name] ?? entry.defaultSlot },
