@@ -745,13 +745,7 @@ struct CheatToolView: View {
                     .accessibilityHint("Reads active party members from the running game")
             }
             ForEach(partyActors) { actor in
-                let safeActorName = actor.name
-                    .replacingOccurrences(of: "\\", with: "")
-                    .replacingOccurrences(of: "'", with: "")
-                    .replacingOccurrences(of: "\"", with: "")
-                    .replacingOccurrences(of: "#", with: "")
-                    .replacingOccurrences(of: "\n", with: " ")
-                    .replacingOccurrences(of: "\r", with: " ")
+                let safeActorName = sanitizeScriptLabel(actor.name)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(actor.name)
