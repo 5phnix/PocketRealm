@@ -228,22 +228,13 @@ struct SavesView: View {
         .sheet(item: $importTargetGame) { game in
             SaveFileDocumentPicker { src in
                 guard let src else { return }
-                let fm = FileManager.default
                 let saveDir = store.saveRootURL(for: game)
                 let dest = saveDir.appendingPathComponent(src.lastPathComponent)
-                let staging = saveDir.appendingPathComponent(".\(src.lastPathComponent).tmp-\(UUID().uuidString)")
                 do {
-                    try fm.createDirectory(at: saveDir, withIntermediateDirectories: true)
-                    try fm.copyItem(at: src, to: staging)
-                    if fm.fileExists(atPath: dest.path) {
-                        _ = try fm.replaceItemAt(dest, withItemAt: staging)
-                    } else {
-                        try fm.moveItem(at: staging, to: dest)
-                    }
+                    try GameImporter.safeReplaceCopy(from: src, to: dest)
                     saveRefreshTick += 1
                     statusBanner = "Imported \(src.lastPathComponent) into \(game.title)"
                 } catch {
-                    try? fm.removeItem(at: staging)
                     statusBanner = "Import failed: \(error.localizedDescription)"
                 }
             }
