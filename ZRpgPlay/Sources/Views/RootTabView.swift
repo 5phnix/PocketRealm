@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum MainTab: String, CaseIterable {
+enum MainTab: String, CaseIterable, Sendable {
     case games = "Games"
     case discover = "Discover"
     case `import` = "Import"
