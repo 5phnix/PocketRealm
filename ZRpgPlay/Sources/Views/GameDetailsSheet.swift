@@ -372,8 +372,10 @@ struct GameDetailsSheet: View {
                                 }
                                 .font(.caption2.weight(.bold))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(.red.opacity(0.85))
                                 .contentShape(Rectangle())
+                                .buttonStyle(TactilePressStyle(scale: 0.94))
                                 .accessibilityLabel("Clear game notes")
                                 .accessibilityHint("Deletes all notes saved for this game")
                             }
