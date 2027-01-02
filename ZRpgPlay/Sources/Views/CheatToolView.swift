@@ -267,6 +267,7 @@ struct CheatToolView: View {
                         .background(Color.cyan, in: RoundedRectangle(cornerRadius: 12))
                         .contentShape(RoundedRectangle(cornerRadius: 12))
                         .foregroundStyle(.black)
+                        .buttonStyle(TactilePressStyle(scale: 0.92))
                         .accessibilityLabel(isLoadingCatalog ? "Loading catalog" : "Reload item catalog")
                         .accessibilityHint("Refreshes items, weapons, and armors from the running game")
                     }
@@ -462,6 +463,7 @@ struct CheatToolView: View {
                                     .background(Color.cyan, in: Capsule())
                                     .contentShape(Capsule())
                                     .foregroundStyle(.black)
+                                    .buttonStyle(TactilePressStyle(scale: 0.95))
                                     .accessibilityHint("Loads items, weapons, and armors from the active game")
                                 }
                             }
@@ -541,6 +543,7 @@ struct CheatToolView: View {
                                         .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                                         .contentShape(RoundedRectangle(cornerRadius: 10))
                                         .foregroundStyle(.white)
+                                        .buttonStyle(TactilePressStyle(scale: 0.94))
                                         .accessibilityLabel("Add \(itemQty) \(item.name)")
                                         .accessibilityHint("Grants \(itemQty) of \(item.name) to your party")
                                     }
@@ -844,6 +847,7 @@ struct CheatToolView: View {
                     .background(Color.cyan, in: Capsule())
                     .contentShape(Capsule())
                     .foregroundStyle(.black)
+                    .buttonStyle(TactilePressStyle(scale: 0.94))
                     .accessibilityHint("Reads active party members from the running game")
             }
             ForEach(partyActors) { actor in
