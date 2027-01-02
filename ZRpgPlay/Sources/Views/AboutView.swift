@@ -175,6 +175,7 @@ struct AboutView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Open Source Licenses")
                                     .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
                                     .foregroundStyle(AppColors.primaryText(colorScheme))
                                 Text("mkxp-z, SDL2, Ruby, Ruffle, OpenAL Soft & more")
                                     .font(.caption)
