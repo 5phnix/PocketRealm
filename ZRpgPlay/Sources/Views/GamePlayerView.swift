@@ -1813,17 +1813,20 @@ struct GamePlayerView: View {
         guard !isLaunchingNative else { return }
         let coreLabel = libretroCoreLabel
         let coreHint = libretroCoreHint
-        isLaunchingNative = true
         nativeEngineStatus = loadAutoSave ? "Resuming \(coreLabel) auto-save…" : "Starting \(coreLabel) core…"
-        NativeEngineBridge.installLibretroRumbleHandler(true)
         let gameRoot = store.gameRootURL(for: game)
-        let saveURL = store.saveRootURL(for: game)
-        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
         guard let romURL = firstRetroROMURL(in: gameRoot) else {
-            isLaunchingNative = false
             nativeEngineStatus = "No ROM/disc image found inside game folder."
             return
         }
+        runLibretro(romURL: romURL, coreHint: coreHint, loadAutoSave: loadAutoSave)
+    }
+
+    private func runLibretro(romURL: URL, coreHint: String, loadAutoSave: Bool) {
+        isLaunchingNative = true
+        NativeEngineBridge.installLibretroRumbleHandler(true)
+        let saveURL = store.saveRootURL(for: game)
+        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
         NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
         NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
         NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
@@ -1886,18 +1889,9 @@ struct GamePlayerView: View {
         showAutoToast("Switched to Disc \(index + 1): \(url.deletingPathExtension().lastPathComponent)", duration: 2.4)
         if isLaunchingNative {
             NativeEngineBridge.stopLibretro()
-            let saveURL = store.saveRootURL(for: game)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 guard store.activeGame?.id == game.id else { return }
-                isLaunchingNative = true
-                NativeEngineBridge.installLibretroRumbleHandler(true)
-                NativeEngineBridge.launchLibretro(romURL: url, saveURL: saveURL, coreHint: "pcsx_rearmed") { code in
-                    store.backupSavesOnExit(for: game)
-                    isLaunchingNative = false
-                    NativeEngineBridge.installLibretroRumbleHandler(false)
-                    NativeEngineBridge.setLibretroVideoLayer(nil)
-                    nativeEngineStatus = code == 0 ? "Game exited cleanly." : "PS1 exited with code \(code)."
-                }
+                runLibretro(romURL: url, coreHint: "pcsx_rearmed", loadAutoSave: false)
             }
         }
     }
