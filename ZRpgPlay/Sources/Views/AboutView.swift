@@ -80,70 +80,34 @@ struct AboutView: View {
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
 
-                        Link(destination: SupportLinks.githubRepoURL) {
-                            HStack {
-                                Image(systemName: "chevron.left.forwardslash.chevron.right")
-                                    .accessibilityHidden(true)
-                                Text("View on GitHub")
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.85)
-                                Spacer()
-                                Image(systemName: "arrow.up.right")
-                                    .accessibilityHidden(true)
-                            }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 12))
-                            .contentShape(RoundedRectangle(cornerRadius: 12))
-                        }
-                        .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
-                        .accessibilityHint("Opens the PocketRealm repository on GitHub")
+                        socialLinkRow(
+                            url: SupportLinks.githubRepoURL,
+                            icon: "chevron.left.forwardslash.chevron.right",
+                            title: "View on GitHub",
+                            background: AnyShapeStyle(store.themeConfig.accent.gradient),
+                            glowTint: store.themeConfig.accent.startColor,
+                            hint: "Opens the PocketRealm repository on GitHub"
+                        )
                         .padding(.top, 4)
 
-                        Link(destination: SupportLinks.discordURL) {
-                            HStack {
-                                Image(systemName: "bubble.left.and.bubble.right.fill")
-                                    .accessibilityHidden(true)
-                                Text("Join Discord Community")
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.85)
-                                Spacer()
-                                Image(systemName: "arrow.up.right")
-                                    .accessibilityHidden(true)
-                            }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            .background(Color(red: 0.345, green: 0.396, blue: 0.949), in: RoundedRectangle(cornerRadius: 12))
-                            .contentShape(RoundedRectangle(cornerRadius: 12))
-                        }
-                        .buttonStyle(GlowPressStyle(tint: Color(red: 0.345, green: 0.396, blue: 0.949)))
-                        .accessibilityHint("Opens the PocketRealm Discord invite link")
+                        socialLinkRow(
+                            url: SupportLinks.discordURL,
+                            icon: "bubble.left.and.bubble.right.fill",
+                            title: "Join Discord Community",
+                            background: AnyShapeStyle(Color(red: 0.345, green: 0.396, blue: 0.949)),
+                            glowTint: Color(red: 0.345, green: 0.396, blue: 0.949),
+                            hint: "Opens the PocketRealm Discord invite link"
+                        )
 
                         if let kofiURL = SupportLinks.kofiURL {
-                            Link(destination: kofiURL) {
-                                HStack {
-                                    Image(systemName: "cup.and.saucer.fill")
-                                        .accessibilityHidden(true)
-                                    Text("Support on Ko-fi")
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.85)
-                                    Spacer()
-                                    Image(systemName: "arrow.up.right")
-                                        .accessibilityHidden(true)
-                                }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 10)
-                                .background(Color(red: 1.0, green: 0.37, blue: 0.36), in: RoundedRectangle(cornerRadius: 12))
-                                .contentShape(RoundedRectangle(cornerRadius: 12))
-                            }
-                            .buttonStyle(GlowPressStyle(tint: Color(red: 1.0, green: 0.37, blue: 0.36)))
-                            .accessibilityHint("Opens Ko-fi to support development")
+                            socialLinkRow(
+                                url: kofiURL,
+                                icon: "cup.and.saucer.fill",
+                                title: "Support on Ko-fi",
+                                background: AnyShapeStyle(Color(red: 1.0, green: 0.37, blue: 0.36)),
+                                glowTint: Color(red: 1.0, green: 0.37, blue: 0.36),
+                                hint: "Opens Ko-fi to support development"
+                            )
                         }
                     }
                     .padding(16)
@@ -237,5 +201,35 @@ struct AboutView: View {
                 }
             }
         }
+    }
+
+    private func socialLinkRow(
+        url: URL,
+        icon: String,
+        title: String,
+        background: AnyShapeStyle,
+        glowTint: Color,
+        hint: String
+    ) -> some View {
+        Link(destination: url) {
+            HStack {
+                Image(systemName: icon)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(background, in: RoundedRectangle(cornerRadius: 12))
+            .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(GlowPressStyle(tint: glowTint))
+        .accessibilityHint(hint)
     }
 }
