@@ -66,12 +66,13 @@ final class AppStore: ObservableObject {
     private func ensureDirectories() {
         let fm = FileManager.default
         EngineLogger.shared.log("[Store] Ensuring PocketRealm directories")
-        try? fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
-        try? fm.createDirectory(at: savesDirectory, withIntermediateDirectories: true)
-        try? fm.createDirectory(at: coversDirectory, withIntermediateDirectories: true)
-        try? fm.createDirectory(at: backupsDirectory, withIntermediateDirectories: true)
-        try? fm.createDirectory(at: biosDirectory, withIntermediateDirectories: true)
-        try? fm.createDirectory(at: rtpDirectory, withIntermediateDirectories: true)
+        for dir in [gamesDirectory, savesDirectory, coversDirectory, backupsDirectory, biosDirectory, rtpDirectory] {
+            do {
+                try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            } catch {
+                EngineLogger.shared.log("[Store] Failed creating \(dir.lastPathComponent): \(error.localizedDescription)")
+            }
+        }
     }
 
     func gameRootURL(for game: GameEntry) -> URL {
@@ -317,12 +318,7 @@ final class AppStore: ObservableObject {
                 EngineLogger.shared.log("[Session] Closed \(active.title) after \(Int(elapsed))s")
                 saveGames()
             }
-            if controlConfig.autoBackupSaves {
-                autoBackupSaves(for: active)
-            }
-            if controlConfig.autoSyncOnExit {
-                syncSavesOnExit()
-            }
+            backupSavesOnExit(for: active)
         }
         sessionStartDate = nil
         activeGame = nil
@@ -575,11 +571,16 @@ final class AppStore: ObservableObject {
                 try? FileManager.default.removeItem(at: root)
             }
         }
-        try? FileManager.default.removeItem(at: saveRootURL(for: game))
-        try? FileManager.default.removeItem(at: backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true))
-        try? FileManager.default.removeItem(at: ScreenshotStore.directory(for: game.id))
-        try? FileManager.default.removeItem(at: documentsDirectory.appendingPathComponent("PocketRealm/SaveThumbnails/\(game.id.uuidString)", isDirectory: true))
-        try? FileManager.default.removeItem(at: coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg"))
+        let cleanupURLs = [
+            saveRootURL(for: game),
+            backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true),
+            ScreenshotStore.directory(for: game.id),
+            documentsDirectory.appendingPathComponent("PocketRealm/SaveThumbnails/\(game.id.uuidString)", isDirectory: true),
+            coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
+        ]
+        for url in cleanupURLs {
+            try? FileManager.default.removeItem(at: url)
+        }
         UserDefaults.standard.removeObject(forKey: "zrpg.gameNotes.\(game.id.uuidString)")
         UserDefaults.standard.removeObject(forKey: "zrpg.libretroCheats.\(game.id.uuidString)")
         keyProfileCache.removeValue(forKey: game.id)
