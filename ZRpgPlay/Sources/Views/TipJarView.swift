@@ -111,6 +111,7 @@ struct TipJarView: View {
                                     .foregroundStyle(AppColors.primaryText(colorScheme))
                                 Text("Paste into AltStore or SideStore for 1-tap updates")
                                     .font(.caption)
+                                    .lineLimit(2)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             }
                             Spacer()
@@ -175,6 +176,7 @@ struct TipJarView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .lineLimit(1)
                         .accessibilityHint("Closes the Support sheet")
                 }
             }
