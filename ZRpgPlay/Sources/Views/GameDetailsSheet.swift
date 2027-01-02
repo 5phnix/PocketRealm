@@ -329,6 +329,8 @@ struct GameDetailsSheet: View {
                         HStack {
                             Label("Game Notes", systemImage: "note.text")
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
+                                .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Spacer()
                             if !gameNotes.isEmpty {
@@ -365,6 +367,8 @@ struct GameDetailsSheet: View {
                         HStack {
                             Label("Detected Controls", systemImage: "keyboard")
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
+                                .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Spacer()
                             Button("Re-Detect") {
@@ -691,6 +695,7 @@ struct GameDetailsSheet: View {
                     } label: {
                         Label("Play", systemImage: "play.fill")
                             .font(.caption.weight(.bold))
+                            .lineLimit(1)
                     }
                     .accessibilityHint("Launches \(liveGame.title)")
                 }
