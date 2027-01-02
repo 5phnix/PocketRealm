@@ -610,19 +610,8 @@ struct LibraryView: View {
 
     private func attemptLaunch(_ game: GameEntry) {
         if game.engine == .rpgMakerXP {
-            let fm = FileManager.default
-            let gameRoot = store.gameRootURL(for: game)
-            let hasBundledGraphics = fm.fileExists(atPath: gameRoot.appendingPathComponent("Graphics/Tilesets").path)
-                || fm.fileExists(atPath: gameRoot.appendingPathComponent("graphics/tilesets").path)
-                || (((try? fm.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [])
-                    .contains { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) })
-            let rtpFolders = ["RPGVXAce", "RPGVX", "RPGXP", ""]
-            let hasSharedRTP = rtpFolders.contains { name in
-                let dir = name.isEmpty ? store.rtpDirectory : store.rtpDirectory.appendingPathComponent(name, isDirectory: true)
-                return fm.fileExists(atPath: dir.appendingPathComponent("Graphics").path)
-                    || fm.fileExists(atPath: dir.appendingPathComponent("Audio").path)
-            }
-            if !hasBundledGraphics && !hasSharedRTP {
+            let status = store.rpgMakerAssetStatus(for: game)
+            if !status.hasBundled && !status.hasSharedRTP {
                 gamePendingRTPCheck = game
                 return
             }
