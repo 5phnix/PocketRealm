@@ -282,41 +282,23 @@ private struct MKXPZOverlayView: View {
                             .foregroundStyle(.black)
                             .animation(.easeOut(duration: 0.15), value: typedTextInput.isEmpty)
 
-                            Button(shiftLocked ? "SHIFT🔒" : "SHIFT") {
-                                wakeControls()
-                                shiftLocked.toggle()
-                                onKey(shiftLocked, 16, "Shift", "ShiftLeft")
-                                showToast(shiftLocked ? "Shift Hold Locked" : "Shift Released")
-                            }
-                            .font(.caption.weight(.bold))
-                            .minimumScaleFactor(0.8)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 7)
-                            .lineLimit(1)
-                            .background(shiftLocked ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(.white)
-                            .animation(.easeOut(duration: 0.12), value: shiftLocked)
-                            .accessibilityLabel(shiftLocked ? "Unlock Shift key" : "Lock Shift key")
-                            .accessibilityAddTraits(shiftLocked ? .isSelected : [])
-                            .accessibilityHint("Toggles holding the Shift key down")
+                            modifierLockButton(
+                                title: "SHIFT",
+                                isLocked: $shiftLocked,
+                                keyCode: 16,
+                                key: "Shift",
+                                code: "ShiftLeft",
+                                accessibilityName: "Shift"
+                            )
 
-                            Button(ctrlLocked ? "CTRL🔒" : "CTRL") {
-                                wakeControls()
-                                ctrlLocked.toggle()
-                                onKey(ctrlLocked, 17, "Control", "ControlLeft")
-                                showToast(ctrlLocked ? "Ctrl Hold Locked" : "Ctrl Released")
-                            }
-                            .font(.caption.weight(.bold))
-                            .minimumScaleFactor(0.8)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 7)
-                            .lineLimit(1)
-                            .background(ctrlLocked ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(.white)
-                            .animation(.easeOut(duration: 0.12), value: ctrlLocked)
-                            .accessibilityLabel(ctrlLocked ? "Unlock Control key" : "Lock Control key")
-                            .accessibilityAddTraits(ctrlLocked ? .isSelected : [])
-                            .accessibilityHint("Toggles holding the Control key down")
+                            modifierLockButton(
+                                title: "CTRL",
+                                isLocked: $ctrlLocked,
+                                keyCode: 17,
+                                key: "Control",
+                                code: "ControlLeft",
+                                accessibilityName: "Control"
+                            )
 
                             Button("QS") {
                                 wakeControls()
@@ -761,5 +743,34 @@ private struct MKXPZOverlayView: View {
         }
         .accessibilityLabel(label ?? systemName)
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func modifierLockButton(
+        title: String,
+        isLocked: Binding<Bool>,
+        keyCode: Int,
+        key: String,
+        code: String,
+        accessibilityName: String
+    ) -> some View {
+        Button(isLocked.wrappedValue ? "\(title)🔒" : title) {
+            wakeControls()
+            isLocked.wrappedValue.toggle()
+            let locked = isLocked.wrappedValue
+            onKey(locked, keyCode, key, code)
+            showToast(locked ? "\(accessibilityName) Hold Locked" : "\(accessibilityName) Released")
+        }
+        .font(.caption.weight(.bold))
+        .minimumScaleFactor(0.8)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 7)
+        .lineLimit(1)
+        .background(isLocked.wrappedValue ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+        .contentShape(RoundedRectangle(cornerRadius: 10))
+        .foregroundStyle(.white)
+        .animation(.easeOut(duration: 0.12), value: isLocked.wrappedValue)
+        .accessibilityLabel(isLocked.wrappedValue ? "Unlock \(accessibilityName) key" : "Lock \(accessibilityName) key")
+        .accessibilityAddTraits(isLocked.wrappedValue ? .isSelected : [])
+        .accessibilityHint("Toggles holding the \(accessibilityName) key down")
     }
 }
