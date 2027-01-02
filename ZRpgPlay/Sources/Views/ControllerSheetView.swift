@@ -30,8 +30,8 @@ struct ControllerSheetView: View {
                             Image(systemName: "gamecontroller.fill")
                                 .font(.system(size: 32))
                                 .foregroundStyle(.white)
-                                .accessibilityHidden(true)
                         }
+                        .accessibilityHidden(true)
 
                         if let controller = connectedControllers.first {
                             Text(controller.vendorName ?? "Controller Connected")
@@ -44,6 +44,8 @@ struct ControllerSheetView: View {
                                         let bat = pad.battery.map { " • \(Int($0.batteryLevel * 100))%" } ?? ""
                                         Text("P\(idx + 1): \(pad.vendorName ?? "Controller")\(bat)")
                                             .font(.caption2.weight(.semibold))
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.85)
                                             .foregroundStyle(.white.opacity(0.75))
                                     }
                                 }
