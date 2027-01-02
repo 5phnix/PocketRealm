@@ -436,6 +436,7 @@ struct CheatToolView: View {
                                     .font(.subheadline)
                                     .foregroundStyle(.white.opacity(0.65))
                                     .multilineTextAlignment(.center)
+                                    .padding(.horizontal, 16)
                                 if catalogItems.isEmpty {
                                     Button("Load All Items") {
                                         loadCatalog(forceRefresh: true)
