@@ -91,6 +91,7 @@ struct DiscoverView: View {
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                         TextField("Search free indie games…", text: $searchText)
                             .accessibilityLabel("Search free indie games")
+                            .accessibilityHint("Filters catalog by title, author, or engine")
                             .font(.system(size: 14))
                             .foregroundStyle(AppColors.primaryText(colorScheme))
                             .autocorrectionDisabled()
