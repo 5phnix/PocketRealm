@@ -217,16 +217,20 @@ struct LibretroCheatsView: View {
     }
 
     private func load() {
-        guard let data = UserDefaults.standard.data(forKey: storageKey),
-              let decoded = try? JSONDecoder().decode([LibretroCheatCode].self, from: data) else {
-            return
+        guard let data = UserDefaults.standard.data(forKey: storageKey) else { return }
+        do {
+            cheats = try JSONDecoder().decode([LibretroCheatCode].self, from: data)
+        } catch {
+            EngineLogger.shared.log("[Cheats] Failed decoding libretro cheats: \(error.localizedDescription)")
         }
-        cheats = decoded
     }
 
     private func saveAndApply() {
-        if let data = try? JSONEncoder().encode(cheats) {
+        do {
+            let data = try JSONEncoder().encode(cheats)
             UserDefaults.standard.set(data, forKey: storageKey)
+        } catch {
+            EngineLogger.shared.log("[Cheats] Failed encoding libretro cheats: \(error.localizedDescription)")
         }
         NativeEngineBridge.resetLibretroCheats()
         for (idx, cheat) in cheats.enumerated() {
