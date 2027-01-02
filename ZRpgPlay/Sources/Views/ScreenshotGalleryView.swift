@@ -14,7 +14,11 @@ enum ScreenshotStore {
     @discardableResult
     static func save(_ image: UIImage, for gameID: UUID) -> URL? {
         let dir = directory(for: gameID)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        } catch {
+            EngineLogger.shared.log("[Screenshot] Failed to create screenshots directory: \(error.localizedDescription)")
+        }
         let stamp = Int(Date().timeIntervalSince1970 * 1000)
         let fileURL = dir.appendingPathComponent("shot_\(stamp).png")
         guard let data = image.pngData() else { return nil }
