@@ -85,6 +85,7 @@ struct GameDetailsSheet: View {
                                 Text(liveGame.engine.displayName)
                                     .font(.caption2.weight(.bold))
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
                                     .background(liveGame.engine.badgeColor.opacity(0.2), in: Capsule())
