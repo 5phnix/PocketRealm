@@ -715,6 +715,7 @@ struct LibraryView: View {
                         endPoint: .bottom
                     )
                     .frame(height: 76)
+                    .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text("CONTINUE PLAYING")
@@ -747,6 +748,7 @@ struct LibraryView: View {
                     Text("Resume")
                         .font(.caption.weight(.bold))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 7)
