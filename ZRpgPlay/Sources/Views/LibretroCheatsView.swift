@@ -83,6 +83,8 @@ struct LibretroCheatsView: View {
                     }
                     .disabled(trimmedNewCode.isEmpty)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .buttonStyle(TactilePressStyle(scale: 0.94))
                     .accessibilityHint("Saves and activates the new cheat code")
                 }
 
