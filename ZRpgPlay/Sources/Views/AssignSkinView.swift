@@ -343,6 +343,8 @@ private struct SkinFullscreenPreview: View {
                 Text("Recommended for \(engine.displayName) in \(isLandscape ? "Landscape" : "Portrait").")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.65))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
 
                 Button(isAssigned ? "Assigned to \(engine.rawValue)" : "Assign to \(engine.rawValue)") {
                     onAssign()
