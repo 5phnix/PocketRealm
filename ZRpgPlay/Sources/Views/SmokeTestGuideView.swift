@@ -53,6 +53,7 @@ struct SmokeTestGuideView: View {
                             Text("Progress")
                                 .font(.caption.weight(.bold))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(.secondary)
                             Text("\(checkedCount) / \(Self.items.count) verified on device")
@@ -112,6 +113,7 @@ struct SmokeTestGuideView: View {
                         checkedRaw = ""
                     }
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .accessibilityHint("Unchecks all smoke-test checklist items")
                 }
             }
