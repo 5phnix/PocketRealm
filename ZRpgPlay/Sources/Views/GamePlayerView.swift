@@ -1437,6 +1437,7 @@ struct GamePlayerView: View {
             .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
             .accessibilityAddTraits(.isModal)
         }
+    }
 
     @ViewBuilder
     private var pauseMenuSaveAndBottomSection: some View {

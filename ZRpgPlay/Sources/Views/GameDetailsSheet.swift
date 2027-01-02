@@ -49,423 +49,8 @@ struct GameDetailsSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    // Header Card
-                    HStack(spacing: 14) {
-                        ZStack {
-                            if let cover = store.coverImage(for: liveGame) {
-                                Image(uiImage: cover)
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(width: 72, height: 72)
-                                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                                    .accessibilityHidden(true)
-                            } else {
-                                RoundedRectangle(cornerRadius: 16)
-                                    .fill(
-                                        LinearGradient(
-                                            colors: liveGame.gradientColors.isEmpty ? [.indigo, .purple] : liveGame.gradientColors,
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                                    .frame(width: 72, height: 72)
-                                Image(systemName: liveGame.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
-                                    .font(.title2)
-                                    .foregroundStyle(.white)
-                            }
-                        }
-                        .accessibilityHidden(true)
-
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(liveGame.title)
-                                .font(.headline.weight(.bold))
-                                .accessibilityAddTraits(.isHeader)
-                                .foregroundStyle(AppColors.primaryText(colorScheme))
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.85)
-                            HStack(spacing: 6) {
-                                Text(liveGame.engine.displayName)
-                                    .font(.caption2.weight(.bold))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.85)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(liveGame.engine.badgeColor.opacity(0.2), in: Capsule())
-                                    .foregroundStyle(liveGame.engine.badgeColor)
-                                Text("\(liveGame.formattedPlaytime) • \(liveGame.lastPlayedLabel)")
-                                    .font(.caption2)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.85)
-                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                        Spacer()
-                        Button {
-                            store.toggleFavorite(for: liveGame)
-                        } label: {
-                            Image(systemName: liveGame.isFavorite ? "star.fill" : "star")
-                                .font(.title3)
-                                .foregroundStyle(liveGame.isFavorite ? .yellow : AppColors.secondaryText(colorScheme))
-                                .padding(8)
-                                .contentShape(Circle())
-                        }
-                        .buttonStyle(TactilePressStyle(scale: 0.85))
-                        .accessibilityLabel(liveGame.isFavorite ? "Remove from Favorites" : "Add to Favorites")
-                        .accessibilityHint("Toggles favorite status for \(liveGame.title)")
-                    }
-                    .padding(16)
-                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
-
-                    // Primary Actions
-                    HStack(spacing: 10) {
-                        Button {
-                            let target = liveGame
-                            dismiss()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                                store.launch(target)
-                            }
-                        } label: {
-                            Label("Play Now", systemImage: "play.fill")
-                                .font(.subheadline.weight(.bold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 14))
-                                .contentShape(RoundedRectangle(cornerRadius: 14))
-                                .foregroundStyle(.white)
-                        }
-                        .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
-                        .accessibilityHint("Launches \(liveGame.title)")
-
-                        Button {
-                            showGallery = true
-                        } label: {
-                            let shotCount = ScreenshotStore.list(for: liveGame.id).count
-                            Label(shotCount > 0 ? "Gallery (\(shotCount))" : "Gallery", systemImage: "photo.on.rectangle")
-                                .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 14))
-                                .contentShape(RoundedRectangle(cornerRadius: 14))
-                                .foregroundStyle(AppColors.primaryText(colorScheme))
-                        }
-                        .buttonStyle(TactilePressStyle(scale: 0.95))
-                        .accessibilityHint("Opens saved screenshots for \(liveGame.title)")
-                    }
-
-                    // Rename & Custom Cover Art Row
-                    HStack(spacing: 10) {
-                        PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                            Label("Change Cover", systemImage: "photo.badge.plus")
-                                .font(.caption.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
-                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
-                                .contentShape(RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(AppColors.primaryText(colorScheme))
-                        }
-                        .accessibilityHint("Picks a custom cover image from Photos")
-
-                        Button {
-                            draftTitle = liveGame.title
-                            showRenameAlert = true
-                        } label: {
-                            Label("Rename", systemImage: "pencil")
-                                .font(.caption.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
-                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
-                                .contentShape(RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(AppColors.primaryText(colorScheme))
-                        }
-                        .buttonStyle(TactilePressStyle(scale: 0.95))
-                        .accessibilityHint("Changes the display title for this game")
-
-                        Button {
-                            draftBoxartQuery = liveGame.title
-                            showBoxartSearchAlert = true
-                        } label: {
-                            Label("Boxart", systemImage: "sparkles")
-                                .font(.caption.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 10)
-                                .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
-                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.45), lineWidth: 0.8))
-                                .contentShape(RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.cyan)
-                        }
-                        .buttonStyle(TactilePressStyle(scale: 0.95))
-                        .accessibilityHint("Searches online for boxart cover image")
-                    }
-
-                    if let boxartStatusMessage {
-                        Text(boxartStatusMessage)
-                            .font(.caption2.weight(.semibold))
-                            .lineLimit(2)
-                            .accessibilityAddTraits(.updatesFrequently)
-                            .foregroundStyle(boxartStatusMessage.contains("✓") ? .green : AppColors.secondaryText(colorScheme))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    // Manual Engine Override & Verify Card
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Label("Engine", systemImage: "cpu")
-                                .font(.caption.weight(.bold))
-                                .lineLimit(1)
-                                .foregroundStyle(AppColors.secondaryText(colorScheme))
-                            Spacer()
-                            Picker("Engine", selection: Binding(
-                                get: { liveGame.engine },
-                                set: { store.updateEngine($0, for: liveGame) }
-                            )) {
-                                ForEach(GameEngine.allCases) { eng in
-                                    Text(eng.displayName).tag(eng)
-                                }
-                            }
-                            .pickerStyle(.menu)
-                            .accessibilityLabel("Game Engine")
-                            .accessibilityHint("Overrides the detected engine for this game")
-                        }
-                        Divider()
-                        HStack {
-                            Label("Orientation", systemImage: "rotate.right")
-                                .font(.caption.weight(.bold))
-                                .lineLimit(1)
-                                .foregroundStyle(AppColors.secondaryText(colorScheme))
-                            Spacer()
-                            Picker("Orientation", selection: Binding(
-                                get: { store.effectiveConfig(for: liveGame).orientationMode },
-                                set: { newMode in
-                                    updatePerGameConfig { $0.orientationMode = newMode }
-                                }
-                            )) {
-                                ForEach(OrientationMode.allCases) { mode in
-                                    Text(mode.shortTitle).tag(mode)
-                                }
-                            }
-                            .pickerStyle(.segmented)
-                            .accessibilityLabel("Orientation")
-                            .accessibilityHint("Sets orientation lock for this game")
-                            .frame(maxWidth: 210)
-                        }
-                        Divider()
-                        HStack {
-                            Label("Pad Skin", systemImage: "gamecontroller")
-                                .font(.caption.weight(.bold))
-                                .lineLimit(1)
-                                .foregroundStyle(AppColors.secondaryText(colorScheme))
-                            Spacer()
-                            Picker("Pad Skin", selection: Binding(
-                                get: { store.effectiveConfig(for: liveGame).style },
-                                set: { newStyle in
-                                    updatePerGameConfig { $0.style = newStyle }
-                                }
-                            )) {
-                                ForEach(ControlStyle.allCases) { style in
-                                    Text(style.rawValue).tag(style)
-                                }
-                            }
-                            .pickerStyle(.menu)
-                            .accessibilityLabel("Virtual Pad Skin")
-                            .accessibilityHint("Chooses a controller skin for this game")
-                        }
-                        Divider()
-                        Toggle("Per-Game Custom Controls", isOn: Binding(
-                            get: { liveGame.useCustomConfig },
-                            set: { store.setUseCustomConfig($0, for: liveGame) }
-                        ))
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(AppColors.secondaryText(colorScheme))
-                        .accessibilityHint("Saves separate control settings for this game only")
-                        Divider()
-                        HStack {
-                            Label("Screen Filter", systemImage: "tv")
-                                .font(.caption.weight(.bold))
-                                .lineLimit(1)
-                                .foregroundStyle(AppColors.secondaryText(colorScheme))
-                            Spacer()
-                            Picker("Screen Filter", selection: Binding(
-                                get: { store.effectiveConfig(for: liveGame).screenFilter },
-                                set: { newFilter in
-                                    updatePerGameConfig { $0.screenFilter = newFilter }
-                                }
-                            )) {
-                                ForEach(ScreenFilter.allCases) { f in
-                                    Text(f.rawValue).tag(f)
-                                }
-                            }
-                            .pickerStyle(.menu)
-                            .accessibilityLabel("Screen Filter")
-                            .accessibilityHint("Selects a retro display shader for this game")
-                        }
-                        Divider()
-                        HStack {
-                            Text("Folder Size: \(folderSizeText)")
-                                .font(.caption2)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                .accessibilityAddTraits(.updatesFrequently)
-                            Spacer()
-                            if liveGame.totalPlaytimeSeconds > 0 {
-                                Button("Reset Time") {
-                                    store.resetPlaytime(for: liveGame)
-                                }
-                                .font(.caption2.weight(.bold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .foregroundStyle(.orange)
-                                .contentShape(Rectangle())
-                                .buttonStyle(TactilePressStyle(scale: 0.94))
-                                .accessibilityHint("Resets recorded playtime for this game to zero")
-                            }
-                            Button("Verify Files") {
-                                verifyMessage = verifyGameFiles()
-                            }
-                            .font(.caption2.weight(.bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                            .foregroundStyle(.cyan)
-                            .contentShape(Rectangle())
-                            .buttonStyle(TactilePressStyle(scale: 0.94))
-                            .accessibilityHint("Checks that required game files exist on disk")
-                        }
-                        if let verifyMessage {
-                            Text(verifyMessage)
-                                .font(.caption2.weight(.semibold))
-                                .lineLimit(2)
-                                .accessibilityAddTraits(.updatesFrequently)
-                                .foregroundStyle(verifyMessage.contains("✓") ? .green : .orange)
-                        }
-                    }
-                    .padding(14)
-                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
-
-                    // Per-Game Notes / Puzzle Memo
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Label("Game Notes", systemImage: "note.text")
-                                .font(.caption.weight(.bold))
-                                .lineLimit(1)
-                                .accessibilityAddTraits(.isHeader)
-                                .foregroundStyle(AppColors.secondaryText(colorScheme))
-                            Spacer()
-                            if !gameNotes.isEmpty {
-                                Button("Clear") {
-                                    gameNotes = ""
-                                    UserDefaults.standard.removeObject(forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)")
-                                }
-                                .font(.caption2.weight(.bold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .foregroundStyle(.red.opacity(0.85))
-                                .contentShape(Rectangle())
-                                .buttonStyle(TactilePressStyle(scale: 0.94))
-                                .accessibilityLabel("Clear game notes")
-                                .accessibilityHint("Deletes all notes saved for this game")
-                            }
-                        }
-                        TextEditor(text: $gameNotes)
-                            .font(.caption)
-                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                            .scrollContentBackground(.hidden)
-                            .frame(height: 76)
-                            .padding(8)
-                            .background(Color.black.opacity(colorScheme == .dark ? 0.25 : 0.05), in: RoundedRectangle(cornerRadius: 10))
-                            .onChange(of: gameNotes) { newValue in
-                                UserDefaults.standard.set(newValue, forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)")
-                            }
-                            .accessibilityLabel("Game notes")
-                            .accessibilityHint("Write puzzle hints, passwords, or reminders for this game")
-                    }
-                    .padding(14)
-                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
-
-                    // Detected Key Mapping & Collections Info Card
-                    let profile = store.detectKeyProfile(for: liveGame)
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Label("Detected Controls", systemImage: "keyboard")
-                                .font(.caption.weight(.bold))
-                                .lineLimit(1)
-                                .accessibilityAddTraits(.isHeader)
-                                .foregroundStyle(AppColors.secondaryText(colorScheme))
-                            Spacer()
-                            Button("Re-Detect") {
-                                let detected = store.applyAutoDetectedMappings(for: liveGame)
-                                redetectMessage = "Applied \(detected.profileName) ✓"
-                            }
-                            .font(.caption2.weight(.bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                            .foregroundStyle(.cyan)
-                            .contentShape(Rectangle())
-                            .buttonStyle(TactilePressStyle(scale: 0.94))
-                            .accessibilityHint("Scans game scripts to auto-map recommended controls")
-                        }
-                        Text(profile.profileName)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                        Text(profile.reason)
-                            .font(.caption)
-                            .lineLimit(2)
-                            .foregroundStyle(AppColors.secondaryText(colorScheme))
-                        if let redetectMessage {
-                            Text(redetectMessage)
-                                .font(.caption2.weight(.semibold))
-                                .lineLimit(2)
-                                .accessibilityAddTraits(.updatesFrequently)
-                                .foregroundStyle(.green)
-                        }
-
-                        if !liveGame.collections.isEmpty {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 6) {
-                                    ForEach(liveGame.collections, id: \.self) { col in
-                                        Text("📁 \(col)")
-                                            .font(.caption2.weight(.semibold))
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.85)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 4)
-                                            .background(AppColors.surface(colorScheme), in: Capsule())
-                                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                                            .accessibilityLabel("Collection \(col)")
-                                    }
-                                }
-                            }
-                        }
-
-                        if liveGame.engine == .psx {
-                            Divider()
-                            Label("PS1 Tip: Drop optional scph5501.bin in Files → On My iPhone → PocketRealm → BIOS. For multi-disc games like FFVII, use an .m3u playlist!", systemImage: "opticaldisc")
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .foregroundStyle(.cyan.opacity(0.9))
-                        }
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
-
+                    headerAndActionsCards
+                    engineAndNotesCards
                     savesAndMkxpSection
                 }
                 .padding(16)
@@ -638,6 +223,431 @@ struct GameDetailsSheet: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private var headerAndActionsCards: some View {
+    // Header Card
+    HStack(spacing: 14) {
+        ZStack {
+            if let cover = store.coverImage(for: liveGame) {
+                Image(uiImage: cover)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 72, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .accessibilityHidden(true)
+            } else {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(
+                        LinearGradient(
+                            colors: liveGame.gradientColors.isEmpty ? [.indigo, .purple] : liveGame.gradientColors,
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 72, height: 72)
+                Image(systemName: liveGame.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
+                    .font(.title2)
+                    .foregroundStyle(.white)
+            }
+        }
+        .accessibilityHidden(true)
+
+        VStack(alignment: .leading, spacing: 5) {
+            Text(liveGame.title)
+                .font(.headline.weight(.bold))
+                .accessibilityAddTraits(.isHeader)
+                .foregroundStyle(AppColors.primaryText(colorScheme))
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+            HStack(spacing: 6) {
+                Text(liveGame.engine.displayName)
+                    .font(.caption2.weight(.bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(liveGame.engine.badgeColor.opacity(0.2), in: Capsule())
+                    .foregroundStyle(liveGame.engine.badgeColor)
+                Text("\(liveGame.formattedPlaytime) • \(liveGame.lastPlayedLabel)")
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+            }
+        }
+        .accessibilityElement(children: .combine)
+        Spacer()
+        Button {
+            store.toggleFavorite(for: liveGame)
+        } label: {
+            Image(systemName: liveGame.isFavorite ? "star.fill" : "star")
+                .font(.title3)
+                .foregroundStyle(liveGame.isFavorite ? .yellow : AppColors.secondaryText(colorScheme))
+                .padding(8)
+                .contentShape(Circle())
+        }
+        .buttonStyle(TactilePressStyle(scale: 0.85))
+        .accessibilityLabel(liveGame.isFavorite ? "Remove from Favorites" : "Add to Favorites")
+        .accessibilityHint("Toggles favorite status for \(liveGame.title)")
+    }
+    .padding(16)
+    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+    .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
+    // Primary Actions
+    HStack(spacing: 10) {
+        Button {
+            let target = liveGame
+            dismiss()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                store.launch(target)
+            }
+        } label: {
+            Label("Play Now", systemImage: "play.fill")
+                .font(.subheadline.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 14))
+                .contentShape(RoundedRectangle(cornerRadius: 14))
+                .foregroundStyle(.white)
+        }
+        .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
+        .accessibilityHint("Launches \(liveGame.title)")
+
+        Button {
+            showGallery = true
+        } label: {
+            let shotCount = ScreenshotStore.list(for: liveGame.id).count
+            Label(shotCount > 0 ? "Gallery (\(shotCount))" : "Gallery", systemImage: "photo.on.rectangle")
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 14))
+                .contentShape(RoundedRectangle(cornerRadius: 14))
+                .foregroundStyle(AppColors.primaryText(colorScheme))
+        }
+        .buttonStyle(TactilePressStyle(scale: 0.95))
+        .accessibilityHint("Opens saved screenshots for \(liveGame.title)")
+    }
+
+    // Rename & Custom Cover Art Row
+    HStack(spacing: 10) {
+        PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+            Label("Change Cover", systemImage: "photo.badge.plus")
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+                .foregroundStyle(AppColors.primaryText(colorScheme))
+        }
+        .accessibilityHint("Picks a custom cover image from Photos")
+
+        Button {
+            draftTitle = liveGame.title
+            showRenameAlert = true
+        } label: {
+            Label("Rename", systemImage: "pencil")
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+                .foregroundStyle(AppColors.primaryText(colorScheme))
+        }
+        .buttonStyle(TactilePressStyle(scale: 0.95))
+        .accessibilityHint("Changes the display title for this game")
+
+        Button {
+            draftBoxartQuery = liveGame.title
+            showBoxartSearchAlert = true
+        } label: {
+            Label("Boxart", systemImage: "sparkles")
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.45), lineWidth: 0.8))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+                .foregroundStyle(.cyan)
+        }
+        .buttonStyle(TactilePressStyle(scale: 0.95))
+        .accessibilityHint("Searches online for boxart cover image")
+    }
+
+    if let boxartStatusMessage {
+        Text(boxartStatusMessage)
+            .font(.caption2.weight(.semibold))
+            .lineLimit(2)
+            .accessibilityAddTraits(.updatesFrequently)
+            .foregroundStyle(boxartStatusMessage.contains("✓") ? .green : AppColors.secondaryText(colorScheme))
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    }
+
+    @ViewBuilder
+    private var engineAndNotesCards: some View {
+    // Manual Engine Override & Verify Card
+    VStack(alignment: .leading, spacing: 10) {
+        HStack {
+            Label("Engine", systemImage: "cpu")
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
+            Spacer()
+            Picker("Engine", selection: Binding(
+                get: { liveGame.engine },
+                set: { store.updateEngine($0, for: liveGame) }
+            )) {
+                ForEach(GameEngine.allCases) { eng in
+                    Text(eng.displayName).tag(eng)
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityLabel("Game Engine")
+            .accessibilityHint("Overrides the detected engine for this game")
+        }
+        Divider()
+        HStack {
+            Label("Orientation", systemImage: "rotate.right")
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
+            Spacer()
+            Picker("Orientation", selection: Binding(
+                get: { store.effectiveConfig(for: liveGame).orientationMode },
+                set: { newMode in
+                    updatePerGameConfig { $0.orientationMode = newMode }
+                }
+            )) {
+                ForEach(OrientationMode.allCases) { mode in
+                    Text(mode.shortTitle).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityLabel("Orientation")
+            .accessibilityHint("Sets orientation lock for this game")
+            .frame(maxWidth: 210)
+        }
+        Divider()
+        HStack {
+            Label("Pad Skin", systemImage: "gamecontroller")
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
+            Spacer()
+            Picker("Pad Skin", selection: Binding(
+                get: { store.effectiveConfig(for: liveGame).style },
+                set: { newStyle in
+                    updatePerGameConfig { $0.style = newStyle }
+                }
+            )) {
+                ForEach(ControlStyle.allCases) { style in
+                    Text(style.rawValue).tag(style)
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityLabel("Virtual Pad Skin")
+            .accessibilityHint("Chooses a controller skin for this game")
+        }
+        Divider()
+        Toggle("Per-Game Custom Controls", isOn: Binding(
+            get: { liveGame.useCustomConfig },
+            set: { store.setUseCustomConfig($0, for: liveGame) }
+        ))
+        .font(.caption.weight(.bold))
+        .foregroundStyle(AppColors.secondaryText(colorScheme))
+        .accessibilityHint("Saves separate control settings for this game only")
+        Divider()
+        HStack {
+            Label("Screen Filter", systemImage: "tv")
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
+            Spacer()
+            Picker("Screen Filter", selection: Binding(
+                get: { store.effectiveConfig(for: liveGame).screenFilter },
+                set: { newFilter in
+                    updatePerGameConfig { $0.screenFilter = newFilter }
+                }
+            )) {
+                ForEach(ScreenFilter.allCases) { f in
+                    Text(f.rawValue).tag(f)
+                }
+            }
+            .pickerStyle(.menu)
+            .accessibilityLabel("Screen Filter")
+            .accessibilityHint("Selects a retro display shader for this game")
+        }
+        Divider()
+        HStack {
+            Text("Folder Size: \(folderSizeText)")
+                .font(.caption2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                .accessibilityAddTraits(.updatesFrequently)
+            Spacer()
+            if liveGame.totalPlaytimeSeconds > 0 {
+                Button("Reset Time") {
+                    store.resetPlaytime(for: liveGame)
+                }
+                .font(.caption2.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .foregroundStyle(.orange)
+                .contentShape(Rectangle())
+                .buttonStyle(TactilePressStyle(scale: 0.94))
+                .accessibilityHint("Resets recorded playtime for this game to zero")
+            }
+            Button("Verify Files") {
+                verifyMessage = verifyGameFiles()
+            }
+            .font(.caption2.weight(.bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .foregroundStyle(.cyan)
+            .contentShape(Rectangle())
+            .buttonStyle(TactilePressStyle(scale: 0.94))
+            .accessibilityHint("Checks that required game files exist on disk")
+        }
+        if let verifyMessage {
+            Text(verifyMessage)
+                .font(.caption2.weight(.semibold))
+                .lineLimit(2)
+                .accessibilityAddTraits(.updatesFrequently)
+                .foregroundStyle(verifyMessage.contains("✓") ? .green : .orange)
+        }
+    }
+    .padding(14)
+    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
+    .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
+    // Per-Game Notes / Puzzle Memo
+    VStack(alignment: .leading, spacing: 8) {
+        HStack {
+            Label("Game Notes", systemImage: "note.text")
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
+            Spacer()
+            if !gameNotes.isEmpty {
+                Button("Clear") {
+                    gameNotes = ""
+                    UserDefaults.standard.removeObject(forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)")
+                }
+                .font(.caption2.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .foregroundStyle(.red.opacity(0.85))
+                .contentShape(Rectangle())
+                .buttonStyle(TactilePressStyle(scale: 0.94))
+                .accessibilityLabel("Clear game notes")
+                .accessibilityHint("Deletes all notes saved for this game")
+            }
+        }
+        TextEditor(text: $gameNotes)
+            .font(.caption)
+            .foregroundStyle(AppColors.primaryText(colorScheme))
+            .scrollContentBackground(.hidden)
+            .frame(height: 76)
+            .padding(8)
+            .background(Color.black.opacity(colorScheme == .dark ? 0.25 : 0.05), in: RoundedRectangle(cornerRadius: 10))
+            .onChange(of: gameNotes) { newValue in
+                UserDefaults.standard.set(newValue, forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)")
+            }
+            .accessibilityLabel("Game notes")
+            .accessibilityHint("Write puzzle hints, passwords, or reminders for this game")
+    }
+    .padding(14)
+    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 16))
+    .overlay(RoundedRectangle(cornerRadius: 16).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
+    // Detected Key Mapping & Collections Info Card
+    let profile = store.detectKeyProfile(for: liveGame)
+    VStack(alignment: .leading, spacing: 10) {
+        HStack {
+            Label("Detected Controls", systemImage: "keyboard")
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+                .foregroundStyle(AppColors.secondaryText(colorScheme))
+            Spacer()
+            Button("Re-Detect") {
+                let detected = store.applyAutoDetectedMappings(for: liveGame)
+                redetectMessage = "Applied \(detected.profileName) ✓"
+            }
+            .font(.caption2.weight(.bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .foregroundStyle(.cyan)
+            .contentShape(Rectangle())
+            .buttonStyle(TactilePressStyle(scale: 0.94))
+            .accessibilityHint("Scans game scripts to auto-map recommended controls")
+        }
+        Text(profile.profileName)
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .foregroundStyle(AppColors.primaryText(colorScheme))
+        Text(profile.reason)
+            .font(.caption)
+            .lineLimit(2)
+            .foregroundStyle(AppColors.secondaryText(colorScheme))
+        if let redetectMessage {
+            Text(redetectMessage)
+                .font(.caption2.weight(.semibold))
+                .lineLimit(2)
+                .accessibilityAddTraits(.updatesFrequently)
+                .foregroundStyle(.green)
+        }
+
+        if !liveGame.collections.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(liveGame.collections, id: \.self) { col in
+                        Text("📁 \(col)")
+                            .font(.caption2.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(AppColors.surface(colorScheme), in: Capsule())
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                            .accessibilityLabel("Collection \(col)")
+                    }
+                }
+            }
+        }
+
+        if liveGame.engine == .psx {
+            Divider()
+            Label("PS1 Tip: Drop optional scph5501.bin in Files → On My iPhone → PocketRealm → BIOS. For multi-disc games like FFVII, use an .m3u playlist!", systemImage: "opticaldisc")
+                .font(.caption2)
+                .lineLimit(3)
+                .foregroundStyle(.cyan.opacity(0.9))
+        }
+    }
+    .padding(16)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+    .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+
     }
 
     @ViewBuilder
