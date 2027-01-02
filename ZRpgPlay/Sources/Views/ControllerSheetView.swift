@@ -253,6 +253,7 @@ struct ControllerSheetView: View {
                                     Text(slot.displayName)
                                         .font(.caption2.weight(.bold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 6)
                                         .background(isHidden ? Color.red.opacity(0.2) : Color.green.opacity(0.2), in: Capsule())
