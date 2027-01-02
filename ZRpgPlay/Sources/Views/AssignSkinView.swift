@@ -230,6 +230,7 @@ struct AssignSkinView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
                 .background(active ? Color(red: 0.24, green: 0.24, blue: 0.28) : Color.clear, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
