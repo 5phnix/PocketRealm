@@ -86,6 +86,7 @@ struct LibraryView: View {
                         Link("Update", destination: update.releaseURL)
                             .font(.caption.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(.black)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
