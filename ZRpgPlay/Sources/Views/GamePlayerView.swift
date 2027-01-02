@@ -1642,6 +1642,7 @@ struct GamePlayerView: View {
                         Label("Screenshot Gallery", systemImage: "photo.on.rectangle.angled")
                             .font(.caption.weight(.semibold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
