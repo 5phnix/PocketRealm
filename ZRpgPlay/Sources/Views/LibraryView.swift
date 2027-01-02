@@ -142,7 +142,7 @@ struct LibraryView: View {
                                     .padding(.vertical, 4)
                                     .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityAddTraits(favoritesOnly ? .isSelected : [])
                             .accessibilityHint("Filters library to favorite games only")
                         }
@@ -155,7 +155,7 @@ struct LibraryView: View {
                                 .padding(4)
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(TactilePressStyle(scale: 0.92))
                         .accessibilityLabel(isListView ? "Switch to grid view" : "Switch to list view")
                         .accessibilityHint("Toggles between card grid and compact list layout")
                     }
@@ -247,7 +247,7 @@ struct LibraryView: View {
                                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppColors.border(colorScheme), lineWidth: 0.7))
                                     .contentShape(RoundedRectangle(cornerRadius: 14))
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(TactilePressStyle(scale: 0.96))
                                 .accessibilityHint("Launches \(game.title)")
                                 .contextMenu {
                                     gameContextMenu(for: game)
@@ -549,7 +549,7 @@ struct LibraryView: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(TactilePressStyle(scale: 0.98))
             .accessibilityAddTraits(.isHeader)
             .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
             .accessibilityHint(isCollapsed ? "Double tap to expand section" : "Double tap to collapse section")
@@ -788,7 +788,7 @@ struct LibraryView: View {
             .shadow(color: .black.opacity(colorScheme == .dark ? 0.28 : 0.08), radius: 12, y: 4)
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactilePressStyle(scale: 0.96))
         .accessibilityLabel("Continue playing \(game.title), \(game.engine.displayName)")
         .accessibilityHint("Resumes \(game.title)")
         .contextMenu {
@@ -846,7 +846,7 @@ struct LibraryView: View {
                             .overlay(Capsule().stroke(Color.cyan.opacity(0.35), lineWidth: 0.7))
                             .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(TactilePressStyle(scale: 0.94))
                     .accessibilityHint("Creates a new library collection folder")
                 }
             }
@@ -868,7 +868,7 @@ struct LibraryView: View {
                 )
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactilePressStyle(scale: 0.94))
         .accessibilityLabel(title.replacingOccurrences(of: "★ ", with: "").replacingOccurrences(of: "📁 ", with: "") + " filter")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityHint("Filters library by \(title.replacingOccurrences(of: "★ ", with: "").replacingOccurrences(of: "📁 ", with: ""))")
