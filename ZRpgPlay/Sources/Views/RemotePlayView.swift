@@ -55,7 +55,7 @@ struct RemotePlayView: View {
                                         .padding(4)
                                         .contentShape(Circle())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(TactilePressStyle(scale: 0.92))
                                 .accessibilityLabel("Clear Recent Hosts")
                                 .accessibilityHint("Removes all saved remote play host IP addresses")
                             }
