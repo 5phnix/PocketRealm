@@ -230,7 +230,7 @@ final class AppStore: ObservableObject {
         saveGames()
     }
 
-    struct AdventurerBadge: Identifiable {
+    struct AdventurerBadge: Identifiable, Sendable {
         let id: String
         let title: String
         let icon: String
@@ -262,9 +262,9 @@ final class AppStore: ObservableObject {
     }
 
     var featuredGame: GameEntry? {
-        games.sorted {
-            ($0.lastPlayedAt ?? $0.addedAt) > ($1.lastPlayedAt ?? $1.addedAt)
-        }.first
+        games.max {
+            ($0.lastPlayedAt ?? $0.addedAt) < ($1.lastPlayedAt ?? $1.addedAt)
+        }
     }
 
     var totalPlaytimeFormatted: String {
@@ -722,31 +722,26 @@ final class AppStore: ObservableObject {
         }
     }
 
-    private func saveCollections() {
+    private func persist<T: Encodable>(_ value: T, forKey key: String) {
         guard !isLoadingState else { return }
-        if let data = try? JSONEncoder().encode(collections) {
-            UserDefaults.standard.set(data, forKey: collectionsKey)
+        if let data = try? JSONEncoder().encode(value) {
+            UserDefaults.standard.set(data, forKey: key)
         }
+    }
+
+    private func saveCollections() {
+        persist(collections, forKey: collectionsKey)
     }
 
     private func saveGames() {
-        guard !isLoadingState else { return }
-        if let data = try? JSONEncoder().encode(games) {
-            UserDefaults.standard.set(data, forKey: gamesKey)
-        }
+        persist(games, forKey: gamesKey)
     }
 
     private func saveControlConfig() {
-        guard !isLoadingState else { return }
-        if let data = try? JSONEncoder().encode(controlConfig) {
-            UserDefaults.standard.set(data, forKey: configKey)
-        }
+        persist(controlConfig, forKey: configKey)
     }
 
     private func saveThemeConfig() {
-        guard !isLoadingState else { return }
-        if let data = try? JSONEncoder().encode(themeConfig) {
-            UserDefaults.standard.set(data, forKey: themeKey)
-        }
+        persist(themeConfig, forKey: themeKey)
     }
 }
