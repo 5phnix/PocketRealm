@@ -1067,6 +1067,8 @@ private struct GlassActionButton: View {
 
             Text(label)
                 .font(.system(size: 18, weight: .bold, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(.white)
         }
         .scaleEffect(isPressed ? 0.92 : 1.0)
