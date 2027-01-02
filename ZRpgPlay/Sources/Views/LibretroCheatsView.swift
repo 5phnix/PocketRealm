@@ -59,6 +59,7 @@ struct LibretroCheatsView: View {
                             }
                             .font(.caption.weight(.semibold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                             .accessibilityLabel("Paste cheat code from clipboard")
@@ -160,6 +161,7 @@ struct LibretroCheatsView: View {
                             }
                             .font(.caption2.weight(.semibold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .accessibilityHint("Toggles all saved cheat codes at once")
                         }
                     }
@@ -175,6 +177,7 @@ struct LibretroCheatsView: View {
                                 showClearAllConfirm = true
                             }
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(.red)
                             .accessibilityLabel("Clear all saved cheats")
                             .accessibilityHint("Prompts to remove all saved cheat codes for this game")
