@@ -84,7 +84,7 @@ final class WebDAVSyncManager: ObservableObject, @unchecked Sendable {
         }
         let zipURL = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Saves.zip")
         try? fm.removeItem(at: zipURL)
-        defer { try? fm.removeItem(at: zipURL) }
+        defer { Self.cleanupTempItem(zipURL) }
         do {
             try fm.zipItem(at: savesDir, to: zipURL)
             let data = try Data(contentsOf: zipURL)
@@ -120,7 +120,7 @@ final class WebDAVSyncManager: ObservableObject, @unchecked Sendable {
         let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
         let zipURL = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Download.zip")
         try? fm.removeItem(at: zipURL)
-        defer { try? fm.removeItem(at: zipURL) }
+        defer { Self.cleanupTempItem(zipURL) }
         do {
             var req = URLRequest(url: baseURL.appendingPathComponent("PocketRealm-Saves.zip"), timeoutInterval: 30)
             req.httpMethod = "GET"
@@ -135,7 +135,7 @@ final class WebDAVSyncManager: ObservableObject, @unchecked Sendable {
             try fm.createDirectory(at: savesDir, withIntermediateDirectories: true)
             let tmpExtract = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Out", isDirectory: true)
             try? fm.removeItem(at: tmpExtract)
-            defer { try? fm.removeItem(at: tmpExtract) }
+            defer { Self.cleanupTempItem(tmpExtract) }
             try fm.unzipItem(at: zipURL, to: tmpExtract)
             let srcRoot = fm.fileExists(atPath: tmpExtract.appendingPathComponent("Saves").path)
                 ? tmpExtract.appendingPathComponent("Saves")
@@ -158,6 +158,16 @@ final class WebDAVSyncManager: ObservableObject, @unchecked Sendable {
     private func finishSync(status: String) {
         isSyncing = false
         statusText = status
+    }
+
+    private static func cleanupTempItem(_ url: URL) {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: url.path) else { return }
+        do {
+            try fm.removeItem(at: url)
+        } catch {
+            EngineLogger.shared.log("[WebDAV] Temp cleanup failed for \(url.lastPathComponent): \(error.localizedDescription)")
+        }
     }
 
     private func applyAuthHeader(to req: inout URLRequest) {
