@@ -603,7 +603,12 @@ final class AppStore: ObservableObject {
 
     func exportSavesArchive(for game: GameEntry) -> URL? {
         let dir = saveRootURL(for: game)
-        return try? GameImporter.exportSavesZip(for: game, saveDir: dir)
+        do {
+            return try GameImporter.exportSavesZip(for: game, saveDir: dir)
+        } catch {
+            EngineLogger.shared.log("[Saves] Export failed for \(game.title): \(error.localizedDescription)")
+            return nil
+        }
     }
 
     func buildExportedSaveZips() async -> [UUID: URL] {
