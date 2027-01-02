@@ -62,6 +62,7 @@ struct SavesView: View {
             if let statusBanner {
                 Text(statusBanner)
                     .font(.caption.weight(.medium))
+                    .lineLimit(2)
                     .foregroundStyle(statusBanner.contains("failed") ? .red : .green)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.updatesFrequently)
