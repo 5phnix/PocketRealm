@@ -96,6 +96,7 @@ struct ImportView: View {
                     }
                     Text("Import Games & ROMs")
                         .font(.headline.weight(.semibold))
+                        .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(AppColors.primaryText(colorScheme))
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -294,6 +295,7 @@ struct ImportView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Save Backups")
                             .font(.subheadline.weight(.bold))
+                            .lineLimit(1)
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.85))
                             .padding(.top, 4)
@@ -405,6 +407,7 @@ struct ImportView: View {
                         ProgressView().tint(.white)
                         Text("Importing game archive...")
                             .font(.subheadline.weight(.medium))
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                             .accessibilityAddTraits(.updatesFrequently)
                     }
