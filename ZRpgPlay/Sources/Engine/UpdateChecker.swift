@@ -1,6 +1,6 @@
 import Foundation
 
-struct AppUpdateInfo: Equatable {
+struct AppUpdateInfo: Equatable, Sendable {
     let version: String
     let releaseURL: URL
 }
@@ -69,6 +69,7 @@ final class UpdateChecker: ObservableObject {
                     }
                 }
             } catch {
+                EngineLogger.shared.log("[Updater] Check failed: \(error.localizedDescription)")
                 if force {
                     await MainActor.run { [weak self] in self?.checkStatusMessage = "Offline — check failed" }
                 }
