@@ -691,7 +691,7 @@ private struct MKXPZOverlayView: View {
                         guard let current = toastMessage else { return }
                         try? await Task.sleep(nanoseconds: 1_800_000_000)
                         if toastMessage == current {
-                            withAnimation { toastMessage = nil }
+                            withAnimation(reduceMotion ? nil : .default) { toastMessage = nil }
                         }
                     }
                 }
