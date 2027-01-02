@@ -861,8 +861,8 @@ struct LibraryView: View {
                 Image(systemName: "gamecontroller.fill")
                     .font(.system(size: 36))
                     .foregroundStyle(store.themeConfig.accent.startColor)
-                    .accessibilityHidden(true)
             }
+            .accessibilityHidden(true)
 
             Text("No Games Yet")
                 .font(.title3.weight(.bold))
