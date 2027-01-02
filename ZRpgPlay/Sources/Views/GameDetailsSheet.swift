@@ -72,9 +72,9 @@ struct GameDetailsSheet: View {
                                 Image(systemName: liveGame.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
                                     .font(.title2)
                                     .foregroundStyle(.white)
-                                    .accessibilityHidden(true)
                             }
                         }
+                        .accessibilityHidden(true)
 
                         VStack(alignment: .leading, spacing: 5) {
                             Text(liveGame.title)
