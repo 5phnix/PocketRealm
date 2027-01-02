@@ -145,6 +145,7 @@ struct RootTabView: View {
                         Text(tab.displayTitle)
                             .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(isSelected ? store.themeConfig.accent.startColor : AppColors.secondaryText(colorScheme))
                     .frame(maxWidth: .infinity)
