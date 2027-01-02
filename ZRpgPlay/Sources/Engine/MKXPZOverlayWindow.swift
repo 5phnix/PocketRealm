@@ -577,7 +577,7 @@ private struct MKXPZOverlayView: View {
                         .shadow(color: .black.opacity(0.55), radius: 24)
                         .accessibilityAddTraits(.isModal)
                     }
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
                 }
 
                 if showLogSheet {
@@ -648,6 +648,7 @@ private struct MKXPZOverlayView: View {
                                         Image(systemName: "xmark.circle.fill")
                                             .font(.title3)
                                             .foregroundStyle(.white.opacity(0.7))
+                                            .contentShape(Circle())
                                     }
                                     .accessibilityLabel("Close Engine Debug Log")
                                     .accessibilityHint("Closes the engine debug log viewer")
@@ -661,7 +662,7 @@ private struct MKXPZOverlayView: View {
                         .shadow(color: .black.opacity(0.55), radius: 24)
                         .accessibilityAddTraits(.isModal)
                     }
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
                 }
 
                 if let toastMessage {
