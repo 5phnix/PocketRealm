@@ -356,8 +356,12 @@ final class AppStore: ObservableObject {
         return true
     }
 
+    func backupDirectory(for game: GameEntry) -> URL {
+        backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
+    }
+
     func listAutoBackups(for game: GameEntry) -> [URL] {
-        let dir = backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
+        let dir = backupDirectory(for: game)
         guard let items = try? FileManager.default.contentsOfDirectory(
             at: dir,
             includingPropertiesForKeys: [.creationDateKey],
@@ -394,7 +398,7 @@ final class AppStore: ObservableObject {
         let saveDir = saveRootURL(for: game)
         guard let files = try? fm.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles),
               !files.isEmpty else { return }
-        let gameBackupDir = backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
+        let gameBackupDir = backupDirectory(for: game)
         do {
             try fm.createDirectory(at: gameBackupDir, withIntermediateDirectories: true)
             let zipURL = gameBackupDir.appendingPathComponent("backup-\(Self.backupDateFormatter.string(from: Date())).zip")
@@ -576,7 +580,7 @@ final class AppStore: ObservableObject {
         }
         cleanupURLs.append(contentsOf: [
             saveRootURL(for: game),
-            backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true),
+            backupDirectory(for: game),
             ScreenshotStore.directory(for: game.id),
             documentsDirectory.appendingPathComponent("PocketRealm/SaveThumbnails/\(game.id.uuidString)", isDirectory: true),
             coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
@@ -671,6 +675,7 @@ final class AppStore: ObservableObject {
             Task.detached(priority: .utility) { [weak self] in
                 guard let self else { return }
                 for entry in missingEntries {
+                    guard !Task.isCancelled else { return }
                     let root = await MainActor.run { self.gameRootURL(for: entry) }
                     let romName = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil))?
                         .first(where: { GameImporter.retroExtensions.contains($0.pathExtension.lowercased()) })?.lastPathComponent
@@ -694,7 +699,7 @@ final class AppStore: ObservableObject {
         let hasBundled = fm.fileExists(atPath: gameRoot.appendingPathComponent("Graphics/Tilesets").path)
             || fm.fileExists(atPath: gameRoot.appendingPathComponent("graphics/tilesets").path)
             || (((try? fm.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [])
-                .contains { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) })
+                .contains { GameImporter.rgssArchiveExtensions.contains($0.pathExtension.lowercased()) })
         let rtpFolders = ["RPGVXAce", "RPGVX", "RPGXP", ""]
         let hasSharedRTP = rtpFolders.contains { name in
             let dir = name.isEmpty ? rtpDirectory : rtpDirectory.appendingPathComponent(name, isDirectory: true)
