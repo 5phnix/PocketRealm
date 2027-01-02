@@ -26,12 +26,8 @@ struct GameImporter {
         }
 
         let fm = FileManager.default
-        try fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
-
-        let id = UUID()
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
-        let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))")
-        try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
+        let (id, destFolder) = try makeDestinationFolder(baseName: baseName, in: gamesDirectory)
 
         do {
             try fm.unzipItem(at: sourceURL, to: destFolder)
@@ -284,9 +280,6 @@ struct GameImporter {
         }
 
         let fm = FileManager.default
-        try fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
-
-        let id = UUID()
         let ext = sourceURL.pathExtension.lowercased()
         let isDOS = dosExtensions.contains(ext)
         let isPCE = !isDOS && pceExtensions.contains(ext)
@@ -298,8 +291,7 @@ struct GameImporter {
             engine = isDOS ? .dos : (isPCE ? .pce : (isPSX ? .psx : .retro))
         }
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
-        let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
-        try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
+        let (id, destFolder) = try makeDestinationFolder(baseName: baseName, in: gamesDirectory)
 
         let romDest = destFolder.appendingPathComponent(sourceURL.lastPathComponent)
         do {
@@ -329,12 +321,8 @@ struct GameImporter {
         let sorted = urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
         guard let first = sorted.first else { throw GameImportError.indexNotFound }
         let fm = FileManager.default
-        try fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
-
-        let id = UUID()
         let baseTitle = title.isEmpty ? first.deletingPathExtension().lastPathComponent : title
-        let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseTitle))-\(id.uuidString.prefix(6))", isDirectory: true)
-        try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
+        let (id, destFolder) = try makeDestinationFolder(baseName: baseTitle, in: gamesDirectory)
 
         var lines: [String] = []
         do {
@@ -378,12 +366,8 @@ struct GameImporter {
         }
 
         let fm = FileManager.default
-        try fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
-
-        let id = UUID()
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
-        let destFolder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
-        try fm.createDirectory(at: destFolder, withIntermediateDirectories: true)
+        let (id, destFolder) = try makeDestinationFolder(baseName: baseName, in: gamesDirectory)
 
         do {
             let swfDest = destFolder.appendingPathComponent("game.swf")
@@ -640,6 +624,15 @@ struct GameImporter {
             return String(targetPath.dropFirst(basePath.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         }
         return target.lastPathComponent
+    }
+
+    private static func makeDestinationFolder(baseName: String, in gamesDirectory: URL) throws -> (id: UUID, folder: URL) {
+        let fm = FileManager.default
+        try fm.createDirectory(at: gamesDirectory, withIntermediateDirectories: true)
+        let id = UUID()
+        let folder = gamesDirectory.appendingPathComponent("\(safeSlug(baseName))-\(id.uuidString.prefix(6))", isDirectory: true)
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        return (id, folder)
     }
 
     private static func safeSlug(_ value: String) -> String {
