@@ -594,6 +594,21 @@ final class AppStore: ObservableObject {
         return try? GameImporter.exportSavesZip(for: game, saveDir: dir)
     }
 
+    func buildExportedSaveZips() async -> [UUID: URL] {
+        let snapshots = games.map { game in
+            (game: game, saveDir: saveRootURL(for: game), hasFiles: !saveFiles(for: game).isEmpty)
+        }
+        return await Task.detached(priority: .utility) {
+            var map: [UUID: URL] = [:]
+            for item in snapshots where item.hasFiles {
+                if let url = try? GameImporter.exportSavesZip(for: item.game, saveDir: item.saveDir) {
+                    map[item.game.id] = url
+                }
+            }
+            return map
+        }.value
+    }
+
     func restoreSavesArchive(from zipURL: URL, for game: GameEntry) {
         let dir = saveRootURL(for: game)
         do {
