@@ -810,15 +810,7 @@ struct GameDetailsSheet: View {
                     fixedFramerate = s.fixedFramerate
                 }
                 Task.detached(priority: .utility) {
-                    let fm = FileManager.default
-                    var total: Int64 = 0
-                    if let e = fm.enumerator(at: root, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]) {
-                        for case let u as URL in e {
-                            if let sz = try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-                                total += Int64(sz)
-                            }
-                        }
-                    }
+                    let total = GameImporter.directoryByteSize(at: root)
                     let formatted = ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
                     await MainActor.run { folderSizeText = formatted }
                 }
