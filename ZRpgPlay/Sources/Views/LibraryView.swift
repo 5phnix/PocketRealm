@@ -397,6 +397,7 @@ struct LibraryView: View {
                     .foregroundStyle(store.themeConfig.accent.startColor)
                     .frame(width: 32, height: 32)
                     .background(Color(.secondarySystemFill), in: Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Import Game")
@@ -422,6 +423,7 @@ struct LibraryView: View {
                     .foregroundStyle(store.themeConfig.accent.startColor)
                     .frame(width: 32, height: 32)
                     .background(Color(.secondarySystemFill), in: Circle())
+                    .contentShape(Circle())
             }
             .accessibilityLabel("Sort Games")
             .accessibilityHint("Changes game sort order or pins Favorites")
@@ -432,6 +434,7 @@ struct LibraryView: View {
                     .foregroundStyle(store.themeConfig.accent.startColor)
                     .frame(width: 32, height: 32)
                     .background(Color(.secondarySystemFill), in: Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Controllers")
@@ -443,6 +446,7 @@ struct LibraryView: View {
                     .foregroundStyle(store.themeConfig.accent.startColor)
                     .frame(width: 32, height: 32)
                     .background(Color(.secondarySystemFill), in: Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Theme & Layout")
