@@ -160,6 +160,7 @@ struct ThemeSheetView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(Color.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.96))
                     .accessibilityHint("Restores default colors, radius, and layout")
@@ -175,6 +176,7 @@ struct ThemeSheetView: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(.title3)
                             .foregroundStyle(.white.opacity(0.7))
+                            .contentShape(Circle())
                     }
                     .accessibilityLabel("Close Theme")
                     .accessibilityHint("Closes the theme settings")
