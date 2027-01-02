@@ -927,6 +927,7 @@ struct CheatToolView: View {
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(.white)
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                                 Spacer()
                                 if entry.isSwitch {
                                     Button(entry.boolValue ? "ON" : "OFF") {
@@ -950,29 +951,10 @@ struct CheatToolView: View {
                                     Text("\(entry.intValue)")
                                         .font(.caption2.monospaced())
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(.cyan)
-                                    Button("+10") {
-                                        incrementVariable(entry, by: 10)
-                                    }
-                                    .font(.caption2.weight(.bold))
-                                    .lineLimit(1)
-                                    .padding(.horizontal, 8).padding(.vertical, 4)
-                                    .background(Color.cyan.opacity(0.8), in: Capsule())
-                                    .contentShape(Capsule())
-                                    .foregroundStyle(.black)
-                                    .accessibilityLabel("Add 10 to variable \(entry.id)")
-                                    .accessibilityHint("Increments variable \(entry.id) by 10")
-                                    Button("+100") {
-                                        incrementVariable(entry, by: 100)
-                                    }
-                                    .font(.caption2.weight(.bold))
-                                    .lineLimit(1)
-                                    .padding(.horizontal, 8).padding(.vertical, 4)
-                                    .background(Color.white.opacity(0.16), in: Capsule())
-                                    .contentShape(Capsule())
-                                    .foregroundStyle(.cyan)
-                                    .accessibilityLabel("Add 100 to variable \(entry.id)")
-                                    .accessibilityHint("Increments variable \(entry.id) by 100")
+                                    variableIncrementPill(entry, delta: 10, filled: true)
+                                    variableIncrementPill(entry, delta: 100, filled: false)
                                 }
                             }
                             .padding(.horizontal, 8).padding(.vertical, 5)
@@ -1460,6 +1442,22 @@ struct CheatToolView: View {
     private func notifySuccess() {
         Self.successFeedback.prepare()
         Self.successFeedback.notificationOccurred(.success)
+    }
+
+    private func variableIncrementPill(_ entry: CheatSystemEntry, delta: Int, filled: Bool) -> some View {
+        Button("+\(delta)") {
+            incrementVariable(entry, by: delta)
+        }
+        .font(.caption2.weight(.bold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(filled ? Color.cyan.opacity(0.8) : Color.white.opacity(0.16), in: Capsule())
+        .contentShape(Capsule())
+        .foregroundStyle(filled ? Color.black : Color.cyan)
+        .accessibilityLabel("Add \(delta) to variable \(entry.id)")
+        .accessibilityHint("Increments variable \(entry.id) by \(delta)")
     }
 
     private func incrementVariable(_ entry: CheatSystemEntry, by delta: Int) {
