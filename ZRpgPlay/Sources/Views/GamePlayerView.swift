@@ -37,6 +37,7 @@ struct GamePlayerView: View {
     @State private var activeDiscIndex: Int = 0
     @State private var snapshotToast = false
     @State private var autoMapToast: String?
+    @State private var autoToastWorkItem: DispatchWorkItem?
     @State private var controlsFaded = false
     @State private var fadeWorkItem: DispatchWorkItem?
     @State private var useCustomForThisGame: Bool = false
@@ -317,6 +318,7 @@ struct GamePlayerView: View {
                 MKXPZOverlayWindowManager.shared.hide()
             }
             externalDisplay.detachExternalView()
+            autoToastWorkItem?.cancel()
             fadeWorkItem?.cancel()
             hardwareController.stop()
             stopServer()
@@ -1808,12 +1810,15 @@ struct GamePlayerView: View {
 
     private func showAutoToast(_ message: String, duration: TimeInterval = 2.0) {
         let apply = {
+            autoToastWorkItem?.cancel()
             withAnimation { autoMapToast = message }
-            DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+            let work = DispatchWorkItem {
                 if autoMapToast == message {
                     withAnimation { autoMapToast = nil }
                 }
             }
+            autoToastWorkItem = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
         }
         if Thread.isMainThread {
             apply()
