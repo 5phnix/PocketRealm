@@ -862,6 +862,7 @@ struct VirtualGamepadView: View {
                     Text(title)
                         .font(.system(size: 10, weight: .bold))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .foregroundStyle(.black)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
