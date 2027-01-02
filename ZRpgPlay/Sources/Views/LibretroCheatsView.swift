@@ -86,6 +86,7 @@ struct LibretroCheatsView: View {
                     }
                     .disabled(isFetchingOnline)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .accessibilityHint("Searches libretro-database on GitHub for cheat files")
                     if let onlineStatus {
                         Text(onlineStatus)
