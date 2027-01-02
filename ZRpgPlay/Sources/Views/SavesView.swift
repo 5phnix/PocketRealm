@@ -22,6 +22,7 @@ struct SavesView: View {
         VStack(spacing: 0) {
             Text("Saves")
                 .font(.system(size: 28, weight: .bold, design: .rounded))
+                .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -168,6 +169,7 @@ struct SavesView: View {
                             if files.isEmpty {
                                 Text("No local save files yet.")
                                     .font(.caption)
+                                    .lineLimit(2)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             } else {
                                 ForEach(files, id: \.path) { file in
