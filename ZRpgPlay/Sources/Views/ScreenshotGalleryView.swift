@@ -22,6 +22,7 @@ enum ScreenshotStore {
             try data.write(to: fileURL, options: .atomic)
             return fileURL
         } catch {
+            EngineLogger.shared.log("[Screenshot] Failed saving \(fileURL.lastPathComponent): \(error.localizedDescription)")
             return nil
         }
     }
