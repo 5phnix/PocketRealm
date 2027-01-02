@@ -276,6 +276,7 @@ private struct MKXPZOverlayView: View {
                                 submitTypedText()
                             }
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .accessibilityLabel("Send typed text to game")
                             .accessibilityHint("Sends typed characters to the game window")
                             .disabled(typedTextInput.isEmpty)
@@ -305,33 +306,27 @@ private struct MKXPZOverlayView: View {
                                 accessibilityName: "Control"
                             )
 
-                            Button("QS") {
-                                sendQuickKey(keyCode: 116, key: "F5", code: "F5", toast: "Quick Save (F5)")
-                            }
-                            .font(.caption.weight(.bold))
-                            .minimumScaleFactor(0.8)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .lineLimit(1)
-                            .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
-                            .contentShape(RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(.white)
-                            .accessibilityLabel("Quick Save F5")
-                            .accessibilityHint("Sends F5 key to trigger quick save")
+                            quickKeyPill(
+                                "QS",
+                                keyCode: 116,
+                                key: "F5",
+                                code: "F5",
+                                color: .green,
+                                label: "Quick Save F5",
+                                hint: "Sends F5 key to trigger quick save",
+                                toast: "Quick Save (F5)"
+                            )
 
-                            Button("QL") {
-                                sendQuickKey(keyCode: 120, key: "F9", code: "F9", toast: "Quick Load (F9)")
-                            }
-                            .font(.caption.weight(.bold))
-                            .minimumScaleFactor(0.8)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .lineLimit(1)
-                            .background(Color.orange.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
-                            .contentShape(RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(.white)
-                            .accessibilityLabel("Quick Load F9")
-                            .accessibilityHint("Sends F9 key to trigger quick load")
+                            quickKeyPill(
+                                "QL",
+                                keyCode: 120,
+                                key: "F9",
+                                code: "F9",
+                                color: .orange,
+                                label: "Quick Load F9",
+                                hint: "Sends F9 key to trigger quick load",
+                                toast: "Quick Load (F9)"
+                            )
                         }
                         .padding(.horizontal, 16)
 
@@ -749,6 +744,31 @@ private struct MKXPZOverlayView: View {
         }
         .accessibilityLabel(label ?? systemName)
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func quickKeyPill(
+        _ title: String,
+        keyCode: Int,
+        key: String,
+        code: String,
+        color: Color,
+        label: String,
+        hint: String,
+        toast: String
+    ) -> some View {
+        Button(title) {
+            sendQuickKey(keyCode: keyCode, key: key, code: code, toast: toast)
+        }
+        .font(.caption.weight(.bold))
+        .minimumScaleFactor(0.8)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .lineLimit(1)
+        .background(color.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
+        .contentShape(RoundedRectangle(cornerRadius: 10))
+        .foregroundStyle(.white)
+        .accessibilityLabel(label)
+        .accessibilityHint(hint)
     }
 
     private func sendQuickKey(keyCode: Int, key: String, code: String, toast: String) {
