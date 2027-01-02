@@ -1120,6 +1120,7 @@ private struct DualPillSquareButton: View {
     let haptics: Bool
     let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pressed = false
 
     var body: some View {
@@ -1141,8 +1142,8 @@ private struct DualPillSquareButton: View {
             .contentShape(RoundedRectangle(cornerRadius: 15))
             .shadow(color: pressed ? tint.opacity(0.55) : .clear, radius: 10)
             .rotationEffect(.degrees(8))
-            .scaleEffect(pressed ? 0.92 : 1.0)
-            .animation(.easeOut(duration: 0.08), value: pressed)
+            .scaleEffect((pressed && !reduceMotion) ? 0.92 : 1.0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) button")
             .accessibilityHint("Press and hold to send \(binding.key)")
@@ -1176,6 +1177,7 @@ private struct CrystalPillShoulder: View {
     let haptics: Bool
     let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pressed = false
 
     var body: some View {
@@ -1197,8 +1199,8 @@ private struct CrystalPillShoulder: View {
             )
             .contentShape(Capsule())
             .shadow(color: pressed ? tint.opacity(0.55) : .clear, radius: 10)
-            .scaleEffect(pressed ? 0.93 : 1.0)
-            .animation(.easeOut(duration: 0.08), value: pressed)
+            .scaleEffect((pressed && !reduceMotion) ? 0.93 : 1.0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) shoulder button")
             .accessibilityHint("Press and hold to send \(binding.key)")
@@ -1233,6 +1235,7 @@ private struct CrystalMicroPill: View {
     let haptics: Bool
     let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pressed = false
 
     var body: some View {
@@ -1254,8 +1257,8 @@ private struct CrystalMicroPill: View {
             )
             .contentShape(Capsule())
             .shadow(color: pressed ? Color.cyan.opacity(0.45) : .black.opacity(0.18), radius: pressed ? 6 : 2)
-            .scaleEffect(pressed ? 0.92 : 1.0)
-            .animation(.easeOut(duration: 0.08), value: pressed)
+            .scaleEffect((pressed && !reduceMotion) ? 0.92 : 1.0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) button")
             .accessibilityHint("Press and hold to send \(key)")
@@ -1290,6 +1293,7 @@ private struct CrystalArcButton: View {
     let haptics: Bool
     let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pressed = false
 
     var body: some View {
@@ -1310,8 +1314,8 @@ private struct CrystalArcButton: View {
             )
             .contentShape(Circle())
             .shadow(color: pressed ? tint.opacity(0.65) : tint.opacity(0.18), radius: pressed ? 14 : 6)
-            .scaleEffect(pressed ? 0.91 : 1.0)
-            .animation(.easeOut(duration: 0.08), value: pressed)
+            .scaleEffect((pressed && !reduceMotion) ? 0.91 : 1.0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: pressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) button")
             .accessibilityHint("Press and hold to send \(binding.key)")
@@ -1343,6 +1347,7 @@ private struct JoiShoulderButton: View {
     let haptics: Bool
     let onKey: (Bool, Int, String, String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPressed = false
     private static let generator = UIImpactFeedbackGenerator(style: .light)
 
@@ -1357,8 +1362,8 @@ private struct JoiShoulderButton: View {
             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Color.white.opacity(isPressed ? 0.65 : 0.28), lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             .shadow(color: .black.opacity(0.35), radius: isPressed ? 2 : 4, y: isPressed ? 0 : 2)
-            .scaleEffect(isPressed ? 0.94 : 1.0)
-            .animation(.easeOut(duration: 0.08), value: isPressed)
+            .scaleEffect((isPressed && !reduceMotion) ? 0.94 : 1.0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(binding.label) shoulder button")
             .accessibilityHint("Press and hold to send \(binding.key)")
@@ -1457,6 +1462,7 @@ private struct GlassMiniPill: View {
     let haptics: Bool
     let onKey: (Bool, Int, String, String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPressed = false
     private static let generator = UIImpactFeedbackGenerator(style: .light)
 
