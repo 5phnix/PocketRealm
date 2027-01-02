@@ -366,6 +366,7 @@ struct GameDetailsSheet: View {
                                 .font(.caption2.weight(.bold))
                                 .lineLimit(1)
                                 .foregroundStyle(.red.opacity(0.85))
+                                .contentShape(Rectangle())
                                 .accessibilityLabel("Clear game notes")
                                 .accessibilityHint("Deletes all notes saved for this game")
                             }
@@ -404,6 +405,7 @@ struct GameDetailsSheet: View {
                             .font(.caption2.weight(.bold))
                             .lineLimit(1)
                             .foregroundStyle(.cyan)
+                            .contentShape(Rectangle())
                             .accessibilityHint("Scans game scripts to auto-map recommended controls")
                         }
                         Text(profile.profileName)
@@ -480,6 +482,7 @@ struct GameDetailsSheet: View {
                                         .font(.caption2.weight(.bold))
                                         .lineLimit(1)
                                         .foregroundStyle(.cyan)
+                                        .contentShape(Rectangle())
                                 }
                                 .accessibilityHint("Creates a zip snapshot of current saves")
                             }
@@ -523,6 +526,7 @@ struct GameDetailsSheet: View {
                                         Label("Export \(firstSave.lastPathComponent)", systemImage: "square.and.arrow.up")
                                             .font(.caption.weight(.semibold))
                                             .lineLimit(1)
+                                            .minimumScaleFactor(0.85)
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 9)
                                             .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
