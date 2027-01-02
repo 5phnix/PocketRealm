@@ -16,9 +16,7 @@ final class GameWebController: ObservableObject, @unchecked Sendable {
         let safeKey = escapeJS(key)
         let safeCode = escapeJS(code)
         let js = "if (window.__zrpgDispatchKey) { window.__zrpgDispatchKey('\(eventType)', \(keyCode), '\(safeKey)', '\(safeCode)'); }"
-        DispatchQueue.main.async { [weak self] in
-            self?.webView?.evaluateJavaScript(js, completionHandler: nil)
-        }
+        evalJS(js)
     }
 
     func reload() {
@@ -28,15 +26,17 @@ final class GameWebController: ObservableObject, @unchecked Sendable {
     }
 
     func setMuted(_ muted: Bool) {
-        DispatchQueue.main.async { [weak self] in
-            self?.webView?.evaluateJavaScript("if (window.__zrpgSetMuted) { window.__zrpgSetMuted(\(muted ? "true" : "false")); }", completionHandler: nil)
-        }
+        evalJS("if (window.__zrpgSetMuted) { window.__zrpgSetMuted(\(muted ? "true" : "false")); }")
     }
 
     func setSpeed(_ speed: Double) {
         let safeSpeed = speed.isFinite ? max(0.25, min(8.0, speed)) : 1.0
+        evalJS("if (window.__zrpgSetSpeed) { window.__zrpgSetSpeed(\(safeSpeed)); }")
+    }
+
+    private func evalJS(_ script: String) {
         DispatchQueue.main.async { [weak self] in
-            self?.webView?.evaluateJavaScript("if (window.__zrpgSetSpeed) { window.__zrpgSetSpeed(\(safeSpeed)); }", completionHandler: nil)
+            self?.webView?.evaluateJavaScript(script, completionHandler: nil)
         }
     }
 
@@ -65,9 +65,7 @@ final class GameWebController: ObservableObject, @unchecked Sendable {
           el.textContent = "\(css)";
         })();
         """
-        DispatchQueue.main.async { [weak self] in
-            self?.webView?.evaluateJavaScript(js, completionHandler: nil)
-        }
+        evalJS(js)
     }
 
     func quickSave(slot: Int = 1, completion: @escaping (String) -> Void) {
