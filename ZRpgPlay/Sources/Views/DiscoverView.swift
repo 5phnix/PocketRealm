@@ -270,6 +270,7 @@ struct DiscoverView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
                             .background(tint.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.95))
                     .accessibilityHint("Opens the official creator page for \(item.title)")
@@ -285,6 +286,7 @@ struct DiscoverView: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 9)
                 .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(RoundedRectangle(cornerRadius: 10))
                 .buttonStyle(TactilePressStyle(scale: 0.95))
                 .accessibilityHint("Opens the Import tab")
             }
