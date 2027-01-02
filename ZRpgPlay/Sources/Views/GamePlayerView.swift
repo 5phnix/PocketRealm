@@ -1483,7 +1483,7 @@ struct GamePlayerView: View {
                                         }
                                         .contentShape(RoundedRectangle(cornerRadius: 8))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(TactilePressStyle(scale: 0.94))
                                     .accessibilityLabel("Save slot \(slot)")
                                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                                     .accessibilityHint("Selects save state slot \(slot)")
@@ -1793,7 +1793,7 @@ struct GamePlayerView: View {
                 .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
                 .contentShape(RoundedRectangle(cornerRadius: 6))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactilePressStyle(scale: 0.92))
     }
 
     private func startServer() {
