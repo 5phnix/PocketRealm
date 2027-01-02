@@ -111,6 +111,11 @@ final class LocalGameServer: @unchecked Sendable {
 
             let contentLength = max(0, lines.first(where: { $0.lowercased().hasPrefix("content-length:") })
                 .flatMap { Int($0.split(separator: ":", maxSplits: 1).last?.trimmingCharacters(in: .whitespaces) ?? "") } ?? 0)
+            let maxBodyBytes = 64 * 1024 * 1024
+            if contentLength > maxBodyBytes {
+                self.send(status: "413 Payload Too Large", mime: "text/plain", data: Data("Payload Too Large".utf8), connection: connection)
+                return
+            }
 
             let bodyStart = headerRange.upperBound
             let currentBodyLength = max(0, accumulated.count - bodyStart)
@@ -213,15 +218,13 @@ final class LocalGameServer: @unchecked Sendable {
         if !FileManager.default.fileExists(atPath: target.path) {
             let ext = target.pathExtension.lowercased()
             if ext == "png" {
-                let enc1 = target.deletingPathExtension().appendingPathExtension("rpgmvp")
-                let enc2 = target.deletingPathExtension().appendingPathExtension("png_")
-                if FileManager.default.fileExists(atPath: enc1.path), let dec = Self.decryptRPGMakerAsset(at: enc1, gameRoot: gameRoot) {
-                    send(status: "200 OK", mime: "image/png", data: dec, connection: connection)
-                    return
-                }
-                if FileManager.default.fileExists(atPath: enc2.path), let dec = Self.decryptRPGMakerAsset(at: enc2, gameRoot: gameRoot) {
-                    send(status: "200 OK", mime: "image/png", data: dec, connection: connection)
-                    return
+                for encExt in ["rpgmvp", "png_"] {
+                    let encURL = target.deletingPathExtension().appendingPathExtension(encExt)
+                    if FileManager.default.fileExists(atPath: encURL.path),
+                       let dec = Self.decryptRPGMakerAsset(at: encURL, gameRoot: gameRoot) {
+                        send(status: "200 OK", mime: "image/png", data: dec, connection: connection)
+                        return
+                    }
                 }
             } else if ext == "m4a" || ext == "ogg" || ext == "rpgmvm" || ext == "rpgmvo" {
                 let encOgg = target.deletingPathExtension().appendingPathExtension("rpgmvo")
