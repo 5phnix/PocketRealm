@@ -258,6 +258,7 @@ struct ControllerSheetView: View {
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 6)
                                         .background(isHidden ? Color.red.opacity(0.2) : Color.green.opacity(0.2), in: Capsule())
+                                        .contentShape(Capsule())
                                         .foregroundStyle(isHidden ? .red : .green)
                                 }
                                 .buttonStyle(.plain)
