@@ -34,8 +34,9 @@ final class GameWebController: ObservableObject {
     }
 
     func setSpeed(_ speed: Double) {
+        let safeSpeed = speed.isFinite ? max(0.25, min(8.0, speed)) : 1.0
         DispatchQueue.main.async { [weak self] in
-            self?.webView?.evaluateJavaScript("if (window.__zrpgSetSpeed) { window.__zrpgSetSpeed(\(speed)); }", completionHandler: nil)
+            self?.webView?.evaluateJavaScript("if (window.__zrpgSetSpeed) { window.__zrpgSetSpeed(\(safeSpeed)); }", completionHandler: nil)
         }
     }
 
