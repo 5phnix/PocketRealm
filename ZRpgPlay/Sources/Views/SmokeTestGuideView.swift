@@ -124,6 +124,7 @@ struct SmokeTestGuideView: View {
                         copiedReport = true
                     }
                     .font(.caption.weight(.semibold))
+                    .lineLimit(1)
                     .task(id: copiedReport) {
                         guard copiedReport else { return }
                         try? await Task.sleep(nanoseconds: 2_000_000_000)
@@ -135,6 +136,7 @@ struct SmokeTestGuideView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .lineLimit(1)
                         .accessibilityHint("Closes Smoke-Test Guide")
                 }
             }
