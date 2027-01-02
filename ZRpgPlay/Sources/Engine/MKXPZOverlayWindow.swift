@@ -61,6 +61,7 @@ final class MKXPZOverlayWindowManager {
 }
 
 private struct MKXPZOverlayView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var config: ControlConfig
     let gameId: UUID?
     let gameTitle: String?
@@ -315,6 +316,7 @@ private struct MKXPZOverlayView: View {
                             .padding(.vertical, 7)
                             .lineLimit(1)
                             .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
                             .accessibilityLabel("Quick Save F5")
                             .accessibilityHint("Sends F5 key to trigger quick save")
@@ -333,6 +335,7 @@ private struct MKXPZOverlayView: View {
                             .padding(.vertical, 7)
                             .lineLimit(1)
                             .background(Color.orange.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.white)
                             .accessibilityLabel("Quick Load F9")
                             .accessibilityHint("Sends F9 key to trigger quick load")
@@ -368,6 +371,7 @@ private struct MKXPZOverlayView: View {
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 8)
                                         .background(Color.red.opacity(0.75), in: Capsule())
+                                        .contentShape(Capsule())
                                         .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                                 }
                                 .accessibilityLabel("Reset control layout positions")
@@ -385,13 +389,14 @@ private struct MKXPZOverlayView: View {
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
                                         .background(Color.cyan, in: Capsule())
+                                        .contentShape(Capsule())
                                         .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                                 }
                                 .accessibilityHint("Saves your updated control layout positions")
                             }
                         } else {
                             Button {
-                                withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                                withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.85)) {
                                     showToolbar.toggle()
                                     wakeControls()
                                 }
