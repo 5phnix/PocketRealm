@@ -148,6 +148,7 @@ struct DiscoverView: View {
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Try clearing your search or switching the genre filter.")
                                 .font(.caption)
+                                .lineLimit(2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 .multilineTextAlignment(.center)
                             Button("Reset Filters") {
