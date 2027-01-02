@@ -79,7 +79,9 @@ struct ThemeSheetView: View {
                             if !store.themeConfig.hideGameTitle {
                                 Text("Sample Game")
                                     .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
                                     .foregroundStyle(.white.opacity(0.9))
+                                    .accessibilityHidden(true)
                             }
                         }
                         .frame(maxWidth: .infinity)
