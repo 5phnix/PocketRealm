@@ -330,6 +330,7 @@ struct GameDetailsSheet: View {
                                 .minimumScaleFactor(0.85)
                                 .foregroundStyle(.orange)
                                 .contentShape(Rectangle())
+                                .buttonStyle(TactilePressStyle(scale: 0.94))
                                 .accessibilityHint("Resets recorded playtime for this game to zero")
                             }
                             Button("Verify Files") {
@@ -340,6 +341,7 @@ struct GameDetailsSheet: View {
                             .minimumScaleFactor(0.85)
                             .foregroundStyle(.cyan)
                             .contentShape(Rectangle())
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Checks that required game files exist on disk")
                         }
                         if let verifyMessage {
@@ -412,6 +414,7 @@ struct GameDetailsSheet: View {
                             .minimumScaleFactor(0.85)
                             .foregroundStyle(.cyan)
                             .contentShape(Rectangle())
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Scans game scripts to auto-map recommended controls")
                         }
                         Text(profile.profileName)
@@ -494,6 +497,7 @@ struct GameDetailsSheet: View {
                                         .foregroundStyle(.cyan)
                                         .contentShape(Rectangle())
                                 }
+                                .buttonStyle(TactilePressStyle(scale: 0.94))
                                 .accessibilityHint("Creates a zip snapshot of current saves")
                             }
                             if let saveActionMessage {
