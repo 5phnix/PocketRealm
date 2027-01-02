@@ -295,6 +295,7 @@ struct LibraryView: View {
         .alert("New Collection", isPresented: $showNewCollectionAlert) {
             TextField("Collection name (e.g. Cozy RPGs)", text: $newCollectionName)
                 .accessibilityLabel("Collection name")
+                .accessibilityHint("Enter a name for the new library folder")
             Button("Create") {
                 store.addCollection(newCollectionName)
                 newCollectionName = ""
@@ -307,6 +308,7 @@ struct LibraryView: View {
         )) {
             TextField("Game title", text: $renameDraft)
                 .accessibilityLabel("Game title")
+                .accessibilityHint("Enter a new display title for this game")
                 .autocorrectionDisabled()
             Button("Save") {
                 if let g = gamePendingRename {
