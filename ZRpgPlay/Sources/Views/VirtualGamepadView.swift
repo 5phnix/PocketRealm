@@ -401,13 +401,7 @@ struct VirtualGamepadView: View {
                 }
             }
         }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 10)
-        .frame(width: isLandscape ? 156 : 140)
-        .frame(maxHeight: isLandscape ? .infinity : 260)
-        .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 26))
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
-        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+        .handheldWingChrome(isLandscape: isLandscape)
         .clusterPlacement(
             title: "D-PAD",
             scale: config.scale,
@@ -446,13 +440,7 @@ struct VirtualGamepadView: View {
                 }
             }
         }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 10)
-        .frame(width: isLandscape ? 156 : 140)
-        .frame(maxHeight: isLandscape ? .infinity : 260)
-        .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 26))
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
-        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+        .handheldWingChrome(isLandscape: isLandscape)
         .clusterPlacement(
             title: "BUTTONS",
             scale: config.scale,
@@ -921,6 +909,17 @@ struct VirtualGamepadView: View {
 }
 
 private extension View {
+    func handheldWingChrome(isLandscape: Bool) -> some View {
+        self
+            .padding(.vertical, 14)
+            .padding(.horizontal, 10)
+            .frame(width: isLandscape ? 156 : 140)
+            .frame(maxHeight: isLandscape ? .infinity : 260)
+            .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 26))
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
+            .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+    }
+
     func clusterPlacement<G: Gesture>(
         title: String,
         scale: CGFloat,
