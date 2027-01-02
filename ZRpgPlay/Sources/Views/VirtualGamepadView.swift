@@ -949,6 +949,7 @@ private struct GlassDPadControl: View {
         let removed = activeDirections.subtracting(next)
 
         if haptics && !added.isEmpty {
+            Self.generator.prepare()
             Self.generator.impactOccurred()
         }
 
@@ -1034,7 +1035,10 @@ private struct AnalogStickControl: View {
         if next == activeDirections { return }
         let added = next.subtracting(activeDirections)
         let removed = activeDirections.subtracting(next)
-        if haptics && !added.isEmpty { Self.generator.impactOccurred() }
+        if haptics && !added.isEmpty {
+            Self.generator.prepare()
+            Self.generator.impactOccurred()
+        }
 
         for dir in removed { emitDPadDirection(dir, down: false, onKey: onKey) }
         for dir in added { emitDPadDirection(dir, down: true, onKey: onKey) }
@@ -1082,7 +1086,10 @@ private struct GlassActionButton: View {
                 .onChanged { _ in
                     if !isPressed {
                         isPressed = true
-                        if haptics { Self.generator.impactOccurred() }
+                        if haptics {
+                            Self.generator.prepare()
+                            Self.generator.impactOccurred()
+                        }
                         onKey(true, keyCode, key, code)
                     }
                 }
@@ -1350,7 +1357,10 @@ private struct JoiShoulderButton: View {
                     .onChanged { _ in
                         if !isPressed {
                             isPressed = true
-                            if haptics { Self.generator.impactOccurred() }
+                            if haptics {
+                                Self.generator.prepare()
+                                Self.generator.impactOccurred()
+                            }
                             onKey(true, binding.keyCode, binding.key, binding.code)
                         }
                     }
@@ -1406,7 +1416,10 @@ private struct JoiRoundButton: View {
                 .onChanged { _ in
                     if !isPressed {
                         isPressed = true
-                        if haptics { Self.generator.impactOccurred() }
+                        if haptics {
+                            Self.generator.prepare()
+                            Self.generator.impactOccurred()
+                        }
                         onKey(true, binding.keyCode, binding.key, binding.code)
                     }
                 }
@@ -1456,7 +1469,10 @@ private struct GlassMiniPill: View {
                     .onChanged { _ in
                         if !isPressed {
                             isPressed = true
-                            if haptics { Self.generator.impactOccurred() }
+                            if haptics {
+                                Self.generator.prepare()
+                                Self.generator.impactOccurred()
+                            }
                             onKey(true, keyCode, key, code)
                         }
                     }
