@@ -67,6 +67,7 @@ struct DiscoverView: View {
                             .foregroundStyle(store.themeConfig.accent.startColor)
                             .frame(width: 32, height: 32)
                             .background(Color(.secondarySystemFill), in: Circle())
+                            .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Refresh Indie Catalog")
