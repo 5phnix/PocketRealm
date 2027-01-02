@@ -592,6 +592,7 @@ struct GamePlayerView: View {
                         .frame(width: 44, height: 32)
                         .background(.ultraThinMaterial, in: Capsule())
                         .overlay(Capsule().stroke(Color.white.opacity(0.28), lineWidth: 0.8))
+                        .contentShape(Capsule())
                 }
                 .accessibilityLabel(showPauseMenu ? "Close pause menu" : "Open pause menu")
                 .accessibilityHint("Opens or closes the in-game pause menu")
@@ -620,6 +621,8 @@ struct GamePlayerView: View {
                         .font(.caption2.weight(.semibold))
                         .lineLimit(1)
                         .foregroundStyle(logCopiedToast ? Color.green : Color.cyan)
+                        .padding(4)
+                        .contentShape(Rectangle())
                 }
                 .padding(.trailing, 4)
                 .accessibilityLabel("Copy diagnostic report")
