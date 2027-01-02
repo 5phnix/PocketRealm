@@ -165,6 +165,7 @@ struct GamepadMappingView: View {
                                 Text(item.slot.displayName)
                                     .font(.system(size: 13, weight: .semibold, design: .monospaced))
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                                     .foregroundStyle(.white.opacity(0.88))
                                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -186,6 +187,7 @@ struct GamepadMappingView: View {
                                         Text(item.binding.label)
                                             .font(.system(size: 12, weight: .bold, design: .monospaced))
                                             .lineLimit(1)
+                                            .minimumScaleFactor(0.85)
                                         Image(systemName: "chevron.down")
                                             .font(.system(size: 9, weight: .bold))
                                             .accessibilityHidden(true)
