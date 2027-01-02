@@ -201,6 +201,10 @@ struct GameImporter {
                     continue
                 }
                 let lower = fileURL.lastPathComponent.lowercased()
+                if lower == "__macosx" {
+                    enumerator.skipDescendants()
+                    continue
+                }
                 if fileURL.path.contains("__MACOSX") || lower.hasPrefix("._") {
                     continue
                 }
