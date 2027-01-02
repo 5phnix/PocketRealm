@@ -194,6 +194,7 @@ struct ThemeSheetView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(title)
                 .font(.caption.weight(.bold))
+                .lineLimit(1)
                 .foregroundStyle(.white.opacity(0.55))
                 .textCase(.uppercase)
                 .accessibilityAddTraits(.isHeader)
