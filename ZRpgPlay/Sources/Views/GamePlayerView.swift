@@ -1132,6 +1132,7 @@ struct GamePlayerView: View {
                             quickActionTile(title: "Skip", icon: "fastforward.fill", active: isSkipping, activeColor: .purple)
                         }
                         .accessibilityLabel(isSkipping ? "Stop dialogue skip" : "Hold Control to skip dialogue")
+                        .accessibilityHint("Toggles holding Control to fast-forward dialogue")
                         .accessibilityAddTraits(isSkipping ? .isSelected : [])
 
                         Button {
@@ -1145,6 +1146,7 @@ struct GamePlayerView: View {
                             quickActionTile(title: isMuted ? "Muted" : "Sound", icon: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", active: isMuted, activeColor: .orange)
                         }
                         .accessibilityLabel(isMuted ? "Unmute audio" : "Mute audio")
+                        .accessibilityHint("Mutes or unmutes game audio")
                         .accessibilityAddTraits(isMuted ? .isSelected : [])
 
                         Button {
@@ -1168,6 +1170,7 @@ struct GamePlayerView: View {
                             quickActionTile(title: "Keys", icon: "keyboard.fill", active: showQuickKeyboard, activeColor: .cyan)
                         }
                         .accessibilityLabel("Toggle quick keyboard")
+                        .accessibilityHint("Shows or hides the quick keyboard bar")
                         .accessibilityAddTraits(showQuickKeyboard ? .isSelected : [])
 
                         Button {
@@ -1186,6 +1189,7 @@ struct GamePlayerView: View {
                             quickActionTile(title: "Logs", icon: "ladybug.fill", active: showDebugLog, activeColor: .yellow)
                         }
                         .accessibilityLabel("Toggle debug log")
+                        .accessibilityHint("Shows or hides the live engine debug log")
                         .accessibilityAddTraits(showDebugLog ? .isSelected : [])
 
                         Button {
@@ -1230,6 +1234,7 @@ struct GamePlayerView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Rotation")
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(.white.opacity(0.7))
                             .accessibilityHidden(true)
                         Picker("Rotation", selection: configBinding.orientationMode) {
@@ -1248,7 +1253,9 @@ struct GamePlayerView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Control Style")
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(.white.opacity(0.7))
+                            .accessibilityAddTraits(.isHeader)
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
                                 ForEach(ControlStyle.allCases) { style in
