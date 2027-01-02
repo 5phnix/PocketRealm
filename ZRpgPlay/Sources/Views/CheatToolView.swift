@@ -249,6 +249,7 @@ struct CheatToolView: View {
                                     .tint(.black)
                                     .scaleEffect(0.75)
                                     .frame(width: 24, height: 18)
+                                    .accessibilityHidden(true)
                             } else {
                                 Image(systemName: "arrow.clockwise")
                                     .font(.subheadline.weight(.bold))
