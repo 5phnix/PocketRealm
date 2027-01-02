@@ -1262,6 +1262,7 @@ struct GamePlayerView: View {
                         }
                         .pickerStyle(.segmented)
                         .accessibilityLabel("Rotation mode")
+                        .accessibilityHint("Locks or unlocks screen rotation for this game")
                         .onChange(of: configBinding.wrappedValue.orientationMode) { newMode in
                             AppDelegate.applyOrientation(newMode)
                         }
@@ -1325,6 +1326,7 @@ struct GamePlayerView: View {
                         }
                         .pickerStyle(.segmented)
                         .accessibilityLabel("Direction input style")
+                        .accessibilityHint("Switches between D-Pad and Analog Stick")
                     }
 
                     VStack(spacing: 8) {
@@ -1378,6 +1380,7 @@ struct GamePlayerView: View {
                         }
                         .pickerStyle(.segmented)
                         .accessibilityLabel("Screen filter")
+                        .accessibilityHint("Applies retro display shader effects")
                         .onChange(of: configBinding.wrappedValue.screenFilter) { newFilter in
                             webController.applyScreenFilter(newFilter)
                             NativeEngineBridge.setLibretroShaderMode(newFilter)
@@ -1398,6 +1401,7 @@ struct GamePlayerView: View {
                             }
                             .pickerStyle(.segmented)
                             .accessibilityLabel("Internal resolution scale")
+                            .accessibilityHint("Sets 3D rendering resolution multiplier")
                             .onChange(of: configBinding.wrappedValue.resolutionScale) { newScale in
                                 NativeEngineBridge.setLibretroResolutionScale(newScale)
                             }
@@ -1415,6 +1419,7 @@ struct GamePlayerView: View {
                             }
                             .pickerStyle(.segmented)
                             .accessibilityLabel("Aspect ratio")
+                            .accessibilityHint("Selects screen aspect ratio mode")
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
@@ -1449,6 +1454,7 @@ struct GamePlayerView: View {
                                 .pickerStyle(.segmented)
                                 .frame(maxWidth: 200)
                                 .accessibilityLabel("Select save slot")
+                                .accessibilityHint("Chooses which save state slot to save or load")
                             }
                             ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
