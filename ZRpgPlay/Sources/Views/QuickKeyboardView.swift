@@ -124,6 +124,7 @@ struct QuickKeyboardBar: View {
                                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                                         .stroke(isLocked ? Color.cyan : Color.white.opacity(0.22), lineWidth: 0.7)
                                 )
+                                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                             }
                             .buttonStyle(TactilePressStyle(scale: 0.92, haptics: haptics))
                             .accessibilityLabel(isModifier ? (isLocked ? "Unlock \(item.label)" : "Lock \(item.label)") : item.label)
