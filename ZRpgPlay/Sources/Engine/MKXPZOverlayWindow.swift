@@ -271,6 +271,7 @@ private struct MKXPZOverlayView: View {
                             Button("Send") {
                                 submitTypedText()
                             }
+                            .lineLimit(1)
                             .accessibilityLabel("Send typed text to game")
                             .accessibilityHint("Sends typed characters to the game window")
                             .disabled(typedTextInput.isEmpty)
@@ -474,6 +475,7 @@ private struct MKXPZOverlayView: View {
                                     } label: {
                                         Text("\(speedMultiplier)x")
                                             .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                            .lineLimit(1)
                                             .foregroundStyle(speedMultiplier > 1 ? Color.yellow : Color.white)
                                             .frame(width: 26, height: 26)
                                     }
