@@ -1,6 +1,7 @@
 import UIKit
 import SwiftUI
 
+@MainActor
 final class ExternalDisplayManager: ObservableObject {
     static let shared = ExternalDisplayManager()
 
