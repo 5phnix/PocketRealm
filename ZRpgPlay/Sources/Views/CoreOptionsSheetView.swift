@@ -98,6 +98,7 @@ struct CoreOptionsSheetView: View {
                         statusMessage = options.isEmpty ? nil : "Refreshed \(options.count) options"
                     } label: {
                         Image(systemName: "arrow.clockwise")
+                            .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Refresh Core Options")
                     .accessibilityHint("Reloads options from the active libretro core")
@@ -108,6 +109,7 @@ struct CoreOptionsSheetView: View {
                             statusMessage = "Copied \(options.count) options ✓"
                         } label: {
                             Image(systemName: "doc.on.doc")
+                                .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Copy All Core Options")
                         .accessibilityHint("Copies all current core option key-value pairs to clipboard")
