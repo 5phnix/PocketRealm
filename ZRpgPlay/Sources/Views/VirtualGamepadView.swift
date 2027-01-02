@@ -1083,7 +1083,7 @@ private struct GlassActionButton: View {
                 .foregroundStyle(.white)
         }
         .contentShape(Circle())
-        .scaleEffect(isPressed ? 0.92 : 1.0)
+        .scaleEffect((isPressed && !reduceMotion) ? 0.92 : 1.0)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label) button")
         .accessibilityHint("Press and hold to send \(key)")
