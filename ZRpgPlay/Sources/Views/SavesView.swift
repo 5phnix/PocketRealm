@@ -119,6 +119,7 @@ struct SavesView: View {
                                     Text("\(files.count) save file\(files.count == 1 ? "" : "s")\(totalSizeStr)")
                                         .font(.caption)
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
 
