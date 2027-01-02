@@ -563,12 +563,14 @@ struct SettingsView: View {
                     Section("RetroAchievements Account") {
                         TextField("Username", text: $raManager.username)
                             .accessibilityLabel("RetroAchievements username")
+                            .accessibilityHint("Enter your RetroAchievements account username")
                             .textContentType(.username)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                             .submitLabel(.next)
                         SecureField("Web API Key", text: $raManager.apiKey)
                             .accessibilityLabel("RetroAchievements Web API key")
+                            .accessibilityHint("Enter your RetroAchievements Web API key")
                             .textContentType(.password)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
@@ -625,6 +627,7 @@ struct SettingsView: View {
                     Section("WebDAV Server") {
                         TextField("https://dav.example.com/PocketRealm", text: $webdavSync.serverURL)
                             .accessibilityLabel("WebDAV server URL")
+                            .accessibilityHint("Enter your WebDAV server base URL")
                             .textContentType(.URL)
                             .keyboardType(.URL)
                             .autocorrectionDisabled()
@@ -632,12 +635,14 @@ struct SettingsView: View {
                             .submitLabel(.next)
                         TextField("Username", text: $webdavSync.username)
                             .accessibilityLabel("WebDAV username")
+                            .accessibilityHint("Enter your WebDAV username")
                             .textContentType(.username)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                             .submitLabel(.next)
                         SecureField("Password", text: $webdavSync.password)
                             .accessibilityLabel("WebDAV password")
+                            .accessibilityHint("Enter your WebDAV password")
                             .textContentType(.password)
                             .submitLabel(.done)
                         Button(webdavSync.isSyncing ? "Testing…" : "Test Connection") {
@@ -726,6 +731,7 @@ struct SettingsView: View {
                     Section("Join as Player 2") {
                         TextField("Host IP (e.g. 192.168.1.100)", text: $netplay.hostIP)
                             .accessibilityLabel("Netplay host IP")
+                            .accessibilityHint("Enter the Player 1 host IP address")
                             .textContentType(.URL)
                             .keyboardType(.URL)
                             .autocorrectionDisabled()
@@ -767,6 +773,7 @@ struct SettingsView: View {
         .alert("Edit Nickname", isPresented: $editingNickname) {
             TextField("Nickname", text: $draftNickname)
                 .accessibilityLabel("Adventurer nickname")
+                .accessibilityHint("Enter your display nickname for the Adventurer Card")
                 .textContentType(.nickname)
                 .submitLabel(.done)
             Button("Save") {
