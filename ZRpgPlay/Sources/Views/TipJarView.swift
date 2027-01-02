@@ -123,6 +123,7 @@ struct TipJarView: View {
                                     .lineLimit(2)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                             }
+                            .accessibilityElement(children: .combine)
                             Spacer()
                             Image(systemName: "doc.on.doc")
                                 .font(.caption.weight(.bold))
@@ -214,6 +215,7 @@ struct TipJarView: View {
                         .lineLimit(2)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
+                .accessibilityElement(children: .combine)
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(.caption.weight(.bold))
