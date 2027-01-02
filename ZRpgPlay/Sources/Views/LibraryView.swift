@@ -178,6 +178,7 @@ struct LibraryView: View {
                             }
                             .font(.caption.weight(.semibold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
@@ -405,6 +406,7 @@ struct LibraryView: View {
             Text("Library")
                 .font(.system(size: 30, weight: .bold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
 
