@@ -636,6 +636,25 @@ struct CheatToolView: View {
         }
     }
 
+    private func actorActionPill(
+        _ title: String,
+        color: Color,
+        label: String,
+        hint: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(title, action: action)
+            .font(.caption2.weight(.bold))
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(color.opacity(0.25), in: Capsule())
+            .contentShape(Capsule())
+            .foregroundStyle(color)
+            .accessibilityLabel(label)
+            .accessibilityHint(hint)
+    }
+
     @ViewBuilder
     private var moreToolsSection: some View {
         // Gold Editor
@@ -802,50 +821,26 @@ struct CheatToolView: View {
                             .lineLimit(1)
                     }
                     HStack(spacing: 8) {
-                        Button("Heal") {
+                        actorActionPill("Heal", color: .pink, label: "Heal \(actor.name)", hint: "Restores full HP and MP for \(actor.name)") {
                             runAction(
                                 js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { a.recoverAll(); return 'Healed \(safeActorName)'; } return 'ERR: Unavailable';",
                                 ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; a.recover_all; 'Healed \(safeActorName)'"
                             )
                         }
-                        .font(.caption2.weight(.bold))
-                        .lineLimit(1)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Color.pink.opacity(0.25), in: Capsule())
-                        .contentShape(Capsule())
-                        .foregroundStyle(.pink)
-                        .accessibilityLabel("Heal \(actor.name)")
-                        .accessibilityHint("Restores full HP and MP for \(actor.name)")
 
-                        Button("+10 Lv") {
+                        actorActionPill("+10 Lv", color: .orange, label: "Increase \(actor.name) level by 10", hint: "Adds 10 levels to \(actor.name)") {
                             runAction(
                                 js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { a.changeLevel(a.level + 10, false); a.recoverAll(); return '\(safeActorName) Lv ' + a.level; } return 'ERR: Unavailable';",
                                 ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; a.change_level(a.level + 10, false) if a.respond_to?(:change_level); a.recover_all; \"\(safeActorName) Lv #{a.level}\""
                             )
                         }
-                        .font(.caption2.weight(.bold))
-                        .lineLimit(1)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Color.orange.opacity(0.25), in: Capsule())
-                        .contentShape(Capsule())
-                        .foregroundStyle(.orange)
-                        .accessibilityLabel("Increase \(actor.name) level by 10")
-                        .accessibilityHint("Adds 10 levels to \(actor.name)")
 
-                        Button("+50 Stats") {
+                        actorActionPill("+50 Stats", color: .red, label: "Increase \(actor.name) stats by 50", hint: "Adds 50 to all base stats of \(actor.name)") {
                             runAction(
                                 js: "var a = $gameActors && $gameActors.actor(\(actor.id)); if (a) { for (var p = 0; p < 8; p++) a.addParam(p, 50); a.recoverAll(); return '\(safeActorName) stats +50'; } return 'ERR: Unavailable';",
                                 ruby: "a = $game_actors && $game_actors[\(actor.id)]; raise 'Unavailable' unless a; (0..7).each { |p| a.add_param(p, 50) if a.respond_to?(:add_param) }; a.recover_all; '\(safeActorName) stats +50'"
                             )
                         }
-                        .font(.caption2.weight(.bold))
-                        .lineLimit(1)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Color.red.opacity(0.25), in: Capsule())
-                        .contentShape(Capsule())
-                        .foregroundStyle(.red)
-                        .accessibilityLabel("Increase \(actor.name) stats by 50")
-                        .accessibilityHint("Adds 50 to all base stats of \(actor.name)")
                     }
                 }
                 .padding(10)
