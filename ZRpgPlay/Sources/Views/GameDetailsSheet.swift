@@ -19,6 +19,7 @@ struct GameDetailsSheet: View {
     @State private var pendingRestoreBackup: URL?
     @State private var saveActionMessage: String?
     @State private var saveRefreshTick = 0
+    @State private var exportedSavesZipURL: URL?
     @State private var draftTitle = ""
     @State private var selectedPhotoItem: PhotosPickerItem?
 
@@ -463,7 +464,7 @@ struct GameDetailsSheet: View {
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                 }
                                 .accessibilityHint("Imports a save file into this game's Saves folder")
-                                if !dirFiles.isEmpty, let zipURL = try? GameImporter.exportSavesZip(for: liveGame, saveDir: saveDir) {
+                                if !dirFiles.isEmpty, let zipURL = exportedSavesZipURL {
                                     ShareLink(item: zipURL) {
                                         Label("Export All (.zip)", systemImage: "archivebox")
                                             .font(.caption.weight(.semibold))
@@ -797,6 +798,20 @@ struct GameDetailsSheet: View {
                         }
                     }
                 }
+            }
+            .task(id: saveRefreshTick) {
+                guard liveGame.engine.isNativeEngine else { return }
+                let targetGame = liveGame
+                let saveDir = store.saveRootURL(for: targetGame)
+                let files = (try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? []
+                guard !files.isEmpty else {
+                    exportedSavesZipURL = nil
+                    return
+                }
+                let zipURL = await Task.detached(priority: .utility) {
+                    try? GameImporter.exportSavesZip(for: targetGame, saveDir: saveDir)
+                }.value
+                exportedSavesZipURL = zipURL
             }
             .onAppear {
                 gameNotes = UserDefaults.standard.string(forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)") ?? ""
