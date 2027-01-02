@@ -58,7 +58,7 @@ struct AboutView: View {
                                 .contentShape(Capsule())
                                 .foregroundStyle(copiedVersion ? .green : AppColors.secondaryText(colorScheme))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(TactilePressStyle(scale: 0.94))
                         .accessibilityHint("Copies app version info to clipboard")
                         .task(id: copiedVersion) {
                             guard copiedVersion else { return }
