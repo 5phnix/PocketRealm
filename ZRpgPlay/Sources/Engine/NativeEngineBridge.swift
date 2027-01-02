@@ -260,8 +260,8 @@ enum NativeEngineBridge {
                 }
                 changed = true
             }
-            if changed, let out = try? JSONSerialization.data(withJSONObject: existing, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
-                try? out.write(to: configURL, options: .atomic)
+            if changed {
+                _ = writeMKXPJSON(existing, to: configURL, context: "updating mkxp.json")
             }
             return
         }
@@ -288,13 +288,8 @@ enum NativeEngineBridge {
             json["RTP"] = detectedRTP
         }
 
-        if let data = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
-            do {
-                try data.write(to: configURL, options: .atomic)
-                EngineLogger.shared.log("[mkxp-z] Created mkxp.json (RGSS\(rgssVersion))")
-            } catch {
-                EngineLogger.shared.log("[mkxp-z] Failed creating mkxp.json: \(error.localizedDescription)")
-            }
+        if writeMKXPJSON(json, to: configURL, context: "creating mkxp.json") {
+            EngineLogger.shared.log("[mkxp-z] Created mkxp.json (RGSS\(rgssVersion))")
         }
     }
 
@@ -616,11 +611,32 @@ enum NativeEngineBridge {
         }
     }
 
+    private static func readMKXPJSON(at configURL: URL) -> [String: Any]? {
+        guard let data = try? Data(contentsOf: configURL),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        return json
+    }
+
+    @discardableResult
+    private static func writeMKXPJSON(_ json: [String: Any], to configURL: URL, context: String) -> Bool {
+        guard let out = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else {
+            return false
+        }
+        do {
+            try out.write(to: configURL, options: .atomic)
+            return true
+        } catch {
+            EngineLogger.shared.log("[mkxp-z] Failed \(context): \(error.localizedDescription)")
+            return false
+        }
+    }
+
     /// Reads an existing `mkxp.json` config (or defaults) for quick in-app editing.
     static func readMKXPSettings(in gameURL: URL) -> (smoothScaling: Bool, frameSkip: Bool, fixedFramerate: Int) {
         let configURL = gameURL.appendingPathComponent("mkxp.json")
-        guard let data = try? Data(contentsOf: configURL),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard let json = readMKXPJSON(at: configURL) else {
             return (true, false, 60)
         }
         let smooth: Bool
@@ -640,21 +656,12 @@ enum NativeEngineBridge {
     static func updateMKXPSettings(in gameURL: URL, smoothScaling: Bool, frameSkip: Bool, fixedFramerate: Int) {
         ensureMKXPConfig(in: gameURL)
         let configURL = gameURL.appendingPathComponent("mkxp.json")
-        var json: [String: Any] = [:]
-        if let data = try? Data(contentsOf: configURL),
-           let existing = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            json = existing
-        }
+        var json = readMKXPJSON(at: configURL) ?? [:]
         json["smoothScaling"] = smoothScaling ? 1 : 0
         json["frameSkip"] = frameSkip
         json["fixedFramerate"] = max(15, min(120, fixedFramerate))
-        if let out = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
-            do {
-                try out.write(to: configURL, options: .atomic)
-                EngineLogger.shared.log("[mkxp-z] Updated mkxp.json (smooth=\(smoothScaling), skip=\(frameSkip), fps=\(json["fixedFramerate"] ?? fixedFramerate))")
-            } catch {
-                EngineLogger.shared.log("[mkxp-z] Failed writing mkxp.json: \(error.localizedDescription)")
-            }
+        if writeMKXPJSON(json, to: configURL, context: "writing mkxp.json") {
+            EngineLogger.shared.log("[mkxp-z] Updated mkxp.json (smooth=\(smoothScaling), skip=\(frameSkip), fps=\(json["fixedFramerate"] ?? fixedFramerate))")
         }
     }
 }
