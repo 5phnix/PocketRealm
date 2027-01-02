@@ -53,6 +53,7 @@ struct AboutView: View {
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
                                 .background(AppColors.surface(colorScheme), in: Capsule())
+                                .contentShape(Capsule())
                                 .foregroundStyle(copiedVersion ? .green : AppColors.secondaryText(colorScheme))
                         }
                         .buttonStyle(.plain)
@@ -95,6 +96,7 @@ struct AboutView: View {
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
                             .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 12))
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
                         .accessibilityHint("Opens the PocketRealm repository on GitHub")
