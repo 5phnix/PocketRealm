@@ -124,6 +124,7 @@ struct SettingsView: View {
                 .padding(16)
                 .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .onTapGesture {
                     draftNickname = store.themeConfig.nickname
                     editingNickname = true
