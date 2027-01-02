@@ -817,32 +817,7 @@ struct GamePlayerView: View {
                         atPath: store.saveRootURL(for: game).appendingPathComponent("state_slot_0.state").path
                     )
                     Button(isLaunchingNative ? "Running \(coreLabel)…" : "Launch Game (\(coreLabel))") {
-                        isLaunchingNative = true
-                        nativeEngineStatus = "Starting \(coreLabel) core…"
-                        NativeEngineBridge.installLibretroRumbleHandler(true)
-                        let gameRoot = store.gameRootURL(for: game)
-                        let saveURL = store.saveRootURL(for: game)
-                        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                        if let romURL = firstRetroROMURL(in: gameRoot) {
-                            NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
-                            NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
-                            NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
-                                store.backupSavesOnExit(for: game)
-                                isLaunchingNative = false
-                                NativeEngineBridge.installLibretroRumbleHandler(false)
-                                NativeEngineBridge.setLibretroVideoLayer(nil)
-                                nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
-                            }
-                            if activeConfig.autoLoadLastState && autoSaveExists {
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                                    guard store.activeGame?.id == game.id, isLaunchingNative else { return }
-                                    _ = NativeEngineBridge.loadLibretroState(slot: 0)
-                                }
-                            }
-                        } else {
-                            isLaunchingNative = false
-                            nativeEngineStatus = "No ROM/disc image found inside game folder."
-                        }
+                        launchLibretroGame(loadAutoSave: activeConfig.autoLoadLastState && autoSaveExists)
                     }
                     .disabled(isLaunchingNative)
                     .padding(.horizontal, 22)
@@ -854,29 +829,7 @@ struct GamePlayerView: View {
 
                     if autoSaveExists && !isLaunchingNative {
                         Button {
-                            isLaunchingNative = true
-                            nativeEngineStatus = "Resuming \(coreLabel) auto-save…"
-                            NativeEngineBridge.installLibretroRumbleHandler(true)
-                            let gameRoot = store.gameRootURL(for: game)
-                            let saveURL = store.saveRootURL(for: game)
-                            try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
-                            if let romURL = firstRetroROMURL(in: gameRoot) {
-                                NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
-                                NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
-                                NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
-                                    store.backupSavesOnExit(for: game)
-                                    isLaunchingNative = false
-                                    NativeEngineBridge.installLibretroRumbleHandler(false)
-                                    NativeEngineBridge.setLibretroVideoLayer(nil)
-                                    nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
-                                }
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                                    guard store.activeGame?.id == game.id, isLaunchingNative else { return }
-                                    _ = NativeEngineBridge.loadLibretroState(slot: 0)
-                                }
-                            } else {
-                                isLaunchingNative = false
-                            }
+                            launchLibretroGame(loadAutoSave: true)
                         } label: {
                             Label("Resume Auto-Save", systemImage: "clock.arrow.circlepath")
                                 .font(.subheadline.weight(.semibold))
@@ -1798,6 +1751,38 @@ struct GamePlayerView: View {
         webController.setSpeed(speedMultiplier)
         if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
             NativeEngineBridge.setLibretroSpeed(speedMultiplier)
+        }
+    }
+
+    private func launchLibretroGame(loadAutoSave: Bool) {
+        guard !isLaunchingNative else { return }
+        let coreLabel = libretroCoreLabel
+        let coreHint = libretroCoreHint
+        isLaunchingNative = true
+        nativeEngineStatus = loadAutoSave ? "Resuming \(coreLabel) auto-save…" : "Starting \(coreLabel) core…"
+        NativeEngineBridge.installLibretroRumbleHandler(true)
+        let gameRoot = store.gameRootURL(for: game)
+        let saveURL = store.saveRootURL(for: game)
+        try? FileManager.default.createDirectory(at: saveURL, withIntermediateDirectories: true)
+        guard let romURL = firstRetroROMURL(in: gameRoot) else {
+            isLaunchingNative = false
+            nativeEngineStatus = "No ROM/disc image found inside game folder."
+            return
+        }
+        NativeEngineBridge.setLibretroResolutionScale(activeConfig.resolutionScale)
+        NativeEngineBridge.setLibretroShaderMode(activeConfig.screenFilter)
+        NativeEngineBridge.launchLibretro(romURL: romURL, saveURL: saveURL, coreHint: coreHint) { code in
+            store.backupSavesOnExit(for: game)
+            isLaunchingNative = false
+            NativeEngineBridge.installLibretroRumbleHandler(false)
+            NativeEngineBridge.setLibretroVideoLayer(nil)
+            nativeEngineStatus = code == 0 ? "Game exited cleanly." : "Core exited with code \(code)."
+        }
+        if loadAutoSave {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                guard store.activeGame?.id == game.id, isLaunchingNative else { return }
+                _ = NativeEngineBridge.loadLibretroState(slot: 0)
+            }
         }
     }
 
