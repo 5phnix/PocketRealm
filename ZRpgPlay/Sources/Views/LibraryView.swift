@@ -189,22 +189,24 @@ struct LibraryView: View {
                                     attemptLaunch(game)
                                 } label: {
                                     HStack(spacing: 12) {
-                                        if let cover = store.coverImage(for: game) {
-                                            Image(uiImage: cover)
-                                                .resizable()
-                                                .scaledToFill()
-                                                .frame(width: 48, height: 48)
-                                                .clipShape(RoundedRectangle(cornerRadius: 10))
-                                        } else {
-                                            RoundedRectangle(cornerRadius: 10)
-                                                .fill(game.engine.badgeColor.opacity(0.28))
-                                                .frame(width: 48, height: 48)
-                                                .overlay(
-                                                    Image(systemName: game.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
-                                                        .foregroundStyle(game.engine.badgeColor)
-                                                        .accessibilityHidden(true)
-                                                )
+                                        Group {
+                                            if let cover = store.coverImage(for: game) {
+                                                Image(uiImage: cover)
+                                                    .resizable()
+                                                    .scaledToFill()
+                                                    .frame(width: 48, height: 48)
+                                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                                            } else {
+                                                RoundedRectangle(cornerRadius: 10)
+                                                    .fill(game.engine.badgeColor.opacity(0.28))
+                                                    .frame(width: 48, height: 48)
+                                                    .overlay(
+                                                        Image(systemName: game.engine.isNativeEngine ? "cpu.fill" : "gamecontroller.fill")
+                                                            .foregroundStyle(game.engine.badgeColor)
+                                                    )
+                                            }
                                         }
+                                        .accessibilityHidden(true)
                                         VStack(alignment: .leading, spacing: 3) {
                                             HStack(spacing: 4) {
                                                 if game.isFavorite {
