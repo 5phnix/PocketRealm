@@ -124,6 +124,7 @@ struct LibretroCheatsView: View {
                             }
                             .accessibilityHint("Toggles this cheat code")
                             .onChange(of: cheats[idx].enabled) { _ in
+                                Self.feedback.prepare()
                                 Self.feedback.impactOccurred()
                                 saveAndApply()
                             }
@@ -131,6 +132,7 @@ struct LibretroCheatsView: View {
                         .onDelete { offsets in
                             let toRemove = IndexSet(offsets.map { filteredIndices[$0] })
                             cheats.remove(atOffsets: toRemove)
+                            Self.feedback.prepare()
                             Self.feedback.impactOccurred()
                             saveAndApply()
                         }
@@ -139,6 +141,7 @@ struct LibretroCheatsView: View {
                     HStack {
                         Text("Active Cheats (\(cheats.filter(\.enabled).count)/\(cheats.count))")
                             .lineLimit(1)
+                            .accessibilityAddTraits(.isHeader)
                         Spacer()
                         if !cheats.isEmpty {
                             let anyEnabled = cheats.contains(where: \.enabled)
@@ -173,6 +176,7 @@ struct LibretroCheatsView: View {
                             Button(copiedAll ? "Copied!" : "Copy All") {
                                 let combined = cheats.map { "\($0.name): \($0.code)" }.joined(separator: "\n")
                                 UIPasteboard.general.string = combined
+                                Self.feedback.prepare()
                                 Self.feedback.impactOccurred()
                                 copiedAll = true
                             }
