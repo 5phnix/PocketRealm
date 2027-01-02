@@ -84,6 +84,7 @@ struct CoreOptionsSheetView: View {
                         } header: {
                             Text(gameTitle)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                         }
                     }
                     .searchable(text: $searchText, prompt: "Filter resolution, widescreen, audio…")
@@ -119,6 +120,7 @@ struct CoreOptionsSheetView: View {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .accessibilityHint("Closes core options")
                 }
             }
