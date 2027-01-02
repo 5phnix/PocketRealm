@@ -51,6 +51,7 @@ struct DiscoverView: View {
             HStack {
                 Text("Discover")
                     .font(.system(size: 30, weight: .bold))
+                    .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                 Spacer()
@@ -141,6 +142,7 @@ struct DiscoverView: View {
                         VStack(spacing: 10) {
                             Text("No matching indie games")
                                 .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
                                 .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Try clearing your search or switching the genre filter.")
