@@ -416,7 +416,11 @@ final class AppStore: ObservableObject {
                     return d0 < d1
                 }
                 for old in sorted.prefix(zips.count - 5) {
-                    try? fm.removeItem(at: old)
+                    do {
+                        try fm.removeItem(at: old)
+                    } catch {
+                        EngineLogger.shared.log("[Backup] Failed pruning \(old.lastPathComponent): \(error.localizedDescription)")
+                    }
                 }
             }
         }
@@ -695,43 +699,40 @@ final class AppStore: ObservableObject {
         return (hasBundled, hasSharedRTP)
     }
 
+    private func decode<T: Decodable>(_ type: T.Type, forKey key: String, label: String) -> T? {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        do {
+            return try JSONDecoder().decode(T.self, from: data)
+        } catch {
+            EngineLogger.shared.log("[Store] Failed to decode \(label): \(error.localizedDescription)")
+            return nil
+        }
+    }
+
     private func loadState() {
         isLoadingState = true
         defer { isLoadingState = false }
-        if let data = UserDefaults.standard.data(forKey: gamesKey) {
-            do {
-                games = try JSONDecoder().decode([GameEntry].self, from: data)
-            } catch {
-                EngineLogger.shared.log("[Store] Failed to decode games: \(error.localizedDescription)")
-            }
+        if let decoded = decode([GameEntry].self, forKey: gamesKey, label: "games") {
+            games = decoded
         }
-        if let data = UserDefaults.standard.data(forKey: configKey) {
-            do {
-                controlConfig = try JSONDecoder().decode(ControlConfig.self, from: data)
-            } catch {
-                EngineLogger.shared.log("[Store] Failed to decode controlConfig: \(error.localizedDescription)")
-            }
+        if let decoded = decode(ControlConfig.self, forKey: configKey, label: "controlConfig") {
+            controlConfig = decoded
         }
-        if let data = UserDefaults.standard.data(forKey: themeKey) {
-            do {
-                themeConfig = try JSONDecoder().decode(ThemeConfig.self, from: data)
-            } catch {
-                EngineLogger.shared.log("[Store] Failed to decode themeConfig: \(error.localizedDescription)")
-            }
+        if let decoded = decode(ThemeConfig.self, forKey: themeKey, label: "themeConfig") {
+            themeConfig = decoded
         }
-        if let data = UserDefaults.standard.data(forKey: collectionsKey) {
-            do {
-                collections = try JSONDecoder().decode([String].self, from: data)
-            } catch {
-                EngineLogger.shared.log("[Store] Failed to decode collections: \(error.localizedDescription)")
-            }
+        if let decoded = decode([String].self, forKey: collectionsKey, label: "collections") {
+            collections = decoded
         }
     }
 
     private func persist<T: Encodable>(_ value: T, forKey key: String) {
         guard !isLoadingState else { return }
-        if let data = try? JSONEncoder().encode(value) {
+        do {
+            let data = try JSONEncoder().encode(value)
             UserDefaults.standard.set(data, forKey: key)
+        } catch {
+            EngineLogger.shared.log("[Store] Failed to encode \(key): \(error.localizedDescription)")
         }
     }
 
