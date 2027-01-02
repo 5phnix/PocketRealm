@@ -135,15 +135,7 @@ final class AppStore: ObservableObject {
                 try? FileManager.default.removeItem(at: destTemp)
                 try FileManager.default.moveItem(at: tempURL, to: destTemp)
                 defer { try? FileManager.default.removeItem(at: destTemp) }
-                let ext = destTemp.pathExtension.lowercased()
-                let entry: GameEntry
-                if ext == "swf" {
-                    entry = try GameImporter.importFlashSWF(from: destTemp, gamesDirectory: targetDir)
-                } else if GameImporter.retroExtensions.contains(ext) {
-                    entry = try GameImporter.importRetroROM(from: destTemp, gamesDirectory: targetDir)
-                } else {
-                    entry = try GameImporter.importZip(from: destTemp, gamesDirectory: targetDir)
-                }
+                let entry = try Self.importSingleFile(from: destTemp, gamesDirectory: targetDir)
                 await self.finishGameImport(entry, sourceFilename: destName)
             } catch {
                 await MainActor.run {
@@ -509,18 +501,8 @@ final class AppStore: ObservableObject {
             guard let self else { return }
             var errors: [String] = []
             for url in urls {
-                let ext = url.pathExtension.lowercased()
-                let isSWF = ext == "swf"
-                let isRetroROM = GameImporter.retroExtensions.contains(ext)
                 do {
-                    let entry: GameEntry
-                    if isSWF {
-                        entry = try GameImporter.importFlashSWF(from: url, gamesDirectory: targetDir)
-                    } else if isRetroROM {
-                        entry = try GameImporter.importRetroROM(from: url, gamesDirectory: targetDir)
-                    } else {
-                        entry = try GameImporter.importZip(from: url, gamesDirectory: targetDir)
-                    }
+                    let entry = try Self.importSingleFile(from: url, gamesDirectory: targetDir)
                     await self.finishGameImport(entry, sourceFilename: url.lastPathComponent, clearImporting: false)
                 } catch {
                     EngineLogger.shared.log("[Import] Failed \(url.lastPathComponent): \(error.localizedDescription)")
@@ -534,6 +516,17 @@ final class AppStore: ObservableObject {
                 }
             }
         }
+    }
+
+    nonisolated private static func importSingleFile(from url: URL, gamesDirectory: URL) throws -> GameEntry {
+        let ext = url.pathExtension.lowercased()
+        if ext == "swf" {
+            return try GameImporter.importFlashSWF(from: url, gamesDirectory: gamesDirectory)
+        }
+        if GameImporter.retroExtensions.contains(ext) {
+            return try GameImporter.importRetroROM(from: url, gamesDirectory: gamesDirectory)
+        }
+        return try GameImporter.importZip(from: url, gamesDirectory: gamesDirectory)
     }
 
     private func finishGameImport(_ entry: GameEntry, sourceFilename: String, clearImporting: Bool = true) async {
