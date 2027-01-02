@@ -545,6 +545,7 @@ struct SettingsView: View {
                             .fontWeight(.semibold)
                             .lineLimit(1)
                             .accessibilityHint("Closes the engine debug log viewer")
+                            .accessibilityHint("Closes the engine debug log viewer")
                     }
                 }
             }
