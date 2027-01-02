@@ -49,6 +49,7 @@ struct DiscordPromptView: View {
                         Label("Join Discord Server", systemImage: "arrow.up.right.circle.fill")
                             .font(.subheadline.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
