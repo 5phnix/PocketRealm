@@ -368,6 +368,7 @@ struct GamePlayerView: View {
                     }
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .foregroundStyle(.white.opacity(0.85))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
@@ -573,6 +574,7 @@ struct GamePlayerView: View {
                 Label(hardwareController.controllerName, systemImage: "gamecontroller.fill")
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .foregroundStyle(.white.opacity(0.9))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
@@ -1563,12 +1565,14 @@ struct GamePlayerView: View {
                                             Label("Disc \(idx + 1)", systemImage: active ? "opticaldisc.fill" : "opticaldisc")
                                                 .font(.caption.weight(.bold))
                                                 .lineLimit(1)
+                                                .minimumScaleFactor(0.85)
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 7)
                                                 .background(active ? Color.blue.opacity(0.6) : Color.white.opacity(0.1), in: Capsule())
                                                 .contentShape(Capsule())
                                                 .foregroundStyle(.white)
                                         }
+                                        .buttonStyle(TactilePressStyle(scale: 0.95))
                                         .accessibilityAddTraits(active ? .isSelected : [])
                                         .accessibilityHint("Switches PlayStation disc to Disc \(idx + 1)")
                                     }
