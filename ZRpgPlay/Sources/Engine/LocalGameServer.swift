@@ -559,7 +559,6 @@ final class LocalGameServer {
         case "xml": return "application/xml; charset=utf-8"
         case "vtt": return "text/vtt; charset=utf-8"
         case "bin": return "application/octet-stream"
-        case "xml": return "application/xml; charset=utf-8"
         default:
             return UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
         }
