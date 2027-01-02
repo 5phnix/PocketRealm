@@ -91,6 +91,8 @@ struct LibraryView: View {
                             .padding(.vertical, 5)
                             .background(Color.cyan, in: Capsule())
                             .contentShape(Capsule())
+                            .accessibilityLabel("Update PocketRealm")
+                            .accessibilityHint("Opens the latest release page on GitHub")
                         Button {
                             withAnimation(reduceMotion ? nil : .default) { updateChecker.dismissed = true }
                         } label: {
@@ -930,7 +932,10 @@ struct LibraryView: View {
             Link(destination: SupportLinks.discordURL) {
                 Label("Need help? Join Discord", systemImage: "bubble.left.and.bubble.right.fill")
                     .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .foregroundStyle(Color(red: 0.345, green: 0.396, blue: 0.949))
+                    .contentShape(Rectangle())
             }
             .accessibilityHint("Opens the PocketRealm Discord community invite")
         }
