@@ -99,9 +99,9 @@ final class AppStore: ObservableObject {
     func setCustomCover(_ data: Data, for game: GameEntry) {
         guard !data.isEmpty, let img = UIImage(data: data),
               let jpeg = img.jpegData(compressionQuality: 0.85) else { return }
-        try? FileManager.default.createDirectory(at: coversDirectory, withIntermediateDirectories: true)
-        let customFile = coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
         do {
+            try FileManager.default.createDirectory(at: coversDirectory, withIntermediateDirectories: true)
+            let customFile = coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
             try jpeg.write(to: customFile, options: .atomic)
         } catch {
             EngineLogger.shared.log("[Store] Failed to save cover for \(game.title): \(error.localizedDescription)")
@@ -559,24 +559,24 @@ final class AppStore: ObservableObject {
 
     func deleteGame(_ game: GameEntry) {
         EngineLogger.shared.log("[Store] Deleting game: \(game.title)")
+        var cleanupURLs: [URL] = []
         let trimmedRel = game.relativeFolderPath.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
         if !trimmedRel.isEmpty && trimmedRel != "." && trimmedRel != ".." {
             let root = gameRootURL(for: game)
             if let topComponent = trimmedRel.split(separator: "/").first.map(String.init),
                !topComponent.isEmpty, topComponent != ".", topComponent != ".." {
-                let topURL = gamesDirectory.appendingPathComponent(topComponent, isDirectory: true)
-                try? FileManager.default.removeItem(at: topURL)
+                cleanupURLs.append(gamesDirectory.appendingPathComponent(topComponent, isDirectory: true))
             } else {
-                try? FileManager.default.removeItem(at: root)
+                cleanupURLs.append(root)
             }
         }
-        let cleanupURLs = [
+        cleanupURLs.append(contentsOf: [
             saveRootURL(for: game),
             backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true),
             ScreenshotStore.directory(for: game.id),
             documentsDirectory.appendingPathComponent("PocketRealm/SaveThumbnails/\(game.id.uuidString)", isDirectory: true),
             coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
-        ]
+        ])
         for url in cleanupURLs where FileManager.default.fileExists(atPath: url.path) {
             do {
                 try FileManager.default.removeItem(at: url)
