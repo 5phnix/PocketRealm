@@ -995,6 +995,7 @@ private struct AnalogStickControl: View {
                 .onChanged { value in
                     let dx = value.location.x - 66
                     let dy = value.location.y - 66
+                    guard dx.isFinite, dy.isFinite else { return }
                     let dist = sqrt(dx * dx + dy * dy)
                     let clamped = min(dist, maxRadius)
                     let angle = atan2(dy, dx)
