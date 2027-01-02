@@ -133,7 +133,7 @@ private struct MKXPZOverlayView: View {
     }
 
     private func showToast(_ text: String) {
-        withAnimation { toastMessage = text }
+        withAnimation(reduceMotion ? nil : .default) { toastMessage = text }
     }
 
     private func captureGameScreenshot() {
