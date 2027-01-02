@@ -335,11 +335,21 @@ final class LocalGameServer {
             }
 
         case "mkdirSync":
-            try? FileManager.default.createDirectory(at: resolved, withIntermediateDirectories: true)
+            do {
+                try FileManager.default.createDirectory(at: resolved, withIntermediateDirectories: true)
+            } catch {
+                EngineLogger.shared.log("[Server] mkdirSync error: \(error.localizedDescription)")
+            }
             sendJSON(["ok": true], connection: connection)
 
         case "unlinkSync":
-            try? FileManager.default.removeItem(at: resolved)
+            do {
+                if FileManager.default.fileExists(atPath: resolved.path) {
+                    try FileManager.default.removeItem(at: resolved)
+                }
+            } catch {
+                EngineLogger.shared.log("[Server] unlinkSync error: \(error.localizedDescription)")
+            }
             sendJSON(["ok": true], connection: connection)
 
         case "readdirSync":
@@ -351,16 +361,20 @@ final class LocalGameServer {
         }
     }
 
+    private static func fnv1aHex(_ string: String) -> String {
+        let hash = string.utf8.reduce(UInt64(14695981039346656037)) { acc, byte in
+            (acc ^ UInt64(byte)) &* 1099511628211
+        }
+        return String(hash, radix: 16)
+    }
+
     private static func cachedDecodeOggToWav(sourceURL: URL, oggData: Data) -> Data? {
         let fm = FileManager.default
         guard let cachesDir = fm.urls(for: .cachesDirectory, in: .userDomainMask).first else { return decodeOggToWav(oggData) }
         let cacheRoot = cachesDir.appendingPathComponent("ZRpgOggCache", isDirectory: true)
         try? fm.createDirectory(at: cacheRoot, withIntermediateDirectories: true)
 
-        let stableHash = sourceURL.lastPathComponent.utf8.reduce(UInt64(14695981039346656037)) { acc, byte in
-            (acc ^ UInt64(byte)) &* 1099511628211
-        }
-        let key = "\(String(stableHash, radix: 16))-\(oggData.count).wav"
+        let key = "\(fnv1aHex(sourceURL.lastPathComponent))-\(oggData.count).wav"
         let cacheFile = cacheRoot.appendingPathComponent(key)
 
         if let cached = try? Data(contentsOf: cacheFile, options: .mappedIfSafe), !cached.isEmpty {
@@ -425,10 +439,7 @@ final class LocalGameServer {
         let cacheDir = cachesBase.appendingPathComponent("PocketRealmDecryptCache", isDirectory: true)
         try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
         let relKey = "\(gameRoot.lastPathComponent)/\(fileURL.deletingLastPathComponent().lastPathComponent)/\(fileURL.lastPathComponent)"
-        let stableHash = relKey.utf8.reduce(UInt64(14695981039346656037)) { acc, byte in
-            (acc ^ UInt64(byte)) &* 1099511628211
-        }
-        let cachedURL = cacheDir.appendingPathComponent("\(String(stableHash, radix: 16))-\(fileURL.lastPathComponent)")
+        let cachedURL = cacheDir.appendingPathComponent("\(fnv1aHex(relKey))-\(fileURL.lastPathComponent)")
         if let cached = try? Data(contentsOf: cachedURL, options: .mappedIfSafe), !cached.isEmpty {
             return cached
         }
