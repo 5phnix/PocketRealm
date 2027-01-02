@@ -7,7 +7,7 @@ struct RAUserProfile: Codable, Sendable {
     let Motto: String?
 }
 
-final class RetroAchievementsManager: ObservableObject {
+final class RetroAchievementsManager: ObservableObject, @unchecked Sendable {
     static let shared = RetroAchievementsManager()
 
     @Published var username: String {
