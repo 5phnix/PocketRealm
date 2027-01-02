@@ -467,6 +467,7 @@ struct CheatToolView: View {
                             HStack {
                                 Text("\(filteredItems.count) \(selectedFilter == .all ? "total items" : selectedFilter.rawValue.lowercased())")
                                     .font(.caption2.weight(.semibold))
+                                    .lineLimit(1)
                                     .foregroundStyle(.white.opacity(0.55))
                                 Spacer()
                                 Button {
@@ -1507,7 +1508,7 @@ struct CheatToolView: View {
         }
     }
 
-    private func quickChip(_ title: String, icon: String, tint: Color, active: Bool = false, action: @escaping () -> Void) -> some View {
+    private func quickChip(_ title: String, icon: String, tint: Color, active: Bool = false, hint: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: icon)
                 .font(.caption.weight(.bold))
@@ -1522,6 +1523,7 @@ struct CheatToolView: View {
         }
         .buttonStyle(TactilePressStyle(scale: 0.94))
         .accessibilityAddTraits(active ? .isSelected : [])
+        .accessibilityHint(hint ?? "Applies \(title) cheat")
     }
 
     private func card<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
