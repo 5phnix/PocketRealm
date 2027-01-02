@@ -80,6 +80,7 @@ enum CoverScraper {
     }
 
     private static func fetchImageData(from url: URL) async -> Data? {
+        guard !Task.isCancelled else { return nil }
         var req = URLRequest(url: url, timeoutInterval: 6)
         req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
