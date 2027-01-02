@@ -158,9 +158,13 @@ struct ControllerSheetView: View {
                         Toggle("Show Action Labels (OK / ESC / RUN)", isOn: $store.controlConfig.showActionLabels)
                         Toggle("Auto-Detect Key Mappings", isOn: $store.controlConfig.autoDetectMappings)
                         Toggle("Swap Physical A↔B / X↔Y", isOn: $store.controlConfig.swapPhysicalABXY)
+                            .accessibilityHint("Swaps Nintendo and Xbox face button layout for physical controllers")
                         Toggle("Compact Portrait Grip", isOn: $store.controlConfig.compactPortraitGrip)
+                            .accessibilityHint("Pulls virtual buttons closer together for one-handed portrait play")
                         Toggle("Macro Combo Buttons (L1+R1 / A+B)", isOn: $store.controlConfig.macroButtonsEnabled)
+                            .accessibilityHint("Adds two-button combo macro pills to the overlay")
                         Toggle("Auto-Load Last Save State", isOn: $store.controlConfig.autoLoadLastState)
+                            .accessibilityHint("Automatically loads slot 0 auto-save when launching a game")
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Stick Deadzone: \(Int(store.controlConfig.stickDeadzone * 100))%")
@@ -204,6 +208,7 @@ struct ControllerSheetView: View {
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.cyan)
                                 .accessibilityLabel("Reset physical button remapping")
+                                .accessibilityHint("Restores default physical controller button mappings")
                             }
                         }
 
@@ -241,6 +246,7 @@ struct ControllerSheetView: View {
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(.cyan)
                                 .accessibilityLabel("Show all on-screen buttons")
+                                .accessibilityHint("Unhides all hidden virtual gamepad buttons")
                             }
                         }
 
