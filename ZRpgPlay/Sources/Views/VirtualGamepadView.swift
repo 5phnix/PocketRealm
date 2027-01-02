@@ -1352,7 +1352,6 @@ private struct JoiShoulderButton: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPressed = false
-    private static let generator = UIImpactFeedbackGenerator(style: .light)
 
     var body: some View {
         Text(binding.label)
@@ -1371,29 +1370,7 @@ private struct JoiShoulderButton: View {
             .accessibilityLabel("\(binding.label) shoulder button")
             .accessibilityHint("Press and hold to send \(binding.key)")
             .accessibilityAddTraits(.isButton)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        if !isPressed {
-                            isPressed = true
-                            if haptics {
-                                Self.generator.prepare()
-                                Self.generator.impactOccurred()
-                            }
-                            onKey(true, binding.keyCode, binding.key, binding.code)
-                        }
-                    }
-                    .onEnded { _ in
-                        isPressed = false
-                        onKey(false, binding.keyCode, binding.key, binding.code)
-                    }
-            )
-            .onDisappear {
-                if isPressed {
-                    isPressed = false
-                    onKey(false, binding.keyCode, binding.key, binding.code)
-                }
-            }
+            .pressHoldKey(pressed: $isPressed, keyCode: binding.keyCode, key: binding.key, code: binding.code, haptics: haptics, onKey: onKey)
     }
 }
 
