@@ -135,7 +135,8 @@ final class GameWebController: ObservableObject {
         let wrapped = """
         (function() {
           try {
-            var res = (function(){ \(js) })();
+            var res = (function(){ \(js)
+            })();
             return res === undefined ? "OK" : String(res);
           } catch (e) {
             return "ERR: " + (e && e.message ? e.message : String(e));
