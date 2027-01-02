@@ -35,7 +35,7 @@ enum AppColors {
     }
 }
 
-enum AccentTheme: String, Codable, CaseIterable, Identifiable {
+enum AccentTheme: String, Codable, CaseIterable, Identifiable, Sendable {
     case nebula = "Nebula"       // Indigo -> Rose (Manic EMU style)
     case ocean = "Ocean"         // Cyan -> Indigo
     case emerald = "Emerald"     // Mint -> Teal
@@ -79,7 +79,7 @@ enum AccentTheme: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum GameSortMode: String, Codable, CaseIterable, Identifiable {
+enum GameSortMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case recent = "Recent"
     case title = "Title"
     case playtime = "Playtime"
@@ -95,7 +95,7 @@ enum GameSortMode: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum AppearanceMode: String, Codable, CaseIterable, Identifiable {
+enum AppearanceMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case system = "System"
     case dark = "Dark"
     case light = "Light"
@@ -119,7 +119,7 @@ enum AppearanceMode: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-struct ThemeConfig: Codable, Equatable {
+struct ThemeConfig: Codable, Equatable, Sendable {
     var accent: AccentTheme = .nebula
     var appearance: AppearanceMode = .dark
     var gamesPerRow: Int = 3
