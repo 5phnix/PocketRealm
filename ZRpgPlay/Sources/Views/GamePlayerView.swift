@@ -1265,6 +1265,7 @@ struct GamePlayerView: View {
                                 quickActionTile(title: "Core", icon: "slider.horizontal.3", active: false, activeColor: .orange)
                             }
                             .accessibilityLabel("Open core options")
+                            .accessibilityHint("Configures libretro core graphics and audio options")
 
                             Button {
                                 isRewinding.toggle()
@@ -1273,6 +1274,7 @@ struct GamePlayerView: View {
                                 quickActionTile(title: isRewinding ? "Stop RW" : "Rewind", icon: "backward.fill", active: isRewinding, activeColor: .purple)
                             }
                             .accessibilityLabel(isRewinding ? "Stop rewinding" : "Start rewinding")
+                            .accessibilityHint("Toggles libretro gameplay rewind")
                             .accessibilityAddTraits(isRewinding ? .isSelected : [])
                         }
                     }
