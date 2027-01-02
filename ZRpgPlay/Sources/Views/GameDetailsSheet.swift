@@ -310,6 +310,7 @@ struct GameDetailsSheet: View {
                                 verifyMessage = verifyGameFiles()
                             }
                             .font(.caption2.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.cyan)
                             .accessibilityHint("Checks that required game files exist on disk")
                         }
@@ -377,6 +378,7 @@ struct GameDetailsSheet: View {
                                 redetectMessage = "Applied \(detected.profileName) ✓"
                             }
                             .font(.caption2.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.cyan)
                             .accessibilityHint("Scans game scripts to auto-map recommended controls")
                         }
@@ -450,6 +452,7 @@ struct GameDetailsSheet: View {
                                 } label: {
                                     Label("Backup Now", systemImage: "clock.arrow.circlepath")
                                         .font(.caption2.weight(.bold))
+                                        .lineLimit(1)
                                         .foregroundStyle(.cyan)
                                 }
                                 .accessibilityHint("Creates a zip snapshot of current saves")
@@ -653,6 +656,7 @@ struct GameDetailsSheet: View {
                                     mkxpStatusMessage = "Saved mkxp.json ✓"
                                 }
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 9)
                                 .background(Color.cyan.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
