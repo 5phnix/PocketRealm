@@ -857,6 +857,7 @@ struct LibraryView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(title.replacingOccurrences(of: "★ ", with: "").replacingOccurrences(of: "📁 ", with: "") + " filter")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint("Filters library by \(title.replacingOccurrences(of: "★ ", with: "").replacingOccurrences(of: "📁 ", with: ""))")
     }
 
     private var emptyState: some View {
