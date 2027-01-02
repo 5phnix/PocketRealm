@@ -1295,6 +1295,7 @@ struct GamePlayerView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Direction Input")
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(.white.opacity(0.7))
                             .accessibilityHidden(true)
                         Picker("Directional", selection: configBinding.directionalStyle) {
@@ -1349,6 +1350,7 @@ struct GamePlayerView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Screen Filter")
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(.white.opacity(0.7))
                             .accessibilityHidden(true)
                         Picker("Filter", selection: configBinding.screenFilter) {
@@ -1369,6 +1371,7 @@ struct GamePlayerView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Internal Resolution (3D Quality)")
                                 .font(.caption.weight(.semibold))
+                                .lineLimit(1)
                                 .foregroundStyle(.white.opacity(0.7))
                                 .accessibilityHidden(true)
                             Picker("Resolution", selection: configBinding.resolutionScale) {
@@ -1388,6 +1391,7 @@ struct GamePlayerView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Aspect Ratio")
                                 .font(.caption.weight(.semibold))
+                                .lineLimit(1)
                                 .foregroundStyle(.white.opacity(0.7))
                                 .accessibilityHidden(true)
                             Picker("Aspect", selection: configBinding.aspectMode) {
