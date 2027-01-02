@@ -592,17 +592,9 @@ struct GameDetailsSheet: View {
 
                     // Per-game mkxp.json Quick Settings (RPG Maker XP / VX / VX Ace)
                     if liveGame.engine == .rpgMakerXP {
-                        let fm = FileManager.default
-                        let gameRoot = store.gameRootURL(for: liveGame)
-                        let hasBundled = fm.fileExists(atPath: gameRoot.appendingPathComponent("Graphics/Tilesets").path)
-                            || fm.fileExists(atPath: gameRoot.appendingPathComponent("graphics/tilesets").path)
-                            || (((try? fm.contentsOfDirectory(at: gameRoot, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [])
-                                .contains { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) })
-                        let hasSharedRTP = ["RPGVXAce", "RPGVX", "RPGXP", ""].contains { name in
-                            let dir = name.isEmpty ? store.rtpDirectory : store.rtpDirectory.appendingPathComponent(name, isDirectory: true)
-                            return fm.fileExists(atPath: dir.appendingPathComponent("Graphics").path)
-                                || fm.fileExists(atPath: dir.appendingPathComponent("Audio").path)
-                        }
+                        let assetStatus = store.rpgMakerAssetStatus(for: liveGame)
+                        let hasBundled = assetStatus.hasBundled
+                        let hasSharedRTP = assetStatus.hasSharedRTP
                         let hasAnyRTP = hasBundled || hasSharedRTP
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
