@@ -90,6 +90,7 @@ struct AssignSkinView: View {
                                 .foregroundStyle(.white.opacity(0.85))
                                 .frame(width: 34, height: 34)
                                 .background(Color.white.opacity(0.1), in: Circle())
+                                .contentShape(Circle())
                         }
                         .accessibilityLabel("Reset \(selectedEngine.rawValue) skin")
                         .accessibilityHint("Restores the recommended default skin for this engine")
@@ -103,6 +104,7 @@ struct AssignSkinView: View {
                             .foregroundStyle(.white.opacity(0.85))
                             .frame(width: 34, height: 34)
                             .background(Color.white.opacity(0.1), in: Circle())
+                            .contentShape(Circle())
                     }
                     .accessibilityLabel("Import Custom Skin")
                     .accessibilityHint("Imports a custom controller skin JSON file")
@@ -115,6 +117,7 @@ struct AssignSkinView: View {
                             .foregroundStyle(.white)
                             .frame(width: 34, height: 34)
                             .background(Color.white.opacity(0.12), in: Circle())
+                            .contentShape(Circle())
                     }
                     .accessibilityLabel("Close skin picker")
                     .accessibilityHint("Closes the Assign Skin sheet")
