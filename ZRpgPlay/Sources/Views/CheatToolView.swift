@@ -1478,14 +1478,20 @@ struct CheatToolView: View {
     }
 
     private func loadSavedCheats() {
-        guard let data = UserDefaults.standard.data(forKey: savedCheatsKey),
-              let decoded = try? JSONDecoder().decode([SavedCheat].self, from: data) else { return }
-        savedCheats = decoded
+        guard let data = UserDefaults.standard.data(forKey: savedCheatsKey) else { return }
+        do {
+            savedCheats = try JSONDecoder().decode([SavedCheat].self, from: data)
+        } catch {
+            EngineLogger.shared.log("[Cheats] Failed decoding saved cheats: \(error.localizedDescription)")
+        }
     }
 
     private func persistSavedCheats() {
-        if let data = try? JSONEncoder().encode(savedCheats) {
+        do {
+            let data = try JSONEncoder().encode(savedCheats)
             UserDefaults.standard.set(data, forKey: savedCheatsKey)
+        } catch {
+            EngineLogger.shared.log("[Cheats] Failed encoding saved cheats: \(error.localizedDescription)")
         }
     }
 
@@ -1522,6 +1528,7 @@ struct CheatToolView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(.caption.weight(.bold))
+                .lineLimit(1)
                 .foregroundStyle(.white.opacity(0.55))
                 .textCase(.uppercase)
                 .accessibilityAddTraits(.isHeader)
