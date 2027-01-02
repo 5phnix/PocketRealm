@@ -313,6 +313,7 @@ struct ControllerSheetView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
                                 .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+                                .contentShape(RoundedRectangle(cornerRadius: 12))
                         }
                         .accessibilityHint("Resets custom dragged positions for all touch buttons")
                         .task(id: resetFeedback) {
@@ -340,6 +341,7 @@ struct ControllerSheetView: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(.title3)
                             .foregroundStyle(.white.opacity(0.7))
+                            .contentShape(Circle())
                     }
                     .accessibilityLabel("Close Controllers")
                     .accessibilityHint("Closes controller settings")
