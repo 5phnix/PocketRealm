@@ -514,6 +514,7 @@ struct SettingsView: View {
                             engineLogText = "(Cleared)"
                             engineLogSizeText = "0 KB"
                         }
+                        .lineLimit(1)
                         .foregroundStyle(.red)
                         .accessibilityHint("Clears the saved engine debug log")
                     }
@@ -528,6 +529,7 @@ struct SettingsView: View {
                             copiedEngineLog = true
                         }
                         .fontWeight(.semibold)
+                        .lineLimit(1)
                         .accessibilityHint("Copies the engine debug log text to clipboard")
                         .task(id: copiedEngineLog) {
                             guard copiedEngineLog else { return }
@@ -536,6 +538,7 @@ struct SettingsView: View {
                         }
                         Button("Done") { showEngineLogSheet = false }
                             .fontWeight(.semibold)
+                            .lineLimit(1)
                             .accessibilityHint("Closes the engine debug log viewer")
                     }
                 }
@@ -574,6 +577,7 @@ struct SettingsView: View {
                             Button("Sign Out", role: .destructive) {
                                 raManager.signOut()
                             }
+                            .lineLimit(1)
                             .accessibilityHint("Clears saved RetroAchievements credentials")
                         }
                     }
