@@ -323,7 +323,15 @@ struct BIOSManagerView: View {
 
             let fm = FileManager.default
             let tempDir = fm.temporaryDirectory.appendingPathComponent("rtp-\(UUID().uuidString)", isDirectory: true)
-            defer { try? fm.removeItem(at: tempDir) }
+            defer {
+                if fm.fileExists(atPath: tempDir.path) {
+                    do {
+                        try fm.removeItem(at: tempDir)
+                    } catch {
+                        EngineLogger.shared.log("[RTP] Temp cleanup failed: \(error.localizedDescription)")
+                    }
+                }
+            }
 
             do {
                 try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
