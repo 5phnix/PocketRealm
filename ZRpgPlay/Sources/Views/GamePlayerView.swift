@@ -481,6 +481,7 @@ struct GamePlayerView: View {
                             .lineLimit(1)
                             .foregroundStyle(speedMultiplier > 1.0 ? Color.cyan : .white.opacity(0.9))
                             .frame(width: 28, height: 26)
+                            .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Game speed \(Int(speedMultiplier))x")
                     .accessibilityHint("Cycles game speed from 1x up to 4x")
