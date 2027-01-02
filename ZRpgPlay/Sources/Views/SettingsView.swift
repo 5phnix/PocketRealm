@@ -704,6 +704,7 @@ struct SettingsView: View {
                                     Spacer()
                                     Label("Copy", systemImage: "doc.on.doc")
                                         .font(.caption2.weight(.semibold))
+                                        .lineLimit(1)
                                 }
                             }
                             .accessibilityLabel("Copy Netplay host IP \(ip)")
