@@ -559,6 +559,7 @@ struct GameDetailsSheet: View {
                                                 .lineLimit(1)
                                             Text(modStr.isEmpty ? "\(kb) KB" : "\(kb) KB · \(modStr)")
                                                 .font(.system(size: 10))
+                                                .lineLimit(1)
                                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                         }
                                         Spacer()
@@ -613,6 +614,7 @@ struct GameDetailsSheet: View {
                                 Divider()
                                 Text("Recent Auto-Backups")
                                     .font(.caption2.weight(.bold))
+                                    .lineLimit(1)
                                     .accessibilityAddTraits(.isHeader)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 ForEach(autoBackups.prefix(3), id: \.path) { backup in
@@ -663,6 +665,7 @@ struct GameDetailsSheet: View {
                             HStack {
                                 Text("mkxp-z Engine Settings")
                                     .font(.caption.weight(.bold))
+                                    .lineLimit(1)
                                     .accessibilityAddTraits(.isHeader)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 Spacer()
