@@ -49,6 +49,10 @@ final class GameControllerBridge: ObservableObject {
         if let disconnectObserver { NotificationCenter.default.removeObserver(disconnectObserver) }
         connectObserver = nil
         disconnectObserver = nil
+        resetAllInputs()
+    }
+
+    private func resetAllInputs() {
         for dir in activeDirections { sendDirection(dir, down: false) }
         activeDirections.removeAll()
         onAnalog?(0, 0, 0)
@@ -60,12 +64,7 @@ final class GameControllerBridge: ObservableObject {
     private func updateConnectedState() {
         let controllers = GCController.controllers()
         guard let controller = controllers.first else {
-            for dir in activeDirections { sendDirection(dir, down: false) }
-            activeDirections.removeAll()
-            onAnalog?(0, 0, 0)
-            onAnalog?(1, 0, 0)
-            onPlayer2Analog?(0, 0, 0)
-            onPlayer2Analog?(1, 0, 0)
+            resetAllInputs()
             if isControllerConnected { EngineLogger.shared.log("[Controller] Disconnected") }
             isControllerConnected = false
             controllerName = ""
