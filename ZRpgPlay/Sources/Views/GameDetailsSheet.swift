@@ -506,22 +506,14 @@ struct GameDetailsSheet: View {
                                         }
                                         Spacer()
                                         Button {
-                                            let fm = FileManager.default
                                             let base = file.deletingPathExtension().lastPathComponent
                                             let ext = file.pathExtension
                                             let copyURL = file.deletingLastPathComponent().appendingPathComponent("\(base)_bak.\(ext)")
-                                            let staging = file.deletingLastPathComponent().appendingPathComponent(".\(base)_bak.tmp-\(UUID().uuidString)")
                                             do {
-                                                try fm.copyItem(at: file, to: staging)
-                                                if fm.fileExists(atPath: copyURL.path) {
-                                                    _ = try fm.replaceItemAt(copyURL, withItemAt: staging)
-                                                } else {
-                                                    try fm.moveItem(at: staging, to: copyURL)
-                                                }
+                                                try GameImporter.safeReplaceCopy(from: file, to: copyURL)
                                                 saveRefreshTick += 1
                                                 saveActionMessage = "Duplicated → \(copyURL.lastPathComponent)"
                                             } catch {
-                                                try? fm.removeItem(at: staging)
                                                 saveActionMessage = "Duplicate failed: \(error.localizedDescription)"
                                             }
                                         } label: {
@@ -713,22 +705,13 @@ struct GameDetailsSheet: View {
             .sheet(isPresented: $showSaveImporter) {
                 SaveFileDocumentPicker { src in
                     guard let src else { return }
-                    let fm = FileManager.default
                     let saveDir = store.saveRootURL(for: liveGame)
                     let dest = saveDir.appendingPathComponent(src.lastPathComponent)
-                    let staging = saveDir.appendingPathComponent(".\(src.lastPathComponent).tmp-\(UUID().uuidString)")
                     do {
-                        try fm.createDirectory(at: saveDir, withIntermediateDirectories: true)
-                        try fm.copyItem(at: src, to: staging)
-                        if fm.fileExists(atPath: dest.path) {
-                            _ = try fm.replaceItemAt(dest, withItemAt: staging)
-                        } else {
-                            try fm.moveItem(at: staging, to: dest)
-                        }
+                        try GameImporter.safeReplaceCopy(from: src, to: dest)
                         saveRefreshTick += 1
                         saveActionMessage = "Imported \(src.lastPathComponent)!"
                     } catch {
-                        try? fm.removeItem(at: staging)
                         saveActionMessage = "Import failed: \(error.localizedDescription)"
                     }
                 }
