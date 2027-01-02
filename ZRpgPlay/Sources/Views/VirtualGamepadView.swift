@@ -1077,6 +1077,7 @@ private struct GlassActionButton: View {
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(.white)
         }
+        .contentShape(Circle())
         .scaleEffect(isPressed ? 0.92 : 1.0)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label) button")
@@ -1346,6 +1347,7 @@ private struct JoiShoulderButton: View {
             .padding(.horizontal, 10)
             .background(Color(red: 0.14, green: 0.14, blue: 0.16).opacity(isPressed ? 0.98 : 0.85), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Color.white.opacity(isPressed ? 0.65 : 0.28), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             .shadow(color: .black.opacity(0.35), radius: isPressed ? 2 : 4, y: isPressed ? 0 : 2)
             .scaleEffect(isPressed ? 0.94 : 1.0)
             .animation(.easeOut(duration: 0.08), value: isPressed)
