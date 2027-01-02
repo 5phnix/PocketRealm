@@ -351,6 +351,7 @@ private struct SkinFullscreenPreview: View {
                     onAssign()
                 }
                 .font(.subheadline.weight(.bold))
+                .lineLimit(1)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
