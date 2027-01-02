@@ -295,7 +295,11 @@ enum NativeEngineBridge {
     static func installFallbackFontIfNeeded(in gameURL: URL) {
         let fm = FileManager.default
         let fontsDir = gameURL.appendingPathComponent("Fonts", isDirectory: true)
-        try? fm.createDirectory(at: fontsDir, withIntermediateDirectories: true)
+        do {
+            try fm.createDirectory(at: fontsDir, withIntermediateDirectories: true)
+        } catch {
+            EngineLogger.shared.log("[mkxp-z] Failed to create Fonts directory: \(error.localizedDescription)")
+        }
         let destFont = fontsDir.appendingPathComponent("FallbackFont.ttf")
         guard !fm.fileExists(atPath: destFont.path) else { return }
         if let srcFont = Bundle.main.url(forResource: "FallbackFont", withExtension: "ttf", subdirectory: "Fonts")
@@ -431,6 +435,7 @@ enum NativeEngineBridge {
     }
 
     static func sendTouch(engine: GameEngine, phase: Int32, x: Float, y: Float) {
+        guard x.isFinite, y.isFinite else { return }
         let cx = max(0.0, min(1.0, x))
         let cy = max(0.0, min(1.0, y))
         switch engine {
