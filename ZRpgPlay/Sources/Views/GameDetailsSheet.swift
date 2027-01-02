@@ -314,6 +314,7 @@ struct GameDetailsSheet: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.85)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                .accessibilityAddTraits(.updatesFrequently)
                             Spacer()
                             if liveGame.totalPlaytimeSeconds > 0 {
                                 Button("Reset Time") {
@@ -322,6 +323,7 @@ struct GameDetailsSheet: View {
                                 .font(.caption2.weight(.bold))
                                 .lineLimit(1)
                                 .foregroundStyle(.orange)
+                                .contentShape(Rectangle())
                                 .accessibilityHint("Resets recorded playtime for this game to zero")
                             }
                             Button("Verify Files") {
@@ -330,6 +332,7 @@ struct GameDetailsSheet: View {
                             .font(.caption2.weight(.bold))
                             .lineLimit(1)
                             .foregroundStyle(.cyan)
+                            .contentShape(Rectangle())
                             .accessibilityHint("Checks that required game files exist on disk")
                         }
                         if let verifyMessage {
