@@ -854,12 +854,15 @@ struct CheatToolView: View {
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                         Spacer()
                         Text("Lv \(actor.level) • HP \(actor.hp)/\(actor.mhp)")
                             .font(.caption2.monospaced())
                             .foregroundStyle(.white.opacity(0.65))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
+                    .accessibilityElement(children: .combine)
                     HStack(spacing: 8) {
                         actorActionPill("Heal", color: .pink, label: "Heal \(actor.name)", hint: "Restores full HP and MP for \(actor.name)") {
                             runAction(
