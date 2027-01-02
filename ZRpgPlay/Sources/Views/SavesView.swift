@@ -213,6 +213,7 @@ struct SavesView: View {
                                                 .minimumScaleFactor(0.85)
                                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                         }
+                                        .accessibilityElement(children: .combine)
                                         Spacer()
                                         ShareLink(item: file) {
                                             Image(systemName: "square.and.arrow.up")
