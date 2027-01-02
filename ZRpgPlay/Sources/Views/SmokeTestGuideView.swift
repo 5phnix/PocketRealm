@@ -58,6 +58,7 @@ struct SmokeTestGuideView: View {
                             Text("\(checkedCount) / \(Self.items.count) verified on device")
                                 .font(.headline.weight(.bold))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                         }
                         Spacer()
                         ProgressView(value: Double(checkedCount), total: Double(Self.items.count))
