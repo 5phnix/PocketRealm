@@ -498,6 +498,7 @@ struct SettingsView: View {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         ShareLink(item: EngineLogger.shared.logURL) {
                             Image(systemName: "square.and.arrow.up")
+                                .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Share engine debug log")
                         .accessibilityHint("Exports the engine debug log file")
