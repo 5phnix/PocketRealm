@@ -909,6 +909,7 @@ struct SettingsView: View {
             Text(title)
                 .font(.caption.weight(.bold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                 .padding(.leading, 6)
                 .accessibilityAddTraits(.isHeader)
