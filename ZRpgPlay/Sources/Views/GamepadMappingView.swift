@@ -201,6 +201,7 @@ struct GamepadMappingView: View {
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 7)
                                         .background(Color.red.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+                                        .contentShape(RoundedRectangle(cornerRadius: 8))
                                         .fixedSize()
                                 }
                                 .accessibilityLabel("Remove \(item.slot.displayName) mapping")
@@ -229,6 +230,7 @@ struct GamepadMappingView: View {
                                     .padding(.vertical, 12)
                                     .background(Color.cyan.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
                                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.cyan.opacity(0.35), lineWidth: 0.8))
+                                    .contentShape(RoundedRectangle(cornerRadius: 14))
                             }
                             .accessibilityHint("Adds an unmapped gamepad slot")
                             .padding(.top, 4)
@@ -247,6 +249,7 @@ struct GamepadMappingView: View {
                                 .foregroundStyle(.cyan)
                                 .frame(width: 44, height: 42)
                                 .background(Color.cyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                                .contentShape(RoundedRectangle(cornerRadius: 12))
                         }
                         .accessibilityLabel("Export controller mapping profile")
                         .accessibilityHint("Shares current mappings as a JSON file")
@@ -260,6 +263,7 @@ struct GamepadMappingView: View {
                             .foregroundStyle(.cyan)
                             .frame(width: 44, height: 42)
                             .background(Color.cyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
                     }
                     .accessibilityLabel("Import controller mapping profile")
                     .accessibilityHint("Loads button mappings from a JSON file")
