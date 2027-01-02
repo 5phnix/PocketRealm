@@ -3,7 +3,7 @@ import Network
 import Darwin
 import UIKit
 
-final class WiFiUploadServer: ObservableObject {
+final class WiFiUploadServer: ObservableObject, @unchecked Sendable {
     @Published var isRunning: Bool = false
     @Published var serverURLString: String = ""
     @Published var lastStatus: String = ""
