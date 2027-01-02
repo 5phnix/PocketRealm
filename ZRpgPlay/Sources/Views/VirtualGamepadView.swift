@@ -1448,6 +1448,7 @@ private struct GlassMiniPill: View {
             .animation(.easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) button")
+            .accessibilityHint("Press and hold to send \(key)")
             .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
