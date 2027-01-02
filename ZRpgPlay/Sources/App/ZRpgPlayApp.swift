@@ -4,6 +4,7 @@ import SwiftUI
 struct ZRpgPlayApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var store = AppStore()
     @State private var showSplash = true
 
@@ -25,7 +26,7 @@ struct ZRpgPlayApp: App {
             }
             .onOpenURL { url in
                 EngineLogger.shared.log("[App] Opened URL: \(url.lastPathComponent)")
-                withAnimation(.easeOut(duration: 0.2)) { showSplash = false }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showSplash = false }
                 store.importGameArchive(from: url)
             }
             .onChange(of: scenePhase) { newPhase in
