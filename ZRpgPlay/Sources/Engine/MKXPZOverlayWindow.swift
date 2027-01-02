@@ -417,6 +417,7 @@ private struct MKXPZOverlayView: View {
                                 .frame(height: 18)
                                 .background(Color.black.opacity(0.6), in: Capsule())
                                 .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.6))
+                                .contentShape(Capsule())
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(showToolbar ? "Collapse toolbar" : "Expand toolbar")
@@ -468,6 +469,7 @@ private struct MKXPZOverlayView: View {
                                             .lineLimit(1)
                                             .foregroundStyle(speedMultiplier > 1 ? Color.yellow : Color.white)
                                             .frame(width: 26, height: 26)
+                                            .contentShape(Rectangle())
                                     }
                                     .accessibilityLabel("Game Speed \(speedMultiplier)x")
                                     .accessibilityHint("Cycles speed between 1x, 2x, and 3x")
