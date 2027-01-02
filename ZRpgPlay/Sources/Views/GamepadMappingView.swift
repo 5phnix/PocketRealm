@@ -280,6 +280,7 @@ struct GamepadMappingView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
                     }
                     .accessibilityHint("Restores default controller key mappings")
 
@@ -294,6 +295,7 @@ struct GamepadMappingView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
                     }
                     .accessibilityHint("Saves and closes button mapping editor")
                 }
@@ -323,6 +325,7 @@ struct GamepadMappingView: View {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.title3)
                                 .foregroundStyle(.white.opacity(0.7))
+                                .contentShape(Circle())
                         }
                         .accessibilityLabel("Close Gamepad Mapping")
                         .accessibilityHint("Saves and dismisses the mapping editor")
