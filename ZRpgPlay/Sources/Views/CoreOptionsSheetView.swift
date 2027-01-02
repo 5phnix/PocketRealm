@@ -101,6 +101,7 @@ struct CoreOptionsSheetView: View {
                         Image(systemName: "arrow.clockwise")
                             .contentShape(Rectangle())
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.92))
                     .accessibilityLabel("Refresh Core Options")
                     .accessibilityHint("Reloads options from the active libretro core")
                     if !options.isEmpty {
@@ -112,6 +113,7 @@ struct CoreOptionsSheetView: View {
                             Image(systemName: "doc.on.doc")
                                 .contentShape(Rectangle())
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.92))
                         .accessibilityLabel("Copy All Core Options")
                         .accessibilityHint("Copies all current core option key-value pairs to clipboard")
                     }
