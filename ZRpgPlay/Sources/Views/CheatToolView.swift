@@ -145,6 +145,7 @@ struct CheatToolView: View {
     var isMKXPZ: Bool = false
     var onClose: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var noClipEnabled = false
     @State private var godModeEnabled = false
@@ -535,7 +536,7 @@ struct CheatToolView: View {
                         // Collapsible More Tools Drawer (Gold, Speed, Switches, Saved & Custom)
                         VStack(spacing: 12) {
                             Button {
-                                withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) {
+                                withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.82)) {
                                     showMoreTools.toggle()
                                 }
                             } label: {
