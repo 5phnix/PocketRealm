@@ -1368,6 +1368,7 @@ struct GamePlayerView: View {
                             Text("\(Int(activeConfig.opacity * 100))%").font(.caption.monospacedDigit())
                         }
                         .foregroundStyle(.white.opacity(0.85))
+                        .accessibilityHidden(true)
                         Slider(value: configBinding.opacity, in: 0.2...1.0)
                             .accessibilityLabel("Controls opacity")
                             .accessibilityValue("\(Int(activeConfig.opacity * 100)) percent")
@@ -1378,6 +1379,7 @@ struct GamePlayerView: View {
                             Text(String(format: "%.1fx", activeConfig.scale)).font(.caption.monospacedDigit())
                         }
                         .foregroundStyle(.white.opacity(0.85))
+                        .accessibilityHidden(true)
                         Slider(value: configBinding.scale, in: 0.7...1.4)
                             .accessibilityLabel("Controls size")
                             .accessibilityValue(String(format: "%.1fx", activeConfig.scale))
@@ -1445,6 +1447,7 @@ struct GamePlayerView: View {
                             Text("Audio Volume: \(Int(configBinding.wrappedValue.audioVolume * 100))%")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.white.opacity(0.7))
+                                .accessibilityHidden(true)
                             Slider(value: configBinding.audioVolume, in: 0.0...2.0, step: 0.1)
                                 .accessibilityLabel("Audio volume")
                                 .accessibilityValue("\(Int(configBinding.wrappedValue.audioVolume * 100)) percent")
