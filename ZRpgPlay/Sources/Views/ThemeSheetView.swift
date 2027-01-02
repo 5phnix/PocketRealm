@@ -18,6 +18,7 @@ struct ThemeSheetView: View {
                         }
                         .pickerStyle(.segmented)
                         .accessibilityLabel("App appearance mode")
+                        .accessibilityHint("Switches between System, Dark, and Light appearance")
 
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
@@ -129,6 +130,7 @@ struct ThemeSheetView: View {
                             }
                             .pickerStyle(.segmented)
                             .accessibilityLabel("Games per row")
+                            .accessibilityHint("Sets the number of game cards per row in the library grid")
                         }
 
                         VStack(alignment: .leading, spacing: 8) {
@@ -144,6 +146,7 @@ struct ThemeSheetView: View {
                             }
                             .pickerStyle(.segmented)
                             .accessibilityLabel("Sort games by")
+                            .accessibilityHint("Chooses how games are sorted in the library")
                         }
                     }
 
