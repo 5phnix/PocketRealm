@@ -70,6 +70,7 @@ struct ScreenshotGalleryView: View {
                                     showClearAllConfirm = true
                                 }
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(.red)
                                 .accessibilityLabel("Clear all screenshots")
                                 .accessibilityHint("Prompts to delete all screenshots for this game")
@@ -160,6 +161,7 @@ struct ScreenshotGalleryView: View {
             Text(coverStatusMessage)
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .foregroundStyle(.white)
                 .accessibilityAddTraits(.updatesFrequently)
                 .padding(.horizontal, 14)
