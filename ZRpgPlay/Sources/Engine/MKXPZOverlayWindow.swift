@@ -255,413 +255,15 @@ private struct MKXPZOverlayView: View {
 
                 // Quick Keyboard Bar + System Text Entry (for naming, passwords, F-keys, shooting, etc.)
                 if showQuickKeyboard && !showCheatsSheet && !showMappingSheet && !showLogSheet && !isEditingLayout {
-                    VStack(spacing: 8) {
-                        Spacer()
-                        HStack(spacing: 8) {
-                            TextField("Type text for name/password...", text: $typedTextInput)
-                                .accessibilityLabel("Text input for game")
-                                .accessibilityHint("Sends typed characters as keyboard presses to the game")
-                                .font(.caption)
-                                .autocorrectionDisabled()
-                                .textInputAutocapitalization(.never)
-                                .submitLabel(.send)
-                                .onSubmit {
-                                    submitTypedText()
-                                }
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.white.opacity(0.16), lineWidth: 0.7))
-                                .foregroundStyle(.white)
-                            Button("Send") {
-                                submitTypedText()
-                            }
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                            .accessibilityLabel("Send typed text to game")
-                            .accessibilityHint("Sends typed characters to the game window")
-                            .disabled(typedTextInput.isEmpty)
-                            .font(.caption.weight(.bold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(typedTextInput.isEmpty ? Color.cyan.opacity(0.4) : Color.cyan, in: RoundedRectangle(cornerRadius: 10))
-                            .contentShape(RoundedRectangle(cornerRadius: 10))
-                            .foregroundStyle(.black)
-                            .buttonStyle(TactilePressStyle(scale: 0.94))
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: typedTextInput.isEmpty)
-
-                            modifierLockButton(
-                                title: "SHIFT",
-                                isLocked: $shiftLocked,
-                                keyCode: 16,
-                                key: "Shift",
-                                code: "ShiftLeft",
-                                accessibilityName: "Shift"
-                            )
-
-                            modifierLockButton(
-                                title: "CTRL",
-                                isLocked: $ctrlLocked,
-                                keyCode: 17,
-                                key: "Control",
-                                code: "ControlLeft",
-                                accessibilityName: "Control"
-                            )
-
-                            quickKeyPill(
-                                "QS",
-                                keyCode: 116,
-                                key: "F5",
-                                code: "F5",
-                                color: .green,
-                                label: "Quick Save F5",
-                                hint: "Sends F5 key to trigger quick save",
-                                toast: "Quick Save (F5)"
-                            )
-
-                            quickKeyPill(
-                                "QL",
-                                keyCode: 120,
-                                key: "F9",
-                                code: "F9",
-                                color: .orange,
-                                label: "Quick Load F9",
-                                hint: "Sends F9 key to trigger quick load",
-                                toast: "Quick Load (F9)"
-                            )
-                        }
-                        .padding(.horizontal, 16)
-
-                        QuickKeyboardBar(
-                            haptics: config.hapticsEnabled,
-                            onKey: { down, keyCode, key, code in
-                                wakeControls()
-                                onKey(down, keyCode, key, code)
-                            },
-                            onClose: { showQuickKeyboard = false }
-                        )
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, max(geo.safeAreaInsets.bottom, 12) + 8)
-                    }
+                    quickKeyboardOverlay(safeBottom: geo.safeAreaInsets.bottom)
                 }
 
                 // Top collapsible floating pill toolbar (or Done Editing pill)
                 if !showCheatsSheet && !showMappingSheet && !showLogSheet {
-                    VStack(spacing: 4) {
-                        if isEditingLayout {
-                            HStack(spacing: 8) {
-                                Button {
-                                    config.resetOffsets()
-                                } label: {
-                                    Text("Reset")
-                                        .font(.caption.weight(.bold))
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.85)
-                                        .foregroundStyle(.white)
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 8)
-                                        .background(Color.red.opacity(0.75), in: Capsule())
-                                        .contentShape(Capsule())
-                                        .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
-                                }
-                                .buttonStyle(TactilePressStyle(scale: 0.95))
-                                .accessibilityLabel("Reset control layout positions")
-                                .accessibilityHint("Resets virtual button positions to defaults")
-                                Button {
-                                    isEditingLayout = false
-                                    onSaveConfig?(config)
-                                    wakeControls()
-                                } label: {
-                                    Label("Done Editing Layout", systemImage: "checkmark.circle.fill")
-                                        .font(.caption.weight(.bold))
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.85)
-                                        .foregroundStyle(.black)
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 8)
-                                        .background(Color.cyan, in: Capsule())
-                                        .contentShape(Capsule())
-                                        .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
-                                }
-                                .buttonStyle(TactilePressStyle(scale: 0.95))
-                                .accessibilityHint("Saves your updated control layout positions")
-                            }
-                        } else {
-                            Button {
-                                withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.85)) {
-                                    showToolbar.toggle()
-                                    wakeControls()
-                                }
-                            } label: {
-                                HStack(spacing: 5) {
-                                    Image(systemName: showToolbar ? "chevron.up" : "chevron.down")
-                                        .font(.system(size: 10, weight: .bold))
-                                        .accessibilityHidden(true)
-                                    if !showToolbar {
-                                        Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
-                                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.85)
-                                    }
-                                }
-                                .foregroundStyle(.white.opacity(0.85))
-                                .padding(.horizontal, showToolbar ? 0 : 8)
-                                .frame(minWidth: 30)
-                                .frame(height: 18)
-                                .background(Color.black.opacity(0.6), in: Capsule())
-                                .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.6))
-                                .contentShape(Capsule())
-                            }
-                            .buttonStyle(TactilePressStyle(scale: 0.92))
-                            .accessibilityLabel(showToolbar ? "Collapse toolbar" : "Expand toolbar")
-                            .accessibilityValue(showToolbar ? "Expanded" : "Collapsed")
-                            .accessibilityHint("Shows or hides the floating game toolbar")
-
-                            if showToolbar {
-                                HStack(spacing: 8) {
-                                    toolbarIcon("xmark", label: "Exit Game", action: onExit)
-                                        .accessibilityHint("Closes the game and returns to library")
-                                    toolbarIcon("rotate.right", label: "Rotate Screen") {
-                                        wakeControls()
-                                        let next: OrientationMode = config.orientationMode == .landscape ? .portrait : .landscape
-                                        config.orientationMode = next
-                                        onSaveConfig?(config)
-                                        AppDelegate.applyOrientation(next)
-                                    }
-                                    .accessibilityHint("Switches between portrait and landscape")
-                                    toolbarIcon("keyboard", label: "Toggle Quick Keyboard", active: showQuickKeyboard) {
-                                        wakeControls()
-                                        showQuickKeyboard.toggle()
-                                    }
-                                    .accessibilityHint("Shows or hides the on-screen quick keyboard")
-                                    toolbarIcon("wand.and.stars", label: "Open Cheats") {
-                                        MKXPZOverlayWindowManager.shared.ensureKeyWindow()
-                                        showCheatsSheet = true
-                                    }
-                                    .accessibilityHint("Opens Cheat Studio")
-                                    toolbarIcon("slider.horizontal.3", label: "Open Key Mapping") {
-                                        MKXPZOverlayWindowManager.shared.ensureKeyWindow()
-                                        showMappingSheet = true
-                                    }
-                                    .accessibilityHint("Opens button key mapping editor")
-                                    toolbarIcon("arrow.up.and.down.and.arrow.left.and.right", label: "Edit Control Layout") {
-                                        showPad = true
-                                        isEditingLayout = true
-                                        controlsFaded = false
-                                    }
-                                    .accessibilityHint("Drag virtual buttons to reposition them")
-                                    Button {
-                                        wakeControls()
-                                        speedMultiplier = speedMultiplier >= 3 ? 1 : speedMultiplier + 1
-                                        let fps = 60 * speedMultiplier
-                                        NativeEngineBridge.evalMKXPZRuby("Graphics.frame_rate = \(fps) if defined?(Graphics) && Graphics.respond_to?(:frame_rate=)") { _, _ in }
-                                        showToast("Speed: \(speedMultiplier)x")
-                                    } label: {
-                                        Text("\(speedMultiplier)x")
-                                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.85)
-                                            .foregroundStyle(speedMultiplier > 1 ? Color.yellow : Color.white)
-                                            .frame(width: 26, height: 26)
-                                            .contentShape(Rectangle())
-                                    }
-                                    .accessibilityLabel("Game Speed \(speedMultiplier)x")
-                                    .accessibilityHint("Cycles speed between 1x, 2x, and 3x")
-                                    .accessibilityValue("\(speedMultiplier)x")
-                                    toolbarIcon(touchMode == 0 ? "computermouse" : "computermouse.fill", label: "Touch Mode", active: touchMode != 0) {
-                                        wakeControls()
-                                        touchMode = (touchMode + 1) % 3
-                                        let label = touchMode == 0 ? "Normal Touch" : (touchMode == 1 ? "Right-Click Touch ON" : "Trackpad Mouse ON")
-                                        showToast(label)
-                                    }
-                                    .accessibilityValue(touchMode == 0 ? "Normal" : (touchMode == 1 ? "Right-Click" : "Trackpad"))
-                                    .accessibilityHint("Cycles between Normal, Right-Click, and Trackpad mouse modes")
-                                    toolbarIcon(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", label: isMuted ? "Unmute Audio" : "Mute Audio", active: isMuted) {
-                                        wakeControls()
-                                        isMuted.toggle()
-                                        AppDelegate.configureAudioSession(mixWithOthers: isMuted)
-                                        let vol = isMuted ? 0 : 100
-                                        NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, \(vol)) if Audio.respond_to?(m) }") { _, _ in }
-                                        showToast(isMuted ? "Audio Muted" : "Audio Unmuted")
-                                    }
-                                    .accessibilityHint("Mutes or unmutes game audio")
-                                    if gameId != nil {
-                                        toolbarIcon("camera.fill", label: "Screenshot") {
-                                            captureGameScreenshot()
-                                        }
-                                        .accessibilityHint("Saves a screenshot to Gallery and Photos")
-                                    }
-                                    toolbarIcon("doc.text", label: "Engine Log") {
-                                        logText = EngineLogger.shared.readLog()
-                                        MKXPZOverlayWindowManager.shared.ensureKeyWindow()
-                                        showLogSheet = true
-                                    }
-                                    .accessibilityHint("Opens mkxp-z diagnostic log")
-                                    toolbarIcon(showPad ? "gamecontroller.fill" : "gamecontroller", label: showPad ? "Hide Virtual Pad" : "Show Virtual Pad", active: showPad) {
-                                        showPad.toggle()
-                                    }
-                                    .accessibilityHint("Shows or hides on-screen virtual gamepad controls")
-                                }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 7)
-                                .background(.ultraThinMaterial, in: Capsule())
-                                .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 0.8))
-                                .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
-                            }
-                        }
-
-                        Spacer()
-                    }
-                    .padding(.top, max(geo.safeAreaInsets.top, 8) + 2)
+                    floatingToolbarOverlay(safeTop: geo.safeAreaInsets.top)
                 }
 
-                // In-window modal for Cheat Tool
-                if showCheatsSheet {
-                    ZStack {
-                        Color.black.opacity(0.65)
-                            .ignoresSafeArea()
-                            .onTapGesture { showCheatsSheet = false }
-                            .accessibilityLabel("Close cheats overlay")
-                            .accessibilityHint("Dismisses Cheat Studio")
-                            .accessibilityAddTraits(.isButton)
-
-                        CheatToolView(
-                            webController: dummyWebController,
-                            gameId: gameId,
-                            gameTitle: gameTitle,
-                            isMKXPZ: true,
-                            onClose: { showCheatsSheet = false }
-                        )
-                        .frame(maxWidth: min(geo.size.width - 28, 560), maxHeight: geo.size.height - 32)
-                        .clipShape(RoundedRectangle(cornerRadius: 22))
-                        .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.14), lineWidth: 1))
-                        .shadow(color: .black.opacity(0.55), radius: 24)
-                        .accessibilityAddTraits(.isModal)
-                    }
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
-                }
-
-                // In-window modal for Gamepad Mapping (persists per-game custom mappings on close)
-                if showMappingSheet {
-                    ZStack {
-                        Color.black.opacity(0.65)
-                            .ignoresSafeArea()
-                            .onTapGesture {
-                                onSaveConfig?(config)
-                                showMappingSheet = false
-                            }
-                            .accessibilityLabel("Save and close mapping overlay")
-                            .accessibilityHint("Saves button mappings and closes editor")
-                            .accessibilityAddTraits(.isButton)
-
-                        GamepadMappingView(
-                            mappings: $config.buttonMappings,
-                            selectedStyle: $config.style,
-                            directionalStyle: $config.directionalStyle,
-                            opacity: $config.opacity,
-                            scale: $config.scale,
-                            onClose: {
-                                onSaveConfig?(config)
-                                showMappingSheet = false
-                            }
-                        )
-                        .frame(maxWidth: min(geo.size.width - 28, 560), maxHeight: geo.size.height - 32)
-                        .clipShape(RoundedRectangle(cornerRadius: 22))
-                        .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.14), lineWidth: 1))
-                        .shadow(color: .black.opacity(0.55), radius: 24)
-                        .accessibilityAddTraits(.isModal)
-                    }
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
-                }
-
-                if showLogSheet {
-                    ZStack {
-                        Color.black.opacity(0.65)
-                            .ignoresSafeArea()
-                            .onTapGesture { showLogSheet = false }
-                            .accessibilityLabel("Close engine log overlay")
-                            .accessibilityHint("Dismisses the engine debug log")
-                            .accessibilityAddTraits(.isButton)
-
-                        NavigationStack {
-                            ScrollViewReader { proxy in
-                                ScrollView {
-                                    Text(logText)
-                                        .font(.system(size: 11, design: .monospaced))
-                                        .foregroundStyle(.white.opacity(0.9))
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(14)
-                                        .textSelection(.enabled)
-                                    Color.clear.frame(height: 1).id("logBottom")
-                                }
-                                .onAppear {
-                                    proxy.scrollTo("logBottom", anchor: .bottom)
-                                }
-                            }
-                            .background(Color(red: 0.055, green: 0.055, blue: 0.075))
-                            .navigationTitle("Engine Debug Log")
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar {
-                                ToolbarItem(placement: .topBarLeading) {
-                                    HStack(spacing: 12) {
-                                        ShareLink(item: EngineLogger.shared.logURL) {
-                                            Image(systemName: "square.and.arrow.up")
-                                                .contentShape(Rectangle())
-                                        }
-                                        .accessibilityLabel("Share engine log")
-                                        .accessibilityHint("Exports the engine debug log file")
-                                        Button {
-                                            UIPasteboard.general.string = logText
-                                            showToast("Log Copied")
-                                        } label: {
-                                            Image(systemName: "doc.on.doc")
-                                                .contentShape(Rectangle())
-                                        }
-                                        .accessibilityLabel("Copy engine log")
-                                        .accessibilityHint("Copies the engine debug log to clipboard")
-                                        Button {
-                                            logText = EngineLogger.shared.readLog()
-                                        } label: {
-                                            Image(systemName: "arrow.clockwise")
-                                                .contentShape(Rectangle())
-                                        }
-                                        .accessibilityLabel("Refresh engine log")
-                                        .accessibilityHint("Reloads the latest engine log entries")
-                                        Button {
-                                            EngineLogger.shared.clear()
-                                            logText = "(Log cleared)"
-                                        } label: {
-                                            Image(systemName: "trash")
-                                                .foregroundStyle(.red)
-                                                .contentShape(Rectangle())
-                                        }
-                                        .accessibilityLabel("Clear engine log")
-                                        .accessibilityHint("Clears all saved engine log entries")
-                                    }
-                                }
-                                ToolbarItem(placement: .topBarTrailing) {
-                                    Button {
-                                        showLogSheet = false
-                                    } label: {
-                                        Image(systemName: "xmark.circle.fill")
-                                            .font(.title3)
-                                            .foregroundStyle(.white.opacity(0.7))
-                                            .contentShape(Circle())
-                                    }
-                                    .accessibilityLabel("Close Engine Debug Log")
-                                    .accessibilityHint("Closes the engine debug log viewer")
-                                }
-                            }
-                        }
-                        .preferredColorScheme(.dark)
-                        .frame(maxWidth: min(geo.size.width - 28, 560), maxHeight: geo.size.height - 32)
-                        .clipShape(RoundedRectangle(cornerRadius: 22))
-                        .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.14), lineWidth: 1))
-                        .shadow(color: .black.opacity(0.55), radius: 24)
-                        .accessibilityAddTraits(.isModal)
-                    }
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
-                }
+                modalOverlays(size: geo.size)
 
                 if let toastMessage {
                     VStack {
@@ -751,6 +353,417 @@ private struct MKXPZOverlayView: View {
         .buttonStyle(TactilePressStyle(scale: 0.9))
         .accessibilityLabel(label ?? systemName)
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+    }
+
+    @ViewBuilder
+    private func quickKeyboardOverlay(safeBottom: CGFloat) -> some View {
+        VStack(spacing: 8) {
+            Spacer()
+            HStack(spacing: 8) {
+                TextField("Type text for name/password...", text: $typedTextInput)
+                    .accessibilityLabel("Text input for game")
+                    .accessibilityHint("Sends typed characters as keyboard presses to the game")
+                    .font(.caption)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.send)
+                    .onSubmit {
+                        submitTypedText()
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.white.opacity(0.16), lineWidth: 0.7))
+                    .foregroundStyle(.white)
+                Button("Send") {
+                    submitTypedText()
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .accessibilityLabel("Send typed text to game")
+                .accessibilityHint("Sends typed characters to the game window")
+                .disabled(typedTextInput.isEmpty)
+                .font(.caption.weight(.bold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(typedTextInput.isEmpty ? Color.cyan.opacity(0.4) : Color.cyan, in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(RoundedRectangle(cornerRadius: 10))
+                .foregroundStyle(.black)
+                .buttonStyle(TactilePressStyle(scale: 0.94))
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: typedTextInput.isEmpty)
+
+                modifierLockButton(
+                    title: "SHIFT",
+                    isLocked: $shiftLocked,
+                    keyCode: 16,
+                    key: "Shift",
+                    code: "ShiftLeft",
+                    accessibilityName: "Shift"
+                )
+
+                modifierLockButton(
+                    title: "CTRL",
+                    isLocked: $ctrlLocked,
+                    keyCode: 17,
+                    key: "Control",
+                    code: "ControlLeft",
+                    accessibilityName: "Control"
+                )
+
+                quickKeyPill(
+                    "QS",
+                    keyCode: 116,
+                    key: "F5",
+                    code: "F5",
+                    color: .green,
+                    label: "Quick Save F5",
+                    hint: "Sends F5 key to trigger quick save",
+                    toast: "Quick Save (F5)"
+                )
+
+                quickKeyPill(
+                    "QL",
+                    keyCode: 120,
+                    key: "F9",
+                    code: "F9",
+                    color: .orange,
+                    label: "Quick Load F9",
+                    hint: "Sends F9 key to trigger quick load",
+                    toast: "Quick Load (F9)"
+                )
+            }
+            .padding(.horizontal, 16)
+
+            QuickKeyboardBar(
+                haptics: config.hapticsEnabled,
+                onKey: { down, keyCode, key, code in
+                    wakeControls()
+                    onKey(down, keyCode, key, code)
+                },
+                onClose: { showQuickKeyboard = false }
+            )
+            .padding(.horizontal, 16)
+            .padding(.bottom, max(safeBottom, 12) + 8)
+        }
+    }
+
+    @ViewBuilder
+    private func floatingToolbarOverlay(safeTop: CGFloat) -> some View {
+        VStack(spacing: 4) {
+            if isEditingLayout {
+                HStack(spacing: 8) {
+                    Button {
+                        config.resetOffsets()
+                    } label: {
+                        Text("Reset")
+                            .font(.caption.weight(.bold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Color.red.opacity(0.75), in: Capsule())
+                            .contentShape(Capsule())
+                            .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.95))
+                    .accessibilityLabel("Reset control layout positions")
+                    .accessibilityHint("Resets virtual button positions to defaults")
+                    Button {
+                        isEditingLayout = false
+                        onSaveConfig?(config)
+                        wakeControls()
+                    } label: {
+                        Label("Done Editing Layout", systemImage: "checkmark.circle.fill")
+                            .font(.caption.weight(.bold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(Color.cyan, in: Capsule())
+                            .contentShape(Capsule())
+                            .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.95))
+                    .accessibilityHint("Saves your updated control layout positions")
+                }
+            } else {
+                Button {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.85)) {
+                        showToolbar.toggle()
+                        wakeControls()
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: showToolbar ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 10, weight: .bold))
+                            .accessibilityHidden(true)
+                        if !showToolbar {
+                            Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                        }
+                    }
+                    .foregroundStyle(.white.opacity(0.85))
+                    .padding(.horizontal, showToolbar ? 0 : 8)
+                    .frame(minWidth: 30)
+                    .frame(height: 18)
+                    .background(Color.black.opacity(0.6), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.6))
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(TactilePressStyle(scale: 0.92))
+                .accessibilityLabel(showToolbar ? "Collapse toolbar" : "Expand toolbar")
+                .accessibilityValue(showToolbar ? "Expanded" : "Collapsed")
+                .accessibilityHint("Shows or hides the floating game toolbar")
+
+                if showToolbar {
+                    HStack(spacing: 8) {
+                        toolbarIcon("xmark", label: "Exit Game", action: onExit)
+                            .accessibilityHint("Closes the game and returns to library")
+                        toolbarIcon("rotate.right", label: "Rotate Screen") {
+                            wakeControls()
+                            let next: OrientationMode = config.orientationMode == .landscape ? .portrait : .landscape
+                            config.orientationMode = next
+                            onSaveConfig?(config)
+                            AppDelegate.applyOrientation(next)
+                        }
+                        .accessibilityHint("Switches between portrait and landscape")
+                        toolbarIcon("keyboard", label: "Toggle Quick Keyboard", active: showQuickKeyboard) {
+                            wakeControls()
+                            showQuickKeyboard.toggle()
+                        }
+                        .accessibilityHint("Shows or hides the on-screen quick keyboard")
+                        toolbarIcon("wand.and.stars", label: "Open Cheats") {
+                            MKXPZOverlayWindowManager.shared.ensureKeyWindow()
+                            showCheatsSheet = true
+                        }
+                        .accessibilityHint("Opens Cheat Studio")
+                        toolbarIcon("slider.horizontal.3", label: "Open Key Mapping") {
+                            MKXPZOverlayWindowManager.shared.ensureKeyWindow()
+                            showMappingSheet = true
+                        }
+                        .accessibilityHint("Opens button key mapping editor")
+                        toolbarIcon("arrow.up.and.down.and.arrow.left.and.right", label: "Edit Control Layout") {
+                            showPad = true
+                            isEditingLayout = true
+                            controlsFaded = false
+                        }
+                        .accessibilityHint("Drag virtual buttons to reposition them")
+                        Button {
+                            wakeControls()
+                            speedMultiplier = speedMultiplier >= 3 ? 1 : speedMultiplier + 1
+                            let fps = 60 * speedMultiplier
+                            NativeEngineBridge.evalMKXPZRuby("Graphics.frame_rate = \(fps) if defined?(Graphics) && Graphics.respond_to?(:frame_rate=)") { _, _ in }
+                            showToast("Speed: \(speedMultiplier)x")
+                        } label: {
+                            Text("\(speedMultiplier)x")
+                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                .foregroundStyle(speedMultiplier > 1 ? Color.yellow : Color.white)
+                                .frame(width: 26, height: 26)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Game Speed \(speedMultiplier)x")
+                        .accessibilityHint("Cycles speed between 1x, 2x, and 3x")
+                        .accessibilityValue("\(speedMultiplier)x")
+                        toolbarIcon(touchMode == 0 ? "computermouse" : "computermouse.fill", label: "Touch Mode", active: touchMode != 0) {
+                            wakeControls()
+                            touchMode = (touchMode + 1) % 3
+                            let label = touchMode == 0 ? "Normal Touch" : (touchMode == 1 ? "Right-Click Touch ON" : "Trackpad Mouse ON")
+                            showToast(label)
+                        }
+                        .accessibilityValue(touchMode == 0 ? "Normal" : (touchMode == 1 ? "Right-Click" : "Trackpad"))
+                        .accessibilityHint("Cycles between Normal, Right-Click, and Trackpad mouse modes")
+                        toolbarIcon(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", label: isMuted ? "Unmute Audio" : "Mute Audio", active: isMuted) {
+                            wakeControls()
+                            isMuted.toggle()
+                            AppDelegate.configureAudioSession(mixWithOthers: isMuted)
+                            let vol = isMuted ? 0 : 100
+                            NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, \(vol)) if Audio.respond_to?(m) }") { _, _ in }
+                            showToast(isMuted ? "Audio Muted" : "Audio Unmuted")
+                        }
+                        .accessibilityHint("Mutes or unmutes game audio")
+                        if gameId != nil {
+                            toolbarIcon("camera.fill", label: "Screenshot") {
+                                captureGameScreenshot()
+                            }
+                            .accessibilityHint("Saves a screenshot to Gallery and Photos")
+                        }
+                        toolbarIcon("doc.text", label: "Engine Log") {
+                            logText = EngineLogger.shared.readLog()
+                            MKXPZOverlayWindowManager.shared.ensureKeyWindow()
+                            showLogSheet = true
+                        }
+                        .accessibilityHint("Opens mkxp-z diagnostic log")
+                        toolbarIcon(showPad ? "gamecontroller.fill" : "gamecontroller", label: showPad ? "Hide Virtual Pad" : "Show Virtual Pad", active: showPad) {
+                            showPad.toggle()
+                        }
+                        .accessibilityHint("Shows or hides on-screen virtual gamepad controls")
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 0.8))
+                    .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+                }
+            }
+
+            Spacer()
+        }
+        .padding(.top, max(safeTop, 8) + 2)
+    }
+
+    @ViewBuilder
+    private func modalOverlays(size: CGSize) -> some View {
+        if showCheatsSheet {
+            ZStack {
+                Color.black.opacity(0.65)
+                    .ignoresSafeArea()
+                    .onTapGesture { showCheatsSheet = false }
+                    .accessibilityLabel("Close cheats overlay")
+                    .accessibilityHint("Dismisses Cheat Studio")
+                    .accessibilityAddTraits(.isButton)
+
+                CheatToolView(
+                    webController: dummyWebController,
+                    gameId: gameId,
+                    gameTitle: gameTitle,
+                    isMKXPZ: true,
+                    onClose: { showCheatsSheet = false }
+                )
+                .frame(maxWidth: min(size.width - 28, 560), maxHeight: size.height - 32)
+                .clipShape(RoundedRectangle(cornerRadius: 22))
+                .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.14), lineWidth: 1))
+                .shadow(color: .black.opacity(0.55), radius: 24)
+                .accessibilityAddTraits(.isModal)
+            }
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+        }
+
+        if showMappingSheet {
+            ZStack {
+                Color.black.opacity(0.65)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        onSaveConfig?(config)
+                        showMappingSheet = false
+                    }
+                    .accessibilityLabel("Save and close mapping overlay")
+                    .accessibilityHint("Saves button mappings and closes editor")
+                    .accessibilityAddTraits(.isButton)
+
+                GamepadMappingView(
+                    mappings: $config.buttonMappings,
+                    selectedStyle: $config.style,
+                    directionalStyle: $config.directionalStyle,
+                    opacity: $config.opacity,
+                    scale: $config.scale,
+                    onClose: {
+                        onSaveConfig?(config)
+                        showMappingSheet = false
+                    }
+                )
+                .frame(maxWidth: min(size.width - 28, 560), maxHeight: size.height - 32)
+                .clipShape(RoundedRectangle(cornerRadius: 22))
+                .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.14), lineWidth: 1))
+                .shadow(color: .black.opacity(0.55), radius: 24)
+                .accessibilityAddTraits(.isModal)
+            }
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+        }
+
+        if showLogSheet {
+            ZStack {
+                Color.black.opacity(0.65)
+                    .ignoresSafeArea()
+                    .onTapGesture { showLogSheet = false }
+                    .accessibilityLabel("Close engine log overlay")
+                    .accessibilityHint("Dismisses the engine debug log")
+                    .accessibilityAddTraits(.isButton)
+
+                NavigationStack {
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            Text(logText)
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.9))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(14)
+                                .textSelection(.enabled)
+                            Color.clear.frame(height: 1).id("logBottom")
+                        }
+                        .onAppear {
+                            proxy.scrollTo("logBottom", anchor: .bottom)
+                        }
+                    }
+                    .background(Color(red: 0.055, green: 0.055, blue: 0.075))
+                    .navigationTitle("Engine Debug Log")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            HStack(spacing: 12) {
+                                ShareLink(item: EngineLogger.shared.logURL) {
+                                    Image(systemName: "square.and.arrow.up")
+                                        .contentShape(Rectangle())
+                                }
+                                .accessibilityLabel("Share engine log")
+                                .accessibilityHint("Exports the engine debug log file")
+                                Button {
+                                    UIPasteboard.general.string = logText
+                                    showToast("Log Copied")
+                                } label: {
+                                    Image(systemName: "doc.on.doc")
+                                        .contentShape(Rectangle())
+                                }
+                                .accessibilityLabel("Copy engine log")
+                                .accessibilityHint("Copies the engine debug log to clipboard")
+                                Button {
+                                    logText = EngineLogger.shared.readLog()
+                                } label: {
+                                    Image(systemName: "arrow.clockwise")
+                                        .contentShape(Rectangle())
+                                }
+                                .accessibilityLabel("Refresh engine log")
+                                .accessibilityHint("Reloads the latest engine log entries")
+                                Button {
+                                    EngineLogger.shared.clear()
+                                    logText = "(Log cleared)"
+                                } label: {
+                                    Image(systemName: "trash")
+                                        .foregroundStyle(.red)
+                                        .contentShape(Rectangle())
+                                }
+                                .accessibilityLabel("Clear engine log")
+                                .accessibilityHint("Clears all saved engine log entries")
+                            }
+                        }
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button {
+                                showLogSheet = false
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(.white.opacity(0.7))
+                                    .contentShape(Circle())
+                            }
+                            .accessibilityLabel("Close Engine Debug Log")
+                            .accessibilityHint("Closes the engine debug log viewer")
+                        }
+                    }
+                }
+                .preferredColorScheme(.dark)
+                .frame(maxWidth: min(size.width - 28, 560), maxHeight: size.height - 32)
+                .clipShape(RoundedRectangle(cornerRadius: 22))
+                .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(0.14), lineWidth: 1))
+                .shadow(color: .black.opacity(0.55), radius: 24)
+                .accessibilityAddTraits(.isModal)
+            }
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+        }
     }
 
     private func quickKeyPill(
