@@ -40,6 +40,7 @@ struct ThemeSheetView: View {
                                                 .font(.system(size: 10, weight: selected ? .bold : .medium))
                                                 .foregroundStyle(selected ? .white : .white.opacity(0.55))
                                                 .lineLimit(1)
+                                                .minimumScaleFactor(0.8)
                                         }
                                     }
                                     .buttonStyle(TactilePressStyle(scale: 0.9))
@@ -147,6 +148,7 @@ struct ThemeSheetView: View {
                         Text("Reset Theme to Defaults")
                             .font(.subheadline.weight(.semibold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(.white.opacity(0.85))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
