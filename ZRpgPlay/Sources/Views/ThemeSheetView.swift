@@ -184,6 +184,7 @@ struct ThemeSheetView: View {
                             .foregroundStyle(.white.opacity(0.7))
                             .contentShape(Circle())
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.92))
                     .accessibilityLabel("Close Theme")
                     .accessibilityHint("Closes the theme settings")
                 }
