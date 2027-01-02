@@ -255,7 +255,7 @@ struct ImportView: View {
                             subtitle: "Detect unzipped games in PocketRealm → Games"
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(TactilePressStyle(scale: 0.96))
                     .accessibilityLabel("Scan Games Folder")
                     .accessibilityHint("Scans the PocketRealm Games folder for unzipped games")
 
@@ -274,7 +274,7 @@ struct ImportView: View {
                             subtitle: "Download a direct .zip game link"
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(TactilePressStyle(scale: 0.96))
                     .accessibilityLabel("Import from URL")
                     .accessibilityHint("Downloads and imports a game from a direct link")
                 }
