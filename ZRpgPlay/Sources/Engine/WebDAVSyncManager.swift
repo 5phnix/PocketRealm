@@ -57,17 +57,12 @@ final class WebDAVSyncManager: ObservableObject {
         do {
             let (_, resp) = try await URLSession.shared.data(for: req)
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-            await MainActor.run {
-                isSyncing = false
-                statusText = (200..<400).contains(code)
-                    ? "Connected ✓ (HTTP \(code))"
-                    : "Server responded HTTP \(code)"
-            }
+            await finishSync(status: (200..<400).contains(code)
+                ? "Connected ✓ (HTTP \(code))"
+                : "Server responded HTTP \(code)")
         } catch {
-            await MainActor.run {
-                isSyncing = false
-                statusText = "Connection failed: \(error.localizedDescription)"
-            }
+            EngineLogger.shared.log("[WebDAV] Test connection error: \(error.localizedDescription)")
+            await finishSync(status: "Connection failed: \(error.localizedDescription)")
         }
     }
 
@@ -84,16 +79,13 @@ final class WebDAVSyncManager: ObservableObject {
         }
         let fm = FileManager.default
         guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
-            await MainActor.run { isSyncing = false; statusText = "Missing documents directory" }
+            await finishSync(status: "Missing documents directory")
             return
         }
         let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
         let saveItems = (try? fm.contentsOfDirectory(at: savesDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
         guard fm.fileExists(atPath: savesDir.path), !saveItems.isEmpty else {
-            await MainActor.run {
-                isSyncing = false
-                statusText = "No local saves to upload"
-            }
+            await finishSync(status: "No local saves to upload")
             return
         }
         let zipURL = fm.temporaryDirectory.appendingPathComponent("PocketRealm-WebDAV-Saves.zip")
@@ -110,17 +102,17 @@ final class WebDAVSyncManager: ObservableObject {
             let (_, resp) = try await URLSession.shared.data(for: req)
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
             let stamp = Self.timeFormatter.string(from: Date())
-            await MainActor.run {
-                isSyncing = false
-                statusText = (200..<300).contains(code)
-                    ? { EngineLogger.shared.log("[WebDAV] Uploaded saves at \(stamp)"); return "Uploaded at \(stamp) (HTTP \(code))" }()
-                    : "WebDAV error HTTP \(code)"
+            let msg: String
+            if (200..<300).contains(code) {
+                EngineLogger.shared.log("[WebDAV] Uploaded saves at \(stamp)")
+                msg = "Uploaded at \(stamp) (HTTP \(code))"
+            } else {
+                msg = "WebDAV error HTTP \(code)"
             }
+            await finishSync(status: msg)
         } catch {
-            await MainActor.run {
-                isSyncing = false
-                statusText = "Upload failed: \(error.localizedDescription)"
-            }
+            EngineLogger.shared.log("[WebDAV] Upload failed: \(error.localizedDescription)")
+            await finishSync(status: "Upload failed: \(error.localizedDescription)")
         }
     }
 
@@ -151,10 +143,7 @@ final class WebDAVSyncManager: ObservableObject {
             let (data, resp) = try await URLSession.shared.data(for: req)
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
             guard (200..<300).contains(code), !data.isEmpty else {
-                await MainActor.run {
-                    isSyncing = false
-                    statusText = "Download failed (HTTP \(code))"
-                }
+                await finishSync(status: "Download failed (HTTP \(code))")
                 return
             }
             try data.write(to: zipURL)
@@ -172,17 +161,18 @@ final class WebDAVSyncManager: ObservableObject {
                     try GameImporter.safeReplaceCopy(from: item, to: dest)
                 }
             }
-            await MainActor.run {
-                isSyncing = false
-                statusText = "Restored saves from WebDAV!"
-                EngineLogger.shared.log("[WebDAV] Restored saves archive")
-            }
+            EngineLogger.shared.log("[WebDAV] Restored saves archive")
+            await finishSync(status: "Restored saves from WebDAV!")
         } catch {
-            await MainActor.run {
-                isSyncing = false
-                statusText = "Restore failed: \(error.localizedDescription)"
-            }
+            EngineLogger.shared.log("[WebDAV] Restore failed: \(error.localizedDescription)")
+            await finishSync(status: "Restore failed: \(error.localizedDescription)")
         }
+    }
+
+    @MainActor
+    private func finishSync(status: String) {
+        isSyncing = false
+        statusText = status
     }
 
     private func applyAuthHeader(to req: inout URLRequest) {
