@@ -550,6 +550,7 @@ struct GameDetailsSheet: View {
                                                 .font(.caption2.weight(.bold))
                                                 .padding(6)
                                                 .background(AppColors.surface(colorScheme), in: Circle())
+                                                .contentShape(Circle())
                                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                         }
                                         .accessibilityLabel("Duplicate \(file.lastPathComponent)")
@@ -559,6 +560,7 @@ struct GameDetailsSheet: View {
                                                 .font(.caption2.weight(.bold))
                                                 .padding(6)
                                                 .background(Color.cyan.opacity(0.18), in: Circle())
+                                                .contentShape(Circle())
                                                 .foregroundStyle(.cyan)
                                         }
                                         .accessibilityLabel("Share \(file.lastPathComponent)")
@@ -570,6 +572,7 @@ struct GameDetailsSheet: View {
                                                 .font(.caption2.weight(.bold))
                                                 .padding(6)
                                                 .background(Color.red.opacity(0.18), in: Circle())
+                                                .contentShape(Circle())
                                                 .foregroundStyle(.red)
                                         }
                                         .accessibilityLabel("Delete \(file.lastPathComponent)")
@@ -599,6 +602,7 @@ struct GameDetailsSheet: View {
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
                                         .background(Color.green.opacity(0.22), in: Capsule())
+                                        .contentShape(Capsule())
                                         .foregroundStyle(.green)
                                         .accessibilityHint("Prompts to restore saves from \(backup.lastPathComponent)")
 
@@ -607,6 +611,7 @@ struct GameDetailsSheet: View {
                                                 .font(.caption2.weight(.bold))
                                                 .padding(6)
                                                 .background(Color.cyan.opacity(0.18), in: Circle())
+                                                .contentShape(Circle())
                                                 .foregroundStyle(.cyan)
                                         }
                                         .accessibilityLabel("Share \(backup.lastPathComponent)")
