@@ -1481,6 +1481,7 @@ struct GamePlayerView: View {
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("Save slot \(slot)")
                                     .accessibilityAddTraits(isSelected ? .isSelected : [])
+                                    .accessibilityHint("Selects save state slot \(slot)")
                                 }
                             }
                             }
