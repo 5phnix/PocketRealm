@@ -58,6 +58,7 @@ struct GameDetailsSheet: View {
                                     .scaledToFill()
                                     .frame(width: 72, height: 72)
                                     .clipShape(RoundedRectangle(cornerRadius: 16))
+                                    .accessibilityHidden(true)
                             } else {
                                 RoundedRectangle(cornerRadius: 16)
                                     .fill(
