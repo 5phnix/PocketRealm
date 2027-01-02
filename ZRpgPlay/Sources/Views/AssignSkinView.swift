@@ -335,6 +335,7 @@ struct AssignSkinView: View {
         .buttonStyle(TactilePressStyle(scale: 0.96))
         .accessibilityLabel("\(style.rawValue) skin\(isSelected ? ", selected" : "")")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint("Assigns \(style.rawValue) controller skin to \(selectedEngine.displayName)")
     }
 }
 
