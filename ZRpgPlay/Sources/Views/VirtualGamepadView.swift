@@ -951,19 +951,9 @@ private struct GlassDPadControl: View {
             Self.generator.impactOccurred()
         }
 
-        for dir in removed { send(dir, down: false) }
-        for dir in added { send(dir, down: true) }
+        for dir in removed { emitDPadDirection(dir, down: false, onKey: onKey) }
+        for dir in added { emitDPadDirection(dir, down: true, onKey: onKey) }
         activeDirections = next
-    }
-
-    private func send(_ dir: String, down: Bool) {
-        switch dir {
-        case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
-        case "down": onKey(down, 40, "ArrowDown", "ArrowDown")
-        case "left": onKey(down, 37, "ArrowLeft", "ArrowLeft")
-        case "right": onKey(down, 39, "ArrowRight", "ArrowRight")
-        default: break
-        }
     }
 }
 
@@ -1045,19 +1035,9 @@ private struct AnalogStickControl: View {
         let removed = activeDirections.subtracting(next)
         if haptics && !added.isEmpty { Self.generator.impactOccurred() }
 
-        for dir in removed { send(dir, down: false) }
-        for dir in added { send(dir, down: true) }
+        for dir in removed { emitDPadDirection(dir, down: false, onKey: onKey) }
+        for dir in added { emitDPadDirection(dir, down: true, onKey: onKey) }
         activeDirections = next
-    }
-
-    private func send(_ dir: String, down: Bool) {
-        switch dir {
-        case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
-        case "down": onKey(down, 40, "ArrowDown", "ArrowDown")
-        case "left": onKey(down, 37, "ArrowLeft", "ArrowLeft")
-        case "right": onKey(down, 39, "ArrowRight", "ArrowRight")
-        default: break
-        }
     }
 }
 
@@ -1486,6 +1466,16 @@ private struct GlassMiniPill: View {
 
 // MARK: - Cached Tactile Haptics + Hardware Skin Components
 
+private func emitDPadDirection(_ dir: String, down: Bool, onKey: (Bool, Int, String, String) -> Void) {
+    switch dir {
+    case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
+    case "down": onKey(down, 40, "ArrowDown", "ArrowDown")
+    case "left": onKey(down, 37, "ArrowLeft", "ArrowLeft")
+    case "right": onKey(down, 39, "ArrowRight", "ArrowRight")
+    default: break
+    }
+}
+
 private enum HapticEngine {
     private static let light = UIImpactFeedbackGenerator(style: .light)
     private static let medium = UIImpactFeedbackGenerator(style: .medium)
@@ -1877,24 +1867,14 @@ private struct HardwareSonyDPad: View {
         let added = next.subtracting(activeDirections)
         let removed = activeDirections.subtracting(next)
         if !added.isEmpty { HapticEngine.trigger(enabled: haptics, strength: strength) }
-        for d in removed { emit(d, down: false) }
-        for d in added { emit(d, down: true) }
+        for d in removed { emitDPadDirection(d, down: false, onKey: onKey) }
+        for d in added { emitDPadDirection(d, down: true, onKey: onKey) }
         activeDirections = next
     }
 
     private func releaseAll() {
-        for d in activeDirections { emit(d, down: false) }
+        for d in activeDirections { emitDPadDirection(d, down: false, onKey: onKey) }
         activeDirections = []
-    }
-
-    private func emit(_ dir: String, down: Bool) {
-        switch dir {
-        case "left": onKey(down, 37, "ArrowLeft", "ArrowLeft")
-        case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
-        case "right": onKey(down, 39, "ArrowRight", "ArrowRight")
-        case "down": onKey(down, 40, "ArrowDown", "ArrowDown")
-        default: break
-        }
     }
 }
 
@@ -1969,24 +1949,14 @@ private struct HardwareRibbedDPad: View {
         let added = next.subtracting(activeDirections)
         let removed = activeDirections.subtracting(next)
         if !added.isEmpty { HapticEngine.trigger(enabled: haptics, strength: strength) }
-        for d in removed { emit(d, down: false) }
-        for d in added { emit(d, down: true) }
+        for d in removed { emitDPadDirection(d, down: false, onKey: onKey) }
+        for d in added { emitDPadDirection(d, down: true, onKey: onKey) }
         activeDirections = next
     }
 
     private func releaseAll() {
-        for d in activeDirections { emit(d, down: false) }
+        for d in activeDirections { emitDPadDirection(d, down: false, onKey: onKey) }
         activeDirections = []
-    }
-
-    private func emit(_ dir: String, down: Bool) {
-        switch dir {
-        case "left": onKey(down, 37, "ArrowLeft", "ArrowLeft")
-        case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
-        case "right": onKey(down, 39, "ArrowRight", "ArrowRight")
-        case "down": onKey(down, 40, "ArrowDown", "ArrowDown")
-        default: break
-        }
     }
 }
 
