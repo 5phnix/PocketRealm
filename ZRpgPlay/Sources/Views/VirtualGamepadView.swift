@@ -227,11 +227,14 @@ struct VirtualGamepadView: View {
                         }
                         directionalControl
                     }
-                    .scaleEffect(config.scale)
-                    .opacity(isEditingLayout ? 1.0 : config.opacity)
-                    .overlay(editBorder("Drag D-Pad", active: isEditingLayout))
-                    .offset(currentOffsets.dpadOffset)
-                    .gesture(isEditingLayout ? dpadDragGesture : nil)
+                    .clusterPlacement(
+                        title: "Drag D-Pad",
+                        scale: config.scale,
+                        opacity: isEditingLayout ? 1.0 : config.opacity,
+                        isEditing: isEditingLayout,
+                        offset: currentOffsets.dpadOffset,
+                        dragGesture: dpadDragGesture
+                    )
                     .padding(.leading, isLandscape ? 24 : 16)
                     .padding(.bottom, isLandscape ? 20 : 30)
                     Spacer()
@@ -269,11 +272,14 @@ struct VirtualGamepadView: View {
                         .rotationEffect(.degrees(-8))
                         .padding(.trailing, 4)
                     }
-                    .scaleEffect(config.scale)
-                    .opacity(isEditingLayout ? 1.0 : config.opacity)
-                    .overlay(editBorder("Drag Buttons", active: isEditingLayout))
-                    .offset(currentOffsets.actionsOffset)
-                    .gesture(isEditingLayout ? actionsDragGesture : nil)
+                    .clusterPlacement(
+                        title: "Drag Buttons",
+                        scale: config.scale,
+                        opacity: isEditingLayout ? 1.0 : config.opacity,
+                        isEditing: isEditingLayout,
+                        offset: currentOffsets.actionsOffset,
+                        dragGesture: actionsDragGesture
+                    )
                     .padding(.trailing, isLandscape ? 24 : 16)
                     .padding(.bottom, isLandscape ? 22 : 30)
                 }
@@ -306,11 +312,14 @@ struct VirtualGamepadView: View {
                         }
                         directionalControl
                     }
-                    .scaleEffect(config.scale)
-                    .opacity(isEditingLayout ? 1.0 : config.opacity)
-                    .overlay(editBorder("Drag D-Pad", active: isEditingLayout))
-                    .offset(currentOffsets.dpadOffset)
-                    .gesture(isEditingLayout ? dpadDragGesture : nil)
+                    .clusterPlacement(
+                        title: "Drag D-Pad",
+                        scale: config.scale,
+                        opacity: isEditingLayout ? 1.0 : config.opacity,
+                        isEditing: isEditingLayout,
+                        offset: currentOffsets.dpadOffset,
+                        dragGesture: dpadDragGesture
+                    )
                     .padding(.leading, isLandscape ? 24 : 16)
                     .padding(.bottom, isLandscape ? 20 : 30)
                     Spacer()
@@ -349,11 +358,14 @@ struct VirtualGamepadView: View {
                         }
                         .frame(width: 136, height: 136)
                     }
-                    .scaleEffect(config.scale)
-                    .opacity(isEditingLayout ? 1.0 : config.opacity)
-                    .overlay(editBorder("Drag Buttons", active: isEditingLayout))
-                    .offset(currentOffsets.actionsOffset)
-                    .gesture(isEditingLayout ? actionsDragGesture : nil)
+                    .clusterPlacement(
+                        title: "Drag Buttons",
+                        scale: config.scale,
+                        opacity: isEditingLayout ? 1.0 : config.opacity,
+                        isEditing: isEditingLayout,
+                        offset: currentOffsets.actionsOffset,
+                        dragGesture: actionsDragGesture
+                    )
                     .padding(.trailing, isLandscape ? 22 : 16)
                     .padding(.bottom, isLandscape ? 18 : 28)
                 }
@@ -455,11 +467,14 @@ struct VirtualGamepadView: View {
                 Spacer()
                 HStack {
                     directionalControl
-                        .scaleEffect(config.scale * 0.9)
-                        .opacity(isEditingLayout ? 1.0 : min(config.opacity, 0.52))
-                        .overlay(editBorder("Drag Move", active: isEditingLayout))
-                        .offset(currentOffsets.dpadOffset)
-                        .gesture(isEditingLayout ? dpadDragGesture : nil)
+                        .clusterPlacement(
+                            title: "Drag Move",
+                            scale: config.scale * 0.9,
+                            opacity: isEditingLayout ? 1.0 : min(config.opacity, 0.52),
+                            isEditing: isEditingLayout,
+                            offset: currentOffsets.dpadOffset,
+                            dragGesture: dpadDragGesture
+                        )
                         .padding(.leading, isLandscape ? 26 : 18)
                         .padding(.bottom, isLandscape ? 20 : 28)
                     Spacer()
@@ -487,11 +502,14 @@ struct VirtualGamepadView: View {
                             }
                         }
                     }
-                    .scaleEffect(config.scale)
-                    .opacity(isEditingLayout ? 1.0 : min(config.opacity, 0.65))
-                    .overlay(editBorder("Drag Buttons", active: isEditingLayout))
-                    .offset(currentOffsets.actionsOffset)
-                    .gesture(isEditingLayout ? actionsDragGesture : nil)
+                    .clusterPlacement(
+                        title: "Drag Buttons",
+                        scale: config.scale,
+                        opacity: isEditingLayout ? 1.0 : min(config.opacity, 0.65),
+                        isEditing: isEditingLayout,
+                        offset: currentOffsets.actionsOffset,
+                        dragGesture: actionsDragGesture
+                    )
                     .padding(.trailing, isLandscape ? 24 : 18)
                     .padding(.bottom, isLandscape ? 20 : 28)
                 }
@@ -529,11 +547,14 @@ struct VirtualGamepadView: View {
                         }
                         directionalControl
                     }
-                    .scaleEffect(config.scale)
-                    .opacity(isEditingLayout ? 1.0 : config.opacity)
-                    .overlay(editBorder("Drag D-Pad", active: isEditingLayout))
-                    .offset(currentOffsets.dpadOffset)
-                    .gesture(isEditingLayout ? dpadDragGesture : nil)
+                    .clusterPlacement(
+                        title: "Drag D-Pad",
+                        scale: config.scale,
+                        opacity: isEditingLayout ? 1.0 : config.opacity,
+                        isEditing: isEditingLayout,
+                        offset: currentOffsets.dpadOffset,
+                        dragGesture: dpadDragGesture
+                    )
                     .padding(.leading, isLandscape ? 28 : 16)
                     .padding(.bottom, isLandscape ? 22 : 30)
                     Spacer()
@@ -608,11 +629,14 @@ struct VirtualGamepadView: View {
                         }
                         .frame(width: 132, height: 132)
                     }
-                    .scaleEffect(config.scale)
-                    .opacity(isEditingLayout ? 1.0 : config.opacity)
-                    .overlay(editBorder("Drag Buttons", active: isEditingLayout))
-                    .offset(currentOffsets.actionsOffset)
-                    .gesture(isEditingLayout ? actionsDragGesture : nil)
+                    .clusterPlacement(
+                        title: "Drag Buttons",
+                        scale: config.scale,
+                        opacity: isEditingLayout ? 1.0 : config.opacity,
+                        isEditing: isEditingLayout,
+                        offset: currentOffsets.actionsOffset,
+                        dragGesture: actionsDragGesture
+                    )
                     .padding(.trailing, isLandscape ? 28 : 16)
                     .padding(.bottom, isLandscape ? 22 : 30)
                 }
@@ -659,11 +683,14 @@ struct VirtualGamepadView: View {
                         }
                         directionalControl
                     }
-                    .scaleEffect(config.scale)
-                    .opacity(isEditingLayout ? 1.0 : config.opacity)
-                    .overlay(editBorder("Drag D-Pad", active: isEditingLayout))
-                    .offset(currentOffsets.dpadOffset)
-                    .gesture(isEditingLayout ? dpadDragGesture : nil)
+                    .clusterPlacement(
+                        title: "Drag D-Pad",
+                        scale: config.scale,
+                        opacity: isEditingLayout ? 1.0 : config.opacity,
+                        isEditing: isEditingLayout,
+                        offset: currentOffsets.dpadOffset,
+                        dragGesture: dpadDragGesture
+                    )
                     .padding(.leading, isLandscape ? 26 : 18)
                     .padding(.bottom, isLandscape ? 20 : 34)
                     Spacer()
@@ -694,11 +721,14 @@ struct VirtualGamepadView: View {
                             }
                         }
                     }
-                    .scaleEffect(config.scale)
-                    .opacity(isEditingLayout ? 1.0 : config.opacity)
-                    .overlay(editBorder("Drag Buttons", active: isEditingLayout))
-                    .offset(currentOffsets.actionsOffset)
-                    .gesture(isEditingLayout ? actionsDragGesture : nil)
+                    .clusterPlacement(
+                        title: "Drag Buttons",
+                        scale: config.scale,
+                        opacity: isEditingLayout ? 1.0 : config.opacity,
+                        isEditing: isEditingLayout,
+                        offset: currentOffsets.actionsOffset,
+                        dragGesture: actionsDragGesture
+                    )
                     .padding(.trailing, isLandscape ? 26 : 18)
                     .padding(.bottom, isLandscape ? 20 : 34)
                 }
@@ -714,11 +744,14 @@ struct VirtualGamepadView: View {
                 Spacer()
                 HStack {
                     directionalControl
-                        .scaleEffect(config.scale)
-                        .opacity(isEditingLayout ? 1.0 : config.opacity)
-                        .overlay(editBorder("Drag D-Pad", active: isEditingLayout))
-                        .offset(currentOffsets.dpadOffset)
-                        .gesture(isEditingLayout ? dpadDragGesture : nil)
+                        .clusterPlacement(
+                            title: "Drag D-Pad",
+                            scale: config.scale,
+                            opacity: isEditingLayout ? 1.0 : config.opacity,
+                            isEditing: isEditingLayout,
+                            offset: currentOffsets.dpadOffset,
+                            dragGesture: dpadDragGesture
+                        )
                         .padding(.leading, isLandscape ? 28 : 22)
                         .padding(.bottom, isLandscape ? 24 : 38)
                     Spacer()
@@ -731,11 +764,14 @@ struct VirtualGamepadView: View {
                 HStack {
                     Spacer()
                     actionCluster
-                        .scaleEffect(config.scale)
-                        .opacity(isEditingLayout ? 1.0 : config.opacity)
-                        .overlay(editBorder("Drag Buttons", active: isEditingLayout))
-                        .offset(currentOffsets.actionsOffset)
-                        .gesture(isEditingLayout ? actionsDragGesture : nil)
+                        .clusterPlacement(
+                            title: "Drag Buttons",
+                            scale: config.scale,
+                            opacity: isEditingLayout ? 1.0 : config.opacity,
+                            isEditing: isEditingLayout,
+                            offset: currentOffsets.actionsOffset,
+                            dragGesture: actionsDragGesture
+                        )
                         .padding(.trailing, isLandscape ? 28 : 22)
                         .padding(.bottom, isLandscape ? 24 : 38)
                 }
@@ -853,7 +889,7 @@ struct VirtualGamepadView: View {
     }
 
     @ViewBuilder
-    private func editBorder(_ title: String, active: Bool) -> some View {
+    fileprivate static func editBorderView(_ title: String, active: Bool) -> some View {
         if active {
             RoundedRectangle(cornerRadius: 18)
                 .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
@@ -871,6 +907,24 @@ struct VirtualGamepadView: View {
                         .accessibilityLabel(title)
                 }
         }
+    }
+}
+
+private extension View {
+    func clusterPlacement<G: Gesture>(
+        title: String,
+        scale: CGFloat,
+        opacity: Double,
+        isEditing: Bool,
+        offset: CGSize,
+        dragGesture: G
+    ) -> some View {
+        self
+            .scaleEffect(scale)
+            .opacity(opacity)
+            .overlay(VirtualGamepadView.editBorderView(title, active: isEditing))
+            .offset(offset)
+            .gesture(isEditing ? dragGesture : nil)
     }
 }
 
