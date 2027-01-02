@@ -321,6 +321,7 @@ struct AssignSkinView: View {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .strokeBorder(isSelected ? store.themeConfig.accent.startColor : Color.white.opacity(0.1), lineWidth: isSelected ? 2 : 0.8)
             )
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(TactilePressStyle(scale: 0.96))
         .accessibilityLabel("\(style.rawValue) skin\(isSelected ? ", selected" : "")")
