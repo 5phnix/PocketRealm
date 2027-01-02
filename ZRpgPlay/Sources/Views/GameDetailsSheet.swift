@@ -144,6 +144,7 @@ struct GameDetailsSheet: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                                 .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 14))
+                                .contentShape(RoundedRectangle(cornerRadius: 14))
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
@@ -161,6 +162,7 @@ struct GameDetailsSheet: View {
                                 .padding(.vertical, 10)
                                 .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                                .contentShape(RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                         }
                         .accessibilityHint("Picks a custom cover image from Photos")
@@ -177,6 +179,7 @@ struct GameDetailsSheet: View {
                                 .padding(.vertical, 10)
                                 .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 12))
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                                .contentShape(RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
@@ -194,6 +197,7 @@ struct GameDetailsSheet: View {
                                 .padding(.vertical, 10)
                                 .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.45), lineWidth: 0.8))
+                                .contentShape(RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.cyan)
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
@@ -706,6 +710,7 @@ struct GameDetailsSheet: View {
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 9)
                                 .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
+                                .contentShape(RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                                 .accessibilityLabel("Reset mkxp.json")
                                 .accessibilityHint("Restores default mkxp-z engine configuration")
