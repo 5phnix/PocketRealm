@@ -172,12 +172,14 @@ struct GameImporter {
     static func locateGameRoot(inside folder: URL) -> URL? {
         let fm = FileManager.default
         let directIndex = folder.appendingPathComponent("index.html")
-        if fm.fileExists(atPath: directIndex.path) {
+        let directHtm = folder.appendingPathComponent("index.htm")
+        if fm.fileExists(atPath: directIndex.path) || fm.fileExists(atPath: directHtm.path) {
             return folder
         }
 
         let wwwIndex = folder.appendingPathComponent("www/index.html")
-        if fm.fileExists(atPath: wwwIndex.path) {
+        let wwwHtm = folder.appendingPathComponent("www/index.htm")
+        if fm.fileExists(atPath: wwwIndex.path) || fm.fileExists(atPath: wwwHtm.path) {
             return folder.appendingPathComponent("www")
         }
 
@@ -469,7 +471,7 @@ struct GameImporter {
         return .html5
     }
 
-    private static func readSystemJSON(at root: URL) -> [String: Any]? {
+    static func readSystemJSON(at root: URL) -> [String: Any]? {
         let fm = FileManager.default
         let sysLower = root.appendingPathComponent("data/System.json")
         let sysUpper = root.appendingPathComponent("Data/System.json")
