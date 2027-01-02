@@ -42,6 +42,7 @@ struct GamepadMappingView: View {
                                         Text(style.shortTitle)
                                             .font(.caption2.weight(.bold))
                                             .lineLimit(1)
+                                            .minimumScaleFactor(0.85)
                                             .foregroundStyle(selectedStyle.wrappedValue == style ? .black : .white)
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 6)
@@ -110,6 +111,8 @@ struct GamepadMappingView: View {
                             } label: {
                                 Label("Auto-Detect", systemImage: "wand.and.stars")
                                     .font(.caption.weight(.bold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                                     .foregroundStyle(.black)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 7)
