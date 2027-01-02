@@ -134,7 +134,7 @@ struct GameImporter {
                         try fm.removeItem(at: child)
                         discovered.append(imported)
                     } catch GameImportError.installedAsRTP {
-                        try? fm.removeItem(at: child)
+                        cleanupFolder(child)
                     } catch {
                         // Ignore non-game or incomplete zip archives during folder scan
                     }
@@ -586,7 +586,11 @@ struct GameImporter {
         let fm = FileManager.default
         let tempDir = fm.temporaryDirectory.appendingPathComponent("zrpg-restore-\(UUID().uuidString.prefix(6))", isDirectory: true)
         try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        defer { try? fm.removeItem(at: tempDir) }
+        defer {
+            if fm.fileExists(atPath: tempDir.path) {
+                cleanupFolder(tempDir)
+            }
+        }
 
         try fm.unzipItem(at: zipURL, to: tempDir)
         try fm.createDirectory(at: saveDir, withIntermediateDirectories: true)
