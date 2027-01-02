@@ -59,6 +59,7 @@ struct ImportView: View {
                         .foregroundStyle(store.themeConfig.accent.startColor)
                         .frame(width: 32, height: 32)
                         .background(Color(.secondarySystemFill), in: Circle())
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Import File")
@@ -71,6 +72,7 @@ struct ImportView: View {
                         .foregroundStyle(store.themeConfig.accent.startColor)
                         .frame(width: 32, height: 32)
                         .background(Color(.secondarySystemFill), in: Circle())
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Scan Games Folder")
