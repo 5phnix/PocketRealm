@@ -72,6 +72,7 @@ struct ScreenshotGalleryView: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.85)
                                 .foregroundStyle(.red)
+                                .buttonStyle(TactilePressStyle(scale: 0.94))
                                 .accessibilityLabel("Clear all screenshots")
                                 .accessibilityHint("Prompts to delete all screenshots for this game")
                                 ShareLink(items: shots) {
@@ -87,6 +88,8 @@ struct ScreenshotGalleryView: View {
                         Button("Done") { dismiss() }
                             .fontWeight(.semibold)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Closes the screenshot gallery")
                     }
                 }
