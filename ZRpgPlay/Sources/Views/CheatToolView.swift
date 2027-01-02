@@ -608,9 +608,18 @@ struct CheatToolView: View {
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showFavoritesImporter) {
             JSONFileDocumentPicker { url in
-                guard let data = try? Data(contentsOf: url),
-                      let imported = try? JSONDecoder().decode([SavedCheat].self, from: data),
-                      !imported.isEmpty else {
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                let imported: [SavedCheat]
+                do {
+                    let data = try Data(contentsOf: url)
+                    imported = try JSONDecoder().decode([SavedCheat].self, from: data)
+                } catch {
+                    EngineLogger.shared.log("[Cheats] Failed importing favorites: \(error.localizedDescription)")
+                    statusMessage = "ERR: Invalid cheats JSON"
+                    return
+                }
+                guard !imported.isEmpty else {
                     statusMessage = "ERR: Invalid cheats JSON"
                     return
                 }
