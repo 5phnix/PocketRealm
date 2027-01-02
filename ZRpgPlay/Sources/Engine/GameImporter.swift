@@ -479,13 +479,21 @@ struct GameImporter {
         return .html5
     }
 
-    static func detectTitle(at root: URL) -> String? {
-        // RPG Maker MV/MZ System.json
+    private static func readSystemJSON(at root: URL) -> [String: Any]? {
+        let fm = FileManager.default
         let sysLower = root.appendingPathComponent("data/System.json")
         let sysUpper = root.appendingPathComponent("Data/System.json")
-        let systemJSON = FileManager.default.fileExists(atPath: sysLower.path) ? sysLower : sysUpper
-        if let data = try? Data(contentsOf: systemJSON),
-           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        let systemJSON = fm.fileExists(atPath: sysLower.path) ? sysLower : sysUpper
+        guard let data = try? Data(contentsOf: systemJSON),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        return json
+    }
+
+    static func detectTitle(at root: URL) -> String? {
+        // RPG Maker MV/MZ System.json
+        if let json = readSystemJSON(at: root),
            let title = json["gameTitle"] as? String,
            !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -515,11 +523,7 @@ struct GameImporter {
         let exts = ["png", "webp", "jpg", "jpeg"]
 
         // 1. Check System.json title1Name (RPG Maker MZ/MV standard title background)
-        let sysLower = root.appendingPathComponent("data/System.json")
-        let sysUpper = root.appendingPathComponent("Data/System.json")
-        let systemJSON = fm.fileExists(atPath: sysLower.path) ? sysLower : sysUpper
-        if let data = try? Data(contentsOf: systemJSON),
-           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        if let json = readSystemJSON(at: root),
            let titleName = json["title1Name"] as? String,
            !titleName.isEmpty {
             for ext in exts {
