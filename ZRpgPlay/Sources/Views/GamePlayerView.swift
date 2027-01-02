@@ -1610,6 +1610,7 @@ struct GamePlayerView: View {
                                 .contentShape(RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.95))
                         .accessibilityHint("Opens button key mapping editor")
 
                         if activeConfig.style.isFloatingCustomizable {
@@ -1628,6 +1629,7 @@ struct GamePlayerView: View {
                                     .contentShape(RoundedRectangle(cornerRadius: 12))
                                     .foregroundStyle(.white)
                             }
+                            .buttonStyle(TactilePressStyle(scale: 0.95))
                             .accessibilityHint("Lets you drag on-screen controls to custom positions")
                         }
 
@@ -1643,6 +1645,7 @@ struct GamePlayerView: View {
                                 .contentShape(RoundedRectangle(cornerRadius: 12))
                                 .foregroundStyle(.white)
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.94))
                         .accessibilityLabel("Reset control positions")
                         .accessibilityHint("Restores default on-screen control positions")
                     }
