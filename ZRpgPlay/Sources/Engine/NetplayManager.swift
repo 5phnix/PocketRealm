@@ -15,6 +15,11 @@ final class NetplayManager: ObservableObject {
 
     private init() {}
 
+    deinit {
+        listener?.cancel()
+        connection?.cancel()
+    }
+
     func startHosting() {
         stop()
         do {
@@ -95,7 +100,9 @@ final class NetplayManager: ObservableObject {
                     }
                 }
             }
-            if error == nil {
+            if let error {
+                EngineLogger.shared.log("[Netplay] Receive error: \(error.localizedDescription)")
+            } else {
                 self.receiveLoop(on: conn)
             }
         }
