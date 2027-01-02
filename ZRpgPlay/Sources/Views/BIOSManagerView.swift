@@ -220,9 +220,13 @@ struct BIOSManagerView: View {
                         .swipeActions(edge: .trailing) {
                             if installed {
                                 Button("Remove", role: .destructive) {
-                                    try? FileManager.default.removeItem(at: destURL)
-                                    refreshToken = UUID()
-                                    statusBanner = "Removed \(item.folderName) RTP."
+                                    do {
+                                        try FileManager.default.removeItem(at: destURL)
+                                        refreshToken = UUID()
+                                        statusBanner = "Removed \(item.folderName) RTP."
+                                    } catch {
+                                        statusBanner = "Remove failed: \(error.localizedDescription)"
+                                    }
                                 }
                                 .accessibilityHint("Deletes \(item.folderName) RTP pack from local storage")
                             }
