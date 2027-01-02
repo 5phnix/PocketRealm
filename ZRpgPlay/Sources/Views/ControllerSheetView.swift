@@ -58,9 +58,11 @@ struct ControllerSheetView: View {
                         } else {
                             Text("Touch Controls Active")
                                 .font(.headline.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(.white)
                             Text("Pair any Xbox, PlayStation, Backbone, or MFi Bluetooth controller to play physically.")
                                 .font(.caption)
+                                .lineLimit(2)
                                 .foregroundStyle(.white.opacity(0.6))
                                 .multilineTextAlignment(.center)
                             Button("Scan for Controllers") {
