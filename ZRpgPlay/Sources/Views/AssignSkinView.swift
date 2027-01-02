@@ -216,6 +216,7 @@ struct AssignSkinView: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .foregroundStyle(active ? .white : .white.opacity(0.55))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
@@ -354,6 +355,7 @@ private struct SkinFullscreenPreview: View {
                 }
                 .font(.subheadline.weight(.bold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
