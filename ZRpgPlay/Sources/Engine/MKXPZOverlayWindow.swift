@@ -612,6 +612,7 @@ private struct MKXPZOverlayView: View {
                                     HStack(spacing: 12) {
                                         ShareLink(item: EngineLogger.shared.logURL) {
                                             Image(systemName: "square.and.arrow.up")
+                                                .contentShape(Rectangle())
                                         }
                                         .accessibilityLabel("Share engine log")
                                         .accessibilityHint("Exports the engine debug log file")
@@ -620,6 +621,7 @@ private struct MKXPZOverlayView: View {
                                             showToast("Log Copied")
                                         } label: {
                                             Image(systemName: "doc.on.doc")
+                                                .contentShape(Rectangle())
                                         }
                                         .accessibilityLabel("Copy engine log")
                                         .accessibilityHint("Copies the engine debug log to clipboard")
@@ -627,6 +629,7 @@ private struct MKXPZOverlayView: View {
                                             logText = EngineLogger.shared.readLog()
                                         } label: {
                                             Image(systemName: "arrow.clockwise")
+                                                .contentShape(Rectangle())
                                         }
                                         .accessibilityLabel("Refresh engine log")
                                         .accessibilityHint("Reloads the latest engine log entries")
@@ -636,6 +639,7 @@ private struct MKXPZOverlayView: View {
                                         } label: {
                                             Image(systemName: "trash")
                                                 .foregroundStyle(.red)
+                                                .contentShape(Rectangle())
                                         }
                                         .accessibilityLabel("Clear engine log")
                                         .accessibilityHint("Clears all saved engine log entries")
