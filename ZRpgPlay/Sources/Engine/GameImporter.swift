@@ -113,14 +113,17 @@ struct GameImporter {
                 // Handle loose ROMs or Flash .swf dropped directly into PocketRealm -> Games
                 let ext = child.pathExtension.lowercased()
                 if ext == "swf" {
-                    if let wrapped = try? importFlashSWF(from: child, gamesDirectory: gamesDirectory) {
-                        try? fm.removeItem(at: child)
+                    do {
+                        let wrapped = try importFlashSWF(from: child, gamesDirectory: gamesDirectory)
+                        try fm.removeItem(at: child)
                         discovered.append(wrapped)
+                    } catch {
+                        EngineLogger.shared.log("[Importer] Failed importing SWF \(name): \(error.localizedDescription)")
                     }
                 } else if ext == "zip" {
                     do {
                         let imported = try importZip(from: child, gamesDirectory: gamesDirectory)
-                        try? fm.removeItem(at: child)
+                        try fm.removeItem(at: child)
                         discovered.append(imported)
                     } catch GameImportError.installedAsRTP {
                         try? fm.removeItem(at: child)
@@ -128,9 +131,12 @@ struct GameImporter {
                         // Ignore non-game or incomplete zip archives during folder scan
                     }
                 } else if retroExtensions.contains(ext) {
-                    if let wrapped = try? importRetroROM(from: child, gamesDirectory: gamesDirectory) {
-                        try? fm.removeItem(at: child)
+                    do {
+                        let wrapped = try importRetroROM(from: child, gamesDirectory: gamesDirectory)
+                        try fm.removeItem(at: child)
                         discovered.append(wrapped)
+                    } catch {
+                        EngineLogger.shared.log("[Importer] Failed importing ROM \(name): \(error.localizedDescription)")
                     }
                 }
                 continue
