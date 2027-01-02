@@ -654,6 +654,7 @@ struct CheatToolView: View {
             HStack(spacing: 8) {
                 TextField("Exact gold amount", text: $goldInput)
                     .accessibilityLabel("Exact gold amount")
+                    .accessibilityHint("Enter the exact gold amount to set")
                     .keyboardType(.numberPad)
                     .submitLabel(.done)
                     .padding(10)
@@ -863,6 +864,7 @@ struct CheatToolView: View {
             if !systemEntries.isEmpty {
                 TextField("Filter switch or variable name...", text: $systemSearch)
                     .accessibilityLabel("Filter switch or variable name")
+                    .accessibilityHint("Filters loaded switches and variables by name or ID")
                     .font(.caption)
                     .autocorrectionDisabled()
                     .submitLabel(.search)
