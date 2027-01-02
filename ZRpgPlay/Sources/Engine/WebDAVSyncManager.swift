@@ -40,17 +40,20 @@ final class WebDAVSyncManager: ObservableObject, @unchecked Sendable {
         return url
     }
 
-    func testConnection() async {
-        let alreadySyncing = await MainActor.run { isSyncing }
-        guard !alreadySyncing else { return }
+    @MainActor
+    private func beginSync(status: String) -> URL? {
+        guard !isSyncing else { return nil }
         guard let baseURL = Self.validatedBaseURL(from: serverURL) else {
-            await MainActor.run { statusText = "Invalid WebDAV URL (use http:// or https://)" }
-            return
+            statusText = "Invalid WebDAV URL (use http:// or https://)"
+            return nil
         }
-        await MainActor.run {
-            isSyncing = true
-            statusText = "Testing WebDAV connection…"
-        }
+        isSyncing = true
+        statusText = status
+        return baseURL
+    }
+
+    func testConnection() async {
+        guard let baseURL = await beginSync(status: "Testing WebDAV connection…") else { return }
         var req = URLRequest(url: baseURL, timeoutInterval: 10)
         req.httpMethod = "OPTIONS"
         applyAuthHeader(to: &req)
@@ -67,16 +70,7 @@ final class WebDAVSyncManager: ObservableObject, @unchecked Sendable {
     }
 
     func uploadBackupZip() async {
-        let alreadySyncing = await MainActor.run { isSyncing }
-        guard !alreadySyncing else { return }
-        guard let baseURL = Self.validatedBaseURL(from: serverURL) else {
-            await MainActor.run { statusText = "Invalid WebDAV URL (use http:// or https://)" }
-            return
-        }
-        await MainActor.run {
-            isSyncing = true
-            statusText = "Uploading saves to WebDAV…"
-        }
+        guard let baseURL = await beginSync(status: "Uploading saves to WebDAV…") else { return }
         let fm = FileManager.default
         guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
             await finishSync(status: "Missing documents directory")
@@ -117,19 +111,10 @@ final class WebDAVSyncManager: ObservableObject, @unchecked Sendable {
     }
 
     func downloadAndRestoreZip() async {
-        let alreadySyncing = await MainActor.run { isSyncing }
-        guard !alreadySyncing else { return }
-        guard let baseURL = Self.validatedBaseURL(from: serverURL) else {
-            await MainActor.run { statusText = "Invalid WebDAV URL (use http:// or https://)" }
-            return
-        }
-        await MainActor.run {
-            isSyncing = true
-            statusText = "Downloading saves from WebDAV…"
-        }
+        guard let baseURL = await beginSync(status: "Downloading saves from WebDAV…") else { return }
         let fm = FileManager.default
         guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else {
-            await MainActor.run { isSyncing = false; statusText = "Missing documents directory" }
+            await finishSync(status: "Missing documents directory")
             return
         }
         let savesDir = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
