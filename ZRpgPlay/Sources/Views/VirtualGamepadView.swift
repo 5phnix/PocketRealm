@@ -1466,6 +1466,17 @@ private struct GlassMiniPill: View {
 
 // MARK: - Cached Tactile Haptics + Hardware Skin Components
 
+private func computeHardwareDPadDirections(dx: CGFloat, dy: CGFloat) -> Set<String> {
+    var next: Set<String> = []
+    if hypot(dx, dy) > 12 {
+        if dx < -16 { next.insert("left") }
+        if dx > 16 { next.insert("right") }
+        if dy < -16 { next.insert("up") }
+        if dy > 16 { next.insert("down") }
+    }
+    return next
+}
+
 private func emitDPadDirection(_ dir: String, down: Bool, onKey: (Bool, Int, String, String) -> Void) {
     switch dir {
     case "up": onKey(down, 38, "ArrowUp", "ArrowUp")
@@ -1855,15 +1866,7 @@ private struct HardwareSonyDPad: View {
     }
 
     private func updateDirections(at pt: CGPoint) {
-        let dx = pt.x - 63
-        let dy = pt.y - 63
-        var next: Set<String> = []
-        if hypot(dx, dy) > 12 {
-            if dx < -16 { next.insert("left") }
-            if dx > 16 { next.insert("right") }
-            if dy < -16 { next.insert("up") }
-            if dy > 16 { next.insert("down") }
-        }
+        let next = computeHardwareDPadDirections(dx: pt.x - 63, dy: pt.y - 63)
         let added = next.subtracting(activeDirections)
         let removed = activeDirections.subtracting(next)
         if !added.isEmpty { HapticEngine.trigger(enabled: haptics, strength: strength) }
@@ -1937,15 +1940,7 @@ private struct HardwareRibbedDPad: View {
     }
 
     private func updateDirections(at pt: CGPoint) {
-        let dx = pt.x - 62
-        let dy = pt.y - 62
-        var next: Set<String> = []
-        if hypot(dx, dy) > 12 {
-            if dx < -16 { next.insert("left") }
-            if dx > 16 { next.insert("right") }
-            if dy < -16 { next.insert("up") }
-            if dy > 16 { next.insert("down") }
-        }
+        let next = computeHardwareDPadDirections(dx: pt.x - 62, dy: pt.y - 62)
         let added = next.subtracting(activeDirections)
         let removed = activeDirections.subtracting(next)
         if !added.isEmpty { HapticEngine.trigger(enabled: haptics, strength: strength) }
