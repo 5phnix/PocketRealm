@@ -1757,6 +1757,7 @@ struct GamePlayerView: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.92))
                 .frame(width: 28, height: 26)
+                .contentShape(Rectangle())
         }
     }
 
@@ -1767,6 +1768,7 @@ struct GamePlayerView: View {
                 .foregroundStyle(.white)
                 .frame(width: 30, height: 28)
                 .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
+                .contentShape(RoundedRectangle(cornerRadius: 6))
         }
         .buttonStyle(.plain)
     }
