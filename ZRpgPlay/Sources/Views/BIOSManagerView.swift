@@ -93,6 +93,7 @@ struct BIOSManagerView: View {
                 Section {
                     Text("BIOS files are stored in Files → On My iPhone → PocketRealm → BIOS.")
                         .font(.caption)
+                        .lineLimit(2)
                         .foregroundStyle(.secondary)
                 }
 
@@ -159,6 +160,7 @@ struct BIOSManagerView: View {
                 Section("RPG Maker RTP Packs") {
                     Text("Import an RTP .zip once (or copy Graphics/ & Audio/ into Files → On My iPhone → PocketRealm → RTP → RPGVXAce) to share across all games.")
                         .font(.caption)
+                        .lineLimit(3)
                         .foregroundStyle(.secondary)
 
                     ForEach(Self.rtpItems) { item in
