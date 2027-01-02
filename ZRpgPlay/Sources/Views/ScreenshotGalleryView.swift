@@ -88,7 +88,11 @@ struct ScreenshotGalleryView: View {
                 .alert("Clear All Screenshots?", isPresented: $showClearAllConfirm) {
                     Button("Delete All", role: .destructive) {
                         for url in shots {
-                            try? FileManager.default.removeItem(at: url)
+                            do {
+                                try FileManager.default.removeItem(at: url)
+                            } catch {
+                                EngineLogger.shared.log("[Screenshot] Failed deleting \(url.lastPathComponent): \(error.localizedDescription)")
+                            }
                         }
                         shots.removeAll()
                     }
