@@ -211,6 +211,7 @@ struct ControllerSheetView: View {
                                     store.controlConfig.physicalRemap.removeAll()
                                 }
                                 .font(.caption2.weight(.semibold))
+                                .lineLimit(1)
                                 .foregroundStyle(.cyan)
                                 .accessibilityLabel("Reset physical button remapping")
                                 .accessibilityHint("Restores default physical controller button mappings")
@@ -250,6 +251,7 @@ struct ControllerSheetView: View {
                                     store.controlConfig.hiddenSlots.removeAll()
                                 }
                                 .font(.caption2.weight(.semibold))
+                                .lineLimit(1)
                                 .foregroundStyle(.cyan)
                                 .accessibilityLabel("Show all on-screen buttons")
                                 .accessibilityHint("Unhides all hidden virtual gamepad buttons")
