@@ -91,6 +91,7 @@ struct ThemeSheetView: View {
                                 Spacer()
                                 Text("\(Int(store.themeConfig.cardCornerRadius)) pt").font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.65))
                             }
+                            .accessibilityHidden(true)
                             Slider(value: $store.themeConfig.cardCornerRadius, in: 4...28)
                                 .tint(store.themeConfig.accent.startColor)
                                 .accessibilityLabel("Card corner radius")
