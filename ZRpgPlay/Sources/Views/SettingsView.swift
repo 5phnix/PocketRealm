@@ -422,46 +422,14 @@ struct SettingsView: View {
 
                     Divider()
 
-                    HStack {
-                        Text("Engines")
-                        Spacer()
-                        Text("Zero-JIT Native + Web").foregroundStyle(AppColors.secondaryText(colorScheme))
-                    }
-                    .font(.subheadline)
-                    .lineLimit(1)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityValue("Zero-JIT Native plus Web")
+                    infoSummaryRow("Engines", value: "Zero-JIT Native + Web")
                     Divider()
-                    HStack {
-                        Text("Games Installed")
-                        Spacer()
-                        Text("\(store.games.count)").foregroundStyle(AppColors.secondaryText(colorScheme))
-                    }
-                    .font(.subheadline)
-                    .lineLimit(1)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityValue("\(store.games.count)")
+                    infoSummaryRow("Games Installed", value: "\(store.games.count)")
                     Divider()
-                    HStack {
-                        Text("Total Playtime")
-                        Spacer()
-                        Text(store.totalPlaytimeFormatted).foregroundStyle(AppColors.secondaryText(colorScheme))
-                    }
-                    .font(.subheadline)
-                    .lineLimit(1)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityValue(store.totalPlaytimeFormatted)
+                    infoSummaryRow("Total Playtime", value: store.totalPlaytimeFormatted)
                     Divider()
-                    HStack {
-                        Text("Storage Used")
-                        Spacer()
-                        Text(storageSummary).foregroundStyle(AppColors.secondaryText(colorScheme))
-                    }
-                    .font(.subheadline)
-                    .lineLimit(1)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityValue(storageSummary)
-                    .accessibilityAddTraits(.updatesFrequently)
+                    infoSummaryRow("Storage Used", value: storageSummary)
+                        .accessibilityAddTraits(.updatesFrequently)
                     .onAppear {
                         refreshStorageSummary()
                         engineLogSizeText = EngineLogger.shared.logFileSizeFormatted()
@@ -1021,6 +989,18 @@ struct SettingsView: View {
                 .accessibilityLabel(title)
                 .accessibilityHint(subtitle ?? "Toggles \(title)")
         }
+    }
+
+    private func infoSummaryRow(_ title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value).foregroundStyle(AppColors.secondaryText(colorScheme))
+        }
+        .font(.subheadline)
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(value)
     }
 
     private func settingsRow(icon: String, iconColor: Color, title: String, subtitle: String) -> some View {
