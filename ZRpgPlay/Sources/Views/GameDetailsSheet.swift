@@ -469,6 +469,7 @@ struct GameDetailsSheet: View {
                             HStack {
                                 Text("Game & Battery Saves")
                                     .font(.caption.weight(.bold))
+                                    .lineLimit(1)
                                     .accessibilityAddTraits(.isHeader)
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 Spacer()
