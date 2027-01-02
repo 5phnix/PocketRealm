@@ -137,9 +137,11 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Appearance")
                                 .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text(store.themeConfig.appearance.rawValue)
                                 .font(.caption)
+                                .lineLimit(1)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
                         Spacer()
