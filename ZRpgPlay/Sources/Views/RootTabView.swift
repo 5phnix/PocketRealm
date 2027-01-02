@@ -125,6 +125,7 @@ struct RootTabView: View {
                 let isSelected = selectedTab == tab
                 Button {
                     if selectedTab != tab {
+                        Self.tabFeedback.prepare()
                         Self.tabFeedback.impactOccurred()
                         selectedTab = tab
                     }
@@ -151,6 +152,7 @@ struct RootTabView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 8)
                     .padding(.bottom, 6)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.displayTitle)
