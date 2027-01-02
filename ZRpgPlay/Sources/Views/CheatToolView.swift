@@ -910,6 +910,7 @@ struct CheatToolView: View {
                                         incrementVariable(entry, by: 10)
                                     }
                                     .font(.caption2.weight(.bold))
+                                    .lineLimit(1)
                                     .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(Color.cyan.opacity(0.8), in: Capsule())
                                     .contentShape(Capsule())
@@ -920,6 +921,7 @@ struct CheatToolView: View {
                                         incrementVariable(entry, by: 100)
                                     }
                                     .font(.caption2.weight(.bold))
+                                    .lineLimit(1)
                                     .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(Color.white.opacity(0.16), in: Capsule())
                                     .contentShape(Capsule())
