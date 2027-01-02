@@ -162,6 +162,7 @@ struct LibretroCheatsView: View {
                             .font(.caption2.weight(.semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Toggles all saved cheat codes at once")
                         }
                     }
