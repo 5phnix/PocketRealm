@@ -380,6 +380,7 @@ private struct MKXPZOverlayView: View {
                                     Text("Reset")
                                         .font(.caption.weight(.bold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(.white)
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 8)
