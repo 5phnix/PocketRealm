@@ -47,16 +47,17 @@ struct BIOSManagerView: View {
         RTPPackItem(id: "2003", engine: "RPG Maker 2003", folderName: "RPG2003", note: "Shared RTP for EasyRPG 2003 games")
     ]
 
-    private var biosDirectory: URL {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+    private var documentsDirectory: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return docs.appendingPathComponent("BIOS", isDirectory: true)
+    }
+
+    private var biosDirectory: URL {
+        documentsDirectory.appendingPathComponent("BIOS", isDirectory: true)
     }
 
     private var rtpDirectory: URL {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-            ?? FileManager.default.temporaryDirectory
-        return docs.appendingPathComponent("RTP", isDirectory: true)
+        documentsDirectory.appendingPathComponent("RTP", isDirectory: true)
     }
 
     var body: some View {
