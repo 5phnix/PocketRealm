@@ -13,6 +13,7 @@ final class MKXPZOverlayWindowManager {
         config: Binding<ControlConfig>,
         gameId: UUID? = nil,
         gameTitle: String? = nil,
+        gameRootURL: URL? = nil,
         onKey: @escaping (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void,
         onSaveConfig: ((ControlConfig) -> Void)? = nil,
         onExit: @escaping () -> Void
@@ -34,6 +35,7 @@ final class MKXPZOverlayWindowManager {
             config: config,
             gameId: gameId,
             gameTitle: gameTitle,
+            gameRootURL: gameRootURL,
             onKey: onKey,
             onSaveConfig: onSaveConfig,
             onExit: onExit
@@ -65,6 +67,7 @@ private struct MKXPZOverlayView: View {
     @Binding var config: ControlConfig
     let gameId: UUID?
     let gameTitle: String?
+    let gameRootURL: URL?
     let onKey: (_ down: Bool, _ keyCode: Int, _ key: String, _ code: String) -> Void
     let onSaveConfig: ((ControlConfig) -> Void)?
     let onExit: () -> Void
@@ -85,6 +88,7 @@ private struct MKXPZOverlayView: View {
     @State private var ctrlLocked = false
     @State private var isMuted = false
     @State private var speedMultiplier = 1
+    @State private var didInitAppearance = false
     @State private var controlsFaded = false
     @State private var fadeWorkItem: DispatchWorkItem?
     @State private var toastMessage: String?
@@ -300,8 +304,7 @@ private struct MKXPZOverlayView: View {
                     try? await Task.sleep(nanoseconds: 1_200_000_000)
                     guard !Task.isCancelled else { return }
                     if prefSpeed > 1 {
-                        let fps = 60 * prefSpeed
-                        NativeEngineBridge.evalMKXPZRuby("Graphics.frame_rate = \(fps) if defined?(Graphics) && Graphics.respond_to?(:frame_rate=)") { _, _ in }
+                        applySpeedMultiplier(prefSpeed)
                     }
                     if shouldMute {
                         NativeEngineBridge.evalMKXPZRuby("[:bgm_volume=, :bgs_volume=, :me_volume=, :se_volume=].each { |m| Audio.send(m, 0) if Audio.respond_to?(m) }") { _, _ in }
@@ -310,8 +313,11 @@ private struct MKXPZOverlayView: View {
             }
             .onAppear {
                 hasHardwareController = !GCController.controllers().isEmpty
-                isMuted = config.startMuted
-                speedMultiplier = max(1, min(3, Int(config.preferredSpeed.rounded())))
+                if !didInitAppearance {
+                    didInitAppearance = true
+                    isMuted = config.startMuted
+                    speedMultiplier = max(1, min(3, Int(config.preferredSpeed.rounded())))
+                }
                 wakeControls()
             }
             .onDisappear {
@@ -555,8 +561,7 @@ private struct MKXPZOverlayView: View {
                         Button {
                             wakeControls()
                             speedMultiplier = speedMultiplier >= 3 ? 1 : speedMultiplier + 1
-                            let fps = 60 * speedMultiplier
-                            NativeEngineBridge.evalMKXPZRuby("Graphics.frame_rate = \(fps) if defined?(Graphics) && Graphics.respond_to?(:frame_rate=)") { _, _ in }
+                            applySpeedMultiplier(speedMultiplier)
                             showToast("Speed: \(speedMultiplier)x")
                         } label: {
                             Text("\(speedMultiplier)x")
@@ -632,6 +637,7 @@ private struct MKXPZOverlayView: View {
                     webController: dummyWebController,
                     gameId: gameId,
                     gameTitle: gameTitle,
+                    gameRootURL: gameRootURL,
                     isMKXPZ: true,
                     onClose: { showCheatsSheet = false }
                 )
@@ -764,6 +770,22 @@ private struct MKXPZOverlayView: View {
             }
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
         }
+    }
+
+    private func applySpeedMultiplier(_ mult: Int) {
+        let clamped = max(1, min(3, mult))
+        let rb = """
+        if defined?(Graphics)
+          $zrpg_base_fps ||= (Graphics.respond_to?(:frame_rate) && Graphics.frame_rate > 0 ? Graphics.frame_rate : 60)
+          Graphics.frame_rate = ($zrpg_base_fps * \(clamped)) if Graphics.respond_to?(:frame_rate=)
+          Graphics.frameskip = \(clamped > 1 ? "true" : "false") if Graphics.respond_to?(:frameskip=)
+        end
+        if defined?($game_player) && $game_player && $game_player.respond_to?(:move_speed=)
+          $zrpg_base_move_speed ||= ($game_player.respond_to?(:move_speed) ? $game_player.move_speed : 4)
+          $game_player.move_speed = \(clamped == 1 ? "$zrpg_base_move_speed" : "[$zrpg_base_move_speed + \(clamped - 1), 6].min")
+        end
+        """
+        NativeEngineBridge.evalMKXPZRuby(rb) { _, _ in }
     }
 
     private func quickKeyPill(

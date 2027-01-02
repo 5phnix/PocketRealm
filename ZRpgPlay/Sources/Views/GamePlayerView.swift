@@ -976,6 +976,7 @@ struct GamePlayerView: View {
             config: configBinding,
             gameId: game.id,
             gameTitle: game.title,
+            gameRootURL: gameRoot,
             onKey: handleKey,
             onSaveConfig: { newConfig in
                 store.setUseCustomConfig(true, for: game)
