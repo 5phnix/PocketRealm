@@ -412,7 +412,7 @@ private struct MKXPZOverlayView: View {
                                 .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.6))
                                 .contentShape(Capsule())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(TactilePressStyle(scale: 0.92))
                             .accessibilityLabel(showToolbar ? "Collapse toolbar" : "Expand toolbar")
                             .accessibilityValue(showToolbar ? "Expanded" : "Collapsed")
                             .accessibilityHint("Shows or hides the floating game toolbar")
