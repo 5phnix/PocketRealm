@@ -1,7 +1,7 @@
 import Foundation
 import CoreGraphics
 
-enum ControlStyle: String, Codable, CaseIterable, Identifiable {
+enum ControlStyle: String, Codable, CaseIterable, Identifiable, Sendable {
     case crystalEdge = "Crystal Edge"
     case dualPillPro = "Dual Pill Pro"
     case neonFrame = "Neon Frame"
@@ -89,7 +89,7 @@ enum ControlStyle: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum HapticStrength: String, Codable, CaseIterable, Identifiable {
+enum HapticStrength: String, Codable, CaseIterable, Identifiable, Sendable {
     case light = "Light"
     case medium = "Medium"
     case heavy = "Heavy"
@@ -97,7 +97,7 @@ enum HapticStrength: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-enum ScreenFilter: String, Codable, CaseIterable, Identifiable {
+enum ScreenFilter: String, Codable, CaseIterable, Identifiable, Sendable {
     case none = "Off"
     case crisp = "Crisp"
     case smooth = "Smooth"
@@ -110,7 +110,7 @@ enum ScreenFilter: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-enum AspectMode: String, Codable, CaseIterable, Identifiable {
+enum AspectMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case fit = "Fit"
     case fill = "Fill"
     case ratio4x3 = "4:3"
@@ -120,7 +120,7 @@ enum AspectMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-enum DirectionalStyle: String, Codable, CaseIterable, Identifiable {
+enum DirectionalStyle: String, Codable, CaseIterable, Identifiable, Sendable {
     case dpad = "D-Pad"
     case joystick = "Analog Stick"
 
@@ -134,7 +134,7 @@ enum DirectionalStyle: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum OrientationMode: String, Codable, CaseIterable, Identifiable {
+enum OrientationMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case auto = "Auto Rotate"
     case portrait = "Portrait"
     case landscape = "Landscape"
@@ -150,7 +150,7 @@ enum OrientationMode: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-struct ControlOffsets: Codable, Equatable {
+struct ControlOffsets: Codable, Equatable, Sendable {
     var dpadX: Double = 0
     var dpadY: Double = 0
     var actionsX: Double = 0
@@ -187,7 +187,7 @@ struct ControlOffsets: Codable, Equatable {
     }
 }
 
-struct ControlConfig: Codable, Equatable {
+struct ControlConfig: Codable, Equatable, Sendable {
     var style: ControlStyle = .glassFloat
     var directionalStyle: DirectionalStyle = .dpad
     var orientationMode: OrientationMode = .auto
