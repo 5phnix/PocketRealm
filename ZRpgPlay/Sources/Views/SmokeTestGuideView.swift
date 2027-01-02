@@ -104,7 +104,7 @@ struct SmokeTestGuideView: View {
                             .padding(.vertical, 2)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(TactilePressStyle(scale: 0.96))
                         .accessibilityAddTraits(isDone ? .isSelected : [])
                         .accessibilityHint(isDone ? "Double tap to mark unverified" : "Double tap to mark verified")
                     }
