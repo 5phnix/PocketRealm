@@ -150,17 +150,17 @@ struct SettingsView: View {
                         }
                         Spacer()
                         HStack(spacing: 4) {
-                            appearanceIconPill("moon.fill", active: store.themeConfig.appearance == .dark) {
+                            appearanceIconPill("moon.fill", active: store.themeConfig.appearance == .dark, hint: "Switches app appearance to Dark Mode") {
                                 store.themeConfig.appearance = .dark
                             }
                             .accessibilityLabel("Dark Mode")
                             .accessibilityAddTraits(store.themeConfig.appearance == .dark ? .isSelected : [])
-                            appearanceIconPill("sun.max.fill", active: store.themeConfig.appearance == .light) {
+                            appearanceIconPill("sun.max.fill", active: store.themeConfig.appearance == .light, hint: "Switches app appearance to Light Mode") {
                                 store.themeConfig.appearance = .light
                             }
                             .accessibilityLabel("Light Mode")
                             .accessibilityAddTraits(store.themeConfig.appearance == .light ? .isSelected : [])
-                            appearanceIconPill("circle.lefthalf.filled", active: store.themeConfig.appearance == .system) {
+                            appearanceIconPill("circle.lefthalf.filled", active: store.themeConfig.appearance == .system, hint: "Matches system Dark or Light appearance") {
                                 store.themeConfig.appearance = .system
                             }
                             .accessibilityLabel("System Appearance")
@@ -962,7 +962,7 @@ struct SettingsView: View {
             .accessibilityHidden(true)
     }
 
-    private func appearanceIconPill(_ systemName: String, active: Bool, action: @escaping () -> Void) -> some View {
+    private func appearanceIconPill(_ systemName: String, active: Bool, hint: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 12, weight: .semibold))
@@ -973,7 +973,7 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
-        .accessibilityHint("Switches app appearance theme")
+        .accessibilityHint(hint)
     }
 
     private func settingsToggleRow(icon: String, color: Color, title: String, subtitle: String?, isOn: Binding<Bool>) -> some View {
