@@ -186,6 +186,7 @@ struct ScreenshotGalleryView: View {
                             .font(.title)
                             .foregroundStyle(.white.opacity(0.85))
                             .padding(20)
+                            .contentShape(Circle())
                     }
                     .accessibilityLabel("Close screenshot preview")
                     .accessibilityHint("Dismisses full-screen screenshot preview")
@@ -193,6 +194,7 @@ struct ScreenshotGalleryView: View {
                 Spacer()
             }
         }
+        .accessibilityAddTraits(.isModal)
         .transition(.opacity)
     }
 
