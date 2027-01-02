@@ -59,6 +59,7 @@ struct OpenSourceLicensesView: View {
                 Section {
                     Text("PocketRealm is built on open-source software. Full license texts are available from each project's repository below.")
                         .font(.caption)
+                        .lineLimit(3)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .listRowBackground(AppColors.card(colorScheme))
                 }
