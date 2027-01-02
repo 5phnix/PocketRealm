@@ -149,6 +149,7 @@ struct BIOSManagerView: View {
                             .minimumScaleFactor(0.85)
                             .buttonStyle(.bordered)
                             .controlSize(.small)
+                            .contentShape(Rectangle())
                             .accessibilityLabel("\(installed ? "Replace" : "Import") \(item.filename)")
                             .accessibilityHint("Selects a BIOS file from the Files app")
                         }
@@ -218,6 +219,7 @@ struct BIOSManagerView: View {
                                 showFileImporter = true
                             }
                             .lineLimit(1)
+                            .contentShape(Rectangle())
                             .minimumScaleFactor(0.85)
                             .disabled(isImportingRTP)
                             .buttonStyle(.bordered)
