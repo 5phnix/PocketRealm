@@ -3,7 +3,7 @@ import QuartzCore
 import CoreHaptics
 import GameController
 
-struct CoreOptionItem: Codable, Identifiable, Equatable {
+struct CoreOptionItem: Codable, Identifiable, Equatable, Sendable {
     let key: String
     let desc: String
     var value: String
