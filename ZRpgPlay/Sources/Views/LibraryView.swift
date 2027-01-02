@@ -103,6 +103,7 @@ struct LibraryView: View {
                                 .padding(4)
                                 .contentShape(Rectangle())
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.92))
                         .accessibilityLabel("Dismiss update notice")
                         .accessibilityHint("Hides the update banner for this session")
                     }
@@ -499,6 +500,7 @@ struct LibraryView: View {
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .contentShape(Circle())
                 }
+                .buttonStyle(TactilePressStyle(scale: 0.92))
                 .accessibilityLabel("Clear search")
                 .accessibilityHint("Clears the library search text")
             }
