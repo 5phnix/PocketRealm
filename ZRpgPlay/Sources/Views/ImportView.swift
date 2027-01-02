@@ -423,7 +423,9 @@ struct ImportView: View {
                 ZStack {
                     Color.black.opacity(0.6).ignoresSafeArea()
                     VStack(spacing: 12) {
-                        ProgressView().tint(.white)
+                        ProgressView()
+                            .tint(.white)
+                            .accessibilityHidden(true)
                         Text("Importing game archive...")
                             .font(.subheadline.weight(.medium))
                             .lineLimit(1)
