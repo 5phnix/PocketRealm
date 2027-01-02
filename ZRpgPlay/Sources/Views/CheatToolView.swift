@@ -1161,6 +1161,7 @@ struct CheatToolView: View {
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
                         .background(Color.yellow, in: RoundedRectangle(cornerRadius: 12))
+                        .contentShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .disabled(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .opacity(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1.0)
