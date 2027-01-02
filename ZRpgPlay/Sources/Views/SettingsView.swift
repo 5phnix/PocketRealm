@@ -552,6 +552,7 @@ struct SettingsView: View {
                             .accessibilityLabel("RetroAchievements Web API key")
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
+                            .submitLabel(.done)
                         Button(raManager.isVerifying ? "Verifying…" : "Verify & Connect") {
                             Task {
                                 await raManager.verifyCredentials()
@@ -608,8 +609,10 @@ struct SettingsView: View {
                             .accessibilityLabel("WebDAV username")
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
+                            .submitLabel(.next)
                         SecureField("Password", text: $webdavSync.password)
                             .accessibilityLabel("WebDAV password")
+                            .submitLabel(.done)
                         Button(webdavSync.isSyncing ? "Testing…" : "Test Connection") {
                             Task { await webdavSync.testConnection() }
                         }
@@ -727,6 +730,7 @@ struct SettingsView: View {
         .alert("Edit Nickname", isPresented: $editingNickname) {
             TextField("Nickname", text: $draftNickname)
                 .accessibilityLabel("Adventurer nickname")
+                .submitLabel(.done)
             Button("Save") {
                 let trimmed = draftNickname.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty {
