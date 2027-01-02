@@ -1342,6 +1342,7 @@ private struct JoiShoulderButton: View {
             .animation(.easeOut(duration: 0.08), value: isPressed)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(binding.label) shoulder button")
+            .accessibilityHint("Press and hold to send \(binding.key)")
             .accessibilityAddTraits(.isButton)
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -1397,6 +1398,7 @@ private struct JoiRoundButton: View {
         .animation(.easeOut(duration: 0.08), value: isPressed)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(shortLabel) button")
+        .accessibilityHint("Press and hold to send \(binding.key)")
         .accessibilityAddTraits(.isButton)
         .gesture(
             DragGesture(minimumDistance: 0)
