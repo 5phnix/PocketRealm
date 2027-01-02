@@ -85,6 +85,7 @@ struct SavesView: View {
                 if store.games.isEmpty {
                     Text("Import a game to manage and back up its save slots here. Saves are also accessible via the Files app under PocketRealm → Saves.")
                         .font(.subheadline)
+                        .lineLimit(4)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .padding(20)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -93,6 +94,7 @@ struct SavesView: View {
                 } else if filteredGames.isEmpty {
                     Text("No games match \"\(searchText)\".")
                         .font(.subheadline)
+                        .lineLimit(2)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .padding(20)
                         .frame(maxWidth: .infinity, alignment: .leading)
