@@ -78,18 +78,12 @@ final class RetroAchievementsManager: ObservableObject {
             let (data, response) = try await URLSession.shared.data(for: req)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard code == 200 else {
-                await MainActor.run {
-                    isVerifying = false
-                    statusText = "Verification failed (HTTP \(code))"
-                }
+                await finishVerification(status: "Verification failed (HTTP \(code))")
                 return
             }
             let profile = try JSONDecoder().decode(RAUserProfile.self, from: data)
             guard let resolvedUser = profile.User, !resolvedUser.isEmpty else {
-                await MainActor.run {
-                    isVerifying = false
-                    statusText = "Invalid username or Web API Key"
-                }
+                await finishVerification(status: "Invalid username or Web API Key")
                 return
             }
             await MainActor.run {
@@ -102,10 +96,14 @@ final class RetroAchievementsManager: ObservableObject {
                 NativeEngineBridge.syncRetroAchievementsSession()
             }
         } catch {
-            await MainActor.run {
-                isVerifying = false
-                statusText = "Error: \(error.localizedDescription)"
-            }
+            EngineLogger.shared.log("[RA] Verification error: \(error.localizedDescription)")
+            await finishVerification(status: "Error: \(error.localizedDescription)")
         }
+    }
+
+    @MainActor
+    private func finishVerification(status: String) {
+        isVerifying = false
+        statusText = status
     }
 }
