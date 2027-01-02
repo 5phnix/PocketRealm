@@ -587,6 +587,7 @@ struct SettingsView: View {
                         if !raManager.motto.isEmpty {
                             Text("\"\(raManager.motto)\"")
                                 .font(.caption.italic())
+                                .lineLimit(2)
                                 .foregroundStyle(.secondary)
                         }
                     }
