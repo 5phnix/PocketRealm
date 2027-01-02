@@ -354,6 +354,7 @@ struct GamepadMappingView: View {
             try data.write(to: url, options: .atomic)
             return url
         } catch {
+            EngineLogger.shared.log("[Mapping] Export failed: \(error.localizedDescription)")
             return nil
         }
     }
