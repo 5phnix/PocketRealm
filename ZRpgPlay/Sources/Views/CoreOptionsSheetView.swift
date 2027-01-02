@@ -43,6 +43,7 @@ struct CoreOptionsSheetView: View {
                             if let statusMessage {
                                 Text(statusMessage)
                                     .font(.caption.weight(.semibold))
+                                    .lineLimit(2)
                                     .foregroundStyle(.green)
                                     .accessibilityAddTraits(.updatesFrequently)
                             }
