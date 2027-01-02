@@ -201,6 +201,7 @@ struct ScreenshotGalleryView: View {
                             .padding(20)
                             .contentShape(Circle())
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.92))
                     .accessibilityLabel("Close screenshot preview")
                     .accessibilityHint("Dismisses full-screen screenshot preview")
                 }
