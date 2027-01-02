@@ -146,6 +146,7 @@ struct ThemeSheetView: View {
                     } label: {
                         Text("Reset Theme to Defaults")
                             .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(.white.opacity(0.85))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
