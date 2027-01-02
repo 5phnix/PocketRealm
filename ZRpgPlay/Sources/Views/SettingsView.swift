@@ -989,7 +989,7 @@ struct SettingsView: View {
                 .background(active ? AppColors.card(colorScheme) : Color.clear, in: Circle())
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TactilePressStyle(scale: 0.92))
         .accessibilityAddTraits(active ? .isSelected : [])
         .accessibilityHint(hint)
     }
