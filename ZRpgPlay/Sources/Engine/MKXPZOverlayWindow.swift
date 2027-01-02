@@ -106,7 +106,8 @@ private struct MKXPZOverlayView: View {
     private func sendTypedString(_ text: String) -> Int {
         let punctuation: [Character: String] = [
             " ": "Space", "-": "Minus", "=": "Equal", ".": "Period",
-            ",": "Comma", "/": "Slash", ";": "Semicolon", "'": "Quote"
+            ",": "Comma", "/": "Slash", ";": "Semicolon", "'": "Quote",
+            "[": "BracketLeft", "]": "BracketRight", "\\": "Backslash"
         ]
         let chars = Array(text.uppercased())
         var sentCount = 0
