@@ -886,10 +886,13 @@ struct GamePlayerView: View {
                             .accessibilityHidden(true)
                         Text("TV Console Mode (\(externalDisplay.externalResolutionLabel))")
                             .font(.headline.weight(.bold))
+                            .lineLimit(1)
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(.white)
                         Text("Video is playing on your TV. Use your iPhone as the controller.")
                             .font(.caption)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
                             .foregroundStyle(.white.opacity(0.65))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1157,10 +1160,12 @@ struct GamePlayerView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(game.title)
                                 .font(.headline.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(.white)
                                 .accessibilityAddTraits(.isHeader)
                             Text(game.engine.displayName)
                                 .font(.caption)
+                                .lineLimit(1)
                                 .foregroundStyle(.white.opacity(0.65))
                         }
                         Spacer()
@@ -1475,6 +1480,8 @@ struct GamePlayerView: View {
                             HStack {
                                 Text("Save State Slot")
                                     .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
+                                    .accessibilityAddTraits(.isHeader)
                                     .foregroundStyle(.white.opacity(0.7))
                                 Spacer()
                                 Picker("Slot", selection: $selectedSaveSlot) {
@@ -1591,6 +1598,8 @@ struct GamePlayerView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("PS1 Disc Switcher")
                                 .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .accessibilityAddTraits(.isHeader)
                                 .foregroundStyle(.white.opacity(0.7))
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
@@ -1620,6 +1629,7 @@ struct GamePlayerView: View {
                     } label: {
                         Label("Screenshot Gallery", systemImage: "photo.on.rectangle.angled")
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
