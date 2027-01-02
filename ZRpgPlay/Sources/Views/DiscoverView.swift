@@ -20,6 +20,7 @@ private struct CatalogEnvelope: Codable {
 struct DiscoverView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var openImport: () -> Void
 
     @State private var items: [CatalogGame] = Self.bundledFallback
@@ -118,7 +119,7 @@ struct DiscoverView: View {
                             ForEach(genres, id: \.self) { g in
                                 let active = selectedGenre == g
                                 Button {
-                                    withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                    withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) {
                                         selectedGenre = g
                                     }
                                 } label: {
@@ -153,7 +154,7 @@ struct DiscoverView: View {
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 .multilineTextAlignment(.center)
                             Button("Reset Filters") {
-                                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) {
                                     searchText = ""
                                     selectedGenre = "All"
                                 }
