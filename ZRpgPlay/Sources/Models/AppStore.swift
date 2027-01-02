@@ -135,7 +135,15 @@ final class AppStore: ObservableObject {
                 let destTemp = FileManager.default.temporaryDirectory.appendingPathComponent(destName)
                 try? FileManager.default.removeItem(at: destTemp)
                 try FileManager.default.moveItem(at: tempURL, to: destTemp)
-                defer { try? FileManager.default.removeItem(at: destTemp) }
+                defer {
+                    do {
+                        if FileManager.default.fileExists(atPath: destTemp.path) {
+                            try FileManager.default.removeItem(at: destTemp)
+                        }
+                    } catch {
+                        EngineLogger.shared.log("[Import] Failed removing temp download: \(error.localizedDescription)")
+                    }
+                }
                 let entry = try Self.importSingleFile(from: destTemp, gamesDirectory: targetDir)
                 await self.finishGameImport(entry, sourceFilename: destName)
             } catch {
@@ -378,7 +386,15 @@ final class AppStore: ObservableObject {
         try fm.createDirectory(at: saveDir, withIntermediateDirectories: true)
         let tempDir = fm.temporaryDirectory.appendingPathComponent("restore-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        defer { try? fm.removeItem(at: tempDir) }
+        defer {
+            do {
+                if fm.fileExists(atPath: tempDir.path) {
+                    try fm.removeItem(at: tempDir)
+                }
+            } catch {
+                EngineLogger.shared.log("[Backup] Failed removing restore tempDir: \(error.localizedDescription)")
+            }
+        }
         try fm.unzipItem(at: zipURL, to: tempDir)
         let files = try fm.contentsOfDirectory(at: tempDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
         for src in files {
