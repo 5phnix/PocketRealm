@@ -79,6 +79,7 @@ struct QuickKeyboardBar: View {
                         .foregroundStyle(.white.opacity(0.75))
                         .contentShape(Circle())
                 }
+                .buttonStyle(TactilePressStyle(scale: 0.92))
                 .accessibilityLabel("Close Quick Keys")
                 .accessibilityHint("Hides the quick keyboard bar")
             }
