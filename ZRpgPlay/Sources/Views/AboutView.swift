@@ -74,6 +74,7 @@ struct AboutView: View {
 
                         Text("Built by **5phnix** as a smooth, customizable multi-engine runner for iOS — bringing RPG Maker MV/MZ, XP/VX/VX Ace (`mkxp-z`), HTML5, Flash, and visual novels together in one clean Liquid Glass app.")
                             .font(.subheadline)
+                            .lineLimit(5)
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -210,6 +211,7 @@ struct AboutView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .lineLimit(1)
                         .accessibilityHint("Closes About screen")
                 }
             }
