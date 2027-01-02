@@ -83,6 +83,7 @@ struct OpenSourceLicensesView: View {
                             }
                             Text(lib.role)
                                 .font(.caption)
+                                .lineLimit(2)
                                 .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.85))
                             Text(lib.copyright)
                                 .font(.caption2)
@@ -91,6 +92,7 @@ struct OpenSourceLicensesView: View {
                             if let link = URL(string: lib.url) {
                                 Link(lib.url, destination: link)
                                     .font(.caption2)
+                                    .lineLimit(1)
                                     .foregroundStyle(.cyan)
                                     .accessibilityHint("Opens the repository for \(lib.name)")
                             }
