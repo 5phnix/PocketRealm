@@ -105,6 +105,7 @@ struct DiscoverView: View {
                                 Image(systemName: "xmark.circle.fill")
                                     .font(.system(size: 14))
                                     .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                    .contentShape(Circle())
                             }
                             .accessibilityLabel("Clear search")
                             .accessibilityHint("Clears the catalog search query")
