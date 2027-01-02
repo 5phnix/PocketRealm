@@ -76,6 +76,7 @@ struct QuickKeyboardBar: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.75))
+                        .contentShape(Circle())
                 }
                 .accessibilityLabel("Close Quick Keys")
                 .accessibilityHint("Hides the quick keyboard bar")
