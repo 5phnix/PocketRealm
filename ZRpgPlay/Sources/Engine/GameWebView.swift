@@ -122,7 +122,10 @@ final class GameWebController: ObservableObject {
     func takeSnapshot(completion: @escaping (UIImage?) -> Void) {
         DispatchQueue.main.async { [weak self] in
             guard let webView = self?.webView else { completion(nil); return }
-            webView.takeSnapshot(with: nil) { image, _ in
+            webView.takeSnapshot(with: nil) { image, error in
+                if let error {
+                    EngineLogger.shared.log("[WebView] Snapshot failed: \(error.localizedDescription)")
+                }
                 completion(image)
             }
         }
