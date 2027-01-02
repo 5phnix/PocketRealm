@@ -153,6 +153,7 @@ struct GamePlayerView: View {
                         Button("Return to Library") {
                             store.closeActiveGame()
                         }
+                        .lineLimit(1)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
                         .background(Color.white, in: Capsule())
@@ -846,6 +847,7 @@ struct GamePlayerView: View {
                         } label: {
                             Label("Resume Auto-Save", systemImage: "clock.arrow.circlepath")
                                 .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
                                 .padding(.horizontal, 18)
                                 .padding(.vertical, 9)
                                 .background(Color.green.opacity(0.25), in: Capsule())
@@ -871,6 +873,7 @@ struct GamePlayerView: View {
                     }
                     store.closeActiveGame()
                 }
+                .lineLimit(1)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .background(Color.white, in: Capsule())
