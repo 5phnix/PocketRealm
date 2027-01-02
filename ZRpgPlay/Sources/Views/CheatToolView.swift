@@ -231,6 +231,7 @@ struct CheatToolView: View {
                                     Image(systemName: "xmark.circle.fill")
                                         .font(.caption)
                                         .foregroundStyle(.white.opacity(0.5))
+                                        .contentShape(Circle())
                                 }
                                 .accessibilityLabel("Clear item search")
                             }
@@ -754,6 +755,7 @@ struct CheatToolView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Color.green.opacity(0.25), in: Capsule())
+                    .contentShape(Capsule())
                     .foregroundStyle(.green)
                     .accessibilityHint("Recovers HP and MP for every party member")
                 }
@@ -763,6 +765,7 @@ struct CheatToolView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Color.cyan, in: Capsule())
+                    .contentShape(Capsule())
                     .foregroundStyle(.black)
                     .accessibilityHint("Reads active party members from the running game")
             }
@@ -791,6 +794,7 @@ struct CheatToolView: View {
                         .lineLimit(1)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Color.pink.opacity(0.25), in: Capsule())
+                        .contentShape(Capsule())
                         .foregroundStyle(.pink)
                         .accessibilityLabel("Heal \(actor.name)")
                         .accessibilityHint("Restores full HP and MP for \(actor.name)")
@@ -805,6 +809,7 @@ struct CheatToolView: View {
                         .lineLimit(1)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Color.orange.opacity(0.25), in: Capsule())
+                        .contentShape(Capsule())
                         .foregroundStyle(.orange)
                         .accessibilityLabel("Increase \(actor.name) level by 10")
                         .accessibilityHint("Adds 10 levels to \(actor.name)")
@@ -819,6 +824,7 @@ struct CheatToolView: View {
                         .lineLimit(1)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Color.red.opacity(0.25), in: Capsule())
+                        .contentShape(Capsule())
                         .foregroundStyle(.red)
                         .accessibilityLabel("Increase \(actor.name) stats by 50")
                         .accessibilityHint("Adds 50 to all base stats of \(actor.name)")
