@@ -966,6 +966,7 @@ private struct AnalogStickControl: View {
     let haptics: Bool
     let onKey: (Bool, Int, String, String) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var knobOffset: CGSize = .zero
     @State private var activeDirections: Set<String> = []
     private static let generator = UIImpactFeedbackGenerator(style: .light)
@@ -1017,7 +1018,7 @@ private struct AnalogStickControl: View {
                     }
                 }
                 .onEnded { _ in
-                    withAnimation(.spring(response: 0.2, dampingFraction: 0.7)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.2, dampingFraction: 0.7)) {
                         knobOffset = .zero
                     }
                     NativeEngineBridge.setLibretroAnalog(index: analogIndex, x: 0, y: 0)
