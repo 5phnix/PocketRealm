@@ -109,6 +109,7 @@ struct QuickKeyboardBar: View {
                                     Text(item.label)
                                         .font(.system(size: 11, weight: .bold, design: .rounded))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.75)
                                 }
                                 .foregroundStyle(isLocked ? .black : .white)
                                 .padding(.horizontal, 12)
