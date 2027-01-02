@@ -120,6 +120,8 @@ struct OpenSourceLicensesView: View {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .buttonStyle(TactilePressStyle(scale: 0.94))
                         .accessibilityHint("Closes open source licenses")
                 }
             }
