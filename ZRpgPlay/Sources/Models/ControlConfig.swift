@@ -172,12 +172,18 @@ struct ControlOffsets: Codable, Equatable {
 
     var dpadOffset: CGSize {
         get { CGSize(width: dpadX, height: dpadY) }
-        set { dpadX = newValue.width; dpadY = newValue.height }
+        set {
+            dpadX = newValue.width.isFinite ? newValue.width : 0
+            dpadY = newValue.height.isFinite ? newValue.height : 0
+        }
     }
 
     var actionsOffset: CGSize {
         get { CGSize(width: actionsX, height: actionsY) }
-        set { actionsX = newValue.width; actionsY = newValue.height }
+        set {
+            actionsX = newValue.width.isFinite ? newValue.width : 0
+            actionsY = newValue.height.isFinite ? newValue.height : 0
+        }
     }
 }
 
@@ -226,8 +232,8 @@ struct ControlConfig: Codable, Equatable {
         style = try c.decodeIfPresent(ControlStyle.self, forKey: .style) ?? .glassFloat
         directionalStyle = try c.decodeIfPresent(DirectionalStyle.self, forKey: .directionalStyle) ?? .dpad
         orientationMode = try c.decodeIfPresent(OrientationMode.self, forKey: .orientationMode) ?? .auto
-        opacity = max(0.2, min(1.0, try c.decodeIfPresent(Double.self, forKey: .opacity) ?? 0.78))
-        scale = max(0.7, min(1.4, try c.decodeIfPresent(Double.self, forKey: .scale) ?? 1.0))
+        opacity = Self.clampedFinite(try c.decodeIfPresent(Double.self, forKey: .opacity), default: 0.78, range: 0.2...1.0)
+        scale = Self.clampedFinite(try c.decodeIfPresent(Double.self, forKey: .scale), default: 1.0, range: 0.7...1.4)
         hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
         showExtraKeys = try c.decodeIfPresent(Bool.self, forKey: .showExtraKeys) ?? true
         autoFadeControls = try c.decodeIfPresent(Bool.self, forKey: .autoFadeControls) ?? false
@@ -238,16 +244,16 @@ struct ControlConfig: Codable, Equatable {
         autoSyncOnExit = try c.decodeIfPresent(Bool.self, forKey: .autoSyncOnExit) ?? false
         autoLoadLastState = try c.decodeIfPresent(Bool.self, forKey: .autoLoadLastState) ?? false
         showActionLabels = try c.decodeIfPresent(Bool.self, forKey: .showActionLabels) ?? true
-        preferredSpeed = max(0.5, min(4.0, try c.decodeIfPresent(Double.self, forKey: .preferredSpeed) ?? 1.0))
+        preferredSpeed = Self.clampedFinite(try c.decodeIfPresent(Double.self, forKey: .preferredSpeed), default: 1.0, range: 0.5...4.0)
         startMuted = try c.decodeIfPresent(Bool.self, forKey: .startMuted) ?? false
         swapPhysicalABXY = try c.decodeIfPresent(Bool.self, forKey: .swapPhysicalABXY) ?? false
         compactPortraitGrip = try c.decodeIfPresent(Bool.self, forKey: .compactPortraitGrip) ?? false
         macroButtonsEnabled = try c.decodeIfPresent(Bool.self, forKey: .macroButtonsEnabled) ?? false
-        stickDeadzone = max(0.0, min(0.45, try c.decodeIfPresent(Double.self, forKey: .stickDeadzone) ?? 0.12))
-        stickSensitivity = max(0.5, min(2.0, try c.decodeIfPresent(Double.self, forKey: .stickSensitivity) ?? 1.0))
-        buttonScale = max(0.7, min(1.5, try c.decodeIfPresent(Double.self, forKey: .buttonScale) ?? 1.0))
+        stickDeadzone = Self.clampedFinite(try c.decodeIfPresent(Double.self, forKey: .stickDeadzone), default: 0.12, range: 0.0...0.45)
+        stickSensitivity = Self.clampedFinite(try c.decodeIfPresent(Double.self, forKey: .stickSensitivity), default: 1.0, range: 0.5...2.0)
+        buttonScale = Self.clampedFinite(try c.decodeIfPresent(Double.self, forKey: .buttonScale), default: 1.0, range: 0.7...1.5)
         resolutionScale = max(1, min(4, try c.decodeIfPresent(Int.self, forKey: .resolutionScale) ?? 1))
-        audioVolume = max(0.0, min(2.0, try c.decodeIfPresent(Double.self, forKey: .audioVolume) ?? 1.0))
+        audioVolume = Self.clampedFinite(try c.decodeIfPresent(Double.self, forKey: .audioVolume), default: 1.0, range: 0.0...2.0)
         aspectMode = try c.decodeIfPresent(AspectMode.self, forKey: .aspectMode) ?? .fit
         screenFilter = try c.decodeIfPresent(ScreenFilter.self, forKey: .screenFilter) ?? .none
         hapticStrength = try c.decodeIfPresent(HapticStrength.self, forKey: .hapticStrength) ?? .medium
@@ -261,6 +267,11 @@ struct ControlConfig: Codable, Equatable {
 
     func binding(for slot: GamepadSlot) -> KeyBinding? {
         buttonMappings.first(where: { $0.slot == slot })?.binding
+    }
+
+    private static func clampedFinite(_ value: Double?, default defaultValue: Double, range: ClosedRange<Double>) -> Double {
+        guard let value, value.isFinite else { return defaultValue }
+        return min(range.upperBound, max(range.lowerBound, value))
     }
 
     mutating func resetOffsets() {
