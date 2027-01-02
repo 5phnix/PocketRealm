@@ -261,7 +261,7 @@ struct GameImporter {
         }
         if let entries = try? fm.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: .skipsHiddenFiles),
            entries.contains(where: { $0.lastPathComponent.lowercased() == "game.ini" }),
-           entries.contains(where: { ["rgss3a", "rgss2a", "rgssad"].contains($0.pathExtension.lowercased()) }) {
+           entries.contains(where: { rgssArchiveExtensions.contains($0.pathExtension.lowercased()) }) {
             return true
         }
         return false
@@ -282,6 +282,7 @@ struct GameImporter {
         return hasRenpyDir && hasGameDir
     }
 
+    static let rgssArchiveExtensions: Set<String> = ["rgss3a", "rgss2a", "rgssad"]
     static let psxExtensions: Set<String> = ["chd", "pbp", "m3u", "cue", "iso", "bin"]
     static let dosExtensions: Set<String> = ["dosz"]
     static let pceExtensions: Set<String> = ["pce"]
