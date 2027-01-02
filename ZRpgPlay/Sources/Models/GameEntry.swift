@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-enum GameEngine: String, Codable, CaseIterable, Identifiable {
+enum GameEngine: String, Codable, CaseIterable, Identifiable, Sendable {
     case rpgMakerMZ = "MZ"
     case rpgMakerMV = "MV"
     case rpgMakerXP = "XP"
@@ -73,7 +73,7 @@ enum GameEngine: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-struct GameEntry: Identifiable, Codable, Equatable {
+struct GameEntry: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     var title: String
     var engine: GameEngine
