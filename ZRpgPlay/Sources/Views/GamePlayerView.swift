@@ -413,6 +413,7 @@ struct GamePlayerView: View {
                             showMappingSheet = true
                         }
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.94))
                     .accessibilityLabel(isLibretroEngine ? "Open core options" : "Open key mapping")
                     .accessibilityHint(isLibretroEngine ? "Configures core options" : "Opens button key mapping editor")
                     if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
@@ -569,6 +570,7 @@ struct GamePlayerView: View {
                         .background(Color.cyan, in: Capsule())
                         .contentShape(Capsule())
                 }
+                .buttonStyle(TactilePressStyle(scale: 0.95))
                 .accessibilityHint("Saves your moved touch control positions")
             } else if hardwareController.isControllerConnected {
                 Label(hardwareController.controllerName, systemImage: "gamecontroller.fill")
