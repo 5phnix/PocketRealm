@@ -217,6 +217,7 @@ struct ImportView: View {
                                     .contentShape(Capsule())
                                     .foregroundStyle(copiedWiFiURL ? .green : .white)
                             }
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityLabel("Copy WiFi upload URL")
                             .accessibilityValue(copiedWiFiURL ? "Copied" : "")
                             .accessibilityHint("Copies the local WiFi upload address to clipboard")
@@ -361,6 +362,7 @@ struct ImportView: View {
                                             .background(AppColors.surface(colorScheme), in: Capsule())
                                             .contentShape(Capsule())
                                     }
+                                    .buttonStyle(TactilePressStyle(scale: 0.94))
                                     .accessibilityLabel("Restore saves for \(game.title)")
                                     .accessibilityHint("Imports a save backup zip for \(game.title)")
 
