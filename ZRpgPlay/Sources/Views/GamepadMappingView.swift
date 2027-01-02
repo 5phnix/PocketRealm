@@ -109,6 +109,7 @@ struct GamepadMappingView: View {
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 7)
                                     .background(Color.cyan, in: Capsule())
+                                    .contentShape(Capsule())
                             }
                             .buttonStyle(.plain)
                             .accessibilityHint("Automatically detects best key bindings for this game")
@@ -125,6 +126,7 @@ struct GamepadMappingView: View {
                                     .padding(.vertical, 7)
                                     .background(Color.white.opacity(0.14), in: Capsule())
                                     .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.7))
+                                    .contentShape(Capsule())
                             }
                             .buttonStyle(.plain)
                             .accessibilityHint("Applies \(preset.rawValue) button mapping preset")
