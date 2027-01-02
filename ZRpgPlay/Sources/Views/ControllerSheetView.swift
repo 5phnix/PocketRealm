@@ -82,6 +82,7 @@ struct ControllerSheetView: View {
                             .background(Color.white.opacity(0.12), in: Capsule())
                             .contentShape(Capsule())
                             .foregroundStyle(.white)
+                            .buttonStyle(TactilePressStyle(scale: 0.95))
                             .accessibilityHint("Starts Bluetooth wireless controller discovery")
                         }
                     }
@@ -322,6 +323,7 @@ struct ControllerSheetView: View {
                                 .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 12))
                                 .contentShape(RoundedRectangle(cornerRadius: 12))
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.96))
                         .accessibilityHint("Opens detailed per-slot key mapping editor")
 
                         Button {
@@ -338,6 +340,7 @@ struct ControllerSheetView: View {
                                 .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
                                 .contentShape(RoundedRectangle(cornerRadius: 12))
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.96))
                         .accessibilityHint("Resets custom dragged positions for all touch buttons")
                         .task(id: resetFeedback) {
                             guard let current = resetFeedback else { return }
