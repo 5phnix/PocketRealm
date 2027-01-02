@@ -165,7 +165,9 @@ struct GamePlayerView: View {
                     .padding()
                 } else {
                     VStack(spacing: 12) {
-                        ProgressView().tint(.white)
+                        ProgressView()
+                            .tint(.white)
+                            .accessibilityHidden(true)
                         Text("Starting \(game.title)...")
                             .font(.subheadline)
                             .lineLimit(2)
