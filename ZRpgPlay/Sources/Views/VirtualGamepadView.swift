@@ -1562,7 +1562,7 @@ private enum HapticEngine {
     }
 }
 
-private struct HardwareSkinSpec {
+private struct HardwareSkinSpec: Sendable {
     let badgeTitle: String
     let shellColors: [Color]
     let dpadColors: [Color]
