@@ -232,7 +232,9 @@ struct LibraryView: View {
                                                 .font(.caption2)
                                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                                 .lineLimit(1)
+                                                .minimumScaleFactor(0.85)
                                         }
+                                        .accessibilityElement(children: .combine)
                                         Spacer()
                                         Image(systemName: "play.circle.fill")
                                             .font(.title3)
@@ -628,8 +630,10 @@ struct LibraryView: View {
                                 .font(.system(size: 11))
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                         }
                     }
+                    .accessibilityElement(children: .combine)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 9)
                 }
@@ -930,6 +934,7 @@ struct LibraryView: View {
                 Text("QUICK START")
                     .font(.system(size: 10, weight: .bold))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .tracking(1)
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
