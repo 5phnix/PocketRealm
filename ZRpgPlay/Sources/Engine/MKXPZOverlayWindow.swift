@@ -246,7 +246,7 @@ private struct MKXPZOverlayView: View {
                         }
                     )
                     .opacity(controlsFaded && config.autoFadeControls && !isEditingLayout ? 0.14 : 1.0)
-                    .animation(.easeInOut(duration: 0.35), value: controlsFaded)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: controlsFaded)
                 }
 
                 // Quick Keyboard Bar + System Text Entry (for naming, passwords, F-keys, shooting, etc.)
@@ -282,7 +282,7 @@ private struct MKXPZOverlayView: View {
                             .background(typedTextInput.isEmpty ? Color.cyan.opacity(0.4) : Color.cyan, in: RoundedRectangle(cornerRadius: 10))
                             .contentShape(RoundedRectangle(cornerRadius: 10))
                             .foregroundStyle(.black)
-                            .animation(.easeOut(duration: 0.15), value: typedTextInput.isEmpty)
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: typedTextInput.isEmpty)
 
                             modifierLockButton(
                                 title: "SHIFT",
@@ -777,7 +777,7 @@ private struct MKXPZOverlayView: View {
         .background(isLocked.wrappedValue ? Color.purple : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
         .contentShape(RoundedRectangle(cornerRadius: 10))
         .foregroundStyle(.white)
-        .animation(.easeOut(duration: 0.12), value: isLocked.wrappedValue)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: isLocked.wrappedValue)
         .accessibilityLabel(isLocked.wrappedValue ? "Unlock \(accessibilityName) key" : "Lock \(accessibilityName) key")
         .accessibilityAddTraits(isLocked.wrappedValue ? .isSelected : [])
         .accessibilityHint("Toggles holding the \(accessibilityName) key down")
