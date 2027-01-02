@@ -7,6 +7,7 @@ struct SavesView: View {
     @State private var importTargetGame: GameEntry?
     @State private var pendingDeleteSave: URL?
     @State private var saveRefreshTick = 0
+    @State private var exportedSaveZips: [UUID: URL] = [:]
     @State private var statusBanner: String?
 
     private static let relativeFormatter = RelativeDateTimeFormatter()
@@ -149,7 +150,7 @@ struct SavesView: View {
                                 .accessibilityLabel("Import save file for \(game.title)")
                                 .accessibilityHint("Imports a save file into \(game.title)")
 
-                                if !files.isEmpty, let zipURL = store.exportSavesArchive(for: game) {
+                                if !files.isEmpty, let zipURL = exportedSaveZips[game.id] {
                                     ShareLink(item: zipURL) {
                                         Label("Backup", systemImage: "square.and.arrow.up")
                                             .font(.caption.weight(.semibold))
@@ -223,6 +224,21 @@ struct SavesView: View {
         }
         .refreshable {
             saveRefreshTick += 1
+        }
+        .task(id: saveRefreshTick) {
+            let snapshots = store.games.map { game in
+                (game: game, saveDir: store.saveRootURL(for: game), hasFiles: !store.saveFiles(for: game).isEmpty)
+            }
+            let built: [UUID: URL] = await Task.detached(priority: .utility) {
+                var map: [UUID: URL] = [:]
+                for item in snapshots where item.hasFiles {
+                    if let url = try? GameImporter.exportSavesZip(for: item.game, saveDir: item.saveDir) {
+                        map[item.game.id] = url
+                    }
+                }
+                return map
+            }.value
+            exportedSaveZips = built
         }
         }
         .sheet(item: $importTargetGame) { game in
