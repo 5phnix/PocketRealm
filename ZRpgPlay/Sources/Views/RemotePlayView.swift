@@ -22,6 +22,7 @@ struct RemotePlayView: View {
                     .accessibilityLabel("Remote play protocol")
                     TextField("Host IP (e.g. 192.168.1.100)", text: $hostIP)
                         .accessibilityLabel("Remote play host IP")
+                        .textContentType(.URL)
                         .keyboardType(.URL)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
