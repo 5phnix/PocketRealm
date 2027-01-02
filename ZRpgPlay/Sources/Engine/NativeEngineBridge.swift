@@ -11,7 +11,7 @@ struct CoreOptionItem: Codable, Identifiable, Equatable, Sendable {
     var id: String { key }
 }
 
-private final class LibretroRumbleHandler {
+private final class LibretroRumbleHandler: @unchecked Sendable {
     static let shared = LibretroRumbleHandler()
     private var engine: CHHapticEngine?
     private var lastFire: CFAbsoluteTime = 0
