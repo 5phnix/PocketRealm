@@ -618,7 +618,11 @@ struct GameImporter {
                 try fm.moveItem(at: staging, to: destinationURL)
             }
         } catch {
-            try? fm.removeItem(at: staging)
+            do {
+                try fm.removeItem(at: staging)
+            } catch let cleanupErr {
+                EngineLogger.shared.log("[Importer] Staging cleanup failed: \(cleanupErr.localizedDescription)")
+            }
             throw error
         }
     }
