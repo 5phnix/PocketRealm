@@ -47,6 +47,7 @@ struct SavesView: View {
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
+                                .contentShape(Circle())
                         }
                         .accessibilityLabel("Clear save filter")
                         .accessibilityHint("Clears the game title filter")
