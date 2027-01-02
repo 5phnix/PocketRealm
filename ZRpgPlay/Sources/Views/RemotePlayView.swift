@@ -11,6 +11,10 @@ struct RemotePlayView: View {
         recentHostsRaw.split(separator: ",").map(String.init).filter { !$0.isEmpty }
     }
 
+    private var trimmedHostIP: String {
+        hostIP.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -65,7 +69,7 @@ struct RemotePlayView: View {
 
                 Section("Launch") {
                     Button {
-                        let cleanHost = hostIP.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let cleanHost = trimmedHostIP
                         if !cleanHost.isEmpty {
                             var updated = recentHosts.filter { $0 != cleanHost }
                             updated.insert(cleanHost, at: 0)
@@ -83,13 +87,13 @@ struct RemotePlayView: View {
                                 : "Install Chiaki or Moonlight on iOS for 60 FPS hardware-decoded PS4/PC streaming."
                         }
                     } label: {
-                        let cleanHost = hostIP.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let cleanHost = trimmedHostIP
                         Label(cleanHost.isEmpty ? "Connect to Host" : "Connect to \(cleanHost)", systemImage: "play.tv.fill")
                             .fontWeight(.semibold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                     }
-                    .disabled(hostIP.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(trimmedHostIP.isEmpty)
                     .accessibilityLabel("Connect to remote play host")
                     .accessibilityHint("Opens the selected remote play companion app")
                 }
