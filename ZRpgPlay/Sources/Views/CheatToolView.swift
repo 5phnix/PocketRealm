@@ -239,6 +239,7 @@ struct CheatToolView: View {
                                         .contentShape(Circle())
                                 }
                                 .accessibilityLabel("Clear item search")
+                                .accessibilityHint("Clears the item search query")
                             }
                         }
                         .padding(.horizontal, 12)
