@@ -18,9 +18,7 @@ final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewCont
         guard !isTransitioning else { return }
         let recorder = RPScreenRecorder.shared()
         guard recorder.isAvailable else {
-            DispatchQueue.main.async { [weak self] in
-                self?.statusMessage = "Screen recording unavailable"
-            }
+            statusMessage = "Screen recording unavailable"
             return
         }
         isTransitioning = true
