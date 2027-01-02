@@ -363,6 +363,7 @@ private struct MKXPZOverlayView: View {
                                         .contentShape(Capsule())
                                         .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                                 }
+                                .buttonStyle(TactilePressStyle(scale: 0.95))
                                 .accessibilityLabel("Reset control layout positions")
                                 .accessibilityHint("Resets virtual button positions to defaults")
                                 Button {
@@ -381,6 +382,7 @@ private struct MKXPZOverlayView: View {
                                         .contentShape(Capsule())
                                         .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                                 }
+                                .buttonStyle(TactilePressStyle(scale: 0.95))
                                 .accessibilityHint("Saves your updated control layout positions")
                             }
                         } else {
@@ -398,6 +400,7 @@ private struct MKXPZOverlayView: View {
                                         Text(String(format: "%02d:%02d", sessionSeconds / 60, sessionSeconds % 60))
                                             .font(.system(size: 10, weight: .bold, design: .monospaced))
                                             .lineLimit(1)
+                                            .minimumScaleFactor(0.85)
                                     }
                                 }
                                 .foregroundStyle(.white.opacity(0.85))
@@ -456,6 +459,7 @@ private struct MKXPZOverlayView: View {
                                         Text("\(speedMultiplier)x")
                                             .font(.system(size: 11, weight: .bold, design: .monospaced))
                                             .lineLimit(1)
+                                            .minimumScaleFactor(0.85)
                                             .foregroundStyle(speedMultiplier > 1 ? Color.yellow : Color.white)
                                             .frame(width: 26, height: 26)
                                             .contentShape(Rectangle())
