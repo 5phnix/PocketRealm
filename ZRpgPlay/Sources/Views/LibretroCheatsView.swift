@@ -55,6 +55,7 @@ struct LibretroCheatsView: View {
                                 }
                             }
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                             .accessibilityLabel("Paste cheat code from clipboard")
@@ -147,6 +148,7 @@ struct LibretroCheatsView: View {
                                 saveAndApply()
                             }
                             .font(.caption2.weight(.semibold))
+                            .lineLimit(1)
                             .accessibilityHint("Toggles all saved cheat codes at once")
                         }
                     }
@@ -172,6 +174,7 @@ struct LibretroCheatsView: View {
                                 Self.feedback.impactOccurred()
                                 copiedAll = true
                             }
+                            .lineLimit(1)
                             .accessibilityLabel("Copy all saved cheats")
                             .accessibilityHint("Copies all saved cheat names and codes to clipboard")
                             .task(id: copiedAll) {
@@ -185,6 +188,7 @@ struct LibretroCheatsView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
+                        .lineLimit(1)
                         .accessibilityHint("Closes the cheats sheet")
                 }
             }
