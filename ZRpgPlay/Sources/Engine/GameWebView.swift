@@ -1,7 +1,7 @@
 import SwiftUI
 import WebKit
 
-final class GameWebController: ObservableObject {
+final class GameWebController: ObservableObject, @unchecked Sendable {
     weak var webView: WKWebView?
     var onLog: ((String) -> Void)?
 
