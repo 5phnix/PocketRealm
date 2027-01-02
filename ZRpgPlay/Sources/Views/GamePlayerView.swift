@@ -1541,6 +1541,7 @@ struct GamePlayerView: View {
                                 } label: {
                                     Label("Save \(selectedSaveSlot)", systemImage: "square.and.arrow.down.fill")
                                         .font(.caption.weight(.semibold))
+                                        .lineLimit(1)
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 10)
                                         .background(Color.green.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
@@ -1564,6 +1565,7 @@ struct GamePlayerView: View {
                                 } label: {
                                     Label("Load \(selectedSaveSlot)", systemImage: "arrow.counterclockwise.circle.fill")
                                         .font(.caption.weight(.semibold))
+                                        .lineLimit(1)
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 10)
                                         .background(Color.blue.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
@@ -1592,6 +1594,7 @@ struct GamePlayerView: View {
                                         } label: {
                                             Label("Disc \(idx + 1)", systemImage: active ? "opticaldisc.fill" : "opticaldisc")
                                                 .font(.caption.weight(.bold))
+                                                .lineLimit(1)
                                                 .padding(.horizontal, 12)
                                                 .padding(.vertical, 7)
                                                 .background(active ? Color.blue.opacity(0.6) : Color.white.opacity(0.1), in: Capsule())
@@ -1627,6 +1630,7 @@ struct GamePlayerView: View {
                         } label: {
                             Label("Map Keys", systemImage: "gamecontroller.fill")
                                 .font(.caption.weight(.semibold))
+                                .lineLimit(1)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
                                 .background(Color.purple.opacity(0.32), in: RoundedRectangle(cornerRadius: 12))
@@ -1642,6 +1646,7 @@ struct GamePlayerView: View {
                             } label: {
                                 Label("Move Controls", systemImage: "hand.draw")
                                     .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
                                     .background(Color.cyan.opacity(0.25), in: RoundedRectangle(cornerRadius: 12))
@@ -1677,6 +1682,7 @@ struct GamePlayerView: View {
                         } label: {
                             Label(isLibretroEngine ? "Reset" : "Reload", systemImage: "arrow.clockwise")
                                 .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
                                 .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
@@ -1689,6 +1695,7 @@ struct GamePlayerView: View {
                         } label: {
                             Label("Exit Game", systemImage: "rectangle.portrait.and.arrow.right")
                                 .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
                                 .background(Color.red.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
