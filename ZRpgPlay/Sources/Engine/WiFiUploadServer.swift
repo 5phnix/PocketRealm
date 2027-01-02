@@ -59,6 +59,11 @@ final class WiFiUploadServer: ObservableObject {
                         self.lastStatus = "Failed: \(error.localizedDescription)"
                         EngineLogger.shared.log("[WiFiUpload] Failed: \(error.localizedDescription)")
                     }
+                case .cancelled:
+                    DispatchQueue.main.async {
+                        self.isRunning = false
+                        UIApplication.shared.isIdleTimerDisabled = false
+                    }
                 default:
                     break
                 }
