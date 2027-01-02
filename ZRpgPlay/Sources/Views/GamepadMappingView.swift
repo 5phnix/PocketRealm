@@ -49,7 +49,7 @@ struct GamepadMappingView: View {
                                             .background(selectedStyle.wrappedValue == style ? Color.cyan : Color.white.opacity(0.1), in: Capsule())
                                             .contentShape(Capsule())
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(TactilePressStyle(scale: 0.94))
                                     .accessibilityAddTraits(selectedStyle.wrappedValue == style ? .isSelected : [])
                                     .accessibilityHint("Applies \(style.rawValue) controller layout")
                                 }
@@ -119,7 +119,7 @@ struct GamepadMappingView: View {
                                     .background(Color.cyan, in: Capsule())
                                     .contentShape(Capsule())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Automatically detects best key bindings for this game")
                         }
                         ForEach(MappingPreset.allCases) { preset in
@@ -136,7 +136,7 @@ struct GamepadMappingView: View {
                                     .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.7))
                                     .contentShape(Capsule())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Applies \(preset.rawValue) button mapping preset")
                         }
                     }
