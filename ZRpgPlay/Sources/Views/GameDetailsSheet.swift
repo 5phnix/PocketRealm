@@ -255,6 +255,7 @@ struct GameDetailsSheet: View {
                             }
                             .pickerStyle(.segmented)
                             .accessibilityLabel("Orientation")
+                            .accessibilityHint("Sets orientation lock for this game")
                             .frame(maxWidth: 210)
                         }
                         Divider()
@@ -676,6 +677,7 @@ struct GameDetailsSheet: View {
                             }
                             .pickerStyle(.segmented)
                             .accessibilityLabel("Target FPS")
+                            .accessibilityHint("Sets target frame rate for mkxp-z")
                             if let mkxpStatusMessage {
                                 Text(mkxpStatusMessage)
                                     .font(.caption2.weight(.semibold))
