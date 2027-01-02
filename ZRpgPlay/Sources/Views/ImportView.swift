@@ -154,6 +154,7 @@ struct ImportView: View {
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
                     .shadow(color: .black.opacity(colorScheme == .dark ? 0.2 : 0.05), radius: 6, y: 2)
+                    .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.96))
                 .accessibilityHint("Opens Files picker to import games or ROMs")
@@ -294,6 +295,7 @@ struct ImportView: View {
                     .padding(14)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+                    .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .buttonStyle(TactilePressStyle(scale: 0.97))
                 .accessibilityHint("Combines multiple disc images into a single M3U playlist")
@@ -343,6 +345,7 @@ struct ImportView: View {
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 6)
                                             .background(AppColors.surface(colorScheme), in: Capsule())
+                                            .contentShape(Capsule())
                                     }
                                     .accessibilityLabel("Restore saves for \(game.title)")
                                     .accessibilityHint("Imports a save backup zip for \(game.title)")
@@ -357,6 +360,7 @@ struct ImportView: View {
                                                 .padding(.horizontal, 10)
                                                 .padding(.vertical, 6)
                                                 .background(store.themeConfig.accent.gradient, in: Capsule())
+                                                .contentShape(Capsule())
                                         }
                                         .accessibilityLabel("Backup saves for \(game.title)")
                                         .accessibilityHint("Exports all save files as a zip archive")
