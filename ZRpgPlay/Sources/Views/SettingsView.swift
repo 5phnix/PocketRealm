@@ -33,6 +33,7 @@ struct SettingsView: View {
     @State private var backupAllURL: URL?
     @State private var backupAlertMessage: String?
     @State private var storageSummary = "Calculating…"
+    @State private var engineLogSizeText = "0 KB"
 
     private static let joinedDateFormatter: DateFormatter = {
         let df = DateFormatter()
@@ -354,7 +355,7 @@ struct SettingsView: View {
                         copiedEngineLog = false
                         showEngineLogSheet = true
                     } label: {
-                        settingsRow(icon: "doc.text.magnifyingglass", iconColor: .orange, title: "Engine Debug Log", subtitle: "View & copy logs (\(EngineLogger.shared.logFileSizeFormatted()))")
+                        settingsRow(icon: "doc.text.magnifyingglass", iconColor: .orange, title: "Engine Debug Log", subtitle: "View & copy logs (\(engineLogSizeText))")
                     }
                     .buttonStyle(TactilePressStyle(scale: 0.97))
                     .accessibilityHint("Opens diagnostic engine startup and error logs")
@@ -452,7 +453,10 @@ struct SettingsView: View {
                     .lineLimit(1)
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(storageSummary)
-                    .onAppear { refreshStorageSummary() }
+                    .onAppear {
+                        refreshStorageSummary()
+                        engineLogSizeText = EngineLogger.shared.logFileSizeFormatted()
+                    }
                     .onChange(of: store.games.count) { _ in refreshStorageSummary() }
                 }
             }
@@ -504,6 +508,7 @@ struct SettingsView: View {
                         Button("Clear") {
                             EngineLogger.shared.clear()
                             engineLogText = "(Cleared)"
+                            engineLogSizeText = "0 KB"
                         }
                         .foregroundStyle(.red)
                         .accessibilityHint("Clears the saved engine debug log")
