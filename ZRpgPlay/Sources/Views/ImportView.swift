@@ -336,8 +336,10 @@ struct ImportView: View {
                                     Text("\(files.count) save file\(files.count == 1 ? "" : "s") • \(game.formattedPlaytime)")
                                         .font(.caption2)
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
+                                .accessibilityElement(children: .combine)
 
                                 Spacer()
 
