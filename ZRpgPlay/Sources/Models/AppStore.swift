@@ -204,7 +204,7 @@ final class AppStore: ObservableObject {
     }
 
     func addCollection(_ name: String) {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
         guard !trimmed.isEmpty, !collections.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame }) else { return }
         collections.append(trimmed)
         EngineLogger.shared.log("[Store] Created collection: \(trimmed)")
@@ -251,7 +251,8 @@ final class AppStore: ObservableObject {
     }
 
     func setUseCustomConfig(_ enabled: Bool, for game: GameEntry) {
-        guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        guard let idx = games.firstIndex(where: { $0.id == game.id }),
+              games[idx].useCustomConfig != enabled else { return }
         games[idx].useCustomConfig = enabled
         if enabled && games[idx].customConfig == nil {
             games[idx].customConfig = controlConfig
@@ -537,7 +538,9 @@ final class AppStore: ObservableObject {
 
     func renameGame(_ game: GameEntry, to newTitle: String) {
         let trimmed = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        guard !trimmed.isEmpty,
+              let idx = games.firstIndex(where: { $0.id == game.id }),
+              games[idx].title != trimmed else { return }
         EngineLogger.shared.log("[Store] Renamed '\(games[idx].title)' to '\(trimmed)'")
         games[idx].title = trimmed
         saveGames()
@@ -551,7 +554,8 @@ final class AppStore: ObservableObject {
     }
 
     func updateEngine(_ engine: GameEngine, for game: GameEntry) {
-        guard let idx = games.firstIndex(where: { $0.id == game.id }) else { return }
+        guard let idx = games.firstIndex(where: { $0.id == game.id }),
+              games[idx].engine != engine else { return }
         EngineLogger.shared.log("[Store] Engine override for \(games[idx].title): \(engine.rawValue)")
         games[idx].engine = engine
         keyProfileCache.removeValue(forKey: game.id)
