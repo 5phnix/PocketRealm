@@ -120,6 +120,7 @@ struct ScreenshotGalleryView: View {
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                 Text("Tap Screenshot in the pause menu while playing to save moments here.")
                     .font(.caption)
+                    .lineLimit(3)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 36)
