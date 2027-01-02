@@ -45,7 +45,11 @@ final class CloudSyncManager: ObservableObject, @unchecked Sendable {
                 return
             }
             let localSaves = docs.appendingPathComponent("PocketRealm/Saves", isDirectory: true)
-            try? fm.createDirectory(at: localSaves, withIntermediateDirectories: true)
+            do {
+                try fm.createDirectory(at: localSaves, withIntermediateDirectories: true)
+            } catch {
+                EngineLogger.shared.log("[CloudSync] Failed to create local Saves directory: \(error.localizedDescription)")
+            }
 
             let cloudRoot: URL
             let usedICloud: Bool
@@ -57,7 +61,11 @@ final class CloudSyncManager: ObservableObject, @unchecked Sendable {
                 usedICloud = false
             }
 
-            try? fm.createDirectory(at: cloudRoot, withIntermediateDirectories: true)
+            do {
+                try fm.createDirectory(at: cloudRoot, withIntermediateDirectories: true)
+            } catch {
+                EngineLogger.shared.log("[CloudSync] Failed to create cloud sync directory: \(error.localizedDescription)")
+            }
             var syncedCount = 0
             syncedCount += Self.mirrorNewerItems(from: localSaves, to: cloudRoot, using: fm)
             syncedCount += Self.mirrorNewerItems(from: cloudRoot, to: localSaves, using: fm)
