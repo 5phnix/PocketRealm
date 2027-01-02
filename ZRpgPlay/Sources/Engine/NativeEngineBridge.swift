@@ -387,16 +387,17 @@ enum NativeEngineBridge {
         }
     }
 
+    private static let easyRPGRTPSpecs: [(env: String, candidates: [String])] = [
+        ("RPG2K_RTP_PATH", ["RPG2000", "2000", "RPG Maker 2000"]),
+        ("RPG2K3_RTP_PATH", ["RPG2003", "2003", "RPG Maker 2003"])
+    ]
+
     static func configureEasyRPGRTP() {
         let fm = FileManager.default
         guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
         let rtpRoot = docs.appendingPathComponent("RTP", isDirectory: true)
 
-        let specs: [(env: String, candidates: [String])] = [
-            ("RPG2K_RTP_PATH", ["RPG2000", "2000", "RPG Maker 2000"]),
-            ("RPG2K3_RTP_PATH", ["RPG2003", "2003", "RPG Maker 2003"])
-        ]
-        for spec in specs {
+        for spec in easyRPGRTPSpecs {
             let match = spec.candidates
                 .map { rtpRoot.appendingPathComponent($0, isDirectory: true) }
                 .first { fm.fileExists(atPath: $0.path) }
