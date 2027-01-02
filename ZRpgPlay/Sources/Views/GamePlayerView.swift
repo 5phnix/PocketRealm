@@ -759,6 +759,7 @@ struct GamePlayerView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(nativeEngineStatus ?? NativeEngineBridge.statusMessage(for: game.engine))
                     .font(.subheadline)
+                    .lineLimit(4)
                     .foregroundStyle(.white.opacity(0.75))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 28)
