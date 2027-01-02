@@ -37,6 +37,7 @@ enum CoverScraper {
 
         // Fallback for PC / RPG Maker / Ren'Py / indie / console games via Steam Store Search
         for rawCandidate in candidates {
+            guard !Task.isCancelled else { return nil }
             let clean = cleanGameTitle(
                 rawCandidate
                     .replacingOccurrences(of: " - ", with: " ")
