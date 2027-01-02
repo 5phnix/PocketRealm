@@ -209,6 +209,7 @@ struct GameDetailsSheet: View {
                         HStack {
                             Label("Engine", systemImage: "cpu")
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Spacer()
                             Picker("Engine", selection: Binding(
@@ -225,6 +226,7 @@ struct GameDetailsSheet: View {
                         HStack {
                             Label("Orientation", systemImage: "rotate.right")
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Spacer()
                             Picker("Orientation", selection: Binding(
@@ -245,6 +247,7 @@ struct GameDetailsSheet: View {
                         HStack {
                             Label("Pad Skin", systemImage: "gamecontroller")
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Spacer()
                             Picker("Pad Skin", selection: Binding(
@@ -270,6 +273,7 @@ struct GameDetailsSheet: View {
                         HStack {
                             Label("Screen Filter", systemImage: "tv")
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Spacer()
                             Picker("Screen Filter", selection: Binding(
@@ -288,6 +292,8 @@ struct GameDetailsSheet: View {
                         HStack {
                             Text("Folder Size: \(folderSizeText)")
                                 .font(.caption2)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Spacer()
                             if liveGame.totalPlaytimeSeconds > 0 {
