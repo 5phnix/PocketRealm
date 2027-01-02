@@ -233,6 +233,7 @@ struct ControllerSheetView: View {
                                 }
                                 .pickerStyle(.menu)
                                 .accessibilityLabel("Physical \(entry.name) remapping")
+                                .accessibilityHint("Maps physical \(entry.name) button to a virtual slot")
                             }
                         }
 
