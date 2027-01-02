@@ -76,6 +76,7 @@ struct ControllerSheetView: View {
                             }
                             .font(.caption.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
                             .background(Color.white.opacity(0.12), in: Capsule())
@@ -314,6 +315,7 @@ struct ControllerSheetView: View {
                             Label("Edit Button Mapping", systemImage: "slider.horizontal.3")
                                 .font(.subheadline.weight(.semibold))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
