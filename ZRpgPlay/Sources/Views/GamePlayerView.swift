@@ -340,21 +340,7 @@ struct GamePlayerView: View {
             HStack {
                 if activeConfig.style != .neonFrame {
                     HStack(spacing: 4) {
-                        crystalToolIcon("xmark") {
-                            exitActiveGame()
-                        }
-                        .accessibilityLabel("Exit game")
-                    .accessibilityHint("Returns to the game library")
-                        crystalToolIcon("rotate.right") {
-                            rotateOrientation()
-                        }
-                        .accessibilityLabel("Rotate orientation")
-                        .accessibilityHint("Switches between portrait and landscape")
-                        crystalToolIcon("keyboard") {
-                            showQuickKeyboard.toggle()
-                        }
-                        .accessibilityLabel("Toggle quick keyboard")
-                        .accessibilityHint("Shows or hides the quick keyboard bar")
+                        primaryCornerTools()
                     }
                     .padding(.horizontal, 6)
                     .padding(.vertical, 5)
@@ -384,6 +370,7 @@ struct GamePlayerView: View {
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.7))
                     .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.updatesFrequently)
                     .onReceive(sessionTimer) { _ in
                         if isLaunchingNative && !isCorePaused { sessionSeconds += 1 }
                     }
@@ -393,21 +380,7 @@ struct GamePlayerView: View {
 
                 HStack(spacing: 4) {
                     if activeConfig.style == .neonFrame {
-                        crystalToolIcon("xmark") {
-                            exitActiveGame()
-                        }
-                        .accessibilityLabel("Exit game")
-                    .accessibilityHint("Returns to the game library")
-                        crystalToolIcon("rotate.right") {
-                            rotateOrientation()
-                        }
-                        .accessibilityLabel("Rotate orientation")
-                        .accessibilityHint("Switches between portrait and landscape")
-                        crystalToolIcon("keyboard") {
-                            showQuickKeyboard.toggle()
-                        }
-                        .accessibilityLabel("Toggle quick keyboard")
-                        .accessibilityHint("Shows or hides the quick keyboard bar")
+                        primaryCornerTools()
                     }
                     crystalToolIcon("wand.and.stars") {
                         showCheatsSheet = true
@@ -1759,6 +1732,25 @@ struct GamePlayerView: View {
             }
             .accessibilityLabel(accessibilityLabel)
             .accessibilityHint(accessibilityHint)
+    }
+
+    @ViewBuilder
+    private func primaryCornerTools() -> some View {
+        crystalToolIcon("xmark") {
+            exitActiveGame()
+        }
+        .accessibilityLabel("Exit game")
+        .accessibilityHint("Returns to the game library")
+        crystalToolIcon("rotate.right") {
+            rotateOrientation()
+        }
+        .accessibilityLabel("Rotate orientation")
+        .accessibilityHint("Switches between portrait and landscape")
+        crystalToolIcon("keyboard") {
+            showQuickKeyboard.toggle()
+        }
+        .accessibilityLabel("Toggle quick keyboard")
+        .accessibilityHint("Shows or hides the quick keyboard bar")
     }
 
     private func crystalToolIcon(_ systemName: String, action: @escaping () -> Void) -> some View {
