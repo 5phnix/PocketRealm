@@ -121,6 +121,7 @@ struct ThemeSheetView: View {
                             Text("Games per Row")
                                 .font(.subheadline)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(.white.opacity(0.9))
                                 .accessibilityHidden(true)
                             Picker("Games per Row", selection: $store.themeConfig.gamesPerRow) {
@@ -138,6 +139,7 @@ struct ThemeSheetView: View {
                             Text("Sort By")
                                 .font(.subheadline)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(.white.opacity(0.9))
                                 .accessibilityHidden(true)
                             Picker("Sort By", selection: $store.themeConfig.sortBy) {
