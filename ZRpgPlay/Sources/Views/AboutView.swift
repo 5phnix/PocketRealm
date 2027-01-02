@@ -44,7 +44,7 @@ struct AboutView: View {
 
                         Button {
                             UIPasteboard.general.string = "PocketRealm \(appVersionLabel) (\(UIDevice.current.systemName) \(UIDevice.current.systemVersion))"
-                            copiedVersion = true
+                            withAnimation(reduceMotion ? nil : .default) { copiedVersion = true }
                         } label: {
                             Text(copiedVersion ? "Copied Version Info ✓" : appVersionLabel)
                                 .font(.caption.weight(.semibold))
