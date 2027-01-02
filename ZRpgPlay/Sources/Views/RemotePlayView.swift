@@ -23,6 +23,7 @@ struct RemotePlayView: View {
                     .accessibilityHint("Chooses between Chiaki and Moonlight streaming protocols")
                     TextField("Host IP (e.g. 192.168.1.100)", text: $hostIP)
                         .accessibilityLabel("Remote play host IP")
+                        .accessibilityHint("Enter your PS4, PS5, or PC IP address")
                         .textContentType(.URL)
                         .keyboardType(.URL)
                         .autocorrectionDisabled()
