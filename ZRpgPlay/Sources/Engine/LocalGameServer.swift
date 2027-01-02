@@ -2,7 +2,7 @@ import Foundation
 import Network
 import UniformTypeIdentifiers
 
-final class LocalGameServer {
+final class LocalGameServer: @unchecked Sendable {
     private var listener: NWListener?
     private let queue = DispatchQueue(label: "com.zrpgplay.server", qos: .userInitiated, attributes: .concurrent)
     var onLog: ((String) -> Void)?
@@ -14,7 +14,11 @@ final class LocalGameServer {
     init(gameRoot: URL, saveRoot: URL) {
         self.gameRoot = gameRoot.standardizedFileURL
         self.saveRoot = saveRoot.standardizedFileURL
-        try? FileManager.default.createDirectory(at: saveRoot, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: saveRoot, withIntermediateDirectories: true)
+        } catch {
+            EngineLogger.shared.log("[Server] Failed creating saveRoot: \(error.localizedDescription)")
+        }
     }
 
     deinit {
