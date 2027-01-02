@@ -93,9 +93,13 @@ enum ItemFilter: String, CaseIterable, Identifiable, Sendable {
 final class MKXPZCheatSession: ObservableObject {
     static let shared = MKXPZCheatSession()
     @Published var godModeEnabled = false
+    @Published var catalogItems: [CheatCatalogItem] = []
+    @Published var isLoadingCatalog = false
+    @Published var catalogStatusMessage: String? = nil
     private var godTimer: Timer?
     private var cachedGameId: UUID?
     private var catalogCache: [ItemCategory: [CheatCatalogItem]] = [:]
+    private var loadRequestID = UUID()
 
     private init() {}
 
@@ -117,6 +121,99 @@ final class MKXPZCheatSession: ObservableObject {
         guard total > 0 else { return }
         cachedGameId = gameId
         catalogCache = map
+        catalogItems = (map[.items] ?? []) + (map[.weapons] ?? []) + (map[.armors] ?? [])
+    }
+
+    func loadCatalog(gameId: UUID?, gameTitle: String?, gameRootURL: URL?, forceRefresh: Bool = false) {
+        if !forceRefresh, let cached = allCachedItems(gameId: gameId) {
+            catalogItems = cached
+            isLoadingCatalog = false
+            catalogStatusMessage = "\(cached.count) items ready"
+            return
+        }
+        let reqID = UUID()
+        loadRequestID = reqID
+        isLoadingCatalog = true
+        catalogStatusMessage = "Loading items..."
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
+            guard let self, self.loadRequestID == reqID, self.isLoadingCatalog else { return }
+            self.isLoadingCatalog = false
+            self.catalogStatusMessage = "ERR: Timed out reading game data"
+        }
+
+        if let root = gameRootURL {
+            EngineLogger.shared.log("[Cheats] Loading catalog for \(gameTitle ?? "game") from \(root.lastPathComponent)")
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let parsed = RPGMakerDataParser.loadCatalog(from: root)
+                let all = (parsed[.items] ?? []) + (parsed[.weapons] ?? []) + (parsed[.armors] ?? [])
+                EngineLogger.shared.log("[Cheats] Offline parser found \(all.count) items (I:\(parsed[.items]?.count ?? 0) W:\(parsed[.weapons]?.count ?? 0) A:\(parsed[.armors]?.count ?? 0))")
+                DispatchQueue.main.async {
+                    guard let self, self.loadRequestID == reqID else { return }
+                    if !all.isEmpty {
+                        self.storeCatalog(parsed, gameId: gameId)
+                        self.isLoadingCatalog = false
+                        self.catalogStatusMessage = "\(all.count) items ready"
+                    } else {
+                        self.loadViaRuby(gameId: gameId, reqID: reqID)
+                    }
+                }
+            }
+            return
+        }
+        EngineLogger.shared.log("[Cheats] gameRootURL is nil; using Ruby catalog fallback")
+        loadViaRuby(gameId: gameId, reqID: reqID)
+    }
+
+    private func loadViaRuby(gameId: UUID?, reqID: UUID) {
+        let rb = """
+        di = defined?($data_items) ? $data_items : nil
+        dw = defined?($data_weapons) ? $data_weapons : nil
+        da = defined?($data_armors) ? $data_armors : nil
+        raise 'Game data not loaded yet — start or load a save first' unless di || dw || da
+        out = []
+        [['I', di], ['W', dw], ['A', da]].each do |tag, arr|
+          next unless arr && arr.respond_to?(:each_with_index)
+          arr.each_with_index do |x, idx|
+            next if idx == 0 || !x || !x.respond_to?(:name) || !x.name
+            n = x.name.to_s.dup
+            n = n.force_encoding('UTF-8').scrub('?') if n.respond_to?(:scrub)
+            n = n.tr("\\r\\n\\t", " ").strip
+            next if n.empty?
+            item_id = (x.respond_to?(:id) && x.id) ? x.id : idx
+            out << "#{tag}\\t#{item_id}\\t#{n}"
+          end
+        end
+        out.join("\\n")
+        """
+        NativeEngineBridge.evalMKXPZRuby(rb) { [weak self] result, isErr in
+            DispatchQueue.main.async {
+                guard let self, self.loadRequestID == reqID else { return }
+                self.isLoadingCatalog = false
+                if isErr {
+                    self.catalogItems = []
+                    self.catalogStatusMessage = "ERR: \(result)"
+                    return
+                }
+                var grouped: [ItemCategory: [CheatCatalogItem]] = [.items: [], .weapons: [], .armors: []]
+                for line in result.split(separator: "\n") {
+                    let parts = line.split(separator: "\t", maxSplits: 2)
+                    guard parts.count == 3, let id = Int(parts[1]) else { continue }
+                    let cat: ItemCategory
+                    switch parts[0] {
+                    case "I": cat = .items
+                    case "W": cat = .weapons
+                    case "A": cat = .armors
+                    default: continue
+                    }
+                    grouped[cat, default: []].append(CheatCatalogItem(id: id, name: String(parts[2]), category: cat))
+                }
+                self.storeCatalog(grouped, gameId: gameId)
+                let all = (grouped[.items] ?? []) + (grouped[.weapons] ?? []) + (grouped[.armors] ?? [])
+                self.catalogItems = all
+                self.catalogStatusMessage = all.isEmpty ? "No items found (open after loading save)" : "\(all.count) items ready"
+            }
+        }
     }
 
     func clearCache() {
@@ -191,10 +288,26 @@ struct CheatToolView: View {
         }
     }
 
+    private var activeCatalogItems: [CheatCatalogItem] {
+        isMKXPZ ? mkxpzCheats.catalogItems : catalogItems
+    }
+
+    private var activeIsLoadingCatalog: Bool {
+        isMKXPZ ? mkxpzCheats.isLoadingCatalog : isLoadingCatalog
+    }
+
+    private var activeStatusMessage: String {
+        if isMKXPZ, let s = mkxpzCheats.catalogStatusMessage, statusMessage == "Ready" || statusMessage == "Loading items..." {
+            return s
+        }
+        return statusMessage
+    }
+
     private var filteredItems: [CheatCatalogItem] {
+        let source = activeCatalogItems
         let catFiltered = selectedFilter.category.map { cat in
-            catalogItems.filter { $0.category == cat }
-        } ?? catalogItems
+            source.filter { $0.category == cat }
+        } ?? source
         let q = itemSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         let matched = q.isEmpty ? catFiltered : catFiltered.filter {
             $0.name.localizedCaseInsensitiveContains(q) || String($0.id) == q
@@ -251,7 +364,7 @@ struct CheatToolView: View {
                         Button {
                             loadCatalog(forceRefresh: true)
                         } label: {
-                            if isLoadingCatalog {
+                            if activeIsLoadingCatalog {
                                 ProgressView()
                                     .tint(.black)
                                     .scaleEffect(0.75)
@@ -263,14 +376,14 @@ struct CheatToolView: View {
                                     .frame(width: 24, height: 18)
                             }
                         }
-                        .disabled(isLoadingCatalog)
+                        .disabled(activeIsLoadingCatalog)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 9)
                         .background(Color.cyan, in: RoundedRectangle(cornerRadius: 12))
                         .contentShape(RoundedRectangle(cornerRadius: 12))
                         .foregroundStyle(.black)
                         .buttonStyle(TactilePressStyle(scale: 0.92))
-                        .accessibilityLabel(isLoadingCatalog ? "Loading catalog" : "Reload item catalog")
+                        .accessibilityLabel(activeIsLoadingCatalog ? "Loading catalog" : "Reload item catalog")
                         .accessibilityHint("Refreshes items, weapons, and armors from the running game")
                     }
 
@@ -388,11 +501,11 @@ struct CheatToolView: View {
                                 ForEach(ItemFilter.allCases) { filter in
                                     let active = selectedFilter == filter
                                     let count: Int? = {
-                                        guard !catalogItems.isEmpty else { return nil }
+                                        guard !activeCatalogItems.isEmpty else { return nil }
                                         if let cat = filter.category {
-                                            return catalogItems.filter { $0.category == cat }.count
+                                            return activeCatalogItems.filter { $0.category == cat }.count
                                         }
-                                        return catalogItems.count
+                                        return activeCatalogItems.count
                                     }()
                                     Button {
                                         selectedFilter = filter
@@ -445,7 +558,7 @@ struct CheatToolView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         if filteredItems.isEmpty {
                             VStack(spacing: 8) {
-                                Text(catalogItems.isEmpty
+                                Text(activeCatalogItems.isEmpty
                                      ? "Tap Reload while in-game to list all items, weapons & armors."
                                      : "No items match \"\(itemSearch)\".")
                                     .font(.subheadline)
@@ -453,7 +566,7 @@ struct CheatToolView: View {
                                     .foregroundStyle(.white.opacity(0.65))
                                     .multilineTextAlignment(.center)
                                     .padding(.horizontal, 16)
-                                if catalogItems.isEmpty {
+                                if activeCatalogItems.isEmpty {
                                     Button("Load All Items") {
                                         loadCatalog(forceRefresh: true)
                                     }
@@ -599,9 +712,9 @@ struct CheatToolView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Text(statusMessage)
+                    Text(activeStatusMessage)
                         .font(.caption2.monospaced().weight(.semibold))
-                        .foregroundStyle(statusMessage.hasPrefix("ERR") ? Color.red : Color.green)
+                        .foregroundStyle(activeStatusMessage.hasPrefix("ERR") ? Color.red : Color.green)
                         .lineLimit(1)
                         .accessibilityAddTraits(.updatesFrequently)
                 }
@@ -1192,95 +1305,15 @@ struct CheatToolView: View {
 
     private func loadCatalog(forceRefresh: Bool = false) {
         if isMKXPZ {
-            if !forceRefresh, let cached = mkxpzCheats.allCachedItems(gameId: gameId) {
-                catalogItems = cached
-                isLoadingCatalog = false
-                statusMessage = cached.isEmpty ? "No items found" : "\(cached.count) items ready"
-                return
-            }
-            if let root = gameRootURL {
-                let reqID = beginCatalogLoad(timeoutMessage: "ERR: Timed out reading game data")
-                statusMessage = "Loading items..."
-                EngineLogger.shared.log("[Cheats] Loading catalog for \(gameTitle ?? "game") from \(root.lastPathComponent)")
-                DispatchQueue.global(qos: .userInitiated).async {
-                    let parsed = RPGMakerDataParser.loadCatalog(from: root)
-                    let all = (parsed[.items] ?? []) + (parsed[.weapons] ?? []) + (parsed[.armors] ?? [])
-                    EngineLogger.shared.log("[Cheats] Offline parser found \(all.count) items (I:\(parsed[.items]?.count ?? 0) W:\(parsed[.weapons]?.count ?? 0) A:\(parsed[.armors]?.count ?? 0))")
-                    if !all.isEmpty {
-                        DispatchQueue.main.async {
-                            guard self.loadRequestID == reqID else { return }
-                            self.mkxpzCheats.storeCatalog(parsed, gameId: self.gameId)
-                            self.catalogItems = all
-                            self.isLoadingCatalog = false
-                            self.statusMessage = "\(all.count) items ready"
-                        }
-                        return
-                    }
-                    DispatchQueue.main.async {
-                        guard self.loadRequestID == reqID else { return }
-                        self.loadMKXPZCatalogViaRuby(reqID: reqID)
-                    }
-                }
-                return
-            }
-            EngineLogger.shared.log("[Cheats] gameRootURL is nil; using Ruby catalog fallback")
-            let reqID = beginCatalogLoad(timeoutMessage: "ERR: Ruby timeout (open Cheats while in-game)")
-            statusMessage = "Loading items..."
-            loadMKXPZCatalogViaRuby(reqID: reqID)
+            mkxpzCheats.loadCatalog(
+                gameId: gameId,
+                gameTitle: gameTitle,
+                gameRootURL: gameRootURL,
+                forceRefresh: forceRefresh
+            )
             return
         }
         loadWebAllCatalog()
-    }
-
-    private func loadMKXPZCatalogViaRuby(reqID: UUID) {
-        let rb = """
-        di = defined?($data_items) ? $data_items : nil
-        dw = defined?($data_weapons) ? $data_weapons : nil
-        da = defined?($data_armors) ? $data_armors : nil
-        raise 'Game data not loaded yet — start or load a save first' unless di || dw || da
-        out = []
-        [['I', di], ['W', dw], ['A', da]].each do |tag, arr|
-          next unless arr && arr.respond_to?(:each_with_index)
-          arr.each_with_index do |x, idx|
-            next if idx == 0 || !x || !x.respond_to?(:name) || !x.name
-            n = x.name.to_s.dup
-            n = n.force_encoding('UTF-8').scrub('?') if n.respond_to?(:scrub)
-            n = n.tr("\\r\\n\\t", " ").strip
-            next if n.empty?
-            item_id = (x.respond_to?(:id) && x.id) ? x.id : idx
-            out << "#{tag}\\t#{item_id}\\t#{n}"
-          end
-        end
-        out.join("\\n")
-        """
-        NativeEngineBridge.evalMKXPZRuby(rb) { result, isErr in
-            DispatchQueue.main.async {
-                guard self.loadRequestID == reqID else { return }
-                self.isLoadingCatalog = false
-                if isErr {
-                    self.catalogItems = []
-                    self.statusMessage = "ERR: \(result)"
-                    return
-                }
-                var grouped: [ItemCategory: [CheatCatalogItem]] = [.items: [], .weapons: [], .armors: []]
-                for line in result.split(separator: "\n") {
-                    let parts = line.split(separator: "\t", maxSplits: 2)
-                    guard parts.count == 3, let id = Int(parts[1]) else { continue }
-                    let cat: ItemCategory
-                    switch parts[0] {
-                    case "I": cat = .items
-                    case "W": cat = .weapons
-                    case "A": cat = .armors
-                    default: continue
-                    }
-                    grouped[cat, default: []].append(CheatCatalogItem(id: id, name: String(parts[2]), category: cat))
-                }
-                self.mkxpzCheats.storeCatalog(grouped, gameId: self.gameId)
-                let all = (grouped[.items] ?? []) + (grouped[.weapons] ?? []) + (grouped[.armors] ?? [])
-                self.catalogItems = all
-                self.statusMessage = all.isEmpty ? "No items found (open after loading save)" : "\(all.count) items ready"
-            }
-        }
     }
 
     private func beginCatalogLoad(timeoutMessage: String) -> UUID {

@@ -62,6 +62,26 @@ final class MKXPZOverlayWindowManager {
     }
 }
 
+@MainActor
+private final class MKXPZOverlayToastModel: ObservableObject {
+    @Published var message: String?
+    private var workItem: DispatchWorkItem?
+
+    func show(_ text: String, reduceMotion: Bool) {
+        workItem?.cancel()
+        withAnimation(reduceMotion ? nil : .default) {
+            message = text
+        }
+        let work = DispatchWorkItem { [weak self] in
+            withAnimation(reduceMotion ? nil : .default) {
+                self?.message = nil
+            }
+        }
+        workItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
+    }
+}
+
 private struct MKXPZOverlayView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var config: ControlConfig
@@ -91,8 +111,7 @@ private struct MKXPZOverlayView: View {
     @State private var didInitAppearance = false
     @State private var controlsFaded = false
     @State private var fadeWorkItem: DispatchWorkItem?
-    @State private var toastMessage: String?
-    @State private var toastWorkItem: DispatchWorkItem?
+    @StateObject private var toastModel = MKXPZOverlayToastModel()
     @State private var sessionSeconds = 0
     @State private var hasHardwareController = !GCController.controllers().isEmpty
     @StateObject private var dummyWebController = GameWebController()
@@ -140,15 +159,7 @@ private struct MKXPZOverlayView: View {
     }
 
     private func showToast(_ text: String) {
-        toastWorkItem?.cancel()
-        withAnimation(reduceMotion ? nil : .default) { toastMessage = text }
-        let work = DispatchWorkItem {
-            if toastMessage == text {
-                withAnimation(reduceMotion ? nil : .default) { toastMessage = nil }
-            }
-        }
-        toastWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
+        toastModel.show(text, reduceMotion: reduceMotion)
     }
 
     private func captureGameScreenshot() {
@@ -278,7 +289,7 @@ private struct MKXPZOverlayView: View {
 
                 modalOverlays(size: geo.size)
 
-                if let toast = toastMessage {
+                if let toast = toastModel.message {
                     VStack {
                         Spacer()
                         Text(toast)
