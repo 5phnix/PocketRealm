@@ -210,6 +210,7 @@ struct DiscoverView: View {
                         Text(item.engine)
                             .font(.system(size: 11, weight: .black))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                             .foregroundStyle(tint)
                             .accessibilityHidden(true)
                     )
@@ -220,6 +221,7 @@ struct DiscoverView: View {
                         Text(item.title)
                             .font(.subheadline.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
                         if alreadyInstalled {
                             Text("Installed ✓")
