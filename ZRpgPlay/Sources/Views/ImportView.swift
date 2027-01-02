@@ -148,6 +148,7 @@ struct ImportView: View {
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 .multilineTextAlignment(.leading)
                         }
+                        .accessibilityElement(children: .combine)
                         Spacer()
                         Image(systemName: "chevron.right")
                             .foregroundStyle(AppColors.secondaryText(colorScheme).opacity(0.6))
@@ -179,6 +180,7 @@ struct ImportView: View {
                                 .lineLimit(2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
+                        .accessibilityElement(children: .combine)
                         Spacer()
                         Toggle("", isOn: Binding(
                             get: { wifiServer.isRunning },
@@ -294,6 +296,7 @@ struct ImportView: View {
                                 .lineLimit(2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
+                        .accessibilityElement(children: .combine)
                         Spacer()
                         Image(systemName: "chevron.right")
                             .foregroundStyle(AppColors.secondaryText(colorScheme).opacity(0.6))
