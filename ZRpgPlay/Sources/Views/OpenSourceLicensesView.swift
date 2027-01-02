@@ -98,6 +98,7 @@ struct OpenSourceLicensesView: View {
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.85)
                                     .foregroundStyle(.cyan)
+                                    .contentShape(Rectangle())
                                     .accessibilityLabel("Open \(lib.name) repository")
                                     .accessibilityHint("Opens the repository for \(lib.name)")
                             }
