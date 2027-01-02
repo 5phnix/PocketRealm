@@ -960,6 +960,7 @@ struct SettingsView: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
             .font(.caption)
             Spacer(minLength: 0)
