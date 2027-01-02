@@ -137,39 +137,30 @@ final class GameControllerBridge: ObservableObject, @unchecked Sendable {
         fire(slot: targetSlot, pressed: pressed, fallback: fallback)
     }
 
+    private func bindButton(
+        _ input: GCControllerButtonInput?,
+        physicalName: String,
+        defaultSlot: GamepadSlot,
+        fallback: KeyBinding
+    ) {
+        input?.pressedChangedHandler = { [weak self] _, _, pressed in
+            self?.firePhysical(physicalName, defaultSlot: defaultSlot, pressed: pressed, fallback: fallback)
+        }
+    }
+
     private func bindHandlers(to controller: GCController) {
         guard let pad = controller.extendedGamepad else { return }
 
-        pad.buttonA.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("A", defaultSlot: .a, pressed: pressed, fallback: .enter)
-        }
-        pad.buttonB.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("B", defaultSlot: .b, pressed: pressed, fallback: .escape)
-        }
-        pad.buttonX.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("X", defaultSlot: .x, pressed: pressed, fallback: .x)
-        }
-        pad.buttonY.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("Y", defaultSlot: .y, pressed: pressed, fallback: .shiftLeft)
-        }
-        pad.buttonMenu.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("Start", defaultSlot: .start, pressed: pressed, fallback: .enter)
-        }
-        pad.buttonOptions?.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("Select", defaultSlot: .select, pressed: pressed, fallback: .shiftLeft)
-        }
-        pad.leftShoulder.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("L1", defaultSlot: .l1, pressed: pressed, fallback: .q)
-        }
-        pad.rightShoulder.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("R1", defaultSlot: .r1, pressed: pressed, fallback: .w)
-        }
-        pad.leftTrigger.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("L2", defaultSlot: .l2, pressed: pressed, fallback: .e)
-        }
-        pad.rightTrigger.pressedChangedHandler = { [weak self] _, _, pressed in
-            self?.firePhysical("R2", defaultSlot: .r2, pressed: pressed, fallback: .r)
-        }
+        bindButton(pad.buttonA, physicalName: "A", defaultSlot: .a, fallback: .enter)
+        bindButton(pad.buttonB, physicalName: "B", defaultSlot: .b, fallback: .escape)
+        bindButton(pad.buttonX, physicalName: "X", defaultSlot: .x, fallback: .x)
+        bindButton(pad.buttonY, physicalName: "Y", defaultSlot: .y, fallback: .shiftLeft)
+        bindButton(pad.buttonMenu, physicalName: "Start", defaultSlot: .start, fallback: .enter)
+        bindButton(pad.buttonOptions, physicalName: "Select", defaultSlot: .select, fallback: .shiftLeft)
+        bindButton(pad.leftShoulder, physicalName: "L1", defaultSlot: .l1, fallback: .q)
+        bindButton(pad.rightShoulder, physicalName: "R1", defaultSlot: .r1, fallback: .w)
+        bindButton(pad.leftTrigger, physicalName: "L2", defaultSlot: .l2, fallback: .e)
+        bindButton(pad.rightTrigger, physicalName: "R2", defaultSlot: .r2, fallback: .r)
 
         pad.dpad.valueChangedHandler = { [weak self] _, xValue, yValue in
             self?.applyAxes(x: xValue, y: yValue)
