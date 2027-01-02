@@ -464,6 +464,7 @@ struct CheatToolView: View {
                                 } label: {
                                     Label(sortItemsAlphabetically ? "A–Z" : "#ID", systemImage: "arrow.up.arrow.down")
                                         .font(.caption2.weight(.bold))
+                                        .lineLimit(1)
                                         .foregroundStyle(sortItemsAlphabetically ? .cyan : .white.opacity(0.75))
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 4)
@@ -538,6 +539,7 @@ struct CheatToolView: View {
                                 HStack {
                                     Label("More Tools (Gold, Party, Switches, Saved)", systemImage: "wrench.and.screwdriver.fill")
                                         .font(.caption.weight(.bold))
+                                        .lineLimit(1)
                                         .foregroundStyle(.white.opacity(0.85))
                                     Spacer()
                                     Image(systemName: showMoreTools ? "chevron.up" : "chevron.down")
