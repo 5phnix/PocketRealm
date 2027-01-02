@@ -755,6 +755,7 @@ struct LibraryView: View {
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
             .shadow(color: .black.opacity(colorScheme == .dark ? 0.28 : 0.08), radius: 12, y: 4)
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Continue playing \(game.title), \(game.engine.displayName)")
@@ -812,6 +813,7 @@ struct LibraryView: View {
                             .padding(.vertical, 7)
                             .background(Color.cyan.opacity(0.12), in: Capsule())
                             .overlay(Capsule().stroke(Color.cyan.opacity(0.35), lineWidth: 0.7))
+                            .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Creates a new library collection folder")
@@ -833,6 +835,7 @@ struct LibraryView: View {
                     isSelected ? AnyShapeStyle(store.themeConfig.accent.startColor) : AnyShapeStyle(Color(.secondarySystemFill)),
                     in: Capsule()
                 )
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title.replacingOccurrences(of: "★ ", with: "").replacingOccurrences(of: "📁 ", with: "") + " filter")
