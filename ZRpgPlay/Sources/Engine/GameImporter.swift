@@ -1,7 +1,7 @@
 import Foundation
 import ZIPFoundation
 
-enum GameImportError: LocalizedError {
+enum GameImportError: LocalizedError, Sendable {
     case invalidArchive
     case indexNotFound
     case installedAsRTP
