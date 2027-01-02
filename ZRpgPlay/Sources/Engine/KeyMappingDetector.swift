@@ -85,13 +85,18 @@ enum KeyMappingDetector {
         options: []
     )
 
+    private static func readLossyString(at url: URL) -> String? {
+        (try? String(contentsOf: url, encoding: .utf8))
+            ?? (try? String(contentsOf: url, encoding: .isoLatin1))
+    }
+
     private static func detectRPGMakerWeb(engine: GameEngine, at root: URL) -> DetectedKeyProfile {
         let fm = FileManager.default
         let pluginsJSURL = root.appendingPathComponent("js/plugins.js")
         let pluginsDir = root.appendingPathComponent("js/plugins", isDirectory: true)
 
         var enabledPluginNames: [String] = []
-        if let pluginsText = (try? String(contentsOf: pluginsJSURL, encoding: .utf8)) ?? (try? String(contentsOf: pluginsJSURL, encoding: .isoLatin1)) {
+        if let pluginsText = readLossyString(at: pluginsJSURL) {
             enabledPluginNames = parseEnabledPluginNames(from: pluginsText)
         }
 
@@ -147,7 +152,7 @@ enum KeyMappingDetector {
 
         if let pluginRegex = Self.pluginKeyMapperRegex {
             for file in filesToScan {
-                guard let content = (try? String(contentsOf: file, encoding: .utf8)) ?? (try? String(contentsOf: file, encoding: .isoLatin1)),
+                guard let content = readLossyString(at: file),
                       content.count < 500_000 else { continue }
                 let ns = content as NSString
                 let matches = pluginRegex.matches(in: content, options: [], range: NSRange(location: 0, length: ns.length))
@@ -328,7 +333,7 @@ enum KeyMappingDetector {
         let htmlURL = root.appendingPathComponent("index.html")
         let htmURL = root.appendingPathComponent("index.htm")
         let indexURL = FileManager.default.fileExists(atPath: htmlURL.path) ? htmlURL : htmURL
-        var sample = (try? String(contentsOf: indexURL, encoding: .utf8)) ?? (try? String(contentsOf: indexURL, encoding: .isoLatin1)) ?? ""
+        var sample = readLossyString(at: indexURL) ?? ""
         if sample.count > 200_000 { sample = String(sample.prefix(200_000)) }
         let lower = sample.lowercased()
 
