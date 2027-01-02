@@ -100,6 +100,7 @@ struct ImportView: View {
                     Text("Import Games & ROMs")
                         .font(.headline.weight(.semibold))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(AppColors.primaryText(colorScheme))
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -329,6 +330,7 @@ struct ImportView: View {
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(AppColors.primaryText(colorScheme))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                     Text("\(files.count) save file\(files.count == 1 ? "" : "s") • \(game.formattedPlaytime)")
                                         .font(.caption2)
                                         .lineLimit(1)
