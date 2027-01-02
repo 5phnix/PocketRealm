@@ -1,7 +1,7 @@
 import Foundation
 import Network
 
-final class NetplayManager: ObservableObject {
+final class NetplayManager: ObservableObject, @unchecked Sendable {
     static let shared = NetplayManager()
 
     @Published var isHosting: Bool = false
