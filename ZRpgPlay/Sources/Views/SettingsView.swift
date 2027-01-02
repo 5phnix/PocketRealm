@@ -149,6 +149,7 @@ struct SettingsView: View {
                                 .lineLimit(1)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
+                        .accessibilityElement(children: .combine)
                         Spacer()
                         HStack(spacing: 4) {
                             appearanceIconPill("moon.fill", active: store.themeConfig.appearance == .dark, hint: "Switches app appearance to Dark Mode") {
@@ -1003,6 +1004,7 @@ struct SettingsView: View {
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                 }
             }
+            .accessibilityElement(children: .combine)
             Spacer()
             Toggle("", isOn: isOn)
                 .labelsHidden()
@@ -1039,6 +1041,7 @@ struct SettingsView: View {
                     .lineLimit(2)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
             }
+            .accessibilityElement(children: .combine)
 
             Spacer()
 
