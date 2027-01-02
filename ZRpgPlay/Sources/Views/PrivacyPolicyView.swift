@@ -50,6 +50,7 @@ struct PrivacyPolicyView: View {
             Text(title)
                 .font(.headline.weight(.bold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(AppColors.primaryText(colorScheme))
             Text(body)
