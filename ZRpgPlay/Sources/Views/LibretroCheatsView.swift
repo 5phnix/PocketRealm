@@ -182,6 +182,7 @@ struct LibretroCheatsView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                             .foregroundStyle(.red)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityLabel("Clear all saved cheats")
                             .accessibilityHint("Prompts to remove all saved cheat codes for this game")
 
@@ -193,6 +194,8 @@ struct LibretroCheatsView: View {
                                 copiedAll = true
                             }
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityLabel("Copy all saved cheats")
                             .accessibilityHint("Copies all saved cheat names and codes to clipboard")
                             .task(id: copiedAll) {
@@ -207,6 +210,8 @@ struct LibretroCheatsView: View {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .buttonStyle(TactilePressStyle(scale: 0.94))
                         .accessibilityHint("Closes the cheats sheet")
                 }
             }
