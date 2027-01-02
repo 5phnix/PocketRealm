@@ -727,7 +727,7 @@ struct GamePlayerView: View {
         .transition(.opacity)
         .task(id: snapshotToast) {
             try? await Task.sleep(nanoseconds: 1_800_000_000)
-            withAnimation { snapshotToast = false }
+            withAnimation(reduceMotion ? nil : .default) { snapshotToast = false }
         }
     }
 
@@ -735,6 +735,8 @@ struct GamePlayerView: View {
         VStack {
             Label(autoMapToast, systemImage: "wand.and.stars")
                 .font(.caption.weight(.semibold))
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.updatesFrequently)
                 .foregroundStyle(.cyan)
                 .padding(.horizontal, 14)
@@ -777,6 +779,7 @@ struct GamePlayerView: View {
                     .padding(.horizontal, 22)
                     .padding(.vertical, 11)
                     .background(game.engine.badgeColor, in: Capsule())
+                    .contentShape(Capsule())
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
@@ -798,6 +801,7 @@ struct GamePlayerView: View {
                     .padding(.horizontal, 22)
                     .padding(.vertical, 11)
                     .background(game.engine.badgeColor, in: Capsule())
+                    .contentShape(Capsule())
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
@@ -828,6 +832,7 @@ struct GamePlayerView: View {
                     .padding(.horizontal, 22)
                     .padding(.vertical, 11)
                     .background(game.engine.badgeColor, in: Capsule())
+                    .contentShape(Capsule())
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
@@ -844,6 +849,7 @@ struct GamePlayerView: View {
                     .padding(.horizontal, 22)
                     .padding(.vertical, 11)
                     .background(game.engine.badgeColor, in: Capsule())
+                    .contentShape(Capsule())
                     .foregroundStyle(.white)
                     .fontWeight(.semibold)
                     .buttonStyle(GlowPressStyle(tint: game.engine.badgeColor))
@@ -859,6 +865,7 @@ struct GamePlayerView: View {
                                 .padding(.vertical, 9)
                                 .background(Color.green.opacity(0.25), in: Capsule())
                                 .overlay(Capsule().strokeBorder(Color.green.opacity(0.6), lineWidth: 1))
+                                .contentShape(Capsule())
                                 .foregroundStyle(.white)
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.95))
@@ -884,6 +891,7 @@ struct GamePlayerView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .background(Color.white, in: Capsule())
+                .contentShape(Capsule())
                 .foregroundStyle(.black)
                 .padding(.top, 6)
                 .accessibilityHint("Closes the active game view and returns to the library")
