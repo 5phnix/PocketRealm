@@ -67,6 +67,7 @@ struct AboutView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label("About the Creator", systemImage: "person.crop.circle.fill")
                             .font(.headline.weight(.bold))
+                            .lineLimit(1)
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
@@ -144,6 +145,7 @@ struct AboutView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label("Supported Engines", systemImage: "cpu.fill")
                             .font(.headline.weight(.bold))
+                            .lineLimit(1)
                             .accessibilityAddTraits(.isHeader)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
 
