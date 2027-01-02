@@ -278,6 +278,7 @@ struct GamepadMappingView: View {
                             .background(Color.cyan.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                             .contentShape(RoundedRectangle(cornerRadius: 12))
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.92))
                     .accessibilityLabel("Import controller mapping profile")
                     .accessibilityHint("Loads button mappings from a JSON file")
 
@@ -295,6 +296,7 @@ struct GamepadMappingView: View {
                             .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                             .contentShape(RoundedRectangle(cornerRadius: 12))
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.96))
                     .accessibilityHint("Restores default controller key mappings")
 
                     Button {
@@ -310,6 +312,7 @@ struct GamepadMappingView: View {
                             .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
                             .contentShape(RoundedRectangle(cornerRadius: 12))
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.96))
                     .accessibilityHint("Saves and closes button mapping editor")
                 }
                 .padding(.horizontal, 16)
@@ -331,7 +334,8 @@ struct GamepadMappingView: View {
                             .minimumScaleFactor(0.85)
                             .foregroundStyle(.orange)
                             .contentShape(Rectangle())
-                            .accessibilityHint("Restores default controller key mappings")
+                            .buttonStyle(TactilePressStyle(scale: 0.96))
+                    .accessibilityHint("Restores default controller key mappings")
                     }
                 }
                 if let onClose {
