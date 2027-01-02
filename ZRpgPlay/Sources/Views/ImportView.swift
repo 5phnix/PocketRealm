@@ -138,6 +138,7 @@ struct ImportView: View {
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Import RPG Maker (XP/VX/VXA/MV/MZ), HTML5 .zip, Flash .swf, or Retro ROMs.")
                                 .font(.caption)
+                                .lineLimit(2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 .multilineTextAlignment(.leading)
                         }
@@ -277,6 +278,7 @@ struct ImportView: View {
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
                             Text("Select Disc 1, Disc 2… (.chd/.cue/.iso) to merge into one entry")
                                 .font(.caption2)
+                                .lineLimit(2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                         }
                         Spacer()
@@ -317,6 +319,7 @@ struct ImportView: View {
                                         .lineLimit(1)
                                     Text("\(files.count) save file\(files.count == 1 ? "" : "s") • \(game.formattedPlaytime)")
                                         .font(.caption2)
+                                        .lineLimit(1)
                                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 }
 
