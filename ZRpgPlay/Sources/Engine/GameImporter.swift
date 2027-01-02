@@ -620,6 +620,19 @@ struct GameImporter {
         }
     }
 
+    static func directoryByteSize(at url: URL) -> Int64 {
+        let fm = FileManager.default
+        var total: Int64 = 0
+        if let e = fm.enumerator(at: url, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]) {
+            for case let fileURL as URL in e {
+                if let sz = try? fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+                    total += Int64(sz)
+                }
+            }
+        }
+        return total
+    }
+
     static func relativePath(from base: URL, to target: URL) -> String {
         let basePath = base.standardizedFileURL.path
         let targetPath = target.standardizedFileURL.path
