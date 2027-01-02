@@ -476,6 +476,7 @@ struct LibraryView: View {
                 Button { searchText = "" } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        .contentShape(Circle())
                 }
                 .accessibilityLabel("Clear search")
                 .accessibilityHint("Clears the library search text")
