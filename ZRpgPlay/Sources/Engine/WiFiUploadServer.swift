@@ -160,6 +160,7 @@ final class WiFiUploadServer: ObservableObject {
                     }
                     self.sendResponse(status: "200 OK", contentType: "application/json", body: Data("{\"ok\":true}".utf8), conn: conn)
                 } catch {
+                    EngineLogger.shared.log("[WiFiUpload] Failed writing \(safeName): \(error.localizedDescription)")
                     self.sendResponse(status: "500 Internal Server Error", contentType: "application/json", body: Data("{\"ok\":false}".utf8), conn: conn)
                 }
             } else {
