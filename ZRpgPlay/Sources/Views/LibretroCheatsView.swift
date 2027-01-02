@@ -33,6 +33,7 @@ struct LibretroCheatsView: View {
     }
 
     private var storageKey: String { "zrpg.libretroCheats.\(gameId.uuidString)" }
+    private var trimmedNewCode: String { newCode.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         NavigationStack {
@@ -64,7 +65,7 @@ struct LibretroCheatsView: View {
                         }
                     }
                     Button("Add & Enable Cheat") {
-                        let trimmedCode = newCode.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let trimmedCode = trimmedNewCode
                         guard !trimmedCode.isEmpty else { return }
                         let title = newName.trimmingCharacters(in: .whitespacesAndNewlines)
                         cheats.append(LibretroCheatCode(
@@ -78,7 +79,7 @@ struct LibretroCheatsView: View {
                         Self.feedback.impactOccurred()
                         saveAndApply()
                     }
-                    .disabled(newCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(trimmedNewCode.isEmpty)
                     .lineLimit(1)
                     .accessibilityHint("Saves and activates the new cheat code")
                 }
