@@ -636,6 +636,34 @@ struct CheatToolView: View {
         }
     }
 
+    private func setSwitchButton(
+        title: String,
+        targetState: Bool,
+        color: Color,
+        label: String,
+        hint: String
+    ) -> some View {
+        Button(title) {
+            if let id = Int(switchIDInput.trimmingCharacters(in: .whitespacesAndNewlines)), id > 0 {
+                runAction(
+                    js: "if (window.$gameSwitches) { $gameSwitches.setValue(\(id), \(targetState)); return 'Switch \(id) = \(title)'; } return 'ERR: Not ready';",
+                    ruby: "raise 'Not ready' unless $game_switches; $game_switches[\(id)] = \(targetState); 'Switch \(id) = \(title)'"
+                )
+            } else {
+                statusMessage = "ERR: Enter a valid switch ID"
+            }
+        }
+        .font(.caption.weight(.bold))
+        .lineLimit(1)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(color.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
+        .contentShape(RoundedRectangle(cornerRadius: 10))
+        .foregroundStyle(.white)
+        .accessibilityLabel(label)
+        .accessibilityHint(hint)
+    }
+
     private func actorActionPill(
         _ title: String,
         color: Color,
@@ -951,43 +979,8 @@ struct CheatToolView: View {
                     .frame(width: 90)
                     .padding(9)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-                Button("ON") {
-                    if let id = Int(switchIDInput.trimmingCharacters(in: .whitespacesAndNewlines)), id > 0 {
-                        runAction(
-                            js: "if (window.$gameSwitches) { $gameSwitches.setValue(\(id), true); return 'Switch \(id) = ON'; } return 'ERR: Not ready';",
-                            ruby: "raise 'Not ready' unless $game_switches; $game_switches[\(id)] = true; 'Switch \(id) = ON'"
-                        )
-                    } else {
-                        statusMessage = "ERR: Enter a valid switch ID"
-                    }
-                }
-                .font(.caption.weight(.bold))
-                .lineLimit(1)
-                .padding(.horizontal, 14).padding(.vertical, 9)
-                .background(Color.green.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
-                .contentShape(RoundedRectangle(cornerRadius: 10))
-                .foregroundStyle(.white)
-                .accessibilityLabel("Turn switch ON")
-                .accessibilityHint("Sets the entered switch ID to ON")
-
-                Button("OFF") {
-                    if let id = Int(switchIDInput.trimmingCharacters(in: .whitespacesAndNewlines)), id > 0 {
-                        runAction(
-                            js: "if (window.$gameSwitches) { $gameSwitches.setValue(\(id), false); return 'Switch \(id) = OFF'; } return 'ERR: Not ready';",
-                            ruby: "raise 'Not ready' unless $game_switches; $game_switches[\(id)] = false; 'Switch \(id) = OFF'"
-                        )
-                    } else {
-                        statusMessage = "ERR: Enter a valid switch ID"
-                    }
-                }
-                .font(.caption.weight(.bold))
-                .lineLimit(1)
-                .padding(.horizontal, 14).padding(.vertical, 9)
-                .background(Color.red.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
-                .contentShape(RoundedRectangle(cornerRadius: 10))
-                .foregroundStyle(.white)
-                .accessibilityLabel("Turn switch OFF")
-                .accessibilityHint("Sets the entered switch ID to OFF")
+                setSwitchButton(title: "ON", targetState: true, color: .green, label: "Turn switch ON", hint: "Sets the entered switch ID to ON")
+                setSwitchButton(title: "OFF", targetState: false, color: .red, label: "Turn switch OFF", hint: "Sets the entered switch ID to OFF")
             }
 
             HStack(spacing: 8) {
