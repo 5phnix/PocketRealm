@@ -200,12 +200,19 @@ struct AssignSkinView: View {
             }
             .sheet(isPresented: $showSkinImporter) {
                 JSONFileDocumentPicker { url in
-                    if let data = try? Data(contentsOf: url),
-                       let unique = GamepadMapping.decodeUniqueMappings(from: data) {
-                        store.controlConfig.buttonMappings = unique
-                        importStatus = "Imported \(unique.count) bindings from \(url.lastPathComponent)"
-                    } else {
-                        importStatus = "Drop a valid PocketRealm controller .json file."
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        let data = try Data(contentsOf: url)
+                        if let unique = GamepadMapping.decodeUniqueMappings(from: data) {
+                            store.controlConfig.buttonMappings = unique
+                            importStatus = "Imported \(unique.count) bindings from \(url.lastPathComponent)"
+                        } else {
+                            importStatus = "Drop a valid PocketRealm controller .json file."
+                        }
+                    } catch {
+                        EngineLogger.shared.log("[AssignSkin] Failed reading skin JSON: \(error.localizedDescription)")
+                        importStatus = "Failed to read \(url.lastPathComponent)."
                     }
                 }
             }
