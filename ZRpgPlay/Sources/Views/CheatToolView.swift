@@ -257,6 +257,7 @@ struct CheatToolView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 9)
                         .background(Color.cyan, in: RoundedRectangle(cornerRadius: 12))
+                        .contentShape(RoundedRectangle(cornerRadius: 12))
                         .foregroundStyle(.black)
                         .accessibilityLabel(isLoadingCatalog ? "Loading catalog" : "Reload item catalog")
                         .accessibilityHint("Refreshes items, weapons, and armors from the running game")
@@ -555,6 +556,7 @@ struct CheatToolView: View {
                                 .padding(14)
                                 .background(Color(red: 0.11, green: 0.11, blue: 0.14), in: RoundedRectangle(cornerRadius: 14))
                                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.08), lineWidth: 0.8))
+                                .contentShape(RoundedRectangle(cornerRadius: 14))
                             }
                             .buttonStyle(.plain)
                             .accessibilityValue(showMoreTools ? "Expanded" : "Collapsed")
@@ -587,6 +589,7 @@ struct CheatToolView: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(.title3)
                             .foregroundStyle(.white.opacity(0.7))
+                            .contentShape(Circle())
                     }
                     .accessibilityLabel("Close Cheats")
                     .accessibilityHint("Closes Cheat Studio and returns to the game")
