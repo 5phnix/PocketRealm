@@ -48,6 +48,7 @@ struct AboutView: View {
                         } label: {
                             Text(copiedVersion ? "Copied Version Info ✓" : appVersionLabel)
                                 .font(.caption.weight(.semibold))
+                                .lineLimit(1)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
                                 .background(AppColors.surface(colorScheme), in: Capsule())
