@@ -729,6 +729,7 @@ struct GameDetailsSheet: View {
                                 .background(Color.cyan.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
                                 .contentShape(RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(.cyan)
+                                .buttonStyle(TactilePressStyle(scale: 0.95))
                                 .accessibilityHint("Writes smooth scaling, frame skip, and FPS to mkxp.json")
 
                                 Button("Reset") {
@@ -755,6 +756,7 @@ struct GameDetailsSheet: View {
                                 .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
                                 .contentShape(RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(AppColors.primaryText(colorScheme))
+                                .buttonStyle(TactilePressStyle(scale: 0.95))
                                 .accessibilityLabel("Reset mkxp.json")
                                 .accessibilityHint("Restores default mkxp-z engine configuration")
                             }
