@@ -10,6 +10,7 @@ final class LocalGameServer: @unchecked Sendable {
     let gameRoot: URL
     let saveRoot: URL
     private(set) var port: UInt16 = 0
+    private static let headerSeparator = Data("\r\n\r\n".utf8)
 
     init(gameRoot: URL, saveRoot: URL) {
         self.gameRoot = gameRoot.standardizedFileURL
@@ -88,7 +89,7 @@ final class LocalGameServer: @unchecked Sendable {
             var accumulated = buffer
             if let data { accumulated.append(data) }
 
-            guard let headerRange = accumulated.range(of: Data("\r\n\r\n".utf8)) else {
+            guard let headerRange = accumulated.range(of: Self.headerSeparator) else {
                 if isComplete || accumulated.count > 65_536 { connection.cancel() }
                 else { self.readRequest(connection: connection, buffer: accumulated) }
                 return
