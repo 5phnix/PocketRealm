@@ -200,6 +200,7 @@ struct GameDetailsSheet: View {
                     if let boxartStatusMessage {
                         Text(boxartStatusMessage)
                             .font(.caption2.weight(.semibold))
+                            .lineLimit(2)
                             .accessibilityAddTraits(.updatesFrequently)
                             .foregroundStyle(boxartStatusMessage.contains("✓") ? .green : AppColors.secondaryText(colorScheme))
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -388,6 +389,7 @@ struct GameDetailsSheet: View {
                         if let redetectMessage {
                             Text(redetectMessage)
                                 .font(.caption2.weight(.semibold))
+                                .lineLimit(2)
                                 .accessibilityAddTraits(.updatesFrequently)
                                 .foregroundStyle(.green)
                         }
@@ -455,6 +457,7 @@ struct GameDetailsSheet: View {
                             if let saveActionMessage {
                                 Text(saveActionMessage)
                                     .font(.caption2.weight(.semibold))
+                                    .lineLimit(2)
                                     .accessibilityAddTraits(.updatesFrequently)
                                     .foregroundStyle(.green)
                             }
@@ -634,6 +637,7 @@ struct GameDetailsSheet: View {
                             if let mkxpStatusMessage {
                                 Text(mkxpStatusMessage)
                                     .font(.caption2.weight(.semibold))
+                                    .lineLimit(2)
                                     .accessibilityAddTraits(.updatesFrequently)
                                     .foregroundStyle(.green)
                             }
