@@ -301,20 +301,7 @@ struct BIOSManagerView: View {
                 try fm.unzipItem(at: zipURL, to: tempDir)
 
                 // Unwrap a single wrapper folder (e.g., RPGVXAce_RTP/Graphics/... -> Graphics/...)
-                var sourceRoot = tempDir
-                for _ in 0..<2 {
-                    let contents = (try? fm.contentsOfDirectory(at: sourceRoot, includingPropertiesForKeys: [.isDirectoryKey]))?
-                        .filter { !$0.lastPathComponent.hasPrefix(".") && $0.lastPathComponent != "__MACOSX" } ?? []
-                    if contents.count == 1,
-                       let only = contents.first,
-                       (try? only.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
-                       only.lastPathComponent.caseInsensitiveCompare("Graphics") != .orderedSame,
-                       only.lastPathComponent.caseInsensitiveCompare("Audio") != .orderedSame {
-                        sourceRoot = only
-                    } else {
-                        break
-                    }
-                }
+                let sourceRoot = GameImporter.unwrapRTPDirectory(from: tempDir)
 
                 let dest = rtpDir.appendingPathComponent(folderName, isDirectory: true)
                 try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
