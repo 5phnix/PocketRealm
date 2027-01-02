@@ -698,6 +698,7 @@ struct LibraryView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("CONTINUE PLAYING")
                             .font(.system(size: 10, weight: .bold))
+                            .lineLimit(1)
                             .tracking(0.6)
                             .foregroundStyle(.white.opacity(0.85))
                         Text(game.title)
@@ -788,6 +789,7 @@ struct LibraryView: View {
                     } label: {
                         Label("New Folder", systemImage: "plus")
                             .font(.caption.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(.cyan)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
@@ -846,6 +848,7 @@ struct LibraryView: View {
                 Button(action: openImport) {
                     Label("Go to Import", systemImage: "tray.and.arrow.down.fill")
                         .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
@@ -860,6 +863,7 @@ struct LibraryView: View {
                 } label: {
                     Label("Scan Files", systemImage: "folder.badge.gearshape")
                         .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
                         .foregroundStyle(AppColors.primaryText(colorScheme))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
