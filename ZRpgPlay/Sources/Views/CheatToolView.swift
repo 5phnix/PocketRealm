@@ -456,6 +456,7 @@ struct CheatToolView: View {
                                     }
                                     .font(.caption.weight(.bold))
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 8)
                                     .background(Color.cyan, in: Capsule())
@@ -534,6 +535,7 @@ struct CheatToolView: View {
                                         }
                                         .font(.caption.weight(.bold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 7)
                                         .background(Color.green.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
@@ -735,6 +737,7 @@ struct CheatToolView: View {
                 }
                 .font(.subheadline.weight(.bold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
@@ -1154,6 +1157,7 @@ struct CheatToolView: View {
                     Text("Run")
                         .font(.subheadline.weight(.bold))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
@@ -1176,6 +1180,7 @@ struct CheatToolView: View {
                     Label("Pin", systemImage: "star.fill")
                         .font(.subheadline.weight(.bold))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .foregroundStyle(.black)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
