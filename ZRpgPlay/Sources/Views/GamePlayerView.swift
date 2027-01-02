@@ -128,7 +128,7 @@ struct GamePlayerView: View {
                                     onKey: handleKey
                                 )
                                 .opacity(controlsFaded && activeConfig.autoFadeControls && !isEditingLayout ? 0.12 : 1.0)
-                                .animation(.easeInOut(duration: 0.35), value: controlsFaded)
+                                .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: controlsFaded)
                             }
                         }
                         .simultaneousGesture(
@@ -506,7 +506,7 @@ struct GamePlayerView: View {
             Spacer()
         }
         .opacity(controlsFaded && activeConfig.autoFadeControls ? 0.2 : 1.0)
-        .animation(.easeInOut(duration: 0.35), value: controlsFaded)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: controlsFaded)
     }
 
     // JoiPlay-style compact top-center toolbar when using JoiPlay Pad
