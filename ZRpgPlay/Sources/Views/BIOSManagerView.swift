@@ -244,6 +244,7 @@ struct BIOSManagerView: View {
                         statusBanner = "Refreshed BIOS & RTP status ✓"
                     } label: {
                         Image(systemName: "arrow.clockwise")
+                            .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Refresh BIOS & RTP Status")
                     .accessibilityHint("Re-checks installed BIOS files and RTP packs")
