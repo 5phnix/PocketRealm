@@ -1406,6 +1406,7 @@ private struct JoiRoundButton: View {
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, 4)
         }
+        .contentShape(Circle())
         .scaleEffect(isPressed ? 0.92 : 1.0)
         .animation(.easeOut(duration: 0.08), value: isPressed)
         .accessibilityElement(children: .ignore)
@@ -1458,6 +1459,7 @@ private struct GlassMiniPill: View {
             .padding(.vertical, 6)
             .background(.ultraThinMaterial, in: Capsule())
             .overlay(Capsule().stroke(Color.white.opacity(isPressed ? 0.65 : 0.22), lineWidth: 0.8))
+            .contentShape(Capsule())
             .shadow(color: .black.opacity(0.28), radius: isPressed ? 2 : 4, y: isPressed ? 0 : 2)
             .scaleEffect(isPressed ? 0.92 : 1.0)
             .animation(.easeOut(duration: 0.08), value: isPressed)
