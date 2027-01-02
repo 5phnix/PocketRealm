@@ -310,5 +310,6 @@ struct LayoutPreviewCard: View {
         }
         .padding(style == .handheldWings ? 8 : 0)
         .background(style == .handheldWings ? Color.white.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityHidden(true)
     }
 }
