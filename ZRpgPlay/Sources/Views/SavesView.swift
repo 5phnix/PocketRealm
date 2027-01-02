@@ -149,6 +149,7 @@ struct SavesView: View {
                                             .background(Color.green.opacity(0.14), in: Capsule())
                                             .contentShape(Capsule())
                                     }
+                                    .buttonStyle(TactilePressStyle(scale: 0.94))
                                     .accessibilityLabel("Create Save Snapshot")
                                     .accessibilityHint("Saves a timestamped backup snapshot of current save files")
                                 }
@@ -166,6 +167,7 @@ struct SavesView: View {
                                         .background(AppColors.surface(colorScheme), in: Capsule())
                                         .contentShape(Capsule())
                                 }
+                                .buttonStyle(TactilePressStyle(scale: 0.94))
                                 .accessibilityLabel("Import save file for \(game.title)")
                                 .accessibilityHint("Imports a save file into \(game.title)")
 
@@ -234,6 +236,7 @@ struct SavesView: View {
                                                 .padding(6)
                                                 .contentShape(Rectangle())
                                         }
+                                        .buttonStyle(TactilePressStyle(scale: 0.92))
                                         .accessibilityLabel("Delete \(file.lastPathComponent)")
                                         .accessibilityHint("Prompts to permanently delete this save file")
                                     }
