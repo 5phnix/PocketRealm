@@ -971,6 +971,7 @@ struct SettingsView: View {
                 .foregroundStyle(active ? AppColors.primaryText(colorScheme) : AppColors.secondaryText(colorScheme))
                 .frame(width: 26, height: 24)
                 .background(active ? AppColors.card(colorScheme) : Color.clear, in: Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
@@ -1023,5 +1024,6 @@ struct SettingsView: View {
                 .foregroundStyle(AppColors.secondaryText(colorScheme).opacity(0.6))
                 .accessibilityHidden(true)
         }
+        .contentShape(Rectangle())
     }
 }
