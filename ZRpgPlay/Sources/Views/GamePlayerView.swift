@@ -148,6 +148,7 @@ struct GamePlayerView: View {
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.7))
                             .multilineTextAlignment(.center)
+                            .padding(.horizontal, 24)
                         Button("Return to Library") {
                             store.closeActiveGame()
                         }
@@ -1282,6 +1283,7 @@ struct GamePlayerView: View {
                         .onChange(of: useCustomForThisGame) { enabled in
                             store.setUseCustomConfig(enabled, for: game)
                         }
+                        .accessibilityHint("Stores independent control and display settings for this game")
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Rotation")
