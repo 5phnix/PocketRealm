@@ -82,6 +82,7 @@ final class UpdateChecker: ObservableObject {
         let trimmedCurrent = current.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanCandidate = trimmedCandidate.split(separator: "-").first.map(String.init) ?? trimmedCandidate
         let cParts = cleanCandidate.split(separator: ".").compactMap { Int($0) }
+        guard !cParts.isEmpty else { return false }
         let cleanCurrent = trimmedCurrent.split(separator: "-").first.map(String.init) ?? trimmedCurrent
         let curParts = cleanCurrent.split(separator: ".").compactMap { Int($0) }
         let count = max(cParts.count, curParts.count)
