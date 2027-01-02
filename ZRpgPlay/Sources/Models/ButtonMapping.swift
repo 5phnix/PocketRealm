@@ -1,6 +1,6 @@
 import Foundation
 
-struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
+struct KeyBinding: Codable, Equatable, Hashable, Identifiable, Sendable {
     var id: String { label }
     let label: String
     let keyCode: Int
@@ -77,7 +77,7 @@ struct KeyBinding: Codable, Equatable, Hashable, Identifiable {
     }
 }
 
-enum GamepadSlot: String, Codable, CaseIterable, Identifiable {
+enum GamepadSlot: String, Codable, CaseIterable, Identifiable, Sendable {
     case l1 = "BUTTON_L1"
     case r1 = "BUTTON_R1"
     case l2 = "BUTTON_L2"
@@ -95,7 +95,7 @@ enum GamepadSlot: String, Codable, CaseIterable, Identifiable {
     var isShoulderButton: Bool { self == .l1 || self == .r1 || self == .l2 || self == .r2 }
 }
 
-struct GamepadMapping: Codable, Equatable, Identifiable {
+struct GamepadMapping: Codable, Equatable, Identifiable, Sendable {
     var id: String { slot.rawValue }
     let slot: GamepadSlot
     var binding: KeyBinding
@@ -136,7 +136,7 @@ struct GamepadMapping: Codable, Equatable, Identifiable {
     ]
 }
 
-enum MappingPreset: String, CaseIterable, Identifiable {
+enum MappingPreset: String, CaseIterable, Identifiable, Sendable {
     case rpgMaker = "RPG Maker"
     case action = "Action"
     case visualNovel = "Visual Novel"
