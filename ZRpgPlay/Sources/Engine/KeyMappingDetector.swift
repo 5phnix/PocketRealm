@@ -1,7 +1,7 @@
 import Foundation
 import Compression
 
-struct DetectedKeyProfile: Equatable {
+struct DetectedKeyProfile: Equatable, Sendable {
     let profileName: String
     let reason: String
     let mappings: [GamepadMapping]
