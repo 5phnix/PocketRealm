@@ -1098,6 +1098,7 @@ struct CheatToolView: View {
                                 .font(.caption)
                                 .foregroundStyle(.red.opacity(0.85))
                                 .padding(8)
+                                .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Delete \(cheat.name)")
                         .accessibilityHint("Removes \(cheat.name) from saved favorite cheats")
