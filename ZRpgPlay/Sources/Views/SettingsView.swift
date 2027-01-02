@@ -589,6 +589,8 @@ struct SettingsView: View {
                         Button("Done") { showRASheet = false }
                             .fontWeight(.semibold)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Closes RetroAchievements settings")
                     }
                 }
@@ -650,6 +652,8 @@ struct SettingsView: View {
                         Button("Done") { showWebDAVSheet = false }
                             .fontWeight(.semibold)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Closes WebDAV Save Sync settings")
                     }
                 }
@@ -737,6 +741,8 @@ struct SettingsView: View {
                         Button("Done") { showNetplaySheet = false }
                             .fontWeight(.semibold)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .buttonStyle(TactilePressStyle(scale: 0.94))
                             .accessibilityHint("Closes Wi-Fi Netplay settings")
                     }
                 }
