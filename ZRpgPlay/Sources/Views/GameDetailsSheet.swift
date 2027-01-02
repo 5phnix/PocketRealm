@@ -104,9 +104,11 @@ struct GameDetailsSheet: View {
                                 .font(.title3)
                                 .foregroundStyle(liveGame.isFavorite ? .yellow : AppColors.secondaryText(colorScheme))
                                 .padding(8)
+                                .contentShape(Circle())
                         }
                         .buttonStyle(TactilePressStyle(scale: 0.85))
                         .accessibilityLabel(liveGame.isFavorite ? "Remove from Favorites" : "Add to Favorites")
+                        .accessibilityHint("Toggles favorite status for \(liveGame.title)")
                     }
                     .padding(16)
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
@@ -128,6 +130,7 @@ struct GameDetailsSheet: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                                 .background(store.themeConfig.accent.gradient, in: RoundedRectangle(cornerRadius: 14))
+                                .contentShape(RoundedRectangle(cornerRadius: 14))
                                 .foregroundStyle(.white)
                         }
                         .buttonStyle(GlowPressStyle(tint: store.themeConfig.accent.startColor))
