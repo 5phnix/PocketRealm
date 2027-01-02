@@ -46,9 +46,11 @@ struct GamepadMappingView: View {
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 6)
                                             .background(selectedStyle.wrappedValue == style ? Color.cyan : Color.white.opacity(0.1), in: Capsule())
+                                            .contentShape(Capsule())
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityAddTraits(selectedStyle.wrappedValue == style ? .isSelected : [])
+                                    .accessibilityHint("Applies \(style.rawValue) controller layout")
                                 }
                             }
                             .padding(.horizontal, 16)
@@ -192,8 +194,10 @@ struct GamepadMappingView: View {
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 7)
                                     .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+                                    .contentShape(RoundedRectangle(cornerRadius: 8))
                                 }
                                 .accessibilityLabel("Select key for \(item.slot.displayName), currently \(item.binding.label)")
+                                .accessibilityHint("Double tap to choose a key for \(item.slot.displayName)")
 
                                 Button {
                                     removeSlot(item.slot)
