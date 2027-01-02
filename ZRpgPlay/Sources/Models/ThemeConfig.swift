@@ -136,7 +136,8 @@ struct ThemeConfig: Codable, Equatable {
     }
 
     var clampedCornerRadius: Double {
-        max(4, min(28, cardCornerRadius))
+        let value = cardCornerRadius.isFinite ? cardCornerRadius : 16
+        return max(4, min(28, value))
     }
 
     init() {}
@@ -146,7 +147,8 @@ struct ThemeConfig: Codable, Equatable {
         accent = try c.decodeIfPresent(AccentTheme.self, forKey: .accent) ?? .nebula
         appearance = try c.decodeIfPresent(AppearanceMode.self, forKey: .appearance) ?? .dark
         gamesPerRow = max(2, min(5, try c.decodeIfPresent(Int.self, forKey: .gamesPerRow) ?? 3))
-        cardCornerRadius = max(4, min(28, try c.decodeIfPresent(Double.self, forKey: .cardCornerRadius) ?? 16))
+        let rawRadius = try c.decodeIfPresent(Double.self, forKey: .cardCornerRadius) ?? 16
+        cardCornerRadius = rawRadius.isFinite ? max(4, min(28, rawRadius)) : 16
         hideGameTitle = try c.decodeIfPresent(Bool.self, forKey: .hideGameTitle) ?? false
         hideEngineBadge = try c.decodeIfPresent(Bool.self, forKey: .hideEngineBadge) ?? false
         showPlaytimeOnCards = try c.decodeIfPresent(Bool.self, forKey: .showPlaytimeOnCards) ?? true
