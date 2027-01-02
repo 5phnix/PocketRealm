@@ -64,6 +64,7 @@ struct QuickKeyboardBar: View {
                         .padding(.vertical, 2)
                         .background(Color.cyan.opacity(0.2), in: Capsule())
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .accessibilityLabel("Modifier keys locked")
                         .accessibilityAddTraits(.updatesFrequently)
                 }
