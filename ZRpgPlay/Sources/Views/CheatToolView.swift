@@ -626,6 +626,7 @@ struct CheatToolView: View {
                     } label: {
                         Text("+\(amt / 1000)K")
                             .font(.caption.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
@@ -775,6 +776,7 @@ struct CheatToolView: View {
                             )
                         }
                         .font(.caption2.weight(.bold))
+                        .lineLimit(1)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Color.pink.opacity(0.25), in: Capsule())
                         .foregroundStyle(.pink)
@@ -788,6 +790,7 @@ struct CheatToolView: View {
                             )
                         }
                         .font(.caption2.weight(.bold))
+                        .lineLimit(1)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Color.orange.opacity(0.25), in: Capsule())
                         .foregroundStyle(.orange)
@@ -801,6 +804,7 @@ struct CheatToolView: View {
                             )
                         }
                         .font(.caption2.weight(.bold))
+                        .lineLimit(1)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Color.red.opacity(0.25), in: Capsule())
                         .foregroundStyle(.red)
@@ -932,6 +936,7 @@ struct CheatToolView: View {
                     }
                 }
                 .font(.caption.weight(.bold))
+                .lineLimit(1)
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Color.green.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.white)
@@ -949,6 +954,7 @@ struct CheatToolView: View {
                     }
                 }
                 .font(.caption.weight(.bold))
+                .lineLimit(1)
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Color.red.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.white)
@@ -982,6 +988,7 @@ struct CheatToolView: View {
                     }
                 }
                 .font(.caption.weight(.bold))
+                .lineLimit(1)
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Color.cyan.opacity(0.8), in: RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.black)
