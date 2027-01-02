@@ -545,7 +545,6 @@ struct SettingsView: View {
                             .fontWeight(.semibold)
                             .lineLimit(1)
                             .accessibilityHint("Closes the engine debug log viewer")
-                            .accessibilityHint("Closes the engine debug log viewer")
                     }
                 }
             }
@@ -1020,7 +1019,7 @@ struct SettingsView: View {
                 .labelsHidden()
                 .tint(store.themeConfig.accent.startColor)
                 .accessibilityLabel(title)
-                .accessibilityHint(subtitle ?? "")
+                .accessibilityHint(subtitle ?? "Toggles \(title)")
         }
     }
 
