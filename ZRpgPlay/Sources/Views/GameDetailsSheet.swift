@@ -315,6 +315,7 @@ struct GameDetailsSheet: View {
                         if let verifyMessage {
                             Text(verifyMessage)
                                 .font(.caption2.weight(.semibold))
+                                .lineLimit(2)
                                 .accessibilityAddTraits(.updatesFrequently)
                                 .foregroundStyle(verifyMessage.contains("✓") ? .green : .orange)
                         }
@@ -407,6 +408,7 @@ struct GameDetailsSheet: View {
                             Divider()
                             Label("PS1 Tip: Drop optional scph5501.bin in Files → On My iPhone → PocketRealm → BIOS. For multi-disc games like FFVII, use an .m3u playlist!", systemImage: "opticaldisc")
                                 .font(.caption2)
+                                .lineLimit(3)
                                 .foregroundStyle(.cyan.opacity(0.9))
                         }
                     }
