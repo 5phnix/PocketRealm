@@ -19,36 +19,41 @@ enum GameImportError: LocalizedError, Sendable {
 }
 
 struct GameImporter {
-    static func importZip(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
-        let accessed = sourceURL.startAccessingSecurityScopedResource()
+    private static func withSecurityScopedAccess<T>(to url: URL, _ body: () throws -> T) rethrows -> T {
+        let accessed = url.startAccessingSecurityScopedResource()
         defer {
-            if accessed { sourceURL.stopAccessingSecurityScopedResource() }
+            if accessed { url.stopAccessingSecurityScopedResource() }
         }
+        return try body()
+    }
 
-        let fm = FileManager.default
-        let baseName = sourceURL.deletingPathExtension().lastPathComponent
-        let (id, destFolder) = try makeDestinationFolder(baseName: baseName, in: gamesDirectory)
+    static func importZip(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
+        try withSecurityScopedAccess(to: sourceURL) {
+            let fm = FileManager.default
+            let baseName = sourceURL.deletingPathExtension().lastPathComponent
+            let (id, destFolder) = try makeDestinationFolder(baseName: baseName, in: gamesDirectory)
 
-        do {
-            try fm.unzipItem(at: sourceURL, to: destFolder)
-        } catch {
-            EngineLogger.shared.log("[Importer] Failed to extract \(sourceURL.lastPathComponent): \(error.localizedDescription)")
-            cleanupFolder(destFolder)
-            throw GameImportError.invalidArchive
-        }
-
-        guard let gameRoot = locateGameRoot(inside: destFolder) else {
-            if tryInstallRTPPack(from: destFolder, gamesDirectory: gamesDirectory) {
-                EngineLogger.shared.log("[Importer] Installed RTP pack from \(sourceURL.lastPathComponent)")
+            do {
+                try fm.unzipItem(at: sourceURL, to: destFolder)
+            } catch {
+                EngineLogger.shared.log("[Importer] Failed to extract \(sourceURL.lastPathComponent): \(error.localizedDescription)")
                 cleanupFolder(destFolder)
-                throw GameImportError.installedAsRTP
+                throw GameImportError.invalidArchive
             }
-            EngineLogger.shared.log("[Importer] No supported game found in \(sourceURL.lastPathComponent)")
-            cleanupFolder(destFolder)
-            throw GameImportError.indexNotFound
-        }
 
-        return makeEntry(id: id, fallbackTitle: baseName, gameRoot: gameRoot, gamesDirectory: gamesDirectory)
+            guard let gameRoot = locateGameRoot(inside: destFolder) else {
+                if tryInstallRTPPack(from: destFolder, gamesDirectory: gamesDirectory) {
+                    EngineLogger.shared.log("[Importer] Installed RTP pack from \(sourceURL.lastPathComponent)")
+                    cleanupFolder(destFolder)
+                    throw GameImportError.installedAsRTP
+                }
+                EngineLogger.shared.log("[Importer] No supported game found in \(sourceURL.lastPathComponent)")
+                cleanupFolder(destFolder)
+                throw GameImportError.indexNotFound
+            }
+
+            return makeEntry(id: id, fallbackTitle: baseName, gameRoot: gameRoot, gamesDirectory: gamesDirectory)
+        }
     }
 
     private static func cleanupFolder(_ url: URL) {
@@ -293,47 +298,44 @@ struct GameImporter {
     }
 
     static func importRetroROM(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
-        let accessed = sourceURL.startAccessingSecurityScopedResource()
-        defer {
-            if accessed { sourceURL.stopAccessingSecurityScopedResource() }
-        }
+        try withSecurityScopedAccess(to: sourceURL) {
+            let fm = FileManager.default
+            let ext = sourceURL.pathExtension.lowercased()
+            let isDOS = dosExtensions.contains(ext)
+            let isPCE = !isDOS && pceExtensions.contains(ext)
+            let isPSX = !isDOS && !isPCE && psxExtensions.contains(ext)
+            let engine: GameEngine
+            if ext == "iso" {
+                engine = detectISOEngine(at: sourceURL)
+            } else {
+                engine = isDOS ? .dos : (isPCE ? .pce : (isPSX ? .psx : .retro))
+            }
+            let baseName = sourceURL.deletingPathExtension().lastPathComponent
+            let (id, destFolder) = try makeDestinationFolder(baseName: baseName, in: gamesDirectory)
 
-        let fm = FileManager.default
-        let ext = sourceURL.pathExtension.lowercased()
-        let isDOS = dosExtensions.contains(ext)
-        let isPCE = !isDOS && pceExtensions.contains(ext)
-        let isPSX = !isDOS && !isPCE && psxExtensions.contains(ext)
-        let engine: GameEngine
-        if ext == "iso" {
-            engine = detectISOEngine(at: sourceURL)
-        } else {
-            engine = isDOS ? .dos : (isPCE ? .pce : (isPSX ? .psx : .retro))
-        }
-        let baseName = sourceURL.deletingPathExtension().lastPathComponent
-        let (id, destFolder) = try makeDestinationFolder(baseName: baseName, in: gamesDirectory)
+            let romDest = destFolder.appendingPathComponent(sourceURL.lastPathComponent)
+            do {
+                try fm.copyItem(at: sourceURL, to: romDest)
+            } catch {
+                cleanupFolder(destFolder)
+                throw error
+            }
+            EngineLogger.shared.log("[Importer] Imported ROM \(sourceURL.lastPathComponent) as \(engine.rawValue)")
 
-        let romDest = destFolder.appendingPathComponent(sourceURL.lastPathComponent)
-        do {
-            try fm.copyItem(at: sourceURL, to: romDest)
-        } catch {
-            cleanupFolder(destFolder)
-            throw error
+            return GameEntry(
+                id: id,
+                title: baseName,
+                engine: engine,
+                relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
+                coverRelativePath: nil,
+                coverGradientHex: isPSX ? ["#1D4ED8", "#3B82F6", "#0B1120"] : ["#0284C7", "#1D4ED8", "#0F172A"],
+                addedAt: Date(),
+                lastPlayedAt: nil,
+                totalPlaytimeSeconds: 0,
+                useCustomConfig: false,
+                customConfig: nil
+            )
         }
-        EngineLogger.shared.log("[Importer] Imported ROM \(sourceURL.lastPathComponent) as \(engine.rawValue)")
-
-        return GameEntry(
-            id: id,
-            title: baseName,
-            engine: engine,
-            relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
-            coverRelativePath: nil,
-            coverGradientHex: isPSX ? ["#1D4ED8", "#3B82F6", "#0B1120"] : ["#0284C7", "#1D4ED8", "#0F172A"],
-            addedAt: Date(),
-            lastPlayedAt: nil,
-            totalPlaytimeSeconds: 0,
-            useCustomConfig: false,
-            customConfig: nil
-        )
     }
 
     static func createM3UPlaylist(from urls: [URL], title: String, gamesDirectory: URL) throws -> GameEntry {
@@ -380,26 +382,22 @@ struct GameImporter {
     }
 
     static func importFlashSWF(from sourceURL: URL, gamesDirectory: URL) throws -> GameEntry {
-        let accessed = sourceURL.startAccessingSecurityScopedResource()
-        defer {
-            if accessed { sourceURL.stopAccessingSecurityScopedResource() }
-        }
+        try withSecurityScopedAccess(to: sourceURL) {
+            let fm = FileManager.default
+            let baseName = sourceURL.deletingPathExtension().lastPathComponent
+            let (id, destFolder) = try makeDestinationFolder(baseName: baseName, in: gamesDirectory)
 
-        let fm = FileManager.default
-        let baseName = sourceURL.deletingPathExtension().lastPathComponent
-        let (id, destFolder) = try makeDestinationFolder(baseName: baseName, in: gamesDirectory)
+            do {
+                let swfDest = destFolder.appendingPathComponent("game.swf")
+                try fm.copyItem(at: sourceURL, to: swfDest)
+                EngineLogger.shared.log("[Importer] Imported Flash SWF: \(baseName)")
 
-        do {
-            let swfDest = destFolder.appendingPathComponent("game.swf")
-            try fm.copyItem(at: sourceURL, to: swfDest)
-            EngineLogger.shared.log("[Importer] Imported Flash SWF: \(baseName)")
-
-            let escapedTitle = baseName
-                .replacingOccurrences(of: "&", with: "&amp;")
-                .replacingOccurrences(of: "<", with: "&lt;")
-                .replacingOccurrences(of: ">", with: "&gt;")
-                .replacingOccurrences(of: "\"", with: "&quot;")
-            let html = """
+                let escapedTitle = baseName
+                    .replacingOccurrences(of: "&", with: "&amp;")
+                    .replacingOccurrences(of: "<", with: "&lt;")
+                    .replacingOccurrences(of: ">", with: "&gt;")
+                    .replacingOccurrences(of: "\"", with: "&quot;")
+                let html = """
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -428,25 +426,26 @@ struct GameImporter {
         </body>
         </html>
         """
-            try html.write(to: destFolder.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
-        } catch {
-            cleanupFolder(destFolder)
-            throw error
-        }
+                try html.write(to: destFolder.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
+            } catch {
+                cleanupFolder(destFolder)
+                throw error
+            }
 
-        return GameEntry(
-            id: id,
-            title: baseName,
-            engine: .flash,
-            relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
-            coverRelativePath: nil,
-            coverGradientHex: ["#BE123C", "#7C2D12", "#18181B"],
-            addedAt: Date(),
-            lastPlayedAt: nil,
-            totalPlaytimeSeconds: 0,
-            useCustomConfig: false,
-            customConfig: nil
-        )
+            return GameEntry(
+                id: id,
+                title: baseName,
+                engine: .flash,
+                relativeFolderPath: relativePath(from: gamesDirectory, to: destFolder),
+                coverRelativePath: nil,
+                coverGradientHex: ["#BE123C", "#7C2D12", "#18181B"],
+                addedAt: Date(),
+                lastPlayedAt: nil,
+                totalPlaytimeSeconds: 0,
+                useCustomConfig: false,
+                customConfig: nil
+            )
+        }
     }
 
     static func detectEngine(at root: URL) -> GameEngine {
@@ -578,36 +577,33 @@ struct GameImporter {
     }
 
     static func importSavesZip(from zipURL: URL, to saveDir: URL) throws -> Int {
-        let accessed = zipURL.startAccessingSecurityScopedResource()
-        defer {
-            if accessed { zipURL.stopAccessingSecurityScopedResource() }
-        }
-
-        let fm = FileManager.default
-        let tempDir = fm.temporaryDirectory.appendingPathComponent("zrpg-restore-\(UUID().uuidString.prefix(6))", isDirectory: true)
-        try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        defer {
-            if fm.fileExists(atPath: tempDir.path) {
-                cleanupFolder(tempDir)
+        try withSecurityScopedAccess(to: zipURL) {
+            let fm = FileManager.default
+            let tempDir = fm.temporaryDirectory.appendingPathComponent("zrpg-restore-\(UUID().uuidString.prefix(6))", isDirectory: true)
+            try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
+            defer {
+                if fm.fileExists(atPath: tempDir.path) {
+                    cleanupFolder(tempDir)
+                }
             }
-        }
 
-        try fm.unzipItem(at: zipURL, to: tempDir)
-        try fm.createDirectory(at: saveDir, withIntermediateDirectories: true)
+            try fm.unzipItem(at: zipURL, to: tempDir)
+            try fm.createDirectory(at: saveDir, withIntermediateDirectories: true)
 
-        var restoredCount = 0
-        if let enumerator = fm.enumerator(at: tempDir, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) {
-            for case let fileURL as URL in enumerator {
-                if fileURL.pathComponents.contains("__MACOSX") || fileURL.lastPathComponent.hasPrefix("._") { continue }
-                let isDir = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-                if isDir { continue }
-                let dest = saveDir.appendingPathComponent(fileURL.lastPathComponent)
-                try safeReplaceCopy(from: fileURL, to: dest)
-                restoredCount += 1
+            var restoredCount = 0
+            if let enumerator = fm.enumerator(at: tempDir, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) {
+                for case let fileURL as URL in enumerator {
+                    if fileURL.pathComponents.contains("__MACOSX") || fileURL.lastPathComponent.hasPrefix("._") { continue }
+                    let isDir = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+                    if isDir { continue }
+                    let dest = saveDir.appendingPathComponent(fileURL.lastPathComponent)
+                    try safeReplaceCopy(from: fileURL, to: dest)
+                    restoredCount += 1
+                }
             }
+            EngineLogger.shared.log("[Importer] Restored \(restoredCount) save file(s) from \(zipURL.lastPathComponent)")
+            return restoredCount
         }
-        EngineLogger.shared.log("[Importer] Restored \(restoredCount) save file(s) from \(zipURL.lastPathComponent)")
-        return restoredCount
     }
 
     static func safeReplaceCopy(from sourceURL: URL, to destinationURL: URL) throws {
