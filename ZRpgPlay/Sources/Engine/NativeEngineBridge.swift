@@ -260,7 +260,7 @@ enum NativeEngineBridge {
                 }
                 changed = true
             }
-            if changed, let out = try? JSONSerialization.data(withJSONObject: existing, options: [.prettyPrinted, .sortedKeys]) {
+            if changed, let out = try? JSONSerialization.data(withJSONObject: existing, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
                 try? out.write(to: configURL, options: .atomic)
             }
             return
@@ -288,7 +288,7 @@ enum NativeEngineBridge {
             json["RTP"] = detectedRTP
         }
 
-        if let data = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]) {
+        if let data = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
             do {
                 try data.write(to: configURL, options: .atomic)
                 EngineLogger.shared.log("[mkxp-z] Created mkxp.json (RGSS\(rgssVersion))")
