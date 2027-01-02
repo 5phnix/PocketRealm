@@ -142,6 +142,7 @@ struct GamePlayerView: View {
                             .accessibilityHidden(true)
                         Text("Failed to launch game")
                             .font(.headline)
+                            .lineLimit(1)
                             .foregroundStyle(.white)
                             .accessibilityAddTraits(.isHeader)
                         Text(serverError)
@@ -164,6 +165,9 @@ struct GamePlayerView: View {
                         ProgressView().tint(.white)
                         Text("Starting \(game.title)...")
                             .font(.subheadline)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 24)
                             .foregroundStyle(.white.opacity(0.8))
                             .accessibilityAddTraits(.updatesFrequently)
                     }
@@ -570,6 +574,7 @@ struct GamePlayerView: View {
                 } label: {
                     Label("Done Editing", systemImage: "checkmark.circle.fill")
                         .font(.caption.weight(.bold))
+                        .lineLimit(1)
                         .foregroundStyle(.black)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -661,6 +666,7 @@ struct GamePlayerView: View {
                     if debugLogs.isEmpty {
                         Text("No errors or 404s captured yet.")
                             .font(.caption2.monospaced())
+                            .lineLimit(2)
                             .foregroundStyle(.white.opacity(0.55))
                     } else {
                         ForEach(Array(debugLogs.enumerated()), id: \.offset) { _, line in
@@ -702,6 +708,7 @@ struct GamePlayerView: View {
         VStack {
             Label("Screenshot saved to Gallery ✓", systemImage: "camera.fill")
                 .font(.caption.weight(.bold))
+                .lineLimit(1)
                 .accessibilityAddTraits(.updatesFrequently)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
