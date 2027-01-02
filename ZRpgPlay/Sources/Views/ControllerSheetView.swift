@@ -288,7 +288,7 @@ struct ControllerSheetView: View {
                                         .contentShape(Capsule())
                                         .foregroundStyle(isHidden ? .red : .green)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(TactilePressStyle(scale: 0.94))
                                 .accessibilityLabel("\(slot.displayName) \(isHidden ? "hidden" : "visible")")
                                 .accessibilityAddTraits(!isHidden ? .isSelected : [])
                                 .accessibilityHint(isHidden ? "Double tap to show \(slot.displayName) on screen" : "Double tap to hide \(slot.displayName) on screen")
