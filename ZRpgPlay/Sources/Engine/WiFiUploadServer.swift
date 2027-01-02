@@ -50,25 +50,14 @@ final class WiFiUploadServer: ObservableObject, @unchecked Sendable {
                 case .ready:
                     let ip = Self.localIPAddress() ?? "127.0.0.1"
                     let port = listener.port?.rawValue ?? 8080
-                    DispatchQueue.main.async {
-                        self.isRunning = true
-                        UIApplication.shared.isIdleTimerDisabled = true
-                        self.serverURLString = "http://\(ip):\(port)"
-                        EngineLogger.shared.log("[WiFiUpload] Listening at \(self.serverURLString)")
-                        self.lastStatus = "Open on your PC browser to upload .zip games"
-                    }
+                    let urlStr = "http://\(ip):\(port)"
+                    EngineLogger.shared.log("[WiFiUpload] Listening at \(urlStr)")
+                    self.updateState(running: true, url: urlStr, status: "Open on your PC browser to upload .zip games")
                 case .failed(let error):
-                    DispatchQueue.main.async {
-                        self.isRunning = false
-                        UIApplication.shared.isIdleTimerDisabled = false
-                        self.lastStatus = "Failed: \(error.localizedDescription)"
-                        EngineLogger.shared.log("[WiFiUpload] Failed: \(error.localizedDescription)")
-                    }
+                    EngineLogger.shared.log("[WiFiUpload] Failed: \(error.localizedDescription)")
+                    self.updateState(running: false, status: "Failed: \(error.localizedDescription)")
                 case .cancelled:
-                    DispatchQueue.main.async {
-                        self.isRunning = false
-                        UIApplication.shared.isIdleTimerDisabled = false
-                    }
+                    self.updateState(running: false)
                 default:
                     break
                 }
@@ -80,10 +69,7 @@ final class WiFiUploadServer: ObservableObject, @unchecked Sendable {
 
             listener.start(queue: queue)
         } catch {
-            DispatchQueue.main.async {
-                self.isRunning = false
-                self.lastStatus = error.localizedDescription
-            }
+            updateState(running: false, status: error.localizedDescription)
         }
     }
 
@@ -91,11 +77,16 @@ final class WiFiUploadServer: ObservableObject, @unchecked Sendable {
         if isRunning { EngineLogger.shared.log("[WiFiUpload] Stopped") }
         listener?.cancel()
         listener = nil
+        updateState(running: false, url: "", status: "")
+    }
+
+    private func updateState(running: Bool, url: String? = nil, status: String? = nil) {
         DispatchQueue.main.async { [weak self] in
-            self?.isRunning = false
-            UIApplication.shared.isIdleTimerDisabled = false
-            self?.serverURLString = ""
-            self?.lastStatus = ""
+            guard let self else { return }
+            self.isRunning = running
+            UIApplication.shared.isIdleTimerDisabled = running
+            if let url { self.serverURLString = url }
+            if let status { self.lastStatus = status }
         }
     }
 
