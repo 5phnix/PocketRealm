@@ -208,6 +208,10 @@ struct CheatToolView: View {
         selectedFilter.category ?? .items
     }
 
+    private var trimmedCustomScript: String {
+        customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -1136,7 +1140,7 @@ struct CheatToolView: View {
                 .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
             HStack(spacing: 10) {
                 Button {
-                    let cmd = customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let cmd = trimmedCustomScript
                     guard !cmd.isEmpty else { return }
                     if isMKXPZ {
                         run(cmd)
@@ -1155,12 +1159,12 @@ struct CheatToolView: View {
                         .background(Color.purple.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
                         .contentShape(RoundedRectangle(cornerRadius: 12))
                 }
-                .disabled(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .opacity(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1.0)
+                .disabled(trimmedCustomScript.isEmpty)
+                .opacity(trimmedCustomScript.isEmpty ? 0.5 : 1.0)
                 .accessibilityHint("Executes the custom script in the running game")
 
                 Button {
-                    let cmd = customJSInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let cmd = trimmedCustomScript
                     guard !cmd.isEmpty else { return }
                     let title = customNameInput.trimmingCharacters(in: .whitespacesAndNewlines)
                     savedCheats.append(SavedCheat(name: title.isEmpty ? "Custom Cheat" : title, script: cmd, gameId: gameId, gameTitle: gameTitle))
@@ -1177,8 +1181,8 @@ struct CheatToolView: View {
                         .background(Color.yellow, in: RoundedRectangle(cornerRadius: 12))
                         .contentShape(RoundedRectangle(cornerRadius: 12))
                 }
-                .disabled(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .opacity(customJSInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1.0)
+                .disabled(trimmedCustomScript.isEmpty)
+                .opacity(trimmedCustomScript.isEmpty ? 0.5 : 1.0)
                 .accessibilityHint("Saves this custom script to favorites")
             }
         }
