@@ -63,7 +63,7 @@ struct ImportView: View {
                         .background(Color(.secondarySystemFill), in: Circle())
                         .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TactilePressStyle(scale: 0.92))
                 .accessibilityLabel("Import File")
                 .accessibilityHint("Opens Files picker to import games or archives")
                 Button {
@@ -76,7 +76,7 @@ struct ImportView: View {
                         .background(Color(.secondarySystemFill), in: Circle())
                         .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TactilePressStyle(scale: 0.92))
                 .accessibilityLabel("Scan Games Folder")
                 .accessibilityHint("Scans PocketRealm Games folder for new entries")
             }
