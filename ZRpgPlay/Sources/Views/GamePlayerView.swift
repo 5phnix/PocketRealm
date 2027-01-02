@@ -1929,6 +1929,7 @@ struct GamePlayerView: View {
             RoundedRectangle(cornerRadius: 12)
                 .strokeBorder(active ? activeColor.opacity(0.85) : Color.white.opacity(0.12), lineWidth: 0.8)
         )
+        .contentShape(RoundedRectangle(cornerRadius: 12))
         .foregroundStyle(.white)
     }
 
