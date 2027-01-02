@@ -238,6 +238,7 @@ struct CheatToolView: View {
                                         .foregroundStyle(.white.opacity(0.5))
                                         .contentShape(Circle())
                                 }
+                                .buttonStyle(TactilePressStyle(scale: 0.92))
                                 .accessibilityLabel("Clear item search")
                                 .accessibilityHint("Clears the item search query")
                             }
@@ -529,6 +530,7 @@ struct CheatToolView: View {
                                                 .contentShape(RoundedRectangle(cornerRadius: 9))
                                                 .foregroundStyle(.yellow)
                                         }
+                                        .buttonStyle(TactilePressStyle(scale: 0.92))
                                         .accessibilityLabel("Pin \(item.name) to favorites")
                                         .accessibilityHint("Saves +\(itemQty) \(item.name) to your favorite cheats")
                                         Button("+\(itemQty)") {
@@ -1109,6 +1111,7 @@ struct CheatToolView: View {
                                 .padding(8)
                                 .contentShape(Rectangle())
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.92))
                         .accessibilityLabel("Delete \(cheat.name)")
                         .accessibilityHint("Removes \(cheat.name) from saved favorite cheats")
                     }
