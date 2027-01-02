@@ -171,7 +171,7 @@ struct GameDetailsSheet: View {
                 exportedSavesZipURL = nil
                 return
             }
-            let zipURL = await Task.detached(priority: .utility) {
+            let zipURL: URL? = await Task.detached(priority: .utility) { () -> URL? in
                 do {
                     return try GameImporter.exportSavesZip(for: targetGame, saveDir: saveDir)
                 } catch {
