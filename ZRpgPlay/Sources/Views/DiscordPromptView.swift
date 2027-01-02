@@ -37,6 +37,7 @@ struct DiscordPromptView: View {
                         .multilineTextAlignment(.center)
                     Text("Get game compatibility lists, early beta builds, help & share your feedback directly with 5phnix.")
                         .font(.caption)
+                        .lineLimit(3)
                         .foregroundStyle(AppColors.secondaryText(colorScheme))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 6)
