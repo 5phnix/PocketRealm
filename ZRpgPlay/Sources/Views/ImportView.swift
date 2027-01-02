@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-enum ImportPickerMode {
+enum ImportPickerMode: Sendable {
     case game
     case saveRestore(GameEntry)
 
@@ -11,7 +11,7 @@ enum ImportPickerMode {
     }
 }
 
-enum ImportAlertMode: Identifiable {
+enum ImportAlertMode: Identifiable, Sendable {
     case error(String)
     case scan(String)
     case urlPrompt
@@ -195,6 +195,8 @@ struct ImportView: View {
                                 .font(.caption.monospaced().weight(.bold))
                                 .lineLimit(1)
                                 .foregroundStyle(.green)
+                                .textSelection(.enabled)
+                                .accessibilityLabel("WiFi upload URL: \(wifiServer.serverURLString)")
                             Spacer()
                             Button {
                                 UIPasteboard.general.string = wifiServer.serverURLString
