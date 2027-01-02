@@ -773,6 +773,8 @@ struct GameDetailsSheet: View {
                         Label("Play", systemImage: "play.fill")
                             .font(.caption.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .contentShape(Rectangle())
                     }
                     .accessibilityHint("Launches \(liveGame.title)")
                 }
