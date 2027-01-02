@@ -136,7 +136,7 @@ struct SmokeTestGuideView: View {
                     .lineLimit(1)
                     .task(id: copiedReport) {
                         guard copiedReport else { return }
-                        try? await Task.sleep(nanoseconds: 2_000_000_000)
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
                         copiedReport = false
                     }
                     .accessibilityLabel("Copy smoke-test report")

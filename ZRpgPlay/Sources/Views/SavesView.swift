@@ -78,7 +78,7 @@ struct SavesView: View {
                     .accessibilityHint("Tap to dismiss status message")
                     .task(id: statusBanner) {
                         let current = statusBanner
-                        try? await Task.sleep(nanoseconds: 3_000_000_000)
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
                         if self.statusBanner == current {
                             self.statusBanner = nil
                         }

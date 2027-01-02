@@ -21,9 +21,12 @@ enum RPGMakerDataParser {
             for ext in dataExtensions {
                 let fileURL = dataDir.appendingPathComponent("\(target.baseName).\(ext)")
                 if fm.fileExists(atPath: fileURL.path),
-                   let data = try? Data(contentsOf: fileURL),
-                   let items = parseItemArray(data: data, category: target.category) {
-                    result[target.category] = items
+                   let data = try? Data(contentsOf: fileURL) {
+                    if let items = parseItemArray(data: data, category: target.category) {
+                        result[target.category] = items
+                    } else {
+                        EngineLogger.shared.log("[Cheats] Marshal parse returned nil for \(fileURL.lastPathComponent) (\(data.count) bytes)")
+                    }
                     break
                 }
             }
@@ -270,7 +273,16 @@ private struct MarshalReader {
         case 0x65: // 'e' Extended
             guard readSymbol() != nil, let inner = readValue() else { return nil }
             return inner
+        case 0x43: // 'C' UserClass (subclass of String/Array/Hash)
+            guard readSymbol() != nil, let inner = readValue() else { return nil }
+            return inner
+        case 0x64: // 'd' Data
+            let slot = reserveObjectSlot()
+            guard readSymbol() != nil, readValue() != nil else { return nil }
+            objects[slot] = .other
+            return .other
         default:
+            EngineLogger.shared.log(String(format: "[Cheats] Unhandled Marshal tag 0x%02X at offset %d", tag, offset - 1))
             return nil
         }
     }

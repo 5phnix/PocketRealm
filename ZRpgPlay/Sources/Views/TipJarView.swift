@@ -139,7 +139,7 @@ struct TipJarView: View {
                     .accessibilityHint("Copies the AltStore and SideStore source URL to clipboard")
                     .task(id: copiedSource) {
                         guard copiedSource else { return }
-                        try? await Task.sleep(nanoseconds: 2_000_000_000)
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
                         withAnimation(reduceMotion ? nil : .default) { copiedSource = false }
                     }
 

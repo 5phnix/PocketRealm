@@ -154,7 +154,7 @@ struct GamepadMappingView: View {
                         .padding(.bottom, 6)
                         .task(id: detectedBanner) {
                             let current = detectedBanner
-                            try? await Task.sleep(nanoseconds: 2_500_000_000)
+                            try? await Task.sleep(nanoseconds: 1_000_000_000)
                             if self.detectedBanner == current {
                                 self.detectedBanner = nil
                             }

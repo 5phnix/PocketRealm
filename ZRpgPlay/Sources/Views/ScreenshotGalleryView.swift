@@ -174,7 +174,7 @@ struct ScreenshotGalleryView: View {
                 .allowsHitTesting(false)
                 .task(id: coverStatusMessage) {
                     let current = coverStatusMessage
-                    try? await Task.sleep(nanoseconds: 2_200_000_000)
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
                     if self.coverStatusMessage == current {
                         self.coverStatusMessage = nil
                     }

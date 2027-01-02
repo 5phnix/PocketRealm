@@ -62,7 +62,7 @@ struct AboutView: View {
                         .accessibilityHint("Copies app version info to clipboard")
                         .task(id: copiedVersion) {
                             guard copiedVersion else { return }
-                            try? await Task.sleep(nanoseconds: 1_800_000_000)
+                            try? await Task.sleep(nanoseconds: 1_000_000_000)
                             copiedVersion = false
                         }
                     }

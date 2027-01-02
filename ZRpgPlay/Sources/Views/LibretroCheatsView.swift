@@ -200,7 +200,7 @@ struct LibretroCheatsView: View {
                             .accessibilityHint("Copies all saved cheat names and codes to clipboard")
                             .task(id: copiedAll) {
                                 guard copiedAll else { return }
-                                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                                try? await Task.sleep(nanoseconds: 1_000_000_000)
                                 copiedAll = false
                             }
                         }

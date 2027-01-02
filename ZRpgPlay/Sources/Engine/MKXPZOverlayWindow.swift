@@ -92,6 +92,7 @@ private struct MKXPZOverlayView: View {
     @State private var controlsFaded = false
     @State private var fadeWorkItem: DispatchWorkItem?
     @State private var toastMessage: String?
+    @State private var toastWorkItem: DispatchWorkItem?
     @State private var sessionSeconds = 0
     @State private var hasHardwareController = !GCController.controllers().isEmpty
     @StateObject private var dummyWebController = GameWebController()
@@ -139,7 +140,15 @@ private struct MKXPZOverlayView: View {
     }
 
     private func showToast(_ text: String) {
+        toastWorkItem?.cancel()
         withAnimation(reduceMotion ? nil : .default) { toastMessage = text }
+        let work = DispatchWorkItem {
+            if toastMessage == text {
+                withAnimation(reduceMotion ? nil : .default) { toastMessage = nil }
+            }
+        }
+        toastWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
     }
 
     private func captureGameScreenshot() {
@@ -287,13 +296,6 @@ private struct MKXPZOverlayView: View {
                     }
                     .allowsHitTesting(false)
                     .transition(.opacity)
-                    .task(id: toastMessage) {
-                        guard let current = toastMessage else { return }
-                        try? await Task.sleep(nanoseconds: 1_800_000_000)
-                        if toastMessage == current {
-                            withAnimation(reduceMotion ? nil : .default) { toastMessage = nil }
-                        }
-                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

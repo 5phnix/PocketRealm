@@ -344,7 +344,7 @@ struct ControllerSheetView: View {
                         .accessibilityHint("Resets custom dragged positions for all touch buttons")
                         .task(id: resetFeedback) {
                             guard let current = resetFeedback else { return }
-                            try? await Task.sleep(nanoseconds: 2_000_000_000)
+                            try? await Task.sleep(nanoseconds: 1_000_000_000)
                             if resetFeedback == current {
                                 resetFeedback = nil
                             }

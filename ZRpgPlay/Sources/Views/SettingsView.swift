@@ -515,7 +515,7 @@ struct SettingsView: View {
                         .accessibilityHint("Copies the engine debug log text to clipboard")
                         .task(id: copiedEngineLog) {
                             guard copiedEngineLog else { return }
-                            try? await Task.sleep(nanoseconds: 1_500_000_000)
+                            try? await Task.sleep(nanoseconds: 1_000_000_000)
                             copiedEngineLog = false
                         }
                         Button("Done") { showEngineLogSheet = false }
@@ -712,7 +712,7 @@ struct SettingsView: View {
                             .accessibilityHint("Copies your local IP address to clipboard")
                             .task(id: copiedNetplayIP) {
                                 guard copiedNetplayIP else { return }
-                                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                                try? await Task.sleep(nanoseconds: 1_000_000_000)
                                 copiedNetplayIP = false
                             }
                         }

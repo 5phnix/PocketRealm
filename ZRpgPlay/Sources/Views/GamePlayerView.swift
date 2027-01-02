@@ -37,6 +37,7 @@ struct GamePlayerView: View {
     @State private var psxDiscs: [URL] = []
     @State private var activeDiscIndex: Int = 0
     @State private var snapshotToast = false
+    @State private var snapshotToastWorkItem: DispatchWorkItem?
     @State private var autoMapToast: String?
     @State private var autoToastWorkItem: DispatchWorkItem?
     @State private var controlsFaded = false
@@ -723,10 +724,6 @@ struct GamePlayerView: View {
         }
         .allowsHitTesting(false)
         .transition(.opacity)
-        .task(id: snapshotToast) {
-            try? await Task.sleep(nanoseconds: 1_800_000_000)
-            withAnimation(reduceMotion ? nil : .default) { snapshotToast = false }
-        }
     }
 
     if let autoMapToast {
@@ -1158,7 +1155,13 @@ struct GamePlayerView: View {
                                 guard let img else { return }
                                 ScreenshotStore.save(img, for: game.id)
                                 UIImageWriteToSavedPhotosAlbum(img, nil, nil, nil)
+                                snapshotToastWorkItem?.cancel()
                                 withAnimation(reduceMotion ? nil : .default) { snapshotToast = true }
+                                let work = DispatchWorkItem {
+                                    withAnimation(reduceMotion ? nil : .default) { snapshotToast = false }
+                                }
+                                snapshotToastWorkItem = work
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
                             }
                         } label: {
                             quickActionTile(title: "Snap", icon: "camera.fill", active: false, activeColor: .blue)

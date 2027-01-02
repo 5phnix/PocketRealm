@@ -1201,9 +1201,11 @@ struct CheatToolView: View {
             if let root = gameRootURL {
                 let reqID = beginCatalogLoad(timeoutMessage: "ERR: Timed out reading game data")
                 statusMessage = "Loading items..."
+                EngineLogger.shared.log("[Cheats] Loading catalog for \(gameTitle ?? "game") from \(root.lastPathComponent)")
                 DispatchQueue.global(qos: .userInitiated).async {
                     let parsed = RPGMakerDataParser.loadCatalog(from: root)
                     let all = (parsed[.items] ?? []) + (parsed[.weapons] ?? []) + (parsed[.armors] ?? [])
+                    EngineLogger.shared.log("[Cheats] Offline parser found \(all.count) items (I:\(parsed[.items]?.count ?? 0) W:\(parsed[.weapons]?.count ?? 0) A:\(parsed[.armors]?.count ?? 0))")
                     if !all.isEmpty {
                         DispatchQueue.main.async {
                             guard self.loadRequestID == reqID else { return }
@@ -1221,6 +1223,7 @@ struct CheatToolView: View {
                 }
                 return
             }
+            EngineLogger.shared.log("[Cheats] gameRootURL is nil; using Ruby catalog fallback")
             let reqID = beginCatalogLoad(timeoutMessage: "ERR: Ruby timeout (open Cheats while in-game)")
             statusMessage = "Loading items..."
             loadMKXPZCatalogViaRuby(reqID: reqID)
