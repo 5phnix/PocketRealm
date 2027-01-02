@@ -666,6 +666,7 @@ struct CheatToolView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(RoundedRectangle(cornerRadius: 10))
                 .foregroundStyle(.black)
                 .accessibilityLabel("Set exact gold amount")
                 .accessibilityHint("Sets party gold to the entered amount")
@@ -689,6 +690,7 @@ struct CheatToolView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .accessibilityLabel("Set move speed to \(title)")
                     .accessibilityHint("Changes player walking speed to \(title)")
@@ -709,6 +711,7 @@ struct CheatToolView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
                         .background(Color.cyan.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+                        .contentShape(RoundedRectangle(cornerRadius: 10))
                 }
                 .accessibilityHint("Re-enables saving and opening the game menu")
                 Button {
@@ -725,6 +728,7 @@ struct CheatToolView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
                         .background(Color.orange.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+                        .contentShape(RoundedRectangle(cornerRadius: 10))
                 }
                 .accessibilityHint("Disables random enemy encounters")
             }
