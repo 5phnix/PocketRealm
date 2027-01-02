@@ -395,17 +395,16 @@ final class AppStore: ObservableObject {
         guard let files = try? fm.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles),
               !files.isEmpty else { return }
         let gameBackupDir = backupsDirectory.appendingPathComponent(game.id.uuidString, isDirectory: true)
-        try? fm.createDirectory(at: gameBackupDir, withIntermediateDirectories: true)
-        let zipURL = gameBackupDir.appendingPathComponent("backup-\(Self.backupDateFormatter.string(from: Date())).zip")
-        if let tempZip = try? GameImporter.exportSavesZip(for: game, saveDir: saveDir) {
+        do {
+            try fm.createDirectory(at: gameBackupDir, withIntermediateDirectories: true)
+            let zipURL = gameBackupDir.appendingPathComponent("backup-\(Self.backupDateFormatter.string(from: Date())).zip")
+            let tempZip = try GameImporter.exportSavesZip(for: game, saveDir: saveDir)
             try? fm.removeItem(at: zipURL)
-            do {
-                try fm.copyItem(at: tempZip, to: zipURL)
-                EngineLogger.shared.log("[Backup] Saved \(zipURL.lastPathComponent) for \(game.title)")
-            } catch {
-                EngineLogger.shared.log("[Backup] Copy failed for \(game.title): \(error.localizedDescription)")
-            }
+            try fm.copyItem(at: tempZip, to: zipURL)
+            EngineLogger.shared.log("[Backup] Saved \(zipURL.lastPathComponent) for \(game.title)")
             try? fm.removeItem(at: tempZip)
+        } catch {
+            EngineLogger.shared.log("[Backup] Failed for \(game.title): \(error.localizedDescription)")
         }
         // Keep only the 5 newest backups per game
         if let existing = try? fm.contentsOfDirectory(at: gameBackupDir, includingPropertiesForKeys: [.creationDateKey], options: .skipsHiddenFiles) {
