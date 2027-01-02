@@ -218,6 +218,8 @@ struct ScreenshotGalleryView: View {
                 ShareLink(item: url) {
                     Label("Share", systemImage: "square.and.arrow.up")
                         .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
                 .accessibilityLabel("Share screenshot")
                 .accessibilityHint("Opens share sheet for this screenshot")
