@@ -129,6 +129,7 @@ struct DiscoverView: View {
                                         .overlay(Capsule().stroke(AppColors.border(colorScheme), lineWidth: 0.7))
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityLabel("\(g) genre filter")
                                 .accessibilityAddTraits(active ? .isSelected : [])
                             }
                         }
@@ -227,6 +228,7 @@ struct DiscoverView: View {
 
             Text(item.description)
                 .font(.caption)
+                .lineLimit(3)
                 .foregroundStyle(AppColors.primaryText(colorScheme).opacity(0.8))
 
             HStack(spacing: 10) {
