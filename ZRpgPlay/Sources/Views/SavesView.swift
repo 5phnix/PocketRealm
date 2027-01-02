@@ -211,6 +211,8 @@ struct SavesView: View {
                                             Image(systemName: "square.and.arrow.up")
                                                 .font(.caption)
                                                 .foregroundStyle(.cyan.opacity(0.9))
+                                                .padding(6)
+                                                .contentShape(Rectangle())
                                         }
                                         .accessibilityLabel("Export \(file.lastPathComponent)")
                                         .accessibilityHint("Shares this save file")
@@ -220,6 +222,8 @@ struct SavesView: View {
                                             Image(systemName: "trash")
                                                 .font(.caption)
                                                 .foregroundStyle(.red.opacity(0.85))
+                                                .padding(6)
+                                                .contentShape(Rectangle())
                                         }
                                         .accessibilityLabel("Delete \(file.lastPathComponent)")
                                         .accessibilityHint("Prompts to permanently delete this save file")
@@ -248,6 +252,8 @@ struct SavesView: View {
         .sheet(item: $importTargetGame) { game in
             SaveFileDocumentPicker { src in
                 guard let src else { return }
+                let accessed = src.startAccessingSecurityScopedResource()
+                defer { if accessed { src.stopAccessingSecurityScopedResource() } }
                 let saveDir = store.saveRootURL(for: game)
                 let dest = saveDir.appendingPathComponent(src.lastPathComponent)
                 do {
@@ -255,6 +261,7 @@ struct SavesView: View {
                     saveRefreshTick += 1
                     statusBanner = "Imported \(src.lastPathComponent) into \(game.title)"
                 } catch {
+                    EngineLogger.shared.log("[Saves] Import failed: \(error.localizedDescription)")
                     statusBanner = "Import failed: \(error.localizedDescription)"
                 }
             }
