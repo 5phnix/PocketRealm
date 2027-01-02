@@ -384,9 +384,11 @@ struct GameDetailsSheet: View {
                         }
                         Text(profile.profileName)
                             .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
                             .foregroundStyle(AppColors.primaryText(colorScheme))
                         Text(profile.reason)
                             .font(.caption)
+                            .lineLimit(2)
                             .foregroundStyle(AppColors.secondaryText(colorScheme))
                         if let redetectMessage {
                             Text(redetectMessage)
@@ -627,6 +629,7 @@ struct GameDetailsSheet: View {
                                     systemImage: hasAnyRTP ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
                                 )
                                 .font(.caption2.weight(.bold))
+                                .lineLimit(1)
                                 .foregroundStyle(hasAnyRTP ? .green : .orange)
                             }
                             Toggle("Smooth Scaling", isOn: $smoothScaling)
