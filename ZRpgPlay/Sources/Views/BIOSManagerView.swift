@@ -245,21 +245,12 @@ struct BIOSManagerView: View {
                     let target = importTarget ?? .rtp(folder: "RPGVXAce")
                     switch target {
                     case .bios(let subpath):
-                        let fm = FileManager.default
                         let dest = biosDirectory.appendingPathComponent(subpath)
-                        let staging = dest.deletingLastPathComponent().appendingPathComponent(".\(dest.lastPathComponent).tmp-\(UUID().uuidString)")
                         do {
-                            try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
-                            try fm.copyItem(at: src, to: staging)
-                            if fm.fileExists(atPath: dest.path) {
-                                _ = try fm.replaceItemAt(dest, withItemAt: staging)
-                            } else {
-                                try fm.moveItem(at: staging, to: dest)
-                            }
+                            try GameImporter.safeReplaceCopy(from: src, to: dest)
                             refreshToken = UUID()
                             statusBanner = "Imported \(dest.lastPathComponent)!"
                         } catch {
-                            try? fm.removeItem(at: staging)
                             statusBanner = "Import failed: \(error.localizedDescription)"
                         }
                     case .rtp(let folder):
