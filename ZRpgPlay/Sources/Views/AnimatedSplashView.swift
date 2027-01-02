@@ -69,11 +69,13 @@ struct AnimatedSplashView: View {
                 VStack(spacing: 5) {
                     Text("PocketRealm")
                         .font(.system(size: 28, weight: .bold, design: .rounded))
+                        .lineLimit(1)
                         .foregroundStyle(.white)
                         .tracking(-0.4)
 
                     Text("MULTI-ENGINE RUNNER")
                         .font(.system(size: 11, weight: .semibold))
+                        .lineLimit(1)
                         .foregroundStyle(.white.opacity(0.55))
                         .tracking(2.4)
 
