@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct CatalogGame: Codable, Identifiable, Equatable {
+struct CatalogGame: Codable, Identifiable, Equatable, Sendable {
     let id: String
     let title: String
     let engine: String
