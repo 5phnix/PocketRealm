@@ -782,6 +782,7 @@ struct GameDetailsSheet: View {
             .alert("Rename Game", isPresented: $showRenameAlert) {
                 TextField("Game Title", text: $draftTitle)
                     .accessibilityLabel("Game title")
+                    .accessibilityHint("Enter a new display title for this game")
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                 Button("Save") {
@@ -832,6 +833,7 @@ struct GameDetailsSheet: View {
             .alert("Search Boxart", isPresented: $showBoxartSearchAlert) {
                 TextField("Game Title", text: $draftBoxartQuery)
                     .accessibilityLabel("Boxart search title")
+                    .accessibilityHint("Enter a game title to search for cover art")
                     .autocorrectionDisabled()
                     .submitLabel(.search)
                 Button("Fetch") {
