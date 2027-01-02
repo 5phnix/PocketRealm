@@ -527,15 +527,17 @@ struct GameImporter {
         return nil
     }
 
+    private static let coverExtensions = ["png", "webp", "jpg", "jpeg"]
+    private static let coverTitleDirectories = ["img/titles1", "Graphics/Titles1", "Graphics/Titles"]
+
     static func detectCoverImage(at root: URL) -> URL? {
         let fm = FileManager.default
-        let exts = ["png", "webp", "jpg", "jpeg"]
 
         // 1. Check System.json title1Name (RPG Maker MZ/MV standard title background)
         if let json = readSystemJSON(at: root),
            let titleName = json["title1Name"] as? String,
            !titleName.isEmpty {
-            for ext in exts {
+            for ext in coverExtensions {
                 let candidate = root.appendingPathComponent("img/titles1/\(titleName).\(ext)")
                 if fm.fileExists(atPath: candidate.path) {
                     return candidate
@@ -544,10 +546,10 @@ struct GameImporter {
         }
 
         // 2. Fallback: first image inside img/titles1/ or Graphics/Titles1/ or Graphics/Titles/
-        for dirRel in ["img/titles1", "Graphics/Titles1", "Graphics/Titles"] {
+        for dirRel in coverTitleDirectories {
             let titlesDir = root.appendingPathComponent(dirRel)
             if let files = try? fm.contentsOfDirectory(at: titlesDir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) {
-                if let img = files.first(where: { exts.contains($0.pathExtension.lowercased()) }) {
+                if let img = files.first(where: { coverExtensions.contains($0.pathExtension.lowercased()) }) {
                     return img
                 }
             }
