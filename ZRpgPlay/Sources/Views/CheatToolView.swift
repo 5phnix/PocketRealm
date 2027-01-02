@@ -1194,16 +1194,8 @@ struct CheatToolView: View {
                 statusMessage = cached.isEmpty ? "No items found" : "\(cached.count) items ready"
                 return
             }
-            let reqID = UUID()
-            loadRequestID = reqID
-            isLoadingCatalog = true
+            let reqID = beginCatalogLoad(timeoutMessage: "ERR: Ruby timeout (open Cheats while in-game)")
             statusMessage = "Loading items..."
-            DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
-                if self.loadRequestID == reqID && self.isLoadingCatalog {
-                    self.isLoadingCatalog = false
-                    self.statusMessage = "ERR: Ruby timeout (open Cheats while in-game)"
-                }
-            }
             let rb = """
             di = defined?($data_items) ? $data_items : nil
             dw = defined?($data_weapons) ? $data_weapons : nil
@@ -1257,6 +1249,19 @@ struct CheatToolView: View {
         loadWebAllCatalog()
     }
 
+    private func beginCatalogLoad(timeoutMessage: String) -> UUID {
+        let reqID = UUID()
+        loadRequestID = reqID
+        isLoadingCatalog = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
+            if self.loadRequestID == reqID && self.isLoadingCatalog {
+                self.isLoadingCatalog = false
+                self.statusMessage = timeoutMessage
+            }
+        }
+        return reqID
+    }
+
     private func loadWebAllCatalog() {
         let js = """
         var di = (typeof $dataItems !== 'undefined' && $dataItems) ? $dataItems : window.$dataItems;
@@ -1277,15 +1282,7 @@ struct CheatToolView: View {
         }
         return JSON.stringify(out);
         """
-        let reqID = UUID()
-        loadRequestID = reqID
-        isLoadingCatalog = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
-            if self.loadRequestID == reqID && self.isLoadingCatalog {
-                self.isLoadingCatalog = false
-                self.statusMessage = "ERR: WebView timeout (open Cheats while in-game)"
-            }
-        }
+        let reqID = beginCatalogLoad(timeoutMessage: "ERR: WebView timeout (open Cheats while in-game)")
         webController.evalCheat(js) { result in
             DispatchQueue.main.async {
                 guard self.loadRequestID == reqID else { return }
