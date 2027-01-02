@@ -32,6 +32,7 @@ struct DiscordPromptView: View {
                 VStack(spacing: 6) {
                     Text("Join the PocketRealm Discord!")
                         .font(.headline.weight(.bold))
+                        .lineLimit(2)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(AppColors.primaryText(colorScheme))
                         .multilineTextAlignment(.center)
