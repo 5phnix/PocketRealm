@@ -250,12 +250,9 @@ struct LibretroCheatsView: View {
             let (data, resp) = try await URLSession.shared.data(for: req)
             guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else {
                 let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
-                await MainActor.run {
-                    isFetchingOnline = false
-                    onlineStatus = (status == 401 || status == 403)
-                        ? "GitHub search rate-limited — paste codes manually above."
-                        : "GitHub search unavailable (HTTP \(status))."
-                }
+                await finishOnlineFetch(status: (status == 401 || status == 403)
+                    ? "GitHub search rate-limited — paste codes manually above."
+                    : "GitHub search unavailable (HTTP \(status)).")
                 return
             }
             struct SearchResp: Codable { struct Item: Codable { let path: String }; let items: [Item] }
@@ -263,10 +260,7 @@ struct LibretroCheatsView: View {
             guard let path = decoded.items.first?.path,
                   let encodedPath = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
                   let rawURL = URL(string: "https://raw.githubusercontent.com/libretro/libretro-database/master/\(encodedPath)") else {
-                await MainActor.run {
-                    isFetchingOnline = false
-                    onlineStatus = "No .cht file found for \"\(gameTitle)\"."
-                }
+                await finishOnlineFetch(status: "No .cht file found for \"\(gameTitle)\".")
                 return
             }
             var rawReq = URLRequest(url: rawURL, timeoutInterval: 10)
@@ -274,10 +268,7 @@ struct LibretroCheatsView: View {
             let (chtData, chtResp) = try await URLSession.shared.data(for: rawReq)
             guard (chtResp as? HTTPURLResponse)?.statusCode == 200 else {
                 let code = (chtResp as? HTTPURLResponse)?.statusCode ?? 0
-                await MainActor.run {
-                    isFetchingOnline = false
-                    onlineStatus = "Failed to download cheat file (HTTP \(code))."
-                }
+                await finishOnlineFetch(status: "Failed to download cheat file (HTTP \(code)).")
                 return
             }
             let text = String(data: chtData, encoding: .utf8) ?? String(data: chtData, encoding: .isoLatin1) ?? ""
@@ -321,10 +312,14 @@ struct LibretroCheatsView: View {
                 }
             }
         } catch {
-            await MainActor.run {
-                isFetchingOnline = false
-                onlineStatus = "Search failed: \(error.localizedDescription)"
-            }
+            EngineLogger.shared.log("[Cheats] Online search failed: \(error.localizedDescription)")
+            await finishOnlineFetch(status: "Search failed: \(error.localizedDescription)")
         }
+    }
+
+    @MainActor
+    private func finishOnlineFetch(status: String) {
+        isFetchingOnline = false
+        onlineStatus = status
     }
 }
