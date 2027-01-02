@@ -151,9 +151,13 @@ struct BIOSManagerView: View {
                         .swipeActions(edge: .trailing) {
                             if installed {
                                 Button("Remove", role: .destructive) {
-                                    try? FileManager.default.removeItem(at: destURL)
-                                    refreshToken = UUID()
-                                    statusBanner = "Removed \(item.filename)."
+                                    do {
+                                        try FileManager.default.removeItem(at: destURL)
+                                        refreshToken = UUID()
+                                        statusBanner = "Removed \(item.filename)."
+                                    } catch {
+                                        statusBanner = "Remove failed: \(error.localizedDescription)"
+                                    }
                                 }
                                 .accessibilityHint("Deletes \(item.filename) from local storage")
                             }
