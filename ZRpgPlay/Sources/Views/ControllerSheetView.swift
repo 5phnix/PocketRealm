@@ -56,6 +56,7 @@ struct ControllerSheetView: View {
                             } else {
                                 Text("Ready for gameplay")
                                     .font(.caption)
+                                    .lineLimit(1)
                                     .foregroundStyle(.green)
                             }
                         } else {
@@ -91,6 +92,7 @@ struct ControllerSheetView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         Text("Touch Controls")
                             .font(.caption.weight(.bold))
+                            .lineLimit(1)
                             .foregroundStyle(.white.opacity(0.55))
                             .textCase(.uppercase)
                             .accessibilityAddTraits(.isHeader)
@@ -205,6 +207,8 @@ struct ControllerSheetView: View {
                         HStack {
                             Text("Physical Controller Button Remapper")
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(.secondary)
                                 .accessibilityAddTraits(.isHeader)
                             Spacer()
@@ -245,6 +249,8 @@ struct ControllerSheetView: View {
                         HStack {
                             Text("On-Screen Button Visibility")
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                                 .foregroundStyle(.secondary)
                                 .accessibilityAddTraits(.isHeader)
                             Spacer()
