@@ -85,22 +85,28 @@ final class GameControllerBridge: ObservableObject, @unchecked Sendable {
         }
     }
 
+    private func bindPlayer2Button(_ input: GCControllerButtonInput?, code: String) {
+        input?.pressedChangedHandler = { [weak self] _, _, p in
+            self?.onPlayer2Button?(p, code)
+        }
+    }
+
     private func bindPlayer2Handlers(to controller: GCController) {
         guard let pad = controller.extendedGamepad else { return }
-        pad.buttonA.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyZ") }
-        pad.buttonB.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyX") }
-        pad.buttonX.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyA") }
-        pad.buttonY.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyS") }
-        pad.buttonMenu.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "Enter") }
-        pad.buttonOptions?.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ShiftLeft") }
-        pad.leftShoulder.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyQ") }
-        pad.rightShoulder.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyW") }
-        pad.leftTrigger.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyE") }
-        pad.rightTrigger.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "KeyR") }
-        pad.dpad.up.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowUp") }
-        pad.dpad.down.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowDown") }
-        pad.dpad.left.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowLeft") }
-        pad.dpad.right.pressedChangedHandler = { [weak self] _, _, p in self?.onPlayer2Button?(p, "ArrowRight") }
+        bindPlayer2Button(pad.buttonA, code: "KeyZ")
+        bindPlayer2Button(pad.buttonB, code: "KeyX")
+        bindPlayer2Button(pad.buttonX, code: "KeyA")
+        bindPlayer2Button(pad.buttonY, code: "KeyS")
+        bindPlayer2Button(pad.buttonMenu, code: "Enter")
+        bindPlayer2Button(pad.buttonOptions, code: "ShiftLeft")
+        bindPlayer2Button(pad.leftShoulder, code: "KeyQ")
+        bindPlayer2Button(pad.rightShoulder, code: "KeyW")
+        bindPlayer2Button(pad.leftTrigger, code: "KeyE")
+        bindPlayer2Button(pad.rightTrigger, code: "KeyR")
+        bindPlayer2Button(pad.dpad.up, code: "ArrowUp")
+        bindPlayer2Button(pad.dpad.down, code: "ArrowDown")
+        bindPlayer2Button(pad.dpad.left, code: "ArrowLeft")
+        bindPlayer2Button(pad.dpad.right, code: "ArrowRight")
         pad.leftThumbstick.valueChangedHandler = { [weak self] _, x, y in
             let s = Self.scaledStickAxes(x: x, y: y)
             self?.onPlayer2Analog?(0, s.intX, s.intY)
