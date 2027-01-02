@@ -812,6 +812,8 @@ struct GamePlayerView: View {
                                 : "EasyRPG exited with code \(code)."
                         }
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .disabled(isLaunchingNative)
                     .padding(.horizontal, 22)
                     .padding(.vertical, 11)
@@ -829,6 +831,8 @@ struct GamePlayerView: View {
                     Button(isLaunchingNative ? "Running \(coreLabel)…" : "Launch Game (\(coreLabel))") {
                         launchLibretroGame(loadAutoSave: activeConfig.autoLoadLastState && autoSaveExists)
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .disabled(isLaunchingNative)
                     .padding(.horizontal, 22)
                     .padding(.vertical, 11)
