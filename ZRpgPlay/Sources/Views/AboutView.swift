@@ -32,8 +32,8 @@ struct AboutView: View {
                             Image(systemName: "gamecontroller.fill")
                                 .font(.system(size: 36, weight: .bold))
                                 .foregroundStyle(.white)
-                                .accessibilityHidden(true)
                         }
+                        .accessibilityHidden(true)
                         .scaleEffect(appeared ? 1.0 : 0.85)
                         .opacity(appeared ? 1.0 : 0.0)
 
