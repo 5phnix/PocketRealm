@@ -80,6 +80,7 @@ struct CoreOptionsSheetView: View {
                             }
                         } header: {
                             Text(gameTitle)
+                                .lineLimit(1)
                         }
                     }
                     .searchable(text: $searchText, prompt: "Filter resolution, widescreen, audio…")
