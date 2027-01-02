@@ -197,10 +197,7 @@ struct AssignSkinView: View {
             .sheet(isPresented: $showSkinImporter) {
                 JSONFileDocumentPicker { url in
                     if let data = try? Data(contentsOf: url),
-                       let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
-                       !decoded.isEmpty {
-                        var seen = Set<GamepadSlot>()
-                        let unique = decoded.filter { seen.insert($0.slot).inserted }
+                       let unique = GamepadMapping.decodeUniqueMappings(from: data) {
                         store.controlConfig.buttonMappings = unique
                         importStatus = "Imported \(unique.count) bindings from \(url.lastPathComponent)"
                     } else {

@@ -335,10 +335,7 @@ struct GamepadMappingView: View {
             .sheet(isPresented: $showImportProfile) {
                 JSONFileDocumentPicker { url in
                     if let data = try? Data(contentsOf: url),
-                       let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
-                       !decoded.isEmpty {
-                        var seen = Set<GamepadSlot>()
-                        let unique = decoded.filter { seen.insert($0.slot).inserted }
+                       let unique = GamepadMapping.decodeUniqueMappings(from: data) {
                         mappings = unique
                         detectedBanner = "Imported \(unique.count) button mappings from \(url.lastPathComponent)"
                     } else {

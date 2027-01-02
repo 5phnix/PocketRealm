@@ -100,6 +100,15 @@ struct GamepadMapping: Codable, Equatable, Identifiable, Sendable {
     let slot: GamepadSlot
     var binding: KeyBinding
 
+    static func decodeUniqueMappings(from data: Data) -> [GamepadMapping]? {
+        guard let decoded = try? JSONDecoder().decode([GamepadMapping].self, from: data),
+              !decoded.isEmpty else {
+            return nil
+        }
+        var seen = Set<GamepadSlot>()
+        return decoded.filter { seen.insert($0.slot).inserted }
+    }
+
     static let defaultMappings: [GamepadMapping] = rpgMakerPreset
 
     static let rpgMakerPreset: [GamepadMapping] = [
