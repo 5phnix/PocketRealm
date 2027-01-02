@@ -444,6 +444,7 @@ struct ImportView: View {
             case .urlPrompt:
                 TextField("https://example.com/game.zip", text: $zipURLInput)
                     .accessibilityLabel("Game archive URL")
+                    .accessibilityHint("Paste a direct HTTP or HTTPS link to a game archive")
                     .textContentType(.URL)
                     .keyboardType(.URL)
                     .autocorrectionDisabled()
