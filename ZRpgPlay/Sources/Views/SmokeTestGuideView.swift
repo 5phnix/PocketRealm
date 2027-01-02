@@ -64,6 +64,7 @@ struct SmokeTestGuideView: View {
                             .frame(width: 90)
                             .tint(.cyan)
                             .accessibilityLabel("Checklist completion")
+                            .accessibilityValue("\(checkedCount) of \(Self.items.count) verified")
                     }
                     .padding(.vertical, 4)
                 }
