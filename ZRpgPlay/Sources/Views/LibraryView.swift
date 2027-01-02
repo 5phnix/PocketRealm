@@ -921,6 +921,7 @@ struct LibraryView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("QUICK START")
                     .font(.system(size: 10, weight: .bold))
+                    .lineLimit(1)
                     .tracking(1)
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(AppColors.secondaryText(colorScheme))
