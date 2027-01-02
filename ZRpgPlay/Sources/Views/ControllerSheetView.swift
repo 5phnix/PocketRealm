@@ -71,6 +71,7 @@ struct ControllerSheetView: View {
                                 }
                             }
                             .font(.caption.weight(.bold))
+                            .lineLimit(1)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
                             .background(Color.white.opacity(0.12), in: Capsule())
@@ -250,6 +251,7 @@ struct ControllerSheetView: View {
                                 } label: {
                                     Text(slot.displayName)
                                         .font(.caption2.weight(.bold))
+                                        .lineLimit(1)
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 6)
                                         .background(isHidden ? Color.red.opacity(0.2) : Color.green.opacity(0.2), in: Capsule())
@@ -278,6 +280,7 @@ struct ControllerSheetView: View {
                         } label: {
                             Label("Edit Button Mapping", systemImage: "slider.horizontal.3")
                                 .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
