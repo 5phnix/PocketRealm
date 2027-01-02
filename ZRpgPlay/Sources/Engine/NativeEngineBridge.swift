@@ -55,9 +55,12 @@ private final class LibretroRumbleHandler: @unchecked Sendable {
             ],
             relativeTime: 0
         )
-        if let pattern = try? CHHapticPattern(events: [event], parameters: []),
-           let player = try? engine.makePlayer(with: pattern) {
-            try? player.start(atTime: 0)
+        do {
+            let pattern = try CHHapticPattern(events: [event], parameters: [])
+            let player = try engine.makePlayer(with: pattern)
+            try player.start(atTime: 0)
+        } catch {
+            EngineLogger.shared.log("[Haptics] Playback failed: \(error.localizedDescription)")
         }
     }
 }
