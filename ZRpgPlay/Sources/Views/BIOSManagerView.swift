@@ -73,6 +73,7 @@ struct BIOSManagerView: View {
                         Text(statusBanner ?? "Importing RTP…")
                             .font(.caption.weight(.semibold))
                             .lineLimit(2)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle((statusBanner ?? "").contains("failed") ? Color.red : Color.green)
                             .accessibilityAddTraits(.updatesFrequently)
                         Spacer()
@@ -258,6 +259,7 @@ struct BIOSManagerView: View {
                     Button("Done") { dismiss() }
                         .fontWeight(.semibold)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .accessibilityHint("Closes the BIOS and RTP manager")
                 }
             }
