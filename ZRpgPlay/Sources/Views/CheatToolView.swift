@@ -726,6 +726,7 @@ struct CheatToolView: View {
             HStack {
                 Text(partyActors.isEmpty ? "Load active party to edit individual actors" : "\(partyActors.count) party member\(partyActors.count == 1 ? "" : "s")")
                     .font(.caption2)
+                    .lineLimit(1)
                     .foregroundStyle(.white.opacity(0.6))
                 Spacer()
                 if !partyActors.isEmpty {
@@ -821,6 +822,7 @@ struct CheatToolView: View {
                 Spacer()
                 Button("Load Names") { loadSystemEntries() }
                     .font(.caption2.weight(.bold))
+                    .lineLimit(1)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Color.cyan, in: Capsule())
@@ -1105,6 +1107,7 @@ struct CheatToolView: View {
                 } label: {
                     Text("Run")
                         .font(.subheadline.weight(.bold))
+                        .lineLimit(1)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
@@ -1125,6 +1128,7 @@ struct CheatToolView: View {
                 } label: {
                     Label("Pin", systemImage: "star.fill")
                         .font(.subheadline.weight(.bold))
+                        .lineLimit(1)
                         .foregroundStyle(.black)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
