@@ -72,7 +72,7 @@ struct DiscoverView: View {
                             .background(Color(.secondarySystemFill), in: Circle())
                             .contentShape(Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(TactilePressStyle(scale: 0.92))
                     .accessibilityLabel("Refresh Indie Catalog")
                     .accessibilityHint("Fetches the latest free indie games catalog from GitHub")
                 }
@@ -140,7 +140,7 @@ struct DiscoverView: View {
                                         .overlay(Capsule().stroke(AppColors.border(colorScheme), lineWidth: 0.7))
                                         .contentShape(Capsule())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(TactilePressStyle(scale: 0.94))
                                 .accessibilityLabel("\(g) genre filter")
                                 .accessibilityAddTraits(active ? .isSelected : [])
                                 .accessibilityHint("Filters catalog to \(g) games")
