@@ -578,8 +578,12 @@ final class AppStore: ObservableObject {
             documentsDirectory.appendingPathComponent("PocketRealm/SaveThumbnails/\(game.id.uuidString)", isDirectory: true),
             coversDirectory.appendingPathComponent("\(game.id.uuidString).jpg")
         ]
-        for url in cleanupURLs {
-            try? FileManager.default.removeItem(at: url)
+        for url in cleanupURLs where FileManager.default.fileExists(atPath: url.path) {
+            do {
+                try FileManager.default.removeItem(at: url)
+            } catch {
+                EngineLogger.shared.log("[Store] Cleanup failed for \(url.lastPathComponent): \(error.localizedDescription)")
+            }
         }
         UserDefaults.standard.removeObject(forKey: "zrpg.gameNotes.\(game.id.uuidString)")
         UserDefaults.standard.removeObject(forKey: "zrpg.libretroCheats.\(game.id.uuidString)")
