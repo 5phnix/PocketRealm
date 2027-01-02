@@ -195,6 +195,7 @@ struct ThemeSheetView: View {
             Text(title)
                 .font(.caption.weight(.bold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 .foregroundStyle(.white.opacity(0.55))
                 .textCase(.uppercase)
                 .accessibilityAddTraits(.isHeader)
