@@ -1480,6 +1480,7 @@ struct CheatToolView: View {
             try data.write(to: url, options: .atomic)
             return url
         } catch {
+            EngineLogger.shared.log("[Cheats] Export favorites failed: \(error.localizedDescription)")
             return nil
         }
     }
@@ -1495,6 +1496,7 @@ struct CheatToolView: View {
                 .padding(.vertical, 7)
                 .background(active ? tint : tint.opacity(0.18), in: Capsule())
                 .overlay(Capsule().stroke(tint.opacity(0.4), lineWidth: 0.8))
+                .contentShape(Capsule())
         }
         .buttonStyle(TactilePressStyle(scale: 0.94))
         .accessibilityAddTraits(active ? .isSelected : [])
