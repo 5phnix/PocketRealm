@@ -529,5 +529,6 @@ struct ImportView: View {
         .padding(14)
         .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
