@@ -828,19 +828,32 @@ struct SettingsView: View {
         }
     }
 
+    private nonisolated static func removeMatchingItems(
+        in directory: URL,
+        skipsHidden: Bool = false,
+        matching predicate: (URL) -> Bool
+    ) -> Int {
+        let fm = FileManager.default
+        let options: FileManager.DirectoryEnumerationOptions = skipsHidden ? .skipsHiddenFiles : []
+        guard let items = try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil, options: options) else {
+            return 0
+        }
+        var removed = 0
+        for item in items where predicate(item) {
+            do {
+                try fm.removeItem(at: item)
+                removed += 1
+            } catch {
+                EngineLogger.shared.log("[Settings] Failed to remove \(item.lastPathComponent): \(error.localizedDescription)")
+            }
+        }
+        return removed
+    }
+
     private func clearTempCache() {
         backupAllURL = nil
         Task.detached(priority: .userInitiated) {
-            let fm = FileManager.default
-            let tmp = fm.temporaryDirectory
-            var removed = 0
-            if let items = try? fm.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil) {
-                for item in items {
-                    if (try? fm.removeItem(at: item)) != nil {
-                        removed += 1
-                    }
-                }
-            }
+            let removed = Self.removeMatchingItems(in: FileManager.default.temporaryDirectory) { _ in true }
             await MainActor.run {
                 refreshStorageSummary()
                 backupAlertMessage = removed == 0
@@ -864,15 +877,8 @@ struct SettingsView: View {
             }
             let screenshotsDir = docs.appendingPathComponent("PocketRealm/Screenshots", isDirectory: true)
             let thumbnailsDir = docs.appendingPathComponent("PocketRealm/SaveThumbnails", isDirectory: true)
-            var removed = 0
-            for dir in [savesDir, backupsDir, screenshotsDir, thumbnailsDir] {
-                if let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
-                    for item in items where !validIds.contains(item.lastPathComponent) {
-                        if (try? fm.removeItem(at: item)) != nil {
-                            removed += 1
-                        }
-                    }
-                }
+            let removed = [savesDir, backupsDir, screenshotsDir, thumbnailsDir].reduce(0) { count, dir in
+                count + Self.removeMatchingItems(in: dir, skipsHidden: true) { !validIds.contains($0.lastPathComponent) }
             }
             await MainActor.run {
                 refreshStorageSummary()
