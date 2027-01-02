@@ -285,14 +285,15 @@ enum KeyMappingDetector {
         )
     }
 
+    private static let nativeScriptCandidates = [
+        "Data/Scripts.rvdata2", "data/Scripts.rvdata2",
+        "Data/Scripts.rvdata",  "data/Scripts.rvdata",
+        "Data/Scripts.rxdata",  "data/Scripts.rxdata"
+    ]
+
     private static func extractNativeScriptText(at root: URL) -> String {
-        let candidates = [
-            "Data/Scripts.rvdata2", "data/Scripts.rvdata2",
-            "Data/Scripts.rvdata",  "data/Scripts.rvdata",
-            "Data/Scripts.rxdata",  "data/Scripts.rxdata"
-        ]
         var fileData: Data?
-        for rel in candidates {
+        for rel in nativeScriptCandidates {
             let url = root.appendingPathComponent(rel)
             if let d = try? Data(contentsOf: url, options: .mappedIfSafe) {
                 fileData = d
