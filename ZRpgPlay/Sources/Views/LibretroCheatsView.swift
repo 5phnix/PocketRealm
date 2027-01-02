@@ -107,6 +107,7 @@ struct LibretroCheatsView: View {
                         if cheats.count > 5 {
                             TextField("Search cheats...", text: $searchText)
                                 .accessibilityLabel("Search saved cheats")
+                                .accessibilityHint("Filters saved cheats by name or code")
                                 .autocorrectionDisabled()
                                 .submitLabel(.search)
                         }
