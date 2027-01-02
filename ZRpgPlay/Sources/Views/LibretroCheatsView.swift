@@ -72,6 +72,7 @@ struct LibretroCheatsView: View {
                         ))
                         newName = ""
                         newCode = ""
+                        Self.feedback.prepare()
                         Self.feedback.impactOccurred()
                         saveAndApply()
                     }
