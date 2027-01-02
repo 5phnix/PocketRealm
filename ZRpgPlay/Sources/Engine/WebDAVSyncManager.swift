@@ -1,6 +1,6 @@
 import Foundation
 
-final class WebDAVSyncManager: ObservableObject {
+final class WebDAVSyncManager: ObservableObject, @unchecked Sendable {
     static let shared = WebDAVSyncManager()
 
     @Published var serverURL: String {
