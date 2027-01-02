@@ -119,6 +119,7 @@ struct BIOSManagerView: View {
                                 }
                                 Text(item.note)
                                     .font(.caption2)
+                                    .lineLimit(2)
                                     .foregroundStyle(.secondary)
                                 if installed {
                                     let sizeStr = (try? FileManager.default.attributesOfItem(atPath: destURL.path)[.size] as? Int64)
@@ -182,6 +183,7 @@ struct BIOSManagerView: View {
                                 }
                                 Text(item.note)
                                     .font(.caption2)
+                                    .lineLimit(2)
                                     .foregroundStyle(.secondary)
                                 if installed {
                                     Text(rtpSummary(at: destURL))
