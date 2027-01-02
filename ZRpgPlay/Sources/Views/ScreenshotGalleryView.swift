@@ -207,6 +207,7 @@ struct ScreenshotGalleryView: View {
                         .scaledToFill()
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
                 .onTapGesture {
                     previewImage = uiImage
                 }
