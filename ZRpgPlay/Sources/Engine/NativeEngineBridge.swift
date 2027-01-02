@@ -483,7 +483,7 @@ enum NativeEngineBridge {
     }
 
     static func setLibretroVolume(_ gain: Double) {
-        let clamped = max(0.0, min(2.0, gain))
+        let clamped = gain.isFinite ? max(0.0, min(2.0, gain)) : 1.0
         zrpg_libretro_set_volume(Float(clamped))
     }
 
@@ -510,7 +510,7 @@ enum NativeEngineBridge {
     }
 
     static func setLibretroSpeed(_ multiplier: Double) {
-        let clamped = max(0.5, min(8.0, multiplier))
+        let clamped = multiplier.isFinite ? max(0.5, min(8.0, multiplier)) : 1.0
         zrpg_libretro_set_speed(clamped)
     }
 
