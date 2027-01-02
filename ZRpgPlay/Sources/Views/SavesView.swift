@@ -50,6 +50,7 @@ struct SavesView: View {
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                                 .contentShape(Circle())
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.92))
                         .accessibilityLabel("Clear save filter")
                         .accessibilityHint("Clears the game title filter")
                     }
