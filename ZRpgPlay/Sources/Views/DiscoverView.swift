@@ -57,7 +57,9 @@ struct DiscoverView: View {
                     .foregroundStyle(AppColors.primaryText(colorScheme))
                 Spacer()
                 if isLoading {
-                    ProgressView().tint(store.themeConfig.accent.startColor)
+                    ProgressView()
+                        .tint(store.themeConfig.accent.startColor)
+                        .accessibilityLabel("Loading catalog")
                 } else {
                     Button {
                         fetchCatalog()
@@ -318,12 +320,16 @@ struct DiscoverView: View {
             defer { Task { @MainActor in self.isLoading = false } }
             var req = URLRequest(url: catalogURL, timeoutInterval: 10)
             req.setValue("PocketRealm-iOS", forHTTPHeaderField: "User-Agent")
-            guard let (data, resp) = try? await URLSession.shared.data(for: req),
-                  let http = resp as? HTTPURLResponse, http.statusCode == 200,
-                  let decoded = try? JSONDecoder().decode(CatalogEnvelope.self, from: data),
-                  !decoded.games.isEmpty else { return }
-            await MainActor.run {
-                self.items = decoded.games
+            do {
+                let (data, resp) = try await URLSession.shared.data(for: req)
+                guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else { return }
+                let decoded = try JSONDecoder().decode(CatalogEnvelope.self, from: data)
+                guard !decoded.games.isEmpty else { return }
+                await MainActor.run {
+                    self.items = decoded.games
+                }
+            } catch {
+                EngineLogger.shared.log("[Discover] Catalog fetch failed: \(error.localizedDescription)")
             }
         }
     }
