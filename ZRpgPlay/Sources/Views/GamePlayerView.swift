@@ -1426,277 +1426,7 @@ struct GamePlayerView: View {
                         }
                     }
 
-                    // Quick Save / Quick Load Slots (1 / 2 / 3) for web games & native Libretro cores
-                    if !game.engine.isNativeEngine || (isLibretroEngine && NativeEngineBridge.isLibretroLinked) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Text("Save State Slot")
-                                    .font(.caption.weight(.semibold))
-                                    .lineLimit(1)
-                                    .accessibilityAddTraits(.isHeader)
-                                    .foregroundStyle(.white.opacity(0.7))
-                                Spacer()
-                                Picker("Slot", selection: $selectedSaveSlot) {
-                                    ForEach(1...5, id: \.self) { s in
-                                        Text("\(s)").tag(s)
-                                    }
-                                }
-                                .pickerStyle(.segmented)
-                                .frame(maxWidth: 200)
-                                .accessibilityLabel("Select save slot")
-                                .accessibilityHint("Chooses which save state slot to save or load")
-                            }
-                            ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                ForEach(1...10, id: \.self) { slot in
-                                    let thumb = SaveThumbnailStore.load(for: game.id, slot: slot)
-                                        ?? UIImage(contentsOfFile: store.saveRootURL(for: game).appendingPathComponent("state_slot_\(slot).png").path)
-                                    let isSelected = selectedSaveSlot == slot
-                                    Button {
-                                        selectedSaveSlot = slot
-                                    } label: {
-                                        VStack(spacing: 4) {
-                                            RoundedRectangle(cornerRadius: 8)
-                                                .fill(Color.white.opacity(0.08))
-                                                .frame(width: 68, height: 44)
-                                                .overlay {
-                                                    if let thumb {
-                                                        Image(uiImage: thumb)
-                                                            .resizable()
-                                                            .scaledToFill()
-                                                    } else {
-                                                        Image(systemName: "photo")
-                                                            .font(.caption2)
-                                                            .foregroundStyle(.white.opacity(0.35))
-                                                            .accessibilityHidden(true)
-                                                    }
-                                                }
-                                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: 8)
-                                                        .strokeBorder(isSelected ? Color.cyan : Color.white.opacity(0.14), lineWidth: isSelected ? 1.8 : 0.7)
-                                                )
-                                            Text("Slot \(slot)")
-                                                .font(.system(size: 10, weight: isSelected ? .bold : .medium))
-                                                .lineLimit(1)
-                                                .foregroundStyle(isSelected ? .cyan : .white.opacity(0.7))
-                                        }
-                                        .contentShape(RoundedRectangle(cornerRadius: 8))
-                                    }
-                                    .buttonStyle(TactilePressStyle(scale: 0.94))
-                                    .accessibilityLabel("Save slot \(slot)")
-                                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                                    .accessibilityHint("Selects save state slot \(slot)")
-                                }
-                            }
-                            }
-                            HStack(spacing: 10) {
-                                Button {
-                                    let slotToSave = selectedSaveSlot
-                                    captureSnapshot { snap in
-                                        if let snap {
-                                            SaveThumbnailStore.save(snap, for: game.id, slot: slotToSave)
-                                        }
-                                    }
-                                    showPauseMenu = false
-                                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                        _ = NativeEngineBridge.saveLibretroState(slot: slotToSave)
-                                        showAutoToast("Saved state to Slot \(slotToSave)")
-                                    } else {
-                                        webController.quickSave(slot: slotToSave) { msg in
-                                            showAutoToast(msg)
-                                        }
-                                    }
-                                } label: {
-                                    Label("Save \(selectedSaveSlot)", systemImage: "square.and.arrow.down.fill")
-                                        .font(.caption.weight(.semibold))
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.85)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 10)
-                                        .background(Color.green.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
-                                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.55), lineWidth: 0.8))
-                                        .contentShape(RoundedRectangle(cornerRadius: 12))
-                                        .foregroundStyle(.white)
-                                }
-                                .buttonStyle(TactilePressStyle(scale: 0.95))
-                                .accessibilityHint("Saves current progress to slot \(selectedSaveSlot)")
-
-                                Button {
-                                    showPauseMenu = false
-                                    if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                        _ = NativeEngineBridge.loadLibretroState(slot: selectedSaveSlot)
-                                        showAutoToast("Loaded state from Slot \(selectedSaveSlot)")
-                                    } else {
-                                        webController.quickLoad(slot: selectedSaveSlot) { msg in
-                                            showAutoToast(msg)
-                                        }
-                                    }
-                                } label: {
-                                    Label("Load \(selectedSaveSlot)", systemImage: "arrow.counterclockwise.circle.fill")
-                                        .font(.caption.weight(.semibold))
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.85)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 10)
-                                        .background(Color.blue.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
-                                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.blue.opacity(0.55), lineWidth: 0.8))
-                                        .contentShape(RoundedRectangle(cornerRadius: 12))
-                                        .foregroundStyle(.white)
-                                }
-                                .buttonStyle(TactilePressStyle(scale: 0.95))
-                                .accessibilityHint("Loads saved progress from slot \(selectedSaveSlot)")
-                            }
-                        }
-                    }
-
-                    // PS1 Multi-Disc Switcher (.m3u playlists like Final Fantasy VII Disc 1 / 2 / 3)
-                    if game.engine == .psx && psxDiscs.count > 1 {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("PS1 Disc Switcher")
-                                .font(.caption.weight(.semibold))
-                                .lineLimit(1)
-                                .accessibilityAddTraits(.isHeader)
-                                .foregroundStyle(.white.opacity(0.7))
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(Array(psxDiscs.enumerated()), id: \.offset) { idx, discURL in
-                                        let active = idx == activeDiscIndex
-                                        Button {
-                                            switchPSXDisc(to: idx, url: discURL)
-                                        } label: {
-                                            Label("Disc \(idx + 1)", systemImage: active ? "opticaldisc.fill" : "opticaldisc")
-                                                .font(.caption.weight(.bold))
-                                                .lineLimit(1)
-                                                .minimumScaleFactor(0.85)
-                                                .padding(.horizontal, 12)
-                                                .padding(.vertical, 7)
-                                                .background(active ? Color.blue.opacity(0.6) : Color.white.opacity(0.1), in: Capsule())
-                                                .contentShape(Capsule())
-                                                .foregroundStyle(.white)
-                                        }
-                                        .buttonStyle(TactilePressStyle(scale: 0.95))
-                                        .accessibilityAddTraits(active ? .isSelected : [])
-                                        .accessibilityHint("Switches PlayStation disc to Disc \(idx + 1)")
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Button {
-                        showGallerySheet = true
-                        showPauseMenu = false
-                    } label: {
-                        Label("Screenshot Gallery", systemImage: "photo.on.rectangle.angled")
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                            .contentShape(RoundedRectangle(cornerRadius: 12))
-                            .foregroundStyle(.white)
-                    }
-                    .buttonStyle(TactilePressStyle(scale: 0.95))
-                    .accessibilityHint("Opens saved screenshots for \(game.title)")
-                    Toggle("Extra Keys (Menu / Shift / F5)", isOn: configBinding.showExtraKeys)
-                        .font(.subheadline).foregroundStyle(.white)
-                        .accessibilityHint("Shows extra shortcut keys above the virtual pad")
-
-                    HStack(spacing: 10) {
-                        Button {
-                            showMappingSheet = true
-                            showPauseMenu = false
-                        } label: {
-                            Label("Map Keys", systemImage: "gamecontroller.fill")
-                                .font(.caption.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(Color.purple.opacity(0.32), in: RoundedRectangle(cornerRadius: 12))
-                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.purple.opacity(0.6), lineWidth: 0.8))
-                                .contentShape(RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.white)
-                        }
-                        .buttonStyle(TactilePressStyle(scale: 0.95))
-                        .accessibilityHint("Opens button key mapping editor")
-
-                        if activeConfig.style.isFloatingCustomizable {
-                            Button {
-                                isEditingLayout = true
-                                showPauseMenu = false
-                            } label: {
-                                Label("Move Controls", systemImage: "hand.draw")
-                                    .font(.caption.weight(.semibold))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.85)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 10)
-                                    .background(Color.cyan.opacity(0.25), in: RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.6), lineWidth: 0.8))
-                                    .contentShape(RoundedRectangle(cornerRadius: 12))
-                                    .foregroundStyle(.white)
-                            }
-                            .buttonStyle(TactilePressStyle(scale: 0.95))
-                            .accessibilityHint("Lets you drag on-screen controls to custom positions")
-                        }
-
-                        Button {
-                            var updated = activeConfig
-                            updated.resetOffsets()
-                            configBinding.wrappedValue = updated
-                        } label: {
-                            Image(systemName: "arrow.counterclockwise")
-                                .font(.caption.weight(.semibold))
-                                .frame(width: 40, height: 34)
-                                .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                                .contentShape(RoundedRectangle(cornerRadius: 12))
-                                .foregroundStyle(.white)
-                        }
-                        .buttonStyle(TactilePressStyle(scale: 0.94))
-                        .accessibilityLabel("Reset control positions")
-                        .accessibilityHint("Restores default on-screen control positions")
-                    }
-
-                    HStack(spacing: 10) {
-                        Button {
-                            if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
-                                NativeEngineBridge.resetLibretro()
-                            } else {
-                                webController.reload()
-                            }
-                            showPauseMenu = false
-                        } label: {
-                            Label(isLibretroEngine ? "Reset" : "Reload", systemImage: "arrow.clockwise")
-                                .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 11)
-                                .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
-                                .contentShape(RoundedRectangle(cornerRadius: 14))
-                                .foregroundStyle(.white)
-                        }
-                        .buttonStyle(TactilePressStyle(scale: 0.95))
-                        .accessibilityHint("Restarts the active game session")
-
-                        Button {
-                            exitActiveGame()
-                        } label: {
-                            Label("Exit Game", systemImage: "rectangle.portrait.and.arrow.right")
-                                .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 11)
-                                .background(Color.red.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
-                                .contentShape(RoundedRectangle(cornerRadius: 14))
-                                .foregroundStyle(.white)
-                        }
-                        .buttonStyle(TactilePressStyle(scale: 0.95))
-                        .accessibilityHint("Closes the game and returns to the library")
-                    }
+                    pauseMenuSaveAndBottomSection
                 }
                 .padding(20)
             }
@@ -1707,6 +1437,281 @@ struct GamePlayerView: View {
             .shadow(color: .black.opacity(0.6), radius: 30, y: 12)
             .accessibilityAddTraits(.isModal)
         }
+
+    @ViewBuilder
+    private var pauseMenuSaveAndBottomSection: some View {
+        // Quick Save / Quick Load Slots (1 / 2 / 3) for web games & native Libretro cores
+        if !game.engine.isNativeEngine || (isLibretroEngine && NativeEngineBridge.isLibretroLinked) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("Save State Slot")
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
+                        .foregroundStyle(.white.opacity(0.7))
+                    Spacer()
+                    Picker("Slot", selection: $selectedSaveSlot) {
+                        ForEach(1...5, id: \.self) { s in
+                            Text("\(s)").tag(s)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 200)
+                    .accessibilityLabel("Select save slot")
+                    .accessibilityHint("Chooses which save state slot to save or load")
+                }
+                ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(1...10, id: \.self) { slot in
+                        let thumb = SaveThumbnailStore.load(for: game.id, slot: slot)
+                            ?? UIImage(contentsOfFile: store.saveRootURL(for: game).appendingPathComponent("state_slot_\(slot).png").path)
+                        let isSelected = selectedSaveSlot == slot
+                        Button {
+                            selectedSaveSlot = slot
+                        } label: {
+                            VStack(spacing: 4) {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(Color.white.opacity(0.08))
+                                    .frame(width: 68, height: 44)
+                                    .overlay {
+                                        if let thumb {
+                                            Image(uiImage: thumb)
+                                                .resizable()
+                                                .scaledToFill()
+                                        } else {
+                                            Image(systemName: "photo")
+                                                .font(.caption2)
+                                                .foregroundStyle(.white.opacity(0.35))
+                                                .accessibilityHidden(true)
+                                        }
+                                    }
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .strokeBorder(isSelected ? Color.cyan : Color.white.opacity(0.14), lineWidth: isSelected ? 1.8 : 0.7)
+                                    )
+                                Text("Slot \(slot)")
+                                    .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                                    .lineLimit(1)
+                                    .foregroundStyle(isSelected ? .cyan : .white.opacity(0.7))
+                            }
+                            .contentShape(RoundedRectangle(cornerRadius: 8))
+                        }
+                        .buttonStyle(TactilePressStyle(scale: 0.94))
+                        .accessibilityLabel("Save slot \(slot)")
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        .accessibilityHint("Selects save state slot \(slot)")
+                    }
+                }
+                }
+                HStack(spacing: 10) {
+                    Button {
+                        let slotToSave = selectedSaveSlot
+                        captureSnapshot { snap in
+                            if let snap {
+                                SaveThumbnailStore.save(snap, for: game.id, slot: slotToSave)
+                            }
+                        }
+                        showPauseMenu = false
+                        if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                            _ = NativeEngineBridge.saveLibretroState(slot: slotToSave)
+                            showAutoToast("Saved state to Slot \(slotToSave)")
+                        } else {
+                            webController.quickSave(slot: slotToSave) { msg in
+                                showAutoToast(msg)
+                            }
+                        }
+                    } label: {
+                        Label("Save \(selectedSaveSlot)", systemImage: "square.and.arrow.down.fill")
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(Color.green.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.green.opacity(0.55), lineWidth: 0.8))
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
+                            .foregroundStyle(.white)
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.95))
+                    .accessibilityHint("Saves current progress to slot \(selectedSaveSlot)")
+
+                    Button {
+                        showPauseMenu = false
+                        if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                            _ = NativeEngineBridge.loadLibretroState(slot: selectedSaveSlot)
+                            showAutoToast("Loaded state from Slot \(selectedSaveSlot)")
+                        } else {
+                            webController.quickLoad(slot: selectedSaveSlot) { msg in
+                                showAutoToast(msg)
+                            }
+                        }
+                    } label: {
+                        Label("Load \(selectedSaveSlot)", systemImage: "arrow.counterclockwise.circle.fill")
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(Color.blue.opacity(0.28), in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.blue.opacity(0.55), lineWidth: 0.8))
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
+                            .foregroundStyle(.white)
+                    }
+                    .buttonStyle(TactilePressStyle(scale: 0.95))
+                    .accessibilityHint("Loads saved progress from slot \(selectedSaveSlot)")
+                }
+            }
+        }
+
+        // PS1 Multi-Disc Switcher (.m3u playlists like Final Fantasy VII Disc 1 / 2 / 3)
+        if game.engine == .psx && psxDiscs.count > 1 {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("PS1 Disc Switcher")
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                    .foregroundStyle(.white.opacity(0.7))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Array(psxDiscs.enumerated()), id: \.offset) { idx, discURL in
+                            let active = idx == activeDiscIndex
+                            Button {
+                                switchPSXDisc(to: idx, url: discURL)
+                            } label: {
+                                Label("Disc \(idx + 1)", systemImage: active ? "opticaldisc.fill" : "opticaldisc")
+                                    .font(.caption.weight(.bold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(active ? Color.blue.opacity(0.6) : Color.white.opacity(0.1), in: Capsule())
+                                    .contentShape(Capsule())
+                                    .foregroundStyle(.white)
+                            }
+                            .buttonStyle(TactilePressStyle(scale: 0.95))
+                            .accessibilityAddTraits(active ? .isSelected : [])
+                            .accessibilityHint("Switches PlayStation disc to Disc \(idx + 1)")
+                        }
+                    }
+                }
+            }
+        }
+        Button {
+            showGallerySheet = true
+            showPauseMenu = false
+        } label: {
+            Label("Screenshot Gallery", systemImage: "photo.on.rectangle.angled")
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+                .foregroundStyle(.white)
+        }
+        .buttonStyle(TactilePressStyle(scale: 0.95))
+        .accessibilityHint("Opens saved screenshots for \(game.title)")
+        Toggle("Extra Keys (Menu / Shift / F5)", isOn: configBinding.showExtraKeys)
+            .font(.subheadline).foregroundStyle(.white)
+            .accessibilityHint("Shows extra shortcut keys above the virtual pad")
+
+        HStack(spacing: 10) {
+            Button {
+                showMappingSheet = true
+                showPauseMenu = false
+            } label: {
+                Label("Map Keys", systemImage: "gamecontroller.fill")
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(Color.purple.opacity(0.32), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.purple.opacity(0.6), lineWidth: 0.8))
+                    .contentShape(RoundedRectangle(cornerRadius: 12))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(TactilePressStyle(scale: 0.95))
+            .accessibilityHint("Opens button key mapping editor")
+
+            if activeConfig.style.isFloatingCustomizable {
+                Button {
+                    isEditingLayout = true
+                    showPauseMenu = false
+                } label: {
+                    Label("Move Controls", systemImage: "hand.draw")
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(Color.cyan.opacity(0.25), in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.6), lineWidth: 0.8))
+                        .contentShape(RoundedRectangle(cornerRadius: 12))
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(TactilePressStyle(scale: 0.95))
+                .accessibilityHint("Lets you drag on-screen controls to custom positions")
+            }
+
+            Button {
+                var updated = activeConfig
+                updated.resetOffsets()
+                configBinding.wrappedValue = updated
+            } label: {
+                Image(systemName: "arrow.counterclockwise")
+                    .font(.caption.weight(.semibold))
+                    .frame(width: 40, height: 34)
+                    .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                    .contentShape(RoundedRectangle(cornerRadius: 12))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(TactilePressStyle(scale: 0.94))
+            .accessibilityLabel("Reset control positions")
+            .accessibilityHint("Restores default on-screen control positions")
+        }
+
+        HStack(spacing: 10) {
+            Button {
+                if isLibretroEngine && NativeEngineBridge.isLibretroLinked {
+                    NativeEngineBridge.resetLibretro()
+                } else {
+                    webController.reload()
+                }
+                showPauseMenu = false
+            } label: {
+                Label(isLibretroEngine ? "Reset" : "Reload", systemImage: "arrow.clockwise")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 11)
+                    .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+                    .contentShape(RoundedRectangle(cornerRadius: 14))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(TactilePressStyle(scale: 0.95))
+            .accessibilityHint("Restarts the active game session")
+
+            Button {
+                exitActiveGame()
+            } label: {
+                Label("Exit Game", systemImage: "rectangle.portrait.and.arrow.right")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 11)
+                    .background(Color.red.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
+                    .contentShape(RoundedRectangle(cornerRadius: 14))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(TactilePressStyle(scale: 0.95))
+            .accessibilityHint("Closes the game and returns to the library")
+        }
+    }
     }
 
     private func macroComboPill(

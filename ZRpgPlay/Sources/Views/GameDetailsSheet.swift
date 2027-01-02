@@ -466,311 +466,7 @@ struct GameDetailsSheet: View {
                     .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
                     .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
 
-                    // Per-game Game & Battery Saves Import & Export
-                    if liveGame.engine.isNativeEngine {
-                        let _ = saveRefreshTick
-                        let saveDir = store.saveRootURL(for: liveGame)
-                        let gameDir = store.gameRootURL(for: liveGame)
-                        let dirFiles = ((try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? [])
-                        let rootSaveFiles = ((try? FileManager.default.contentsOfDirectory(at: gameDir, includingPropertiesForKeys: nil)) ?? [])
-                            .filter { $0.lastPathComponent.lowercased().hasPrefix("save") }
-                        let saveFiles = (dirFiles + rootSaveFiles)
-                            .filter { Self.allowedSaveExtensions.contains($0.pathExtension.lowercased()) }
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack {
-                                Text("Game & Battery Saves")
-                                    .font(.caption.weight(.bold))
-                                    .lineLimit(1)
-                                    .accessibilityAddTraits(.isHeader)
-                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                Spacer()
-                                Button {
-                                    if store.createManualSaveBackup(for: liveGame) {
-                                        saveRefreshTick += 1
-                                        saveActionMessage = "Created backup snapshot!"
-                                    } else {
-                                        saveActionMessage = "No save files in Saves/ yet."
-                                    }
-                                } label: {
-                                    Label("Backup Now", systemImage: "clock.arrow.circlepath")
-                                        .font(.caption2.weight(.bold))
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.85)
-                                        .foregroundStyle(.cyan)
-                                        .contentShape(Rectangle())
-                                }
-                                .buttonStyle(TactilePressStyle(scale: 0.94))
-                                .accessibilityHint("Creates a zip snapshot of current saves")
-                            }
-                            if let saveActionMessage {
-                                Text(saveActionMessage)
-                                    .font(.caption2.weight(.semibold))
-                                    .lineLimit(2)
-                                    .accessibilityAddTraits(.updatesFrequently)
-                                    .foregroundStyle(.green)
-                            }
-                            HStack(spacing: 10) {
-                                Button {
-                                    showSaveImporter = true
-                                } label: {
-                                    Label("Import Save", systemImage: "square.and.arrow.down")
-                                        .font(.caption.weight(.semibold))
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.85)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 9)
-                                        .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
-                                        .contentShape(RoundedRectangle(cornerRadius: 10))
-                                        .foregroundStyle(AppColors.primaryText(colorScheme))
-                                }
-                                .accessibilityHint("Imports a save file into this game's Saves folder")
-                                if !dirFiles.isEmpty, let zipURL = exportedSavesZipURL {
-                                    ShareLink(item: zipURL) {
-                                        Label("Export All (.zip)", systemImage: "archivebox")
-                                            .font(.caption.weight(.semibold))
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.85)
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.vertical, 9)
-                                            .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
-                                            .contentShape(RoundedRectangle(cornerRadius: 10))
-                                            .foregroundStyle(.cyan)
-                                    }
-                                    .accessibilityHint("Exports all save files as a zip archive")
-                                } else if let firstSave = saveFiles.first {
-                                    ShareLink(item: firstSave) {
-                                        Label("Export \(firstSave.lastPathComponent)", systemImage: "square.and.arrow.up")
-                                            .font(.caption.weight(.semibold))
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.85)
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.vertical, 9)
-                                            .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
-                                            .contentShape(RoundedRectangle(cornerRadius: 10))
-                                            .foregroundStyle(.cyan)
-                                    }
-                                    .accessibilityHint("Exports \(firstSave.lastPathComponent)")
-                                }
-                            }
-                            if !saveFiles.isEmpty {
-                                Divider()
-                                Text("Save Files (\(saveFiles.count))")
-                                    .font(.caption2.weight(.bold))
-                                    .lineLimit(1)
-                                    .accessibilityAddTraits(.isHeader)
-                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                ForEach(saveFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }), id: \.path) { file in
-                                    let attrs = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
-                                    let bytes = attrs?.fileSize ?? 0
-                                    let kb = max(1, bytes / 1024)
-                                    let modStr = attrs?.contentModificationDate.map {
-                                        Self.saveDateFormatter.string(from: $0)
-                                    } ?? ""
-                                    HStack(spacing: 8) {
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(file.lastPathComponent)
-                                                .font(.caption2.monospaced())
-                                                .foregroundStyle(AppColors.primaryText(colorScheme))
-                                                .lineLimit(1)
-                                                .minimumScaleFactor(0.85)
-                                            Text(modStr.isEmpty ? "\(kb) KB" : "\(kb) KB · \(modStr)")
-                                                .font(.system(size: 10))
-                                                .lineLimit(1)
-                                                .minimumScaleFactor(0.85)
-                                                .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                        }
-                                        .accessibilityElement(children: .combine)
-                                        Spacer()
-                                        Button {
-                                            let base = file.deletingPathExtension().lastPathComponent
-                                            let ext = file.pathExtension
-                                            let copyURL = file.deletingLastPathComponent().appendingPathComponent("\(base)_bak.\(ext)")
-                                            do {
-                                                try GameImporter.safeReplaceCopy(from: file, to: copyURL)
-                                                saveRefreshTick += 1
-                                                saveActionMessage = "Duplicated → \(copyURL.lastPathComponent)"
-                                            } catch {
-                                                saveActionMessage = "Duplicate failed: \(error.localizedDescription)"
-                                            }
-                                        } label: {
-                                            Image(systemName: "doc.on.doc")
-                                                .font(.caption2.weight(.bold))
-                                                .padding(6)
-                                                .background(AppColors.surface(colorScheme), in: Circle())
-                                                .contentShape(Circle())
-                                                .foregroundStyle(AppColors.primaryText(colorScheme))
-                                        }
-                                        .buttonStyle(TactilePressStyle(scale: 0.92))
-                                        .accessibilityLabel("Duplicate \(file.lastPathComponent)")
-                                        .accessibilityHint("Creates a backup copy of this save file")
-                                        ShareLink(item: file) {
-                                            Image(systemName: "square.and.arrow.up")
-                                                .font(.caption2.weight(.bold))
-                                                .padding(6)
-                                                .background(Color.cyan.opacity(0.18), in: Circle())
-                                                .contentShape(Circle())
-                                                .foregroundStyle(.cyan)
-                                        }
-                                        .accessibilityLabel("Share \(file.lastPathComponent)")
-                                        .accessibilityHint("Exports this save file")
-                                        Button {
-                                            pendingDeleteSaveFile = file
-                                        } label: {
-                                            Image(systemName: "trash")
-                                                .font(.caption2.weight(.bold))
-                                                .padding(6)
-                                                .background(Color.red.opacity(0.18), in: Circle())
-                                                .contentShape(Circle())
-                                                .foregroundStyle(.red)
-                                        }
-                                        .buttonStyle(TactilePressStyle(scale: 0.92))
-                                        .accessibilityLabel("Delete \(file.lastPathComponent)")
-                                        .accessibilityHint("Prompts to permanently delete this save file")
-                                    }
-                                }
-                            }
-                            let autoBackups = store.listAutoBackups(for: liveGame)
-                            if !autoBackups.isEmpty {
-                                Divider()
-                                Text("Recent Auto-Backups")
-                                    .font(.caption2.weight(.bold))
-                                    .lineLimit(1)
-                                    .accessibilityAddTraits(.isHeader)
-                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                ForEach(autoBackups.prefix(3), id: \.path) { backup in
-                                    HStack(spacing: 8) {
-                                        Text(backup.lastPathComponent)
-                                            .font(.caption2.monospaced())
-                                            .foregroundStyle(AppColors.primaryText(colorScheme))
-                                            .lineLimit(1)
-                                        Spacer()
-                                        Button("Restore") {
-                                            pendingRestoreBackup = backup
-                                        }
-                                        .font(.caption2.weight(.bold))
-                                        .lineLimit(1)
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 5)
-                                        .background(Color.green.opacity(0.22), in: Capsule())
-                                        .contentShape(Capsule())
-                                        .foregroundStyle(.green)
-                                        .buttonStyle(TactilePressStyle(scale: 0.94))
-                                        .accessibilityHint("Prompts to restore saves from \(backup.lastPathComponent)")
-
-                                        ShareLink(item: backup) {
-                                            Image(systemName: "square.and.arrow.up")
-                                                .font(.caption2.weight(.bold))
-                                                .padding(6)
-                                                .background(Color.cyan.opacity(0.18), in: Circle())
-                                                .contentShape(Circle())
-                                                .foregroundStyle(.cyan)
-                                        }
-                                        .accessibilityLabel("Share \(backup.lastPathComponent)")
-                                        .accessibilityHint("Exports this auto-backup zip archive")
-                                    }
-                                }
-                            }
-                        }
-                        .padding(16)
-                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
-                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
-                    }
-
-                    // Per-game mkxp.json Quick Settings (RPG Maker XP / VX / VX Ace)
-                    if liveGame.engine == .rpgMakerXP {
-                        let assetStatus = store.rpgMakerAssetStatus(for: liveGame)
-                        let hasBundled = assetStatus.hasBundled
-                        let hasSharedRTP = assetStatus.hasSharedRTP
-                        let hasAnyRTP = hasBundled || hasSharedRTP
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack {
-                                Text("mkxp-z Engine Settings")
-                                    .font(.caption.weight(.bold))
-                                    .lineLimit(1)
-                                    .accessibilityAddTraits(.isHeader)
-                                    .foregroundStyle(AppColors.secondaryText(colorScheme))
-                                Spacer()
-                                Label(
-                                    hasSharedRTP ? "RTP ✓" : (hasBundled ? "Bundled ✓" : "RTP Missing"),
-                                    systemImage: hasAnyRTP ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
-                                )
-                                .font(.caption2.weight(.bold))
-                                .lineLimit(1)
-                                .foregroundStyle(hasAnyRTP ? .green : .orange)
-                            }
-                            Toggle("Smooth Scaling", isOn: $smoothScaling)
-                                .accessibilityHint("Enables bilinear smoothing in mkxp-z")
-                            Toggle("Frame Skip", isOn: $frameSkip)
-                                .accessibilityHint("Allows mkxp-z to skip frames to maintain speed")
-                            Picker("Target FPS", selection: $fixedFramerate) {
-                                Text("30 FPS").tag(30)
-                                Text("60 FPS").tag(60)
-                            }
-                            .pickerStyle(.segmented)
-                            .accessibilityLabel("Target FPS")
-                            .accessibilityHint("Sets target frame rate for mkxp-z")
-                            if let mkxpStatusMessage {
-                                Text(mkxpStatusMessage)
-                                    .font(.caption2.weight(.semibold))
-                                    .lineLimit(2)
-                                    .accessibilityAddTraits(.updatesFrequently)
-                                    .foregroundStyle(.green)
-                            }
-                            HStack(spacing: 10) {
-                                Button("Save mkxp.json") {
-                                    let root = store.gameRootURL(for: liveGame)
-                                    NativeEngineBridge.updateMKXPSettings(
-                                        in: root,
-                                        smoothScaling: smoothScaling,
-                                        frameSkip: frameSkip,
-                                        fixedFramerate: fixedFramerate
-                                    )
-                                    mkxpStatusMessage = "Saved mkxp.json ✓"
-                                }
-                                .font(.caption.weight(.bold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.85)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 9)
-                                .background(Color.cyan.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
-                                .contentShape(RoundedRectangle(cornerRadius: 10))
-                                .foregroundStyle(.cyan)
-                                .buttonStyle(TactilePressStyle(scale: 0.95))
-                                .accessibilityHint("Writes smooth scaling, frame skip, and FPS to mkxp.json")
-
-                                Button("Reset") {
-                                    let root = store.gameRootURL(for: liveGame)
-                                    let mkxpURL = root.appendingPathComponent("mkxp.json")
-                                    if FileManager.default.fileExists(atPath: mkxpURL.path) {
-                                        do {
-                                            try FileManager.default.removeItem(at: mkxpURL)
-                                        } catch {
-                                            EngineLogger.shared.log("[mkxp-z] Failed to remove mkxp.json: \(error.localizedDescription)")
-                                        }
-                                    }
-                                    NativeEngineBridge.ensureMKXPConfig(in: root)
-                                    let s = NativeEngineBridge.readMKXPSettings(in: root)
-                                    smoothScaling = s.smoothScaling
-                                    frameSkip = s.frameSkip
-                                    fixedFramerate = s.fixedFramerate
-                                    mkxpStatusMessage = "Reset mkxp.json to defaults ✓"
-                                }
-                                .font(.caption.weight(.bold))
-                                .lineLimit(1)
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 9)
-                                .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
-                                .contentShape(RoundedRectangle(cornerRadius: 10))
-                                .foregroundStyle(AppColors.primaryText(colorScheme))
-                                .buttonStyle(TactilePressStyle(scale: 0.95))
-                                .accessibilityLabel("Reset mkxp.json")
-                                .accessibilityHint("Restores default mkxp-z engine configuration")
-                            }
-                        }
-                        .padding(16)
-                        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
-                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
-                    }
+                    savesAndMkxpSection
                 }
                 .padding(16)
             }
@@ -942,6 +638,315 @@ struct GameDetailsSheet: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private var savesAndMkxpSection: some View {
+    // Per-game Game & Battery Saves Import & Export
+    if liveGame.engine.isNativeEngine {
+        let _ = saveRefreshTick
+        let saveDir = store.saveRootURL(for: liveGame)
+        let gameDir = store.gameRootURL(for: liveGame)
+        let dirFiles = ((try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? [])
+        let rootSaveFiles = ((try? FileManager.default.contentsOfDirectory(at: gameDir, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.lastPathComponent.lowercased().hasPrefix("save") }
+        let saveFiles = (dirFiles + rootSaveFiles)
+            .filter { Self.allowedSaveExtensions.contains($0.pathExtension.lowercased()) }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Game & Battery Saves")
+                    .font(.caption.weight(.bold))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                Spacer()
+                Button {
+                    if store.createManualSaveBackup(for: liveGame) {
+                        saveRefreshTick += 1
+                        saveActionMessage = "Created backup snapshot!"
+                    } else {
+                        saveActionMessage = "No save files in Saves/ yet."
+                    }
+                } label: {
+                    Label("Backup Now", systemImage: "clock.arrow.circlepath")
+                        .font(.caption2.weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .foregroundStyle(.cyan)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(TactilePressStyle(scale: 0.94))
+                .accessibilityHint("Creates a zip snapshot of current saves")
+            }
+            if let saveActionMessage {
+                Text(saveActionMessage)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(2)
+                    .accessibilityAddTraits(.updatesFrequently)
+                    .foregroundStyle(.green)
+            }
+            HStack(spacing: 10) {
+                Button {
+                    showSaveImporter = true
+                } label: {
+                    Label("Import Save", systemImage: "square.and.arrow.down")
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
+                        .contentShape(RoundedRectangle(cornerRadius: 10))
+                        .foregroundStyle(AppColors.primaryText(colorScheme))
+                }
+                .accessibilityHint("Imports a save file into this game's Saves folder")
+                if !dirFiles.isEmpty, let zipURL = exportedSavesZipURL {
+                    ShareLink(item: zipURL) {
+                        Label("Export All (.zip)", systemImage: "archivebox")
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.cyan)
+                    }
+                    .accessibilityHint("Exports all save files as a zip archive")
+                } else if let firstSave = saveFiles.first {
+                    ShareLink(item: firstSave) {
+                        Label("Export \(firstSave.lastPathComponent)", systemImage: "square.and.arrow.up")
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .background(Color.cyan.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.cyan)
+                    }
+                    .accessibilityHint("Exports \(firstSave.lastPathComponent)")
+                }
+            }
+            if !saveFiles.isEmpty {
+                Divider()
+                Text("Save Files (\(saveFiles.count))")
+                    .font(.caption2.weight(.bold))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                ForEach(saveFiles.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }), id: \.path) { file in
+                    let attrs = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+                    let bytes = attrs?.fileSize ?? 0
+                    let kb = max(1, bytes / 1024)
+                    let modStr = attrs?.contentModificationDate.map {
+                        Self.saveDateFormatter.string(from: $0)
+                    } ?? ""
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(file.lastPathComponent)
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                            Text(modStr.isEmpty ? "\(kb) KB" : "\(kb) KB · \(modStr)")
+                                .font(.system(size: 10))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                .foregroundStyle(AppColors.secondaryText(colorScheme))
+                        }
+                        .accessibilityElement(children: .combine)
+                        Spacer()
+                        Button {
+                            let base = file.deletingPathExtension().lastPathComponent
+                            let ext = file.pathExtension
+                            let copyURL = file.deletingLastPathComponent().appendingPathComponent("\(base)_bak.\(ext)")
+                            do {
+                                try GameImporter.safeReplaceCopy(from: file, to: copyURL)
+                                saveRefreshTick += 1
+                                saveActionMessage = "Duplicated → \(copyURL.lastPathComponent)"
+                            } catch {
+                                saveActionMessage = "Duplicate failed: \(error.localizedDescription)"
+                            }
+                        } label: {
+                            Image(systemName: "doc.on.doc")
+                                .font(.caption2.weight(.bold))
+                                .padding(6)
+                                .background(AppColors.surface(colorScheme), in: Circle())
+                                .contentShape(Circle())
+                                .foregroundStyle(AppColors.primaryText(colorScheme))
+                        }
+                        .buttonStyle(TactilePressStyle(scale: 0.92))
+                        .accessibilityLabel("Duplicate \(file.lastPathComponent)")
+                        .accessibilityHint("Creates a backup copy of this save file")
+                        ShareLink(item: file) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.caption2.weight(.bold))
+                                .padding(6)
+                                .background(Color.cyan.opacity(0.18), in: Circle())
+                                .contentShape(Circle())
+                                .foregroundStyle(.cyan)
+                        }
+                        .accessibilityLabel("Share \(file.lastPathComponent)")
+                        .accessibilityHint("Exports this save file")
+                        Button {
+                            pendingDeleteSaveFile = file
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.caption2.weight(.bold))
+                                .padding(6)
+                                .background(Color.red.opacity(0.18), in: Circle())
+                                .contentShape(Circle())
+                                .foregroundStyle(.red)
+                        }
+                        .buttonStyle(TactilePressStyle(scale: 0.92))
+                        .accessibilityLabel("Delete \(file.lastPathComponent)")
+                        .accessibilityHint("Prompts to permanently delete this save file")
+                    }
+                }
+            }
+            let autoBackups = store.listAutoBackups(for: liveGame)
+            if !autoBackups.isEmpty {
+                Divider()
+                Text("Recent Auto-Backups")
+                    .font(.caption2.weight(.bold))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                ForEach(autoBackups.prefix(3), id: \.path) { backup in
+                    HStack(spacing: 8) {
+                        Text(backup.lastPathComponent)
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(AppColors.primaryText(colorScheme))
+                            .lineLimit(1)
+                        Spacer()
+                        Button("Restore") {
+                            pendingRestoreBackup = backup
+                        }
+                        .font(.caption2.weight(.bold))
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.green.opacity(0.22), in: Capsule())
+                        .contentShape(Capsule())
+                        .foregroundStyle(.green)
+                        .buttonStyle(TactilePressStyle(scale: 0.94))
+                        .accessibilityHint("Prompts to restore saves from \(backup.lastPathComponent)")
+
+                        ShareLink(item: backup) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.caption2.weight(.bold))
+                                .padding(6)
+                                .background(Color.cyan.opacity(0.18), in: Circle())
+                                .contentShape(Circle())
+                                .foregroundStyle(.cyan)
+                        }
+                        .accessibilityLabel("Share \(backup.lastPathComponent)")
+                        .accessibilityHint("Exports this auto-backup zip archive")
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+    }
+
+    // Per-game mkxp.json Quick Settings (RPG Maker XP / VX / VX Ace)
+    if liveGame.engine == .rpgMakerXP {
+        let assetStatus = store.rpgMakerAssetStatus(for: liveGame)
+        let hasBundled = assetStatus.hasBundled
+        let hasSharedRTP = assetStatus.hasSharedRTP
+        let hasAnyRTP = hasBundled || hasSharedRTP
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("mkxp-z Engine Settings")
+                    .font(.caption.weight(.bold))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                    .foregroundStyle(AppColors.secondaryText(colorScheme))
+                Spacer()
+                Label(
+                    hasSharedRTP ? "RTP ✓" : (hasBundled ? "Bundled ✓" : "RTP Missing"),
+                    systemImage: hasAnyRTP ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
+                )
+                .font(.caption2.weight(.bold))
+                .lineLimit(1)
+                .foregroundStyle(hasAnyRTP ? .green : .orange)
+            }
+            Toggle("Smooth Scaling", isOn: $smoothScaling)
+                .accessibilityHint("Enables bilinear smoothing in mkxp-z")
+            Toggle("Frame Skip", isOn: $frameSkip)
+                .accessibilityHint("Allows mkxp-z to skip frames to maintain speed")
+            Picker("Target FPS", selection: $fixedFramerate) {
+                Text("30 FPS").tag(30)
+                Text("60 FPS").tag(60)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityLabel("Target FPS")
+            .accessibilityHint("Sets target frame rate for mkxp-z")
+            if let mkxpStatusMessage {
+                Text(mkxpStatusMessage)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(2)
+                    .accessibilityAddTraits(.updatesFrequently)
+                    .foregroundStyle(.green)
+            }
+            HStack(spacing: 10) {
+                Button("Save mkxp.json") {
+                    let root = store.gameRootURL(for: liveGame)
+                    NativeEngineBridge.updateMKXPSettings(
+                        in: root,
+                        smoothScaling: smoothScaling,
+                        frameSkip: frameSkip,
+                        fixedFramerate: fixedFramerate
+                    )
+                    mkxpStatusMessage = "Saved mkxp.json ✓"
+                }
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .background(Color.cyan.opacity(0.22), in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(RoundedRectangle(cornerRadius: 10))
+                .foregroundStyle(.cyan)
+                .buttonStyle(TactilePressStyle(scale: 0.95))
+                .accessibilityHint("Writes smooth scaling, frame skip, and FPS to mkxp.json")
+
+                Button("Reset") {
+                    let root = store.gameRootURL(for: liveGame)
+                    let mkxpURL = root.appendingPathComponent("mkxp.json")
+                    if FileManager.default.fileExists(atPath: mkxpURL.path) {
+                        do {
+                            try FileManager.default.removeItem(at: mkxpURL)
+                        } catch {
+                            EngineLogger.shared.log("[mkxp-z] Failed to remove mkxp.json: \(error.localizedDescription)")
+                        }
+                    }
+                    NativeEngineBridge.ensureMKXPConfig(in: root)
+                    let s = NativeEngineBridge.readMKXPSettings(in: root)
+                    smoothScaling = s.smoothScaling
+                    frameSkip = s.frameSkip
+                    fixedFramerate = s.fixedFramerate
+                    mkxpStatusMessage = "Reset mkxp.json to defaults ✓"
+                }
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 9)
+                .background(AppColors.surface(colorScheme), in: RoundedRectangle(cornerRadius: 10))
+                .contentShape(RoundedRectangle(cornerRadius: 10))
+                .foregroundStyle(AppColors.primaryText(colorScheme))
+                .buttonStyle(TactilePressStyle(scale: 0.95))
+                .accessibilityLabel("Reset mkxp.json")
+                .accessibilityHint("Restores default mkxp-z engine configuration")
+            }
+        }
+        .padding(16)
+        .background(AppColors.card(colorScheme), in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppColors.border(colorScheme), lineWidth: 0.8))
+    }
     }
 
     private func updatePerGameConfig(_ transform: (inout ControlConfig) -> Void) {
