@@ -92,6 +92,7 @@ struct AssignSkinView: View {
                                 .background(Color.white.opacity(0.1), in: Circle())
                                 .contentShape(Circle())
                         }
+                        .buttonStyle(TactilePressStyle(scale: 0.92))
                         .accessibilityLabel("Reset \(selectedEngine.rawValue) skin")
                         .accessibilityHint("Restores the recommended default skin for this engine")
                     }
@@ -106,6 +107,7 @@ struct AssignSkinView: View {
                             .background(Color.white.opacity(0.1), in: Circle())
                             .contentShape(Circle())
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.92))
                     .accessibilityLabel("Import Custom Skin")
                     .accessibilityHint("Imports a custom controller skin JSON file")
 
@@ -119,6 +121,7 @@ struct AssignSkinView: View {
                             .background(Color.white.opacity(0.12), in: Circle())
                             .contentShape(Circle())
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.92))
                     .accessibilityLabel("Close skin picker")
                     .accessibilityHint("Closes the Assign Skin sheet")
                 }
@@ -379,6 +382,7 @@ private struct SkinFullscreenPreview: View {
                 .padding(.vertical, 13)
                 .background(isAssigned ? Color.green.opacity(0.75) : Color.cyan, in: RoundedRectangle(cornerRadius: 14))
                 .contentShape(RoundedRectangle(cornerRadius: 14))
+                .buttonStyle(TactilePressStyle(scale: 0.96))
                 .accessibilityHint("Applies this skin to \(engine.displayName)")
                 .padding(.horizontal, 24)
 
