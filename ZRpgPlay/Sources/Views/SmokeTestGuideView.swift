@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct SmokeTestItem: Identifiable {
+struct SmokeTestItem: Identifiable, Sendable {
     let id: String
     let title: String
     let detail: String
