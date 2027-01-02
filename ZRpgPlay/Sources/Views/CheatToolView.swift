@@ -488,16 +488,8 @@ struct CheatToolView: View {
                                         }
                                         Spacer(minLength: 8)
                                         Button {
-                                            let rArr = item.category.rubyArrayName
-                                            let arr = item.category.dataArrayName
-                                            let safeName = item.name
-                                                .replacingOccurrences(of: "\\", with: "")
-                                                .replacingOccurrences(of: "'", with: "")
-                                                .replacingOccurrences(of: "\n", with: " ")
-                                                .replacingOccurrences(of: "\r", with: " ")
-                                            let script = isMKXPZ
-                                                ? "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(itemQty)); 'Added \(itemQty)x \(safeName)'"
-                                                : "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(safeName)'; } return 'ERR: Load a save first';"
+                                            let scripts = itemGrantScripts(for: item, qty: itemQty)
+                                            let script = isMKXPZ ? scripts.ruby : scripts.js
                                             if savedCheats.contains(where: { $0.script == script && $0.gameId == gameId }) {
                                                 statusMessage = "Already pinned: +\(itemQty) \(item.name)"
                                             } else {
@@ -516,17 +508,8 @@ struct CheatToolView: View {
                                         .accessibilityLabel("Pin \(item.name) to favorites")
                                         .accessibilityHint("Saves +\(itemQty) \(item.name) to your favorite cheats")
                                         Button("+\(itemQty)") {
-                                            let arr = item.category.dataArrayName
-                                            let rArr = item.category.rubyArrayName
-                                            let safeName = item.name
-                                                .replacingOccurrences(of: "\\", with: "")
-                                                .replacingOccurrences(of: "'", with: "")
-                                                .replacingOccurrences(of: "\n", with: " ")
-                                                .replacingOccurrences(of: "\r", with: " ")
-                                            runAction(
-                                                js: "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(itemQty)); return 'Added \(itemQty)x \(safeName)'; } return 'ERR: Load a save first';",
-                                                ruby: "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(itemQty)); 'Added \(itemQty)x \(safeName)'"
-                                            )
+                                            let scripts = itemGrantScripts(for: item, qty: itemQty)
+                                            runAction(js: scripts.js, ruby: scripts.ruby)
                                         }
                                         .font(.caption.weight(.bold))
                                         .padding(.horizontal, 14)
@@ -1377,6 +1360,24 @@ struct CheatToolView: View {
                 self.statusMessage = "Loaded \(self.systemEntries.count) switches & vars"
             }
         }
+    }
+
+    private func sanitizeScriptLabel(_ raw: String) -> String {
+        raw.replacingOccurrences(of: "\\", with: "")
+            .replacingOccurrences(of: "'", with: "")
+            .replacingOccurrences(of: "\"", with: "")
+            .replacingOccurrences(of: "#", with: "")
+            .replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "\r", with: " ")
+    }
+
+    private func itemGrantScripts(for item: CheatCatalogItem, qty: Int) -> (js: String, ruby: String) {
+        let arr = item.category.dataArrayName
+        let rArr = item.category.rubyArrayName
+        let safeName = sanitizeScriptLabel(item.name)
+        let js = "if (window.$gameParty && window.\(arr) && \(arr)[\(item.id)]) { $gameParty.gainItem(\(arr)[\(item.id)], \(qty)); return 'Added \(qty)x \(safeName)'; } return 'ERR: Load a save first';"
+        let ruby = "raise 'Load a save first' unless $game_party && \(rArr) && \(rArr)[\(item.id)]; $game_party.gain_item(\(rArr)[\(item.id)], \(qty)); 'Added \(qty)x \(safeName)'"
+        return (js, ruby)
     }
 
     private func runAction(js: String, ruby: String) {
