@@ -2,6 +2,7 @@ import Foundation
 import ReplayKit
 import UIKit
 
+@MainActor
 final class ScreenRecorderManager: NSObject, ObservableObject, RPPreviewViewControllerDelegate {
     static let shared = ScreenRecorderManager()
 
