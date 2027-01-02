@@ -4,6 +4,7 @@ import PhotosUI
 struct LibraryView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var openTheme: () -> Void
     var openControllers: () -> Void
     var openImport: () -> Void
@@ -124,7 +125,7 @@ struct LibraryView: View {
                         let favs = store.games.filter(\.isFavorite).count
                         if favs > 0 {
                             Button {
-                                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) {
                                     favoritesOnly.toggle()
                                 }
                             } label: {
@@ -137,7 +138,7 @@ struct LibraryView: View {
                             .accessibilityHint("Filters library to favorite games only")
                         }
                         Button {
-                            withAnimation(.easeInOut(duration: 0.2)) { isListView.toggle() }
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { isListView.toggle() }
                         } label: {
                             Image(systemName: isListView ? "square.grid.2x2" : "list.bullet")
                                 .font(.caption.weight(.bold))
@@ -159,7 +160,7 @@ struct LibraryView: View {
                                 .lineLimit(2)
                                 .foregroundStyle(AppColors.secondaryText(colorScheme))
                             Button("Reset Filters") {
-                                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) {
                                     searchText = ""
                                     selectedEngineFilter = nil
                                     favoritesOnly = false
@@ -483,7 +484,7 @@ struct LibraryView: View {
 
         return VStack(alignment: .leading, spacing: 12) {
             Button {
-                withAnimation(.easeInOut(duration: 0.22)) {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
                     if isCollapsed { collapsedEngines.remove(engine) }
                     else { collapsedEngines.insert(engine) }
                 }
