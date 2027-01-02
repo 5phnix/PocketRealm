@@ -706,11 +706,14 @@ struct CheatToolView: View {
                         Text("+\(amt / 1000)K")
                             .font(.caption.weight(.bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(Color.yellow, in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
                     }
+                    .buttonStyle(TactilePressStyle(scale: 0.95))
                     .accessibilityLabel("Add \(amt) gold")
                     .accessibilityHint("Grants \(amt) gold to your party")
                 }
