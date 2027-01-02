@@ -282,7 +282,7 @@ struct CheatToolView: View {
                             }
 
                             let godOn = isMKXPZ ? mkxpzCheats.godModeEnabled : godModeEnabled
-                            quickChip(godOn ? "God: ON" : "God: OFF", icon: "shield.fill", tint: godOn ? .green : .gray, active: godOn) {
+                            quickChip(godOn ? "God: ON" : "God: OFF", icon: "shield.fill", tint: godOn ? .green : .gray, active: godOn, hint: "Keeps party HP and MP full continuously") {
                                 let next = !godOn
                                 if isMKXPZ {
                                     mkxpzCheats.setGodMode(next)
@@ -301,7 +301,7 @@ struct CheatToolView: View {
                                 }
                             }
 
-                            quickChip(noClipEnabled ? "No-Clip: ON" : "No-Clip", icon: "figure.walk", tint: noClipEnabled ? .cyan : .gray, active: noClipEnabled) {
+                            quickChip(noClipEnabled ? "No-Clip: ON" : "No-Clip", icon: "figure.walk", tint: noClipEnabled ? .cyan : .gray, active: noClipEnabled, hint: "Lets the player walk through walls and obstacles") {
                                 noClipEnabled.toggle()
                                 let on = noClipEnabled
                                 runAction(
@@ -346,14 +346,14 @@ struct CheatToolView: View {
                                 }
                             }
 
-                            quickChip("All Switches", icon: "switch.2", tint: .purple) {
+                            quickChip("All Switches", icon: "switch.2", tint: .purple, hint: "Turns ON every game switch") {
                                 runAction(
                                     js: "if ($dataSystem && $gameSwitches) { for (let i = 1; i < $dataSystem.switches.length; i++) $gameSwitches.setValue(i, true); return 'Enabled ' + ($dataSystem.switches.length - 1) + ' switches'; } return 'ERR: Not loaded';",
                                     ruby: "raise 'Not loaded' unless $data_system && $game_switches; (1...$data_system.switches.size).each { |i| $game_switches[i] = true }; \"Enabled #{$data_system.switches.size - 1} switches\""
                                 )
                             }
 
-                            quickChip("Save Menu", icon: "square.and.arrow.down.fill", tint: .cyan) {
+                            quickChip("Save Menu", icon: "square.and.arrow.down.fill", tint: .cyan, hint: "Opens the in-game save screen") {
                                 runAction(
                                     js: "if (window.SceneManager && window.Scene_Save) { SceneManager.push(Scene_Save); return 'Opened Save menu'; } return 'ERR: Load a save first';",
                                     ruby: "raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Save); SceneManager.call(Scene_Save); 'Opened Save menu'"
@@ -361,7 +361,7 @@ struct CheatToolView: View {
                                 if let onClose { onClose() } else { dismiss() }
                             }
 
-                            quickChip("Load Menu", icon: "folder.fill", tint: .indigo) {
+                            quickChip("Load Menu", icon: "folder.fill", tint: .indigo, hint: "Opens the in-game load screen") {
                                 runAction(
                                     js: "if (window.SceneManager && window.Scene_Load) { SceneManager.push(Scene_Load); return 'Opened Load menu'; } return 'ERR: Unavailable';",
                                     ruby: "raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Load); SceneManager.call(Scene_Load); 'Opened Load menu'"
@@ -370,7 +370,7 @@ struct CheatToolView: View {
                             }
 
                             if isMKXPZ {
-                                quickChip("Title Screen", icon: "arrow.counterclockwise", tint: .yellow) {
+                                quickChip("Title Screen", icon: "arrow.counterclockwise", tint: .yellow, hint: "Returns immediately to the game's title screen") {
                                     run("raise 'Unavailable' unless defined?(SceneManager) && defined?(Scene_Title); SceneManager.goto(Scene_Title); 'Returned to Title'")
                                     if let onClose { onClose() } else { dismiss() }
                                 }
