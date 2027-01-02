@@ -58,7 +58,8 @@ final class EngineLogger: @unchecked Sendable {
 
     func readLog() -> String {
         queue.sync {
-            guard let text = (try? String(contentsOf: logURL, encoding: .utf8)) ?? (try? String(contentsOf: logURL, encoding: .isoLatin1)), !text.isEmpty else {
+            guard let text = (try? String(contentsOf: logURL, encoding: .utf8)) ?? (try? String(contentsOf: logURL, encoding: .isoLatin1)),
+                  !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 return "(No engine logs recorded yet.)"
             }
             if text.count > 32_000 {
