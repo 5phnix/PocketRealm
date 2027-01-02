@@ -127,7 +127,11 @@ final class AppStore: ObservableObject {
             do {
                 let (tempURL, response) = try await URLSession.shared.download(from: url)
                 if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-                    try? FileManager.default.removeItem(at: tempURL)
+                    do {
+                        try FileManager.default.removeItem(at: tempURL)
+                    } catch {
+                        EngineLogger.shared.log("[Import] Failed removing HTTP temp file: \(error.localizedDescription)")
+                    }
                     throw NSError(domain: "PocketRealm", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Server returned HTTP \(http.statusCode)."])
                 }
                 let rawName = ((response.suggestedFilename ?? url.lastPathComponent) as NSString).lastPathComponent
