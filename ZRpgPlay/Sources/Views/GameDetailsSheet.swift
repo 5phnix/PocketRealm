@@ -47,78 +47,37 @@ struct GameDetailsSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    headerAndActionsCards
-                    engineAndNotesCards
-                    savesAndMkxpSection
+            detailsScrollView
+                .sheet(isPresented: $showGallery) {
+                    ScreenshotGalleryView(game: liveGame)
                 }
-                .padding(16)
-            }
-            .background(AppColors.canvas(colorScheme).ignoresSafeArea())
-            .navigationTitle("Game Details")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        let target = liveGame
-                        dismiss()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                            store.launch(target)
+                .sheet(isPresented: $showSaveImporter) {
+                    SaveFileDocumentPicker { src in
+                        guard let src else { return }
+                        let accessed = src.startAccessingSecurityScopedResource()
+                        defer { if accessed { src.stopAccessingSecurityScopedResource() } }
+                        let saveDir = store.saveRootURL(for: liveGame)
+                        let dest = saveDir.appendingPathComponent(src.lastPathComponent)
+                        do {
+                            try GameImporter.safeReplaceCopy(from: src, to: dest)
+                            saveRefreshTick += 1
+                            saveActionMessage = "Imported \(src.lastPathComponent)!"
+                        } catch {
+                            EngineLogger.shared.log("[Saves] Import failed: \(error.localizedDescription)")
+                            saveActionMessage = "Import failed: \(error.localizedDescription)"
                         }
-                    } label: {
-                        Label("Play", systemImage: "play.fill")
-                            .font(.caption.weight(.bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityHint("Launches \(liveGame.title)")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                        .fontWeight(.semibold)
-                        .lineLimit(1)
-                        .accessibilityHint("Closes Game Details")
-                }
-            }
-            .sheet(isPresented: $showGallery) {
-                ScreenshotGalleryView(game: liveGame)
-            }
-            .sheet(isPresented: $showSaveImporter) {
-                SaveFileDocumentPicker { src in
-                    guard let src else { return }
-                    let accessed = src.startAccessingSecurityScopedResource()
-                    defer { if accessed { src.stopAccessingSecurityScopedResource() } }
-                    let saveDir = store.saveRootURL(for: liveGame)
-                    let dest = saveDir.appendingPathComponent(src.lastPathComponent)
-                    do {
-                        try GameImporter.safeReplaceCopy(from: src, to: dest)
-                        saveRefreshTick += 1
-                        saveActionMessage = "Imported \(src.lastPathComponent)!"
-                    } catch {
-                        EngineLogger.shared.log("[Saves] Import failed: \(error.localizedDescription)")
-                        saveActionMessage = "Import failed: \(error.localizedDescription)"
                     }
                 }
-            }
-            .alert("Rename Game", isPresented: $showRenameAlert) {
-                TextField("Game Title", text: $draftTitle)
-                    .accessibilityLabel("Game title")
-                    .accessibilityHint("Enter a new display title for this game")
-                    .autocorrectionDisabled()
-                    .submitLabel(.done)
-                Button("Save") {
-                    store.renameGame(liveGame, to: draftTitle)
-                }
-                Button("Cancel", role: .cancel) {}
-            }
-            .alert("Delete Save File?", isPresented: Binding(
-                get: { pendingDeleteSaveFile != nil },
-                set: { if !$0 { pendingDeleteSaveFile = nil } }
-            )) {
-                Button("Delete", role: .destructive) {
-                    if let file = pendingDeleteSaveFile {
+                .modifier(DetailsAlertsModifier(
+                    showRenameAlert: $showRenameAlert,
+                    draftTitle: $draftTitle,
+                    pendingDeleteSaveFile: $pendingDeleteSaveFile,
+                    pendingRestoreBackup: $pendingRestoreBackup,
+                    showBoxartSearchAlert: $showBoxartSearchAlert,
+                    draftBoxartQuery: $draftBoxartQuery,
+                    restoreMessage: restoreConfirmationMessage(for: pendingRestoreBackup),
+                    onRename: { store.renameGame(liveGame, to: draftTitle) },
+                    onDeleteSave: { file in
                         do {
                             try FileManager.default.removeItem(at: file)
                             saveRefreshTick += 1
@@ -126,19 +85,8 @@ struct GameDetailsSheet: View {
                         } catch {
                             saveActionMessage = "Delete failed: \(error.localizedDescription)"
                         }
-                    }
-                    pendingDeleteSaveFile = nil
-                }
-                Button("Cancel", role: .cancel) { pendingDeleteSaveFile = nil }
-            } message: {
-                Text(pendingDeleteSaveFile?.lastPathComponent ?? "This save file will be permanently removed.")
-            }
-            .alert("Restore Auto-Backup?", isPresented: Binding(
-                get: { pendingRestoreBackup != nil },
-                set: { if !$0 { pendingRestoreBackup = nil } }
-            )) {
-                Button("Restore", role: .destructive) {
-                    if let backup = pendingRestoreBackup {
+                    },
+                    onRestoreBackup: { backup in
                         do {
                             try store.restoreAutoBackup(backup, for: liveGame)
                             saveRefreshTick += 1
@@ -146,81 +94,106 @@ struct GameDetailsSheet: View {
                         } catch {
                             saveActionMessage = "Restore failed: \(error.localizedDescription)"
                         }
-                    }
-                    pendingRestoreBackup = nil
-                }
-                Button("Cancel", role: .cancel) { pendingRestoreBackup = nil }
-            } message: {
-                Text(restoreConfirmationMessage(for: pendingRestoreBackup))
-            }
-            .alert("Search Boxart", isPresented: $showBoxartSearchAlert) {
-                TextField("Game Title", text: $draftBoxartQuery)
-                    .accessibilityLabel("Boxart search title")
-                    .accessibilityHint("Enter a game title to search for cover art")
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-                Button("Fetch") {
-                    let q = draftBoxartQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !q.isEmpty else { return }
-                    boxartStatusMessage = "Searching boxart…"
-                    Task {
-                        if let art = await CoverScraper.fetchBoxart(title: q, engine: liveGame.engine) {
-                            store.setCustomCover(art, for: liveGame)
-                            boxartStatusMessage = "Updated boxart ✓"
-                        } else {
-                            boxartStatusMessage = "No matching boxart found for \"\(q)\"."
+                    },
+                    onSearchBoxart: { query in
+                        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !q.isEmpty else { return }
+                        boxartStatusMessage = "Searching boxart…"
+                        Task {
+                            if let art = await CoverScraper.fetchBoxart(title: q, engine: liveGame.engine) {
+                                store.setCustomCover(art, for: liveGame)
+                                boxartStatusMessage = "Updated boxart ✓"
+                            } else {
+                                boxartStatusMessage = "No matching boxart found for \"\(q)\"."
+                            }
                         }
                     }
-                }
-                Button("Cancel", role: .cancel) {}
+                ))
+        }
+    }
+
+    private var detailsScrollView: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                headerAndActionsCards
+                engineAndNotesCards
+                savesAndMkxpSection
             }
-            .onChange(of: selectedPhotoItem) { newItem in
-                guard let newItem else { return }
-                Task {
-                    do {
-                        if let data = try await newItem.loadTransferable(type: Data.self) {
-                            store.setCustomCover(data, for: liveGame)
-                            boxartStatusMessage = "Updated cover art ✓"
-                        }
-                    } catch {
-                        EngineLogger.shared.log("[Details] Failed loading picked cover: \(error.localizedDescription)")
+            .padding(16)
+        }
+        .background(AppColors.canvas(colorScheme).ignoresSafeArea())
+        .navigationTitle("Game Details")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    let target = liveGame
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                        store.launch(target)
                     }
-                    selectedPhotoItem = nil
+                } label: {
+                    Label("Play", systemImage: "play.fill")
+                        .font(.caption.weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityHint("Launches \(liveGame.title)")
             }
-            .task(id: saveRefreshTick) {
-                guard liveGame.engine.isNativeEngine else { return }
-                let targetGame = liveGame
-                let saveDir = store.saveRootURL(for: targetGame)
-                let files = (try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? []
-                guard !files.isEmpty else {
-                    exportedSavesZipURL = nil
-                    return
-                }
-                let zipURL = await Task.detached(priority: .utility) {
-                    do {
-                        return try GameImporter.exportSavesZip(for: targetGame, saveDir: saveDir)
-                    } catch {
-                        EngineLogger.shared.log("[Details] Failed exporting saves zip for \(targetGame.title): \(error.localizedDescription)")
-                        return nil
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Done") { dismiss() }
+                    .fontWeight(.semibold)
+                    .lineLimit(1)
+                    .accessibilityHint("Closes Game Details")
+            }
+        }
+        .onChange(of: selectedPhotoItem) { newItem in
+            guard let newItem else { return }
+            Task {
+                do {
+                    if let data = try await newItem.loadTransferable(type: Data.self) {
+                        store.setCustomCover(data, for: liveGame)
+                        boxartStatusMessage = "Updated cover art ✓"
                     }
-                }.value
-                exportedSavesZipURL = zipURL
+                } catch {
+                    EngineLogger.shared.log("[Details] Failed loading picked cover: \(error.localizedDescription)")
+                }
+                selectedPhotoItem = nil
             }
-            .onAppear {
-                gameNotes = UserDefaults.standard.string(forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)") ?? ""
-                let root = store.gameRootURL(for: liveGame)
-                if liveGame.engine == .rpgMakerXP {
-                    let s = NativeEngineBridge.readMKXPSettings(in: root)
-                    smoothScaling = s.smoothScaling
-                    frameSkip = s.frameSkip
-                    fixedFramerate = s.fixedFramerate
+        }
+        .task(id: saveRefreshTick) {
+            guard liveGame.engine.isNativeEngine else { return }
+            let targetGame = liveGame
+            let saveDir = store.saveRootURL(for: targetGame)
+            let files = (try? FileManager.default.contentsOfDirectory(at: saveDir, includingPropertiesForKeys: nil)) ?? []
+            guard !files.isEmpty else {
+                exportedSavesZipURL = nil
+                return
+            }
+            let zipURL = await Task.detached(priority: .utility) {
+                do {
+                    return try GameImporter.exportSavesZip(for: targetGame, saveDir: saveDir)
+                } catch {
+                    EngineLogger.shared.log("[Details] Failed exporting saves zip for \(targetGame.title): \(error.localizedDescription)")
+                    return nil
                 }
-                Task.detached(priority: .utility) {
-                    let total = GameImporter.directoryByteSize(at: root)
-                    let formatted = ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
-                    await MainActor.run { folderSizeText = formatted }
-                }
+            }.value
+            exportedSavesZipURL = zipURL
+        }
+        .onAppear {
+            gameNotes = UserDefaults.standard.string(forKey: "zrpg.gameNotes.\(liveGame.id.uuidString)") ?? ""
+            let root = store.gameRootURL(for: liveGame)
+            if liveGame.engine == .rpgMakerXP {
+                let s = NativeEngineBridge.readMKXPSettings(in: root)
+                smoothScaling = s.smoothScaling
+                frameSkip = s.frameSkip
+                fixedFramerate = s.fixedFramerate
+            }
+            Task.detached(priority: .utility) {
+                let total = GameImporter.directoryByteSize(at: root)
+                let formatted = ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
+                await MainActor.run { folderSizeText = formatted }
             }
         }
     }
@@ -1029,6 +1002,66 @@ struct GameDetailsSheet: View {
             let files = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
             return files.isEmpty ? "Game folder is empty" : "Game files verified (\(files.count) items) ✓"
         }
+    }
+}
+
+private struct DetailsAlertsModifier: ViewModifier {
+    @Binding var showRenameAlert: Bool
+    @Binding var draftTitle: String
+    @Binding var pendingDeleteSaveFile: URL?
+    @Binding var pendingRestoreBackup: URL?
+    @Binding var showBoxartSearchAlert: Bool
+    @Binding var draftBoxartQuery: String
+    let restoreMessage: String
+    let onRename: () -> Void
+    let onDeleteSave: (URL) -> Void
+    let onRestoreBackup: (URL) -> Void
+    let onSearchBoxart: (String) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .alert("Rename Game", isPresented: $showRenameAlert) {
+                TextField("Game Title", text: $draftTitle)
+                    .accessibilityLabel("Game title")
+                    .accessibilityHint("Enter a new display title for this game")
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                Button("Save") { onRename() }
+                Button("Cancel", role: .cancel) {}
+            }
+            .alert("Delete Save File?", isPresented: Binding(
+                get: { pendingDeleteSaveFile != nil },
+                set: { if !$0 { pendingDeleteSaveFile = nil } }
+            )) {
+                Button("Delete", role: .destructive) {
+                    if let file = pendingDeleteSaveFile { onDeleteSave(file) }
+                    pendingDeleteSaveFile = nil
+                }
+                Button("Cancel", role: .cancel) { pendingDeleteSaveFile = nil }
+            } message: {
+                Text(pendingDeleteSaveFile?.lastPathComponent ?? "This save file will be permanently removed.")
+            }
+            .alert("Restore Auto-Backup?", isPresented: Binding(
+                get: { pendingRestoreBackup != nil },
+                set: { if !$0 { pendingRestoreBackup = nil } }
+            )) {
+                Button("Restore", role: .destructive) {
+                    if let backup = pendingRestoreBackup { onRestoreBackup(backup) }
+                    pendingRestoreBackup = nil
+                }
+                Button("Cancel", role: .cancel) { pendingRestoreBackup = nil }
+            } message: {
+                Text(restoreMessage)
+            }
+            .alert("Search Boxart", isPresented: $showBoxartSearchAlert) {
+                TextField("Game Title", text: $draftBoxartQuery)
+                    .accessibilityLabel("Boxart search title")
+                    .accessibilityHint("Enter a game title to search for cover art")
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                Button("Fetch") { onSearchBoxart(draftBoxartQuery) }
+                Button("Cancel", role: .cancel) {}
+            }
     }
 }
 
