@@ -1345,7 +1345,10 @@ struct CheatToolView: View {
                 }
                 struct WebActor: Codable { let id: Int; let name: String; let lv: Int; let hp: Int; let mhp: Int; let mp: Int; let mmp: Int }
                 guard let data = result.data(using: .utf8),
-                      let decoded = try? JSONDecoder().decode([WebActor].self, from: data) else { return }
+                      let decoded = try? JSONDecoder().decode([WebActor].self, from: data) else {
+                    self.statusMessage = "ERR: Could not parse party members"
+                    return
+                }
                 self.partyActors = decoded.map { CheatActorInfo(id: $0.id, name: $0.name, level: $0.lv, hp: $0.hp, mhp: $0.mhp, mp: $0.mp, mmp: $0.mmp) }
                 self.statusMessage = "Loaded \(self.partyActors.count) party members"
             }
@@ -1408,7 +1411,10 @@ struct CheatToolView: View {
                 }
                 struct WebSys: Codable { let id: Int; let n: String; let sw: Bool; let v: Int }
                 guard let data = result.data(using: .utf8),
-                      let decoded = try? JSONDecoder().decode([WebSys].self, from: data) else { return }
+                      let decoded = try? JSONDecoder().decode([WebSys].self, from: data) else {
+                    self.statusMessage = "ERR: Could not parse switches & vars"
+                    return
+                }
                 self.systemEntries = decoded.map { CheatSystemEntry(id: $0.id, name: $0.n, isSwitch: $0.sw, boolValue: $0.v != 0, intValue: $0.v) }
                 self.statusMessage = "Loaded \(self.systemEntries.count) switches & vars"
             }
