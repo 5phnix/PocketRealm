@@ -88,6 +88,7 @@ struct SmokeTestGuideView: View {
                                     Text(item.title)
                                         .font(.subheadline.weight(.semibold))
                                         .lineLimit(2)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(.primary)
                                     Text(item.detail)
                                         .font(.caption)
@@ -95,6 +96,7 @@ struct SmokeTestGuideView: View {
                                     Text(item.category)
                                         .font(.caption2.weight(.bold))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
                                         .foregroundStyle(.cyan)
                                         .padding(.top, 2)
                                 }
