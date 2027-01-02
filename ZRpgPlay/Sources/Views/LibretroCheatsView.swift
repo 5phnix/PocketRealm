@@ -40,10 +40,12 @@ struct LibretroCheatsView: View {
                 Section("Add Cheat Code") {
                     TextField("Cheat Name (e.g. Infinite Health)", text: $newName)
                         .accessibilityLabel("Cheat name")
+                        .accessibilityHint("Enter a descriptive name for the cheat code")
                         .submitLabel(.next)
                     HStack {
                         TextField("Code (GameShark / Action Replay / CWCheat)", text: $newCode)
                             .accessibilityLabel("Cheat code")
+                            .accessibilityHint("Enter or paste the cheat code")
                             .font(.system(.body, design: .monospaced))
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.characters)
