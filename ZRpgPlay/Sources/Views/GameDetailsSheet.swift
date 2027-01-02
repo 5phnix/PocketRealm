@@ -938,8 +938,9 @@ struct GameDetailsSheet: View {
                 ? (hasArchive ? "Encrypted RGSS archive verified ✓" : "Core RPG Maker scripts & data verified ✓")
                 : "Missing Data/Scripts.* or .rgss3a/.rgss2a/.rgssad"
         case .rpgMakerMV, .rpgMakerMZ, .html5:
-            return fm.fileExists(atPath: root.appendingPathComponent("index.html").path)
-                ? "index.html verified ✓" : "Missing index.html"
+            let hasHTML = fm.fileExists(atPath: root.appendingPathComponent("index.html").path)
+                || fm.fileExists(atPath: root.appendingPathComponent("index.htm").path)
+            return hasHTML ? "index.html verified ✓" : "Missing index.html"
         case .rpgMaker2k:
             return GameImporter.isRPGMaker2kFolder(root)
                 ? "RPG_RT.ldb verified ✓" : "Missing RPG_RT.ldb"
