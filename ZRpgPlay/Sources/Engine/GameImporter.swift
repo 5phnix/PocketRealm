@@ -550,7 +550,7 @@ struct GameImporter {
         guard fm.fileExists(atPath: saveDir.path) else {
             throw GameImportError.indexNotFound
         }
-        let tempZip = fm.temporaryDirectory.appendingPathComponent("\(safeSlug(game.title))-saves.zip")
+        let tempZip = fm.temporaryDirectory.appendingPathComponent("\(safeSlug(game.title))-\(game.id.uuidString.prefix(6))-saves.zip")
         try? fm.removeItem(at: tempZip)
         try fm.zipItem(at: saveDir, to: tempZip, shouldKeepParent: false)
         EngineLogger.shared.log("[Importer] Exported saves zip for \(game.title)")
