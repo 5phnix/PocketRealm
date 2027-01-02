@@ -44,6 +44,7 @@ final class NetplayManager: ObservableObject, @unchecked Sendable {
                 statusText = "Hosting P2 on UDP port 55435"
             }
         } catch {
+            EngineLogger.shared.log("[Netplay] Host error: \(error.localizedDescription)")
             statusText = "Host error: \(error.localizedDescription)"
         }
     }
@@ -63,7 +64,11 @@ final class NetplayManager: ObservableObject, @unchecked Sendable {
     func sendP2Button(down: Bool, code: String) {
         guard isConnected, let connection, !code.isEmpty else { return }
         let msg = "\(down ? 1 : 0):\(code)\n"
-        connection.send(content: msg.data(using: .utf8), completion: .contentProcessed { _ in })
+        connection.send(content: msg.data(using: .utf8), completion: .contentProcessed { error in
+            if let error {
+                EngineLogger.shared.log("[Netplay] Send error: \(error.localizedDescription)")
+            }
+        })
     }
 
     private func setupConnection(_ conn: NWConnection, isHost: Bool) {
