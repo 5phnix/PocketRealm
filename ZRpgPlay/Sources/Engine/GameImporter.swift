@@ -588,23 +588,30 @@ struct GameImporter {
                 let isDir = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
                 if isDir { continue }
                 let dest = saveDir.appendingPathComponent(fileURL.lastPathComponent)
-                let staging = saveDir.appendingPathComponent(".\(fileURL.lastPathComponent).tmp-\(UUID().uuidString)")
-                do {
-                    try fm.copyItem(at: fileURL, to: staging)
-                    if fm.fileExists(atPath: dest.path) {
-                        _ = try fm.replaceItemAt(dest, withItemAt: staging)
-                    } else {
-                        try fm.moveItem(at: staging, to: dest)
-                    }
-                    restoredCount += 1
-                } catch {
-                    try? fm.removeItem(at: staging)
-                    throw error
-                }
+                try safeReplaceCopy(from: fileURL, to: dest)
+                restoredCount += 1
             }
         }
         EngineLogger.shared.log("[Importer] Restored \(restoredCount) save file(s) from \(zipURL.lastPathComponent)")
         return restoredCount
+    }
+
+    static func safeReplaceCopy(from sourceURL: URL, to destinationURL: URL) throws {
+        let fm = FileManager.default
+        let parent = destinationURL.deletingLastPathComponent()
+        try fm.createDirectory(at: parent, withIntermediateDirectories: true)
+        let staging = parent.appendingPathComponent(".\(destinationURL.lastPathComponent).tmp-\(UUID().uuidString)")
+        do {
+            try fm.copyItem(at: sourceURL, to: staging)
+            if fm.fileExists(atPath: destinationURL.path) {
+                _ = try fm.replaceItemAt(destinationURL, withItemAt: staging)
+            } else {
+                try fm.moveItem(at: staging, to: destinationURL)
+            }
+        } catch {
+            try? fm.removeItem(at: staging)
+            throw error
+        }
     }
 
     static func relativePath(from base: URL, to target: URL) -> String {
