@@ -394,12 +394,14 @@ struct GamePlayerView: View {
                             screenRecorder.toggleRecording()
                         }
                         .accessibilityLabel(screenRecorder.isRecording ? "Stop screen recording" : "Start screen recording")
+                        .accessibilityHint("Toggles ReplayKit gameplay screen recording")
                         crystalToolIcon("forward.frame.fill") {
                             isCorePaused = true
                             NativeEngineBridge.stepLibretroFrame()
                             showAutoToast("Frame Step", duration: 1.0)
                         }
                         .accessibilityLabel("Step forward one frame")
+                        .accessibilityHint("Pauses and advances emulation by one frame")
                     }
                     crystalToolIcon("slider.horizontal.3") {
                         if isLibretroEngine {
