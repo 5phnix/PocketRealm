@@ -827,7 +827,7 @@ struct LibraryView: View {
                     .frame(width: 84, height: 84)
                 Image(systemName: "gamecontroller.fill")
                     .font(.system(size: 36))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(store.themeConfig.accent.startColor)
                     .accessibilityHidden(true)
             }
 
