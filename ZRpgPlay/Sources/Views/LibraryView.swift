@@ -90,8 +90,9 @@ struct LibraryView: View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
                             .background(Color.cyan, in: Capsule())
+                            .contentShape(Capsule())
                         Button {
-                            withAnimation { updateChecker.dismissed = true }
+                            withAnimation(reduceMotion ? nil : .default) { updateChecker.dismissed = true }
                         } label: {
                             Image(systemName: "xmark")
                                 .font(.caption2.weight(.bold))
