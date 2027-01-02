@@ -134,6 +134,8 @@ struct SavesView: View {
                                     Button {
                                         if store.createManualSaveBackup(for: game) {
                                             statusBanner = "Saved snapshot for \(game.title) ✓"
+                                        } else {
+                                            statusBanner = "Snapshot failed: no save files found."
                                         }
                                     } label: {
                                         Image(systemName: "clock.arrow.circlepath")
